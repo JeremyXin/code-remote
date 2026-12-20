@@ -1,0 +1,93 @@
+# 决策记录（DECISIONS）
+
+> 用途：考古。回答「当初为什么这么定」「这个坑是怎么踩的、后来怎么修的」。
+> 维护：**只追加，不改旧条目**；结论失效时新增一条 supersede，并在新条目里指明被取代的编号。收尾时与 `PROGRESS.md` 同步更新；长篇复盘放主题目录 `docs/plans/<topic>/`（README/design/test），这里只留 3–5 行结论与链接。
+>
+> 记：约定/口径、架构取舍、反直觉的坑（现象 ≠ 根因）、推翻旧决策。
+> 不记：按部就班的功能实现、看一眼代码就懂的修复、方案文档已写清的细节。
+
+## 索引（按时间倒序；正文按时间正序追加）
+
+| 编号 | 日期 | 标题 | 一句话结论 |
+| --- | --- | --- | --- |
+| [D-11](#d-11) | 2026-12-20 | 模拟器截图看不到软键盘 | 原生隐藏 `UITextField` 已唤起标准键盘（测试断言 keyboard + 123 键）；模拟器接 Mac 硬件键盘时不渲染按键层，⌘K 可切换，真机正常 |
+| [D-10](#d-10) | 2026-12-20 | 容器上的 `accessibilityIdentifier` 覆盖子元素 | SwiftUI 给容器加标识会让子按钮全部变成父标识；标识必须放在叶子控件上 |
+| [D-09](#d-09) | 2026-12-20 | 卸载重装后 Keychain 残留旧主机 | Keychain 跨卸载保留而 UserDefaults 不保留 → `hasLaunched` 首启清空旧 machine/token，配对按 URL/deviceId 去重 |
+| [D-08](#d-08) | 2026-12-20 | 模拟器构建关闭签名导致配对丢失 | `CODE_SIGNING_ALLOWED=NO` 让 App 无 Keychain entitlement，写入静默失败；模拟器用 "Sign to Run Locally" |
+| [D-07](#d-07) | 2026-12-20 | 终端键盘改用原生输入桥 | WKWebView 离屏 textarea 不会唤起 iOS 键盘；用隐藏原生 `UITextField` 承载标准键盘（123/ABC、IME），JS `pointerdown` 请求聚焦 |
+| [D-06](#d-06) | 2026-12-20 | 终端历史放 JSON 文件而非内存 | 关闭/退出/主机重启的终端记录落 `~/.code-remote/terminals.json`（上限 50），支持重命名/删除/清空/重新打开 |
+| [D-05](#d-05) | 2026-12-18 | 隧道 provider 可插拔 + 二进制自动下载 | 默认 cloudflare；GitHub release 受限时回退 npm 二进制包；ngrok 自动下载并在启动参数透传 token；失败给可操作指引 |
+| [D-04](#d-04) | 2026-12-18 | 终端回放用环形缓冲 + seq | 512KiB 环形缓冲每 chunk 递增 seq，`attach(afterSeq)` 增量回放；断线不杀 PTY，会话与连接解耦 |
+| [D-03](#d-03) | 2026-12-18 | 配对与鉴权模型 | 8 位一次性配对码（TTL 10 分钟、5 次失败作废）→ 32 字节设备 token，仅存 sha256；`/ws` 升级校验 Bearer；设备文件每次读盘以支持跨进程撤销 |
+| [D-02](#d-02) | 2026-12-18 | Claude 会话接入选官方 Agent SDK | 用 `@anthropic-ai/claude-agent-sdk` `query()`（流式输入队列、`canUseTool` 挂起审批、`resume/forkSession`、`listSessions`），不解析 CLI JSONL；占用冲突的 sessionId 必须 fork |
+| [D-01](#d-01) | 2026-12-17 | Host 用 Node 24 原生 TS，无构建步骤 | Node 24 直接跑 `.ts`（erasable syntax only，`import ... from './x.ts'`），`tsc --noEmit` 类型检查、`node --test` 测试；零构建工具链 |
+| [D-00](#d-00) | 2026-12-17 | 建立 DECISIONS.md | 只追加、只记会被问第二次的结论与 why |
+
+---
+
+## D-00 建立 DECISIONS.md（2026-12-17）
+
+引入 append-only 决策记录，与 `PROGRESS.md` 配对：前者记 why，后者记 state。每条 3–5 行，避免长篇复盘污染日常阅读。
+
+## D-01 Host 用 Node 24 原生 TS，无构建步骤（2026-12-17）
+
+- 选 Node 24 直接执行 `.ts`（`erasableSyntaxOnly`：不能用 enum/namespace/参数属性），避免 tsc/esbuild 构建链。
+- `package.json` 脚本直接 `node host/src/index.ts start`；测试用内置 `node --test`。
+- 代价：类型只做静态检查（`tsc --noEmit`），运行时依赖 Node >= 22.18。
+
+## D-02 Claude 会话接入选官方 Agent SDK（2026-12-18）
+
+- 对比 CLI stream-json / 驱动 PTY TUI / 插件 hooks / 官方 Remote Control：SDK 原生提供结构化流、权限回调、历史与 resume，且不绑定官方 App UI。
+- `canUseTool` 挂起 Promise 作为手机端审批；`query` 用长驻进程 + 异步队列喂多轮消息。
+- 若 sessionId 正在 `claude agents --json` 的活跃进程里，默认拒绝 `open`，要求 `fork: true`（`forkSession`）避免并发写坏历史。
+
+## D-03 配对与鉴权模型（2026-12-18）
+
+- 配对码一次性、10 分钟 TTL、5 次失败锁定；成功后下发 32 字节随机 token，Host 仅持久化 sha256 哈希。
+- WebSocket 升级必须带 `Authorization: Bearer <token>`；未认证连接只允许 `pair` 请求。
+- `AuthStore` 每次从 `devices.json` 读盘，使 CLI `devices revoke` 在其他进程立即生效；未做应用层 E2E 加密（依赖隧道 TLS），v2 再议。
+
+## D-04 终端回放用环形缓冲 + seq（2026-12-18）
+
+- 每会话 512KiB `RingBuffer`，每个输出 chunk 带递增 `seq`；`terminal.attach(afterSeq)` 返回增量，重连不丢输出。
+- PTY 生命周期独立于 WebSocket 连接，断连只丢订阅不杀进程；重放原始 ANSI 对全屏程序仅近似还原，v1 接受。
+- node-pty 的 `spawn-helper` 预编译二进制缺少可执行位，`postinstall` 与启动时自动 `chmod +x`。
+
+## D-05 隧道 provider 可插拔 + 二进制自动下载（2026-12-18）
+
+- `TunnelProvider` 接口统一输出 `wsUrl`；默认 cloudflare，另有 ngrok / devtunnel / lan / none。
+- 受限网络下 GitHub release 下载失败（且 Cloudflare 限流），`cloudflared` 自动回退 npm 上的官方二进制包；`ngrok` 自动下载并透传 `NGROK_AUTHTOKEN`。
+- 缺失账号/CLI 时抛带步骤的 `TunnelSetupError`；子进程在 stop/error/exit 分支必须清理（曾因 timer 未清理挂起测试）。
+
+## D-06 终端历史落 JSON 文件（2026-12-20）
+
+- 关闭（`closed`）、自然退出（`exited`）、主机重启（`host-restart`）的终端记录写入 `~/.code-remote/terminals.json`，上限 50 条，含 title/cwd/shell/exitCode/closedAt。
+- `terminal.rename` 同时支持运行中与历史记录；`terminal.history.delete/clear` 管理历史；App 侧「重新打开」= 在原 cwd 新建终端。
+- 进程内去重标记 `historyRecorded` 防止 remove 后再收到 pty exit 重复记账；历史写入失败为 best-effort，不影响终端功能。
+
+## D-07 终端键盘改用原生输入桥（2026-12-20）
+
+- **现象**：点击终端不弹系统键盘、无 123/ABC 切换；根因是 WKWebView 内 xterm.js 的离屏 `<textarea>` 不会触发 iOS 原生键盘。
+- **方案**：`TerminalWebView` 内置 1×1 透明 `UITextField`（`TerminalInputField`）承载系统键盘；`terminal.html` 在 `pointerdown` 发 `{type:'focus'}` 让 Swift `becomeFirstResponder`，并拦截 xterm textarea 的 focus 避免抢走第一响应者。
+- 输入转发：`editingChanged` 在非 IME 组合态转发并清空；`deleteBackward` 发 `\x7f`；`textFieldShouldReturn` 发 `\r`；IME 组合期放行 `markedTextRange`。
+- xterm 开启 `screenReaderMode` 供 XCUITest/VoiceOver 读取终端文本（否则 WebView 文本不可见）。
+
+## D-08 模拟器构建关闭签名导致配对丢失（2026-12-20）
+
+- 测试脚本曾传 `CODE_SIGNING_ALLOWED=NO`，模拟器 App 无签名/entitlement，Keychain `SecItemAdd` 静默失败 → 配对 token 无法跨启动保存，test02 因旧配对码已被消费而卡在重连。
+- 修复：模拟器构建使用默认本地签名（"Sign to Run Locally"），并补 `KeychainStoreTests` 守卫读写。
+
+## D-09 卸载重装后 Keychain 残留旧主机（2026-12-20）
+
+- 模拟器/真机卸载 App 清 UserDefaults 但不清 Keychain；`deviceId` 重新生成后，旧 machine 记录不断累积（实测 7 条同主机记录撑爆设置页）。
+- 修复：AppModel 首次启动检测 `dev.coderemote.hasLaunched`，新安装时删除 Keychain 中旧 machines；`pair()` 同时按 URL 与 deviceId 去重。
+
+## D-10 容器上的 accessibilityIdentifier 覆盖子元素（2026-12-20）
+
+- SwiftUI 给容器（卡片/行/悬浮 Tab 栏）加 `accessibilityIdentifier` 后，子按钮的标识会被父标识覆盖（XCUITest 查不到 `allowPermissionButton` / `tabBar-terminals`）。
+- 约定：标识只加在叶子控件或标题文本上，容器不加；新增 UI 断言前先检查层级。
+
+## D-11 模拟器截图看不到软键盘（2026-12-20）
+
+- 原生输入桥已生效：UI 测试断言 `app.keyboards` 出现、`123` 键存在、键盘输入 `echo UI_KBD_OK` 正确回显。
+- 模拟器连接 Mac 硬件键盘时系统不渲染软键盘按键层（即使原生 UITextField 获得焦点），`XCUIScreen` 截图也不含按键层；⌘K 或在 DeviceHub 关闭硬件键盘模拟即可看到完整键盘，真机默认展示。

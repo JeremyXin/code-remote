@@ -1,0 +1,60 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+Code Remote: pair an iPhone (native SwiftUI app) with a computer that runs a Node host, then create/continue Claude Code sessions and PTY terminals remotely over a tunnel. Session state, code and commands stay on the computer; the phone is the control surface.
+
+## Layout & Architecture
+
+- `host/` — Node 24 + TypeScript host, executed directly (native type stripping, no build step; erasable syntax only, use `.ts` imports). `src/index.ts` CLI → `src/server.ts` HTTP `/health` + WebSocket `/ws` → `auth.ts` (single-use pairing code → sha256-hashed device token), `claude-manager.ts` (official `@anthropic-ai/claude-agent-sdk` `query()` with streaming input, `canUseTool` pending approvals, `resume`/`forkSession`), `terminal-manager.ts` (node-pty, 512 KiB ring buffer with `seq`, persisted history in `~/.code-remote/terminals.json`), `tunnels/` (provider interface: cloudflare / ngrok / devtunnel / lan / none).
+- `ios/` — SwiftUI app (iOS 17+). `project.yml` is the source of truth; run `xcodegen generate` after adding/removing Swift files. No SPM dependencies: terminal UI is a WKWebView running bundled xterm.js (`CodeRemote/web/terminal.html`). `HostClient.swift` = `URLSessionWebSocketTask` request/response + events + reconnect; `AppModel.swift` = Keychain-persisted machines; `TerminalView.swift` = native hidden `UITextField` keyboard bridge; `MainTabView.swift` / `TerminalManagerView.swift` / `SettingsView.swift` = floating tab bar, terminal manager, settings.
+- `e2e/` — protocol-level fake phone client (`phone-client.ts`, `helpers.ts`, `acceptance.test.ts`) and `run-ios-ui-tests.sh` (starts a real host, injects pairing string via `CR_PAIRING_STRING`, runs XCUITest, exports screenshots).
+- `docs/` — `DECISIONS.md` (append-only why-log), `plans/<YYYY-MM-DD>-<slug>/` (one directory per topic; rules in `docs/plans/README.md`), historical `research/` and `superpowers/` (read-only). `acceptance/` is the output directory of `e2e/run-ios-ui-tests.sh` (screenshots + logs are overwritten on each run).
+
+**Contract rule**: `host/src/protocol.ts` and `ios/CodeRemote/Models.swift` mirror each other. Change both together and keep new list fields optional-decoded so older peers still work.
+
+## Commands
+
+```bash
+npm install                       # postinstall fixes node-pty spawn-helper exec bit
+npm run typecheck                 # tsc --noEmit
+npm test                          # host unit + protocol E2E (~2 min; needs local claude + ngrok config)
+npm run test:unit                 # host/test/*.test.ts only
+node --test host/test/terminal.test.ts
+node --test --test-name-pattern "terminal history" host/test/terminal.test.ts
+node --test --test-concurrency=1 e2e/acceptance.test.ts
+
+npm start -- <workspace> --tunnel ngrok   # run host; also cloudflare|devtunnel|lan|none
+node host/src/index.ts devices list|revoke <id>
+node host/src/index.ts help ngrok         # per-provider setup guide
+```
+
+iOS (Xcode 16+; verified with Xcode 27.3 / iOS 27.3 simulator runtime):
+
+```bash
+cd ios && xcodegen generate
+xcodebuild -project CodeRemote.xcodeproj -scheme CodeRemote \
+  -destination 'generic/platform=iOS Simulator' -derivedDataPath DerivedData build
+xcodebuild test -project CodeRemote.xcodeproj -scheme CodeRemote \
+  -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:CodeRemoteTests
+./e2e/run-ios-ui-tests.sh /tmp/cr-ui-workspace   # full simulator E2E + screenshots
+```
+
+## Critical Pitfalls
+
+- **Do not pass `CODE_SIGNING_ALLOWED=NO`** for simulator builds: unsigned apps get silent Keychain failures and saved pairing tokens never persist. Simulator signs with "Sign to Run Locally".
+- **Simulator pairing/host state**: `simctl uninstall` clears UserDefaults but not Keychain; the app clears stale machines/tokens on first launch after install (`hasLaunched` flag). UI tests auto-pair from `CR_PAIRING_STRING` when its URL differs from the saved host.
+- **iOS terminal keyboard**: tapping the terminal must focus the native hidden `UITextField` (standard keyboard incl. 123/ABC, IME, backspace/return) via the `focus` JS message; `terminal.html` blocks xterm's offscreen textarea from stealing first responder. `screenReaderMode: true` is required so XCUITest can read terminal text.
+- **SwiftUI accessibility**: an `accessibilityIdentifier` on a container overrides child identifiers — put identifiers on leaf controls (buttons/text fields), not cards/rows.
+- **Xcode 27 UI**: simulator window is `DeviceHub.app` (not `Simulator.app`). Simulator hardware-keyboard mode hides software keys/screenshots (⌘K toggles); the UI test still asserts keyboard existence + 123 key + typed output.
+- **Tunnels**: cloudflared/ngrok binaries are cached in `~/.code-remote/bin`. Cloudflare Quick Tunnel can return 429 on some networks — retried then reported as diagnostic; ngrok (or devtunnel/lan) is the fallback. Stop any running ngrok demo host before `npm test` (free static endpoint conflict).
+- **UI/design changes**: follow the `apple-design` skill (`~/.claude/skills/apple-design/SKILL.md`) — grouped inset cards, translucent floating chrome, matched-geometry selection, standard system keyboard, instant press feedback, Dynamic Type/accessibility. UI copy is Chinese; keep accessibility identifiers stable for UI tests.
+
+## Workflow Harness
+
+- **Session start**: read `PROGRESS.md`; read `docs/plans/<topic>/README.md` if the task has one; read `docs/DECISIONS.md` before changing or simplifying existing design.
+- **Session end**: update `PROGRESS.md` (in progress / done / test baseline / next steps); append a 3–5 line entry to `docs/DECISIONS.md` for any non-obvious decision, trade-off, or pitfall (never edit old entries — supersede them); put topic artifacts under `docs/plans/<topic>/` (rules in `docs/plans/README.md`).
+- **Code review before commit**: dispatch the project subagent `code-remote-reviewer` (`.claude/agents/code-remote-reviewer.md`) with the staged/uncommitted diff; it applies the checklist in `REVIEW.md`. Fix all Critical/Major findings before committing.
+- **Commit**: follow the global CLAUDE.md format — `<type>: <what changed>`, ≤10 lines, no co-author trailers. Stage only files related to the change.

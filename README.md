@@ -172,3 +172,7 @@ xcodebuild test -project CodeRemote.xcodeproj -scheme CodeRemote \
 - Terminal PTY processes do not survive a host restart (their history records do); Claude history is persisted by Claude itself.
 - Verified on macOS hosts with Claude Code only; other agents (Codex, Gemini, …) can still be launched inside a terminal.
 - v2 candidates: application-layer E2E encryption, Tailscale provider, tmux persistence, push notifications, model/effort pickers, image attachments, rewind.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

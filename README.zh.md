@@ -172,3 +172,7 @@ xcodebuild test -project CodeRemote.xcodeproj -scheme CodeRemote \
 - Host 重启后终端 PTY 进程不保留（历史记录保留）；Claude 历史由 Claude 自身持久化。
 - 仅验证 macOS Host 与 Claude Code；其他 Agent（Codex、Gemini 等）仍可在终端中直接运行。
 - v2 候选：应用层 E2E 加密、Tailscale provider、tmux 持久化、推送通知、模型/effort 选择、图片附件、rewind。
+
+## 许可证
+
+MIT，详见 [LICENSE](LICENSE)。

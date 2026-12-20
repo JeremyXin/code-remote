@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "legacy": false,
-  "runId": "RUN_1797738960740",
-  "checkedAt": "2026-12-20T11:59:17",
+  "runId": "RUN_1797757584492",
+  "checkedAt": "2026-12-20T17:09:41",
   "exitCode": 0,
   "devFeedback": false,
   "complete": true,
@@ -150,7 +150,7 @@
         },
         {
           "expected": "facts $.passed = >=7",
-          "actual": "7",
+          "actual": "10",
           "layer": "自定义层",
           "matches": true,
           "evidence_source": "custom",
@@ -221,8 +221,8 @@
           "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
         },
         {
-          "expected": "facts $.screenshotCount = 13",
-          "actual": "13",
+          "expected": "facts $.screenshotCount = 14",
+          "actual": "14",
           "layer": "自定义层",
           "matches": true,
           "evidence_source": "custom",
@@ -239,8 +239,8 @@
           "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
         },
         {
-          "expected": "facts $.screenshotNames = {\"contains\":\"03-terminal-keyboard.png\"}",
-          "actual": "[\"01-session-list.png\",\"02-terminal.png\",\"03-terminal-keyboard.png\",\"04-terminal-echo.png\",\"05-new-claude-session.png\",\"06-chat-reply.png\",\"07-permission-request.png\",\"08-permission-approved.png\",\"09-terminal-history.png\",\"10-terminal-manager.png\",\"11-settings.png\",\"12-settings-terminal-history.png\",\"13-settings-more.png\"]",
+          "expected": "facts $.screenshotNames = {\"contains\":\"14-terminal-shortcuts.png\"}",
+          "actual": "[\"01-session-list.png\",\"02-terminal.png\",\"03-terminal-keyboard.png\",\"04-terminal-echo.png\",\"05-new-claude-session.png\",\"06-chat-reply.png\",\"07-permission-request.png\",\"08-permission-approved.png\",\"09-terminal-history.png\",\"10-terminal-manager.png\",\"11-settings.png\",\"12-settings-terminal-history.png\",\"13-settings-more.png\",\"14-terminal-shortcuts.png\"]",
           "layer": "自定义层",
           "matches": true,
           "evidence_source": "custom",
@@ -248,7 +248,7 @@
           "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
         },
         {
-          "expected": "facts 含 TEST SUCCEEDED、03-terminal-keyboard.png、11-settings.png",
+          "expected": "facts 含 TEST SUCCEEDED、03-terminal-keyboard.png、11-settings.png、14-terminal-shortcuts.png",
           "actual": "found",
           "layer": "自定义层",
           "matches": true,
@@ -356,8 +356,8 @@
           "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
         },
         {
-          "expected": "facts $.screenshotCount = 13",
-          "actual": "13",
+          "expected": "facts $.screenshotCount = 14",
+          "actual": "14",
           "layer": "自定义层",
           "matches": true,
           "evidence_source": "custom",
@@ -374,8 +374,8 @@
           "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
         },
         {
-          "expected": "facts $.screenshotNames = {\"contains\":\"03-terminal-keyboard.png\"}",
-          "actual": "[\"01-session-list.png\",\"02-terminal.png\",\"03-terminal-keyboard.png\",\"04-terminal-echo.png\",\"05-new-claude-session.png\",\"06-chat-reply.png\",\"07-permission-request.png\",\"08-permission-approved.png\",\"09-terminal-history.png\",\"10-terminal-manager.png\",\"11-settings.png\",\"12-settings-terminal-history.png\",\"13-settings-more.png\"]",
+          "expected": "facts $.screenshotNames = {\"contains\":\"14-terminal-shortcuts.png\"}",
+          "actual": "[\"01-session-list.png\",\"02-terminal.png\",\"03-terminal-keyboard.png\",\"04-terminal-echo.png\",\"05-new-claude-session.png\",\"06-chat-reply.png\",\"07-permission-request.png\",\"08-permission-approved.png\",\"09-terminal-history.png\",\"10-terminal-manager.png\",\"11-settings.png\",\"12-settings-terminal-history.png\",\"13-settings-more.png\",\"14-terminal-shortcuts.png\"]",
           "layer": "自定义层",
           "matches": true,
           "evidence_source": "custom",
@@ -383,7 +383,7 @@
           "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
         },
         {
-          "expected": "facts 含 TEST SUCCEEDED、03-terminal-keyboard.png、11-settings.png",
+          "expected": "facts 含 TEST SUCCEEDED、03-terminal-keyboard.png、11-settings.png、14-terminal-shortcuts.png",
           "actual": "found",
           "layer": "自定义层",
           "matches": true,
@@ -446,8 +446,8 @@
           "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
         },
         {
-          "expected": "facts $.screenshotCount = 13",
-          "actual": "13",
+          "expected": "facts $.screenshotCount = 14",
+          "actual": "14",
           "layer": "自定义层",
           "matches": true,
           "evidence_source": "custom",
@@ -464,8 +464,8 @@
           "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
         },
         {
-          "expected": "facts $.screenshotNames = {\"contains\":\"03-terminal-keyboard.png\"}",
-          "actual": "[\"01-session-list.png\",\"02-terminal.png\",\"03-terminal-keyboard.png\",\"04-terminal-echo.png\",\"05-new-claude-session.png\",\"06-chat-reply.png\",\"07-permission-request.png\",\"08-permission-approved.png\",\"09-terminal-history.png\",\"10-terminal-manager.png\",\"11-settings.png\",\"12-settings-terminal-history.png\",\"13-settings-more.png\"]",
+          "expected": "facts $.screenshotNames = {\"contains\":\"14-terminal-shortcuts.png\"}",
+          "actual": "[\"01-session-list.png\",\"02-terminal.png\",\"03-terminal-keyboard.png\",\"04-terminal-echo.png\",\"05-new-claude-session.png\",\"06-chat-reply.png\",\"07-permission-request.png\",\"08-permission-approved.png\",\"09-terminal-history.png\",\"10-terminal-manager.png\",\"11-settings.png\",\"12-settings-terminal-history.png\",\"13-settings-more.png\",\"14-terminal-shortcuts.png\"]",
           "layer": "自定义层",
           "matches": true,
           "evidence_source": "custom",
@@ -473,7 +473,7 @@
           "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
         },
         {
-          "expected": "facts 含 TEST SUCCEEDED、03-terminal-keyboard.png、11-settings.png",
+          "expected": "facts 含 TEST SUCCEEDED、03-terminal-keyboard.png、11-settings.png、14-terminal-shortcuts.png",
           "actual": "found",
           "layer": "自定义层",
           "matches": true,
@@ -536,8 +536,8 @@
           "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
         },
         {
-          "expected": "facts $.screenshotCount = 13",
-          "actual": "13",
+          "expected": "facts $.screenshotCount = 14",
+          "actual": "14",
           "layer": "自定义层",
           "matches": true,
           "evidence_source": "custom",
@@ -554,8 +554,8 @@
           "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
         },
         {
-          "expected": "facts $.screenshotNames = {\"contains\":\"03-terminal-keyboard.png\"}",
-          "actual": "[\"01-session-list.png\",\"02-terminal.png\",\"03-terminal-keyboard.png\",\"04-terminal-echo.png\",\"05-new-claude-session.png\",\"06-chat-reply.png\",\"07-permission-request.png\",\"08-permission-approved.png\",\"09-terminal-history.png\",\"10-terminal-manager.png\",\"11-settings.png\",\"12-settings-terminal-history.png\",\"13-settings-more.png\"]",
+          "expected": "facts $.screenshotNames = {\"contains\":\"14-terminal-shortcuts.png\"}",
+          "actual": "[\"01-session-list.png\",\"02-terminal.png\",\"03-terminal-keyboard.png\",\"04-terminal-echo.png\",\"05-new-claude-session.png\",\"06-chat-reply.png\",\"07-permission-request.png\",\"08-permission-approved.png\",\"09-terminal-history.png\",\"10-terminal-manager.png\",\"11-settings.png\",\"12-settings-terminal-history.png\",\"13-settings-more.png\",\"14-terminal-shortcuts.png\"]",
           "layer": "自定义层",
           "matches": true,
           "evidence_source": "custom",
@@ -563,7 +563,7 @@
           "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
         },
         {
-          "expected": "facts 含 TEST SUCCEEDED、03-terminal-keyboard.png、11-settings.png",
+          "expected": "facts 含 TEST SUCCEEDED、03-terminal-keyboard.png、11-settings.png、14-terminal-shortcuts.png",
           "actual": "found",
           "layer": "自定义层",
           "matches": true,

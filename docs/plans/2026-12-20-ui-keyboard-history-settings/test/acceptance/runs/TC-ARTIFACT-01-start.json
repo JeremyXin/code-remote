@@ -1,7 +1,7 @@
 {
   "caseId": "TC-ARTIFACT-01",
-  "runId": "RUN_1797738960740",
-  "startedAt": "2026-12-20T03:58:54.911Z",
+  "runId": "RUN_1797757584492",
+  "startedAt": "2026-12-20T09:09:41.687Z",
   "verifies": [
     {
       "id": "approve-artifact",

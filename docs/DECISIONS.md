@@ -10,6 +10,7 @@
 
 | 编号 | 日期 | 标题 | 一句话结论 |
 | --- | --- | --- | --- |
+| [D-13](#d-13) | 2026-12-20 | 模拟器软键盘：关闭硬件键盘模拟并固化脚本 | 原生 UITextField 已聚焦但 DeviceHub 默认开启硬件键盘模拟会隐藏软键盘；用 CoreSimulator `setHardwareKeyboardEnabled:NO` 关闭，`scripts/sim-software-keyboard.m` 固化并接入 UI 测试脚本 |
 | [D-12](#d-12) | 2026-12-20 | 测试验收复用全局 test-evidence-flow + 项目自定义 adapter | 不改全局 skill；用 `type: code-remote` 自定义 adapter（node-test/xcode-test/ios-ui/artifact），截图由 runs facts 派生挂载，断言 + 副作用产物 + 截图三证合一 |
 | [D-11](#d-11) | 2026-12-20 | 模拟器截图看不到软键盘 | 原生隐藏 `UITextField` 已唤起标准键盘（测试断言 keyboard + 123 键）；模拟器接 Mac 硬件键盘时不渲染按键层，⌘K 可切换，真机正常 |
 | [D-10](#d-10) | 2026-12-20 | 容器上的 `accessibilityIdentifier` 覆盖子元素 | SwiftUI 给容器加标识会让子按钮全部变成父标识；标识必须放在叶子控件上 |
@@ -100,3 +101,19 @@
 - **UI 证据三件套**：① 机读断言（XCUITest 测试计数/TEST SUCCEEDED/键盘与 123 键/截图名 contains）② 整屏截图（`XCUIScreen.main.screenshot()` 导出到 `docs/acceptance/screenshots/`，adapter 复制到 `runs/screenshots/` 并记 sha256/尺寸）③ Host 副作用产物（如 `ui-approve.txt` 内容 ok）。
 - **报告截图派生**：gen-report 只内嵌 playwright 截图，因此新增 `.claude/scripts/enrich-report-screenshots.mjs` 从 runs facts 校验 sha 后把 custom evidence 的 `screenshots[]` 挂到报告 JSON（机器派生，不手改断言）。
 - **标准化**：`docs/testing/ACCEPTANCE.md` 固化 L0–L5 分层、改动→必跑层、通过门禁与人工 L5 checklist；项目 subagent `code-remote-acceptance-tester` 只跑链路与写测试目录，独立审计复用全局 `test-evidence-auditor` 职责。
+
+## D-13 模拟器软键盘：关闭硬件键盘模拟并固化脚本（2026-12-20）
+
+- **现象**：终端点击后快捷键栏出现「收起键盘」按钮（`textFieldDidBeginEditing` 已触发、原生 `TerminalInputField` 已成为 first responder），但模拟器上屏幕键盘不显示。真机不受影响。
+- **根因**：DeviceHub / Simulator 默认开启“模拟硬件键盘”（`_alwaysSimulateHardwareKeyboard`），iOS 在硬件键盘连接时隐藏软件键盘层；与 WKWebView/xterm 无关。
+- **方案**：`scripts/sim-software-keyboard.m` 通过 CoreSimulator 私有接口 `SimDevice setHardwareKeyboardEnabled:keyboardType:error:` 关闭指定模拟器的硬件键盘模拟（`off`）；`e2e/run-ios-ui-tests.sh` 启动前自动编译并调用（`scripts/.build/sim-software-keyboard <udid> off`），使 UI 测试与截图展示真实系统键盘（含 123/ABC）。也可在 DeviceHub 键盘设置里关闭“Simulate hardware keyboard by default”。
+- 输入框 `TerminalInputField` 改为 alpha=1 + 透明文字/背景（避免依赖 alpha 技巧），仍为 1×1 隐藏尺寸；焦点与按键转发逻辑不变。
+
+## D-14 终端显式键盘入口与移动端快捷键（2026-12-20）
+
+- **显式键盘开关**：快捷键栏最左侧常驻按钮，键盘隐藏时显示「键盘 + 向上角标」（`showKeyboardButton`），键盘显示时变为「收起键盘」（`dismissKeyboardButton`）；点击终端或点击该按钮都通过隐藏 `UITextField.becomeFirstResponder()` 弹出标准键盘，解决「只有收起、没有向上弹出入口」。
+- **Shift+Tab**：主栏增加 `⇧tab` 芯片、扩展面板增加「⇧Tab 切换模式」，均发送 `ESC [ Z`（`\x1b[Z`），对应 Claude Code 切换权限/模式；硬件键盘用 `UIKeyCommand` 匹配 Tab+Shift。
+- **粘滞 Ctrl**：`^` 按钮点亮后（`stickyCtrl`），系统键盘下一次输入的单字符在 `editingChanged` 中映射为控制字符（a-z → 0x01–0x1A，@ [ \ ] ^ _ ? → 0x00/0x1B–0x1F）并自动复位，使 `Ctrl+D`/`Ctrl+C` 等移动端可输入。
+- **布局**：键盘开关、粘滞 Ctrl、更多快捷键 chevron 固定在栏两端，仅中间按键芯片横向滚动，避免窄屏把右侧按钮挤出屏幕（XCUITest 曾报 `extraKeysToggleButton` x=640 不可点击）。
+- 硬件键盘补 `UIKeyCommand`：Shift+Tab、Esc、方向键、Ctrl+a/c/d/e/k/l/r/u/w/z。
+- 验证：`test01_TerminalAndStandardKeyboard` 覆盖显式显示键盘按钮、`cat -v` 下 `⇧tab` 输出 `^[[Z`、粘滞 Ctrl+D 退出 `cat`、扩展面板截图 `14-terminal-shortcuts.png`。

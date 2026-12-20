@@ -4,7 +4,7 @@
   "configSha256": "01d13c8e3bf39a10489f282268fdb3a667d909c74605ca1e4b12b0be42ce3487",
   "resolvedEnv": "local",
   "sourceFile": "testcases.yaml",
-  "sourceSha256": "37c2e634f03008df33daad50f20a7c60e2c8d8d68e2c63a8b5b23564b8bcd343",
+  "sourceSha256": "44934277a703b6ec44aee520616840234dae4d38ec2e3f89c3a3f59515f57126",
   "protocol": "code-remote-acceptance-v1",
   "requirement": "UI / 终端键盘 / 终端历史 / 设置页改版",
   "env": "local",
@@ -361,7 +361,7 @@
         "REQ-4",
         "REQ-5"
       ],
-      "requirementStatement": "真实 Host + iPhone 17 模拟器完成 5 条 UI 用例：终端点击弹出标准键盘并输入回显；新建会话键盘与 PONG-OK；权限允许与 APPROVED-DONE；终端结束→历史→重新打开；设置页与历史终端入口",
+      "requirementStatement": "真实 Host + iPhone 17 模拟器完成 5 条 UI 用例：终端点击/显式键盘按钮弹出标准键盘并输入回显，⇧Tab 发送 ESC[Z、粘滞 Ctrl 发送 Ctrl+D、更多快捷键面板可用；新建会话键盘与 PONG-OK；权限允许与 APPROVED-DONE；终端结束→历史→重新打开；设置页与历史终端入口",
       "covers": [
         "CP-KEYBOARD",
         "CP-NEW-SESSION",
@@ -392,7 +392,8 @@
               "10-terminal-manager.png",
               "11-settings.png",
               "12-settings-terminal-history.png",
-              "13-settings-more.png"
+              "13-settings-more.png",
+              "14-terminal-shortcuts.png"
             ]
           },
           "expect": {
@@ -402,16 +403,17 @@
               "$.passed": 5,
               "$.failed": 0,
               "$.suiteStatus": "TEST SUCCEEDED",
-              "$.screenshotCount": 13,
+              "$.screenshotCount": 14,
               "$.allShotsOk": true,
               "$.screenshotNames": {
-                "contains": "03-terminal-keyboard.png"
+                "contains": "14-terminal-shortcuts.png"
               }
             },
             "facts_contains": [
               "TEST SUCCEEDED",
               "03-terminal-keyboard.png",
-              "11-settings.png"
+              "11-settings.png",
+              "14-terminal-shortcuts.png"
             ]
           }
         }
@@ -427,7 +429,7 @@
           {
             "id": "keyboard",
             "type": "service",
-            "label": "终端标准键盘 + 123 键 + 输入回显",
+            "label": "终端标准键盘 + 显式键盘按钮 + ⇧Tab/粘滞 Ctrl + 输入回显",
             "detail": "test01_TerminalAndStandardKeyboard",
             "evidenceRefs": [
               "E-ios-ui-suite"
@@ -607,7 +609,8 @@
               "10-terminal-manager.png",
               "11-settings.png",
               "12-settings-terminal-history.png",
-              "13-settings-more.png"
+              "13-settings-more.png",
+              "14-terminal-shortcuts.png"
             ]
           },
           "expect": {
@@ -617,16 +620,17 @@
               "$.passed": 5,
               "$.failed": 0,
               "$.suiteStatus": "TEST SUCCEEDED",
-              "$.screenshotCount": 13,
+              "$.screenshotCount": 14,
               "$.allShotsOk": true,
               "$.screenshotNames": {
-                "contains": "03-terminal-keyboard.png"
+                "contains": "14-terminal-shortcuts.png"
               }
             },
             "facts_contains": [
               "TEST SUCCEEDED",
               "03-terminal-keyboard.png",
-              "11-settings.png"
+              "11-settings.png",
+              "14-terminal-shortcuts.png"
             ]
           }
         }
@@ -701,7 +705,8 @@
               "10-terminal-manager.png",
               "11-settings.png",
               "12-settings-terminal-history.png",
-              "13-settings-more.png"
+              "13-settings-more.png",
+              "14-terminal-shortcuts.png"
             ]
           },
           "expect": {
@@ -711,16 +716,17 @@
               "$.passed": 5,
               "$.failed": 0,
               "$.suiteStatus": "TEST SUCCEEDED",
-              "$.screenshotCount": 13,
+              "$.screenshotCount": 14,
               "$.allShotsOk": true,
               "$.screenshotNames": {
-                "contains": "03-terminal-keyboard.png"
+                "contains": "14-terminal-shortcuts.png"
               }
             },
             "facts_contains": [
               "TEST SUCCEEDED",
               "03-terminal-keyboard.png",
-              "11-settings.png"
+              "11-settings.png",
+              "14-terminal-shortcuts.png"
             ]
           }
         }
@@ -795,7 +801,8 @@
               "10-terminal-manager.png",
               "11-settings.png",
               "12-settings-terminal-history.png",
-              "13-settings-more.png"
+              "13-settings-more.png",
+              "14-terminal-shortcuts.png"
             ]
           },
           "expect": {
@@ -805,16 +812,17 @@
               "$.passed": 5,
               "$.failed": 0,
               "$.suiteStatus": "TEST SUCCEEDED",
-              "$.screenshotCount": 13,
+              "$.screenshotCount": 14,
               "$.allShotsOk": true,
               "$.screenshotNames": {
-                "contains": "03-terminal-keyboard.png"
+                "contains": "14-terminal-shortcuts.png"
               }
             },
             "facts_contains": [
               "TEST SUCCEEDED",
               "03-terminal-keyboard.png",
-              "11-settings.png"
+              "11-settings.png",
+              "14-terminal-shortcuts.png"
             ]
           }
         }

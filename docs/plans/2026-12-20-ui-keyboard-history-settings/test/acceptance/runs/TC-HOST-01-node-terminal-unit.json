@@ -2,14 +2,14 @@
   "caseId": "TC-HOST-01",
   "verifyId": "node-terminal-unit",
   "type": "code-remote",
-  "runId": "RUN_1797738960740",
-  "startedAt": "2026-12-20T03:56:00.000Z",
-  "finishedAt": "2026-12-20T03:56:04.438Z",
-  "executedAt": "2026-12-20T03:56:00.000Z",
-  "durationMs": 3688,
+  "runId": "RUN_1797757584492",
+  "startedAt": "2026-12-20T09:06:24.000Z",
+  "finishedAt": "2026-12-20T09:06:27.556Z",
+  "executedAt": "2026-12-20T09:06:24.000Z",
+  "durationMs": 3057,
   "status": "OK",
-  "raw": "NODE_TEST exit=0 tests=5 passed=5 failed=0 skipped=0\ncommand: node --test host/test/terminal.test.ts\nlog: runs/evidence/TC-HOST-01-node-terminal-unit.log\n\n✔ terminal: create, echo output, seq monotonic, attach replay (11.415416ms)\n✔ terminal: resize updates pty size (2061.411958ms)\n✔ terminal: process exit emits exit event and marks dead (1192.400709ms)\n✔ terminal history: persisted on kill, rename live/history, delete/clear, host-restart (4.120958ms)\n✔ terminal: invalid cwd rejected (0.191333ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3630.073125\n",
-  "sha256": "2af41ec9c414735257411fc17adf04293efd54438a1ae6f557d59e39b9d1558e",
+  "raw": "NODE_TEST exit=0 tests=5 passed=5 failed=0 skipped=0\ncommand: node --test host/test/terminal.test.ts\nlog: runs/evidence/TC-HOST-01-node-terminal-unit.log\n\n✔ terminal: create, echo output, seq monotonic, attach replay (5.975208ms)\n✔ terminal: resize updates pty size (1511.983ms)\n✔ terminal: process exit emits exit event and marks dead (1201.294459ms)\n✔ terminal history: persisted on kill, rename live/history, delete/clear, host-restart (7.184791ms)\n✔ terminal: invalid cwd rejected (0.244041ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3021.211542\n",
+  "sha256": "009430a5e441de6d57541a3f8f080f2b4f5eb0dfe83153ac5f18cb613229104a",
   "facts": {
     "ok": true,
     "exitCode": 0,
@@ -17,12 +17,12 @@
     "failed": 0,
     "tests": 5,
     "outputFile": "runs/evidence/TC-HOST-01-node-terminal-unit.log",
-    "outputSha256": "9e8464a7208d2efb74e5cde7cadd0361bbd26e575fcbdb62ca8249fa8e45719c",
-    "text": "NODE_TEST exit=0 tests=5 passed=5 failed=0 skipped=0\ncommand: node --test host/test/terminal.test.ts\n✔ terminal: create, echo output, seq monotonic, attach replay (11.415416ms)\n✔ terminal: resize updates pty size (2061.411958ms)\n✔ terminal: process exit emits exit event and marks dead (1192.400709ms)\n✔ terminal history: persisted on kill, rename live/history, delete/clear, host-restart (4.120958ms)\n✔ terminal: invalid cwd rejected (0.191333ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3630.073125\n",
+    "outputSha256": "070ebfb06ed7b4d24774570dc492077648b878e521d1c72d15bcb3a973f99a61",
+    "text": "NODE_TEST exit=0 tests=5 passed=5 failed=0 skipped=0\ncommand: node --test host/test/terminal.test.ts\n✔ terminal: create, echo output, seq monotonic, attach replay (5.975208ms)\n✔ terminal: resize updates pty size (1511.983ms)\n✔ terminal: process exit emits exit event and marks dead (1201.294459ms)\n✔ terminal history: persisted on kill, rename live/history, delete/clear, host-restart (7.184791ms)\n✔ terminal: invalid cwd rejected (0.244041ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3021.211542\n",
     "kind": "node-test",
     "skipped": 0,
     "command": "node --test host/test/terminal.test.ts"
   },
   "error": null,
-  "payloadSha256": "be275dc34790ab4837df3f3678ef0b9d0baa0420757030fe080f91915cf1d906"
+  "payloadSha256": "c3934866cbc8f0bfa2abfda834b96e4d618216dbaf015bc3a08983fd60b2b0d4"
 }

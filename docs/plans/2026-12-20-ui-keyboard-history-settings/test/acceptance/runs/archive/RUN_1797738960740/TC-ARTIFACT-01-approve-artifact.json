@@ -1,0 +1,32 @@
+{
+  "caseId": "TC-ARTIFACT-01",
+  "verifyId": "approve-artifact",
+  "type": "code-remote",
+  "runId": "RUN_1797738960740",
+  "startedAt": "2026-12-20T03:58:54.000Z",
+  "finishedAt": "2026-12-20T03:58:54.912Z",
+  "executedAt": "2026-12-20T03:58:54.000Z",
+  "durationMs": 1,
+  "status": "OK",
+  "raw": "ARTIFACT path=/tmp/cr-ui-workspace/ui-approve.txt\nsize=2\nsha256=2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df\n\nok",
+  "sha256": "e84b681d6905c3a75bfe3a85dc23988a882a1e6028a7212e01126ac6d23fc0d7",
+  "facts": {
+    "ok": true,
+    "exitCode": 0,
+    "passed": 1,
+    "failed": 0,
+    "tests": 1,
+    "outputFile": "/tmp/cr-ui-workspace/ui-approve.txt",
+    "outputSha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+    "text": "ARTIFACT exists=/tmp/cr-ui-workspace/ui-approve.txt size=2 sha256=2689367b205c16ce content=\"ok\"",
+    "kind": "artifact",
+    "exists": true,
+    "path": "/tmp/cr-ui-workspace/ui-approve.txt",
+    "content": "ok",
+    "trimmedContent": "ok",
+    "size": 2,
+    "sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df"
+  },
+  "error": null,
+  "payloadSha256": "ee34a7710be0d4b6bdb2a261f560ec63d100555d903dd9d18ea0cc083bbc9c72"
+}

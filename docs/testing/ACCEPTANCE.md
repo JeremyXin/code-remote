@@ -44,8 +44,8 @@
   - 由 XCUITest 的 `XCUIScreen.main.screenshot()` 采集并经 `xcodebuild` 附件导出到 `docs/acceptance/screenshots/NN-name.png`（`run-ios-ui-tests.sh` 自动清空旧图后重建）；
   - adapter 校验期望截图存在并复制到 `<testDir>/runs/screenshots/`，记录 `name/file/sha256/width/height/label`；
   - `enrich-report-screenshots.mjs` 从 runs facts 把截图挂到报告 evidence 并校验 sha256；HTML 报告内嵌预览；
-  - 命名保持 `NN-<主题>.png` 稳定（`01-session-list` … `13-settings-more`），截图必须与断言同一次运行产生。
-  - 注意：模拟器连接 Mac 硬件键盘时不渲染软件键盘按键层（⌘K 切换），键盘能力由 `app.keyboards` + `123` 键断言 + 输入回显证明。
+  - 命名保持 `NN-<主题>.png` 稳定（`01-session-list` … `13-settings-more`、`14-terminal-shortcuts`），截图必须与断言同一次运行产生。
+  - `run-ios-ui-tests.sh` 启动前会通过 `scripts/.build/sim-software-keyboard <udid> off` 关闭模拟器的硬件键盘模拟，因此截图会展示真实系统软键盘（含 123/ABC 切换）；断言同时校验 `app.keyboards`、数字/字母切换键（中文九宫格标签为 `Number-Plane`，英文为 `123`/`more`）与键盘输入回显。
 - **副作用文件证据**：UI 操作在 Host 工作区产生的文件（如 `/tmp/cr-ui-workspace/ui-approve.txt`）用 `artifact` verify 断言 `exists/content/size/sha256`。
 - **原始日志证据**：每次 adapter 执行把完整 stdout/stderr/日志落 `runs/evidence/<caseId>-<verifyId>.log`，在 facts 中记录相对路径与 sha256；`raw` 为摘要+关键片段（报告展示用）。
 - **禁止**：手填 `actual`、手工修改 `runs/`/`validation.json`/报告 JSON（唯一允许的派生脚本是 `enrich-report-screenshots.mjs`）、把 `BLOCKED` 写成 `PASS`、复用旧轮截图冒充本轮。
@@ -201,6 +201,6 @@ python3 $S/audit-evidence.py --dir $TD --check-fresh
 ## 9. 已知环境限制
 
 - 需要 macOS + Xcode（已验证 Xcode 27.3 / iOS 27.3 Simulator）与可用的 iPhone 模拟器；模拟器窗口为 DeviceHub。
-- 模拟器硬件键盘开启时不渲染软件键盘按键层，见 `docs/DECISIONS.md` D-11；键盘能力由断言证明。
+- 若手动在 DeviceHub 里重新开启“模拟硬件键盘”，软件键盘会再次被系统隐藏；运行 `scripts/.build/sim-software-keyboard <udid> off` 或 UI 测试脚本可自动关闭（见 `docs/DECISIONS.md` D-11/D-13）。
 - Cloudflare Quick Tunnel 可能被限流 429（用例默认不依赖）；ngrok 需本机配置且无并发占用。
 - 全量 `ios-ui` 约 2.5 分钟；`xcode-test` 约 20 秒；`node-test` 秒级。

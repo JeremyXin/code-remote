@@ -33,7 +33,7 @@
 
 - **配对与设备管理** — 扫描二维码或粘贴配对码（`coderemote://pair?d=...`）。一次性配对码（10 分钟有效、5 次失败锁定）；设备 token 仅以 SHA-256 哈希保存，可随时用 `coderemote devices revoke <id>` 撤销。
 - **Claude Code 会话** — 会话列表包含 Host 托管会话、活跃 CLI 会话（`claude agents --json`）与 `~/.claude/projects` 历史会话（可搜索）。手机上新建会话（目录、权限模式、首条消息），流式回复，查看工具调用/结果，审批或拒绝工具权限，打断回合，或继续任意历史会话（若被其他进程占用，会提示「分叉打开」以免并发写坏历史）。
-- **终端（PTY）** — 真实登录 shell，xterm.js 渲染。**点击终端唤起系统标准键盘**（123/ABC 切换、中英文输入、退格、回车），键盘上方有快捷键栏（Esc、Tab、Ctrl-C、Ctrl-D、方向键）。断线后会话保留，重连按序号回放输出。
+- **终端（PTY）** — 真实登录 shell，xterm.js 渲染。**点击终端或快捷键栏左侧常驻的键盘按钮即可唤起系统标准键盘**（123/ABC 切换、中英文输入、退格、回车）。快捷键栏提供 Esc、Tab、**⇧Tab**（发送 `ESC [ Z`，用于切换 Claude Code 模式）、Ctrl-C/D、方向键与**粘滞 Ctrl**（点亮 `^` 后按任意字母即发送 Ctrl 组合键），并可展开更多常用快捷键面板（Ctrl-L/R/U/W/A/E/Z、Home/End、PgUp/PgDn）。外接硬件键盘通过 `UIKeyCommand` 支持同样快捷键。断线后会话保留，重连按序号回放输出。
 - **终端历史** — 关闭/退出的终端（以及因主机重启而中断的终端）持久化到 `~/.code-remote/terminals.json`（保留最近 50 条）。在「终端」Tab 或终端页 `…` 菜单中可重新打开（同目录）、重命名、删除、清空。
 - **原生 iOS 界面** — 毛玻璃悬浮 TabBar（会话 / 终端 / 设置）与分组卡片式设置页：连接与多电脑管理、添加电脑（扫码/粘贴）、历史终端、键盘设置、默认权限模式、主题、关于。
 - **可插拔隧道** — 默认 Cloudflare Quick Tunnel（零配置，自动下载 `cloudflared`），另支持 ngrok、Microsoft DevTunnel、LAN 与仅本机模式。
@@ -130,7 +130,7 @@ xcodebuild test -project CodeRemote.xcodeproj -scheme CodeRemote \
   -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:CodeRemoteUITests # UI 测试（配对串注入见脚本）
 ```
 
-**证据门禁验收** — 项目复用全局 `test-evidence-flow`（未修改），提供项目配置 `.claude/test-evidence.config.json`、项目本地 adapter `.claude/adapters/code-remote.mjs`（`node-test` / `xcode-test` / `ios-ui` / `artifact`）与项目测试 subagent `code-remote-acceptance-tester`。验收标准与固定命令序见 [`docs/testing/ACCEPTANCE.md`](docs/testing/ACCEPTANCE.md)。示例验收（8/8 PASS、`publishable=true`、审计新鲜、HTML 报告内嵌 13 张截图）：[`docs/plans/2026-12-20-ui-keyboard-history-settings/test/acceptance/`](docs/plans/2026-12-20-ui-keyboard-history-settings/test/acceptance/code-remote-ui-keyboard-history-settings-test-report.html)。
+**证据门禁验收** — 项目复用全局 `test-evidence-flow`（未修改），提供项目配置 `.claude/test-evidence.config.json`、项目本地 adapter `.claude/adapters/code-remote.mjs`（`node-test` / `xcode-test` / `ios-ui` / `artifact`）与项目测试 subagent `code-remote-acceptance-tester`。验收标准与固定命令序见 [`docs/testing/ACCEPTANCE.md`](docs/testing/ACCEPTANCE.md)。示例验收（8/8 PASS、`publishable=true`、审计新鲜、HTML 报告内嵌 14 张截图）：[`docs/plans/2026-12-20-ui-keyboard-history-settings/test/acceptance/`](docs/plans/2026-12-20-ui-keyboard-history-settings/test/acceptance/code-remote-ui-keyboard-history-settings-test-report.html)。
 
 ## 安全模型
 
@@ -161,7 +161,7 @@ xcodebuild test -project CodeRemote.xcodeproj -scheme CodeRemote \
 | 创建终端时报 `posix_spawnp failed` | `node-pty` 的 `spawn-helper` 缺少可执行位；`npm install` postinstall 与 Host 启动时会自动修复 |
 | App 提示「身份验证失败，请重新配对」 | 设备被撤销，或 Host 重启后隧道 URL/token 变化；重新配对 |
 | 打开历史会话时提示分叉 | 该会话正在本机另一个 Claude 进程运行；点「分叉打开」安全继续 |
-| 模拟器截图看不到软件键盘按键 | 模拟器连接了 Mac 硬件键盘（⌘K 或在 DeviceHub 关闭硬件键盘模拟）；真机正常 |
+| 模拟器弹不出软件键盘 | DeviceHub 默认开启「模拟硬件键盘」，系统会隐藏软键盘；运行 `e2e/run-ios-ui-tests.sh` 会自动关闭，也可执行 `scripts/.build/sim-software-keyboard <udid> off` 或在 DeviceHub 键盘设置关闭“Simulate hardware keyboard”；真机不受影响 |
 | Claude 会话报鉴权错误 | 在能正常跑 `claude` 的终端启动 Host，或在 `~/.claude/settings.json` 的 `env` 中配置 `ANTHROPIC_*` |
 | 真机无法访问 `ws://127.0.0.1` | `none` 仅用于本机/模拟器；真机请用 cloudflare/ngrok/devtunnel/lan |
 

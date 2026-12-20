@@ -1,7 +1,7 @@
 # UI / 终端键盘 / 终端历史 / 设置页改版 测试报告
 
 - 环境：local
-- 执行时间：2026-12-20T03:56:00.000Z ~ 2026-12-20T03:58:54.000Z
+- 执行时间：2026-12-20T09:06:24.000Z ~ 2026-12-20T09:09:41.000Z
 - 结论：8/8 PASS；机读断言由 validate-evidence.py 计算；断言强度 0.9911；独立审计 PASS
 - publishable：`true`
 
@@ -30,8 +30,8 @@
 
 - 断言强度：score=0.9911，低于阈值用例=无，0 击杀断言=0
 - 覆盖闭环：total=6 covered=5 registered=1 unclosed=0 reqCoverage=1
-- 独立审计：verdict=PASS pass=true auditor=audit-evidence.py --emit-record (mechanical) auditedAt=2026-12-20T11:59:39 reportFingerprint=9e19cefbc9e795a9f99396b5b437476f556248906cb42c046bb14613d904fd62
-- 执行历史：共 2 轮
+- 独立审计：verdict=PASS pass=true auditor=audit-evidence.py --emit-record (mechanical) auditedAt=2026-12-20T17:09:42 reportFingerprint=78ac27772e53dc05ae92ebfcd95ecdcb4943e5b68c459ebc9feaa85fde9a3e1f
+- 执行历史：共 4 轮
 
 ## 数据清理
 

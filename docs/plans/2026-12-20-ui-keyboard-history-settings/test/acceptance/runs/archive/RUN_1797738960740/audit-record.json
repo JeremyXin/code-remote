@@ -1,0 +1,34 @@
+{
+  "verdict": "PASS",
+  "auditedAt": "2026-12-20T11:59:39",
+  "auditor": "audit-evidence.py --emit-record (mechanical)",
+  "fingerprint": {
+    "report": "9e19cefbc9e795a9f99396b5b437476f556248906cb42c046bb14613d904fd62",
+    "validation": "dfdc7ea28c997ccd89f60f38a50ecf88c29f7a39bcbcdda08ecaeb608818d70d",
+    "runs": {
+      "TC-ARTIFACT-01-approve-artifact.json": "44003e5b0fc818a5546f8b74b5fc8ff6fbec41ccf1fe17e97568248f123586bc",
+      "TC-ARTIFACT-01-start.json": "6db68f7ba4e7dbed7809955bb7c98ae1010348b74b9f8f7e62f9abce7347a741",
+      "TC-ARTIFACT-01.json": "5e357eaa68c52da0a7dad158ab282437ed255d8d8ebd83563ae0ff26de6f03eb",
+      "TC-HOST-01-node-terminal-unit.json": "0370b3c3c6b153baf532cc339889887e30d651aaf8aa9605e7b79415be928162",
+      "TC-HOST-01-start.json": "8335f98ee2460a36aeda8d641c8f937e8f4ab977049f5965748a790194739d2c",
+      "TC-HOST-01.json": "1f6061cdfb1da5fc5d8dad4d80d58592ad19f8dab62429f3c7189d7ee0c926cf",
+      "TC-HOST-02-node-protocol-e2e.json": "47efe437510d2905adf53acc860fd5d1dcff90be081478a525da21d51a026c20",
+      "TC-HOST-02-start.json": "e8606a918985678b6aedd4fef09670a713eb0f38294c5538053dcaf3d1422e80",
+      "TC-HOST-02.json": "d228221108ccff11448f845ade84ab5eeae179cfce18b704a9e1face3aad1bb9",
+      "TC-IOS-UNIT-01-start.json": "3f42cc3c71939433a2eb387db1fb7714639d8afcbe06d091196980e3b67db5f1",
+      "TC-IOS-UNIT-01-xcode-unit-tests.json": "06ee204a45467c728a8e25e28f22c37cbdbe51ac81e7d31ec1e69e4613fbd94f",
+      "TC-IOS-UNIT-01.json": "be8e0d8755754f9bd9e47ba45745e4ae5b60185171367ab151e61428cfba8110",
+      "TC-UI-01-ios-ui-suite.json": "1552912804a0b2973fc3146fb031d86b8ccab1da84adabf8049de57076158667",
+      "TC-UI-01-start.json": "5c3ac0d714131baee5f9a87e0b1b808dbfee8ec5850655f387ed2cc9b6d0810d",
+      "TC-UI-01.json": "f3253db8ecaeb0a07ca1a487af4b7599bacb12d7abae513a81d6f27c462820bf"
+    },
+    "snapshot": "2a8081469ac86dbffb5f5e4212426e3a499f0be9c06a12c689a34e1fd71f14bf",
+    "source": "37c2e634f03008df33daad50f20a7c60e2c8d8d68e2c63a8b5b23564b8bcd343",
+    "contracts": {},
+    "strength": "be3cce6ebbcccfed84e4dfc808e49143f3d1b7e52e4295fe4e854d6b1b3fa129",
+    "coverage": "277e4ee8fa60fedab3b8029661f10f5f5d1e50daf1d3f3f2eb76f9b3fcd92483",
+    "scope": "a8794a811b87c7c61abb3222bdda04cdba9aebccc43bf71b7661016a7dfa21c3"
+  },
+  "issues": [],
+  "contentSha256": "d8db4e08eec8107bef54bc991780278c03c129b91bfd0870706986a69541847d"
+}

@@ -1,34 +1,34 @@
 {
   "verdict": "PASS",
-  "auditedAt": "2026-12-20T11:59:39",
+  "auditedAt": "2026-12-20T17:09:42",
   "auditor": "audit-evidence.py --emit-record (mechanical)",
   "fingerprint": {
-    "report": "9e19cefbc9e795a9f99396b5b437476f556248906cb42c046bb14613d904fd62",
-    "validation": "dfdc7ea28c997ccd89f60f38a50ecf88c29f7a39bcbcdda08ecaeb608818d70d",
+    "report": "78ac27772e53dc05ae92ebfcd95ecdcb4943e5b68c459ebc9feaa85fde9a3e1f",
+    "validation": "00130258c908b309cc45a62af1d85394359e1644f33712cd37530d9a24e644a7",
     "runs": {
-      "TC-ARTIFACT-01-approve-artifact.json": "44003e5b0fc818a5546f8b74b5fc8ff6fbec41ccf1fe17e97568248f123586bc",
-      "TC-ARTIFACT-01-start.json": "6db68f7ba4e7dbed7809955bb7c98ae1010348b74b9f8f7e62f9abce7347a741",
-      "TC-ARTIFACT-01.json": "5e357eaa68c52da0a7dad158ab282437ed255d8d8ebd83563ae0ff26de6f03eb",
-      "TC-HOST-01-node-terminal-unit.json": "0370b3c3c6b153baf532cc339889887e30d651aaf8aa9605e7b79415be928162",
-      "TC-HOST-01-start.json": "8335f98ee2460a36aeda8d641c8f937e8f4ab977049f5965748a790194739d2c",
-      "TC-HOST-01.json": "1f6061cdfb1da5fc5d8dad4d80d58592ad19f8dab62429f3c7189d7ee0c926cf",
-      "TC-HOST-02-node-protocol-e2e.json": "47efe437510d2905adf53acc860fd5d1dcff90be081478a525da21d51a026c20",
-      "TC-HOST-02-start.json": "e8606a918985678b6aedd4fef09670a713eb0f38294c5538053dcaf3d1422e80",
-      "TC-HOST-02.json": "d228221108ccff11448f845ade84ab5eeae179cfce18b704a9e1face3aad1bb9",
-      "TC-IOS-UNIT-01-start.json": "3f42cc3c71939433a2eb387db1fb7714639d8afcbe06d091196980e3b67db5f1",
-      "TC-IOS-UNIT-01-xcode-unit-tests.json": "06ee204a45467c728a8e25e28f22c37cbdbe51ac81e7d31ec1e69e4613fbd94f",
-      "TC-IOS-UNIT-01.json": "be8e0d8755754f9bd9e47ba45745e4ae5b60185171367ab151e61428cfba8110",
-      "TC-UI-01-ios-ui-suite.json": "1552912804a0b2973fc3146fb031d86b8ccab1da84adabf8049de57076158667",
-      "TC-UI-01-start.json": "5c3ac0d714131baee5f9a87e0b1b808dbfee8ec5850655f387ed2cc9b6d0810d",
-      "TC-UI-01.json": "f3253db8ecaeb0a07ca1a487af4b7599bacb12d7abae513a81d6f27c462820bf"
+      "TC-ARTIFACT-01-approve-artifact.json": "21a0a64cc862a5ad4ee5e410c8d14803e1a1a84ebb5980536d1a36c5033eb78d",
+      "TC-ARTIFACT-01-start.json": "c5b3e89f6451c0eb516a23242dadcdb5ad0158c5f2a2fa2e78f379369d6c301b",
+      "TC-ARTIFACT-01.json": "325c3a73f4616aa58ea5d5e8a40452ce110f710186a62e81a947a43f41af3804",
+      "TC-HOST-01-node-terminal-unit.json": "a0c67b6d2a782c55e143cc135d77754b9d0e10de2fdb832a3968dd5c37a303f9",
+      "TC-HOST-01-start.json": "73952711334ce2afea946abc35b16b0d77f6021354c124e4557d2dcfbebabe96",
+      "TC-HOST-01.json": "645f8e6b0d410f49d3aa97eaa8a5046da18af343786ac10fb0376e456ef3f251",
+      "TC-HOST-02-node-protocol-e2e.json": "c4315ceb5af9f8a92d5507ae6961f541acb5e6c14e49b9fc95f2889b57245e00",
+      "TC-HOST-02-start.json": "6a6564867252cf91f614598dbaa3f946c0a013b698787fa1906b9a10030862b6",
+      "TC-HOST-02.json": "926de0a9d37855892630d65b002a9a8bfa91e6977efda0a9967c1cfbe675548a",
+      "TC-IOS-UNIT-01-start.json": "d8fed20634cef7f620e7c632f816c65a79c5d007944f31e0a691a6112edb84f5",
+      "TC-IOS-UNIT-01-xcode-unit-tests.json": "2b646b51723d59f95681812bbb4564e071c76ed182cbd8e796d5e333ead7f0f3",
+      "TC-IOS-UNIT-01.json": "1632c27dde232f50c4c0c8b1ea1437451f60a613ac6e5813387ae676e6973a20",
+      "TC-UI-01-ios-ui-suite.json": "51536fbd37db835584d1c8a50f9ab261b0670517bf7b7d93e7e1b7f21524a942",
+      "TC-UI-01-start.json": "f3782dacdaf85db4fd97d8310b0d573bf6a46589af2c4b26097e5c86c4baea75",
+      "TC-UI-01.json": "7276acd193e9f1c4c2283026ecad2106c94f3a8dbf4aeb167b27f5d2b031aa80"
     },
-    "snapshot": "2a8081469ac86dbffb5f5e4212426e3a499f0be9c06a12c689a34e1fd71f14bf",
-    "source": "37c2e634f03008df33daad50f20a7c60e2c8d8d68e2c63a8b5b23564b8bcd343",
+    "snapshot": "50e4d55bf7e83ea5465737d9bb053ab6d7228f532e9f95e9114759585cbd630f",
+    "source": "44934277a703b6ec44aee520616840234dae4d38ec2e3f89c3a3f59515f57126",
     "contracts": {},
-    "strength": "be3cce6ebbcccfed84e4dfc808e49143f3d1b7e52e4295fe4e854d6b1b3fa129",
-    "coverage": "277e4ee8fa60fedab3b8029661f10f5f5d1e50daf1d3f3f2eb76f9b3fcd92483",
-    "scope": "a8794a811b87c7c61abb3222bdda04cdba9aebccc43bf71b7661016a7dfa21c3"
+    "strength": "3e6ca87b2f1c097e15d10483fbe7f3711007c5fd46886adc02f403da4cae4ee7",
+    "coverage": "bd2061d21a3417c5b5995a85e7a6503a8992602a7936510320944e587053e552",
+    "scope": "d2c38c9bb088c98d9f8781a240ab3a1cfe04abac6f6839fc000f09d268d71666"
   },
   "issues": [],
-  "contentSha256": "d8db4e08eec8107bef54bc991780278c03c129b91bfd0870706986a69541847d"
+  "contentSha256": "4eec32edb8c3f1c14877547dcf3275d7220a0b8b9f7fea6c5e03d2aca2048326"
 }

@@ -21,6 +21,10 @@
 - [x] `.claude/agents/code-remote-reviewer.md`（只读代码审查 subagent）
 - [x] `docs/plans/README.md`（`docs/plans/<YYYY-MM-DD>-<slug>/` 目录规则）+ 本次优化主题 README
 - [x] 提交到 `feat-harness`（按 `REVIEW.md` 审查后修复 1 Major + 3 Minor 文档问题）
+- [x] 测试验收 harness：`docs/testing/ACCEPTANCE.md`（L0–L5 分层/证据标准/门禁/人工 checklist）、`.claude/test-evidence.config.json`、`.claude/adapters/code-remote.mjs`（node-test/xcode-test/ios-ui/artifact）、`.claude/scripts/enrich-report-screenshots.mjs`、项目测试 subagent `.claude/agents/code-remote-acceptance-tester.md`
+- [x] 首个证据门禁验收主题：`docs/plans/2026-12-20-ui-keyboard-history-settings/test/acceptance/`（8 用例：5 执行 + 3 `usesRun` 复用；蓝图 + runs/ + 报告 + 审计产物）
+- [x] 验收 harness 实跑通过（2026-12-20）：validate exit 0（warnings 0/failures 0）、coverage 6 项 5 covered + 1 registered（L5 人工）、断言强度 0.9911（belowThreshold=[]）、report `publishable=true`（8/8 PASS，55 条机读断言）、mechanical audit PASS、`--check-fresh` 通过；HTML 报告内嵌 13 张截图（~5.4MB）；L5 真机/公网隧道为 `notCovered`（owner：人工验收 L5）
+- [x] 提交测试验收 harness 到 `feat-harness`（审查/自检后修复文档一致性）
 
 ## 测试基线（2026-12-20 实测）
 
@@ -36,7 +40,8 @@
 - 真机安装需在 Xcode 选择签名 Team 并重新配对；模拟器连接了 Mac 硬件键盘时软件键盘不渲染（⌘K 切换），真机正常。
 - 模拟器运行 UI 截图不包含系统软键盘按键层（XCUIScreen 仍受硬件键盘模式影响）。
 - v2 候选项（未开始）：文件浏览/编辑、Git 面板、应用层 E2E 加密、Tailscale provider、tmux 持久化、推送通知、模型/effort 选择、图片附件、rewind。
-- 代码审查 subagent 首次实跑待下一次改动验证。
+- 代码审查 subagent 首次实跑已完成（harness 分支文档改动，0 Critical/0 Major；修复 1 Major + 3 Minor）。
+- 验收测试 harness 已在本主题实跑（5 执行用例 + 3 复用用例，8/8 PASS，报告 `docs/plans/2026-12-20-ui-keyboard-history-settings/test/acceptance/code-remote-ui-keyboard-history-settings-test-report.html`）；真机/公网隧道（L5）为 `notCovered` 人工项，待真机验收后补。
 
 ## 下一步
 

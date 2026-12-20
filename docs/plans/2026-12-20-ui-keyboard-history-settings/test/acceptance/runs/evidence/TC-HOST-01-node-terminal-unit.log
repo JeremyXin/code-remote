@@ -1,0 +1,15 @@
+$ node --test host/test/terminal.test.ts
+
+✔ terminal: create, echo output, seq monotonic, attach replay (11.415416ms)
+✔ terminal: resize updates pty size (2061.411958ms)
+✔ terminal: process exit emits exit event and marks dead (1192.400709ms)
+✔ terminal history: persisted on kill, rename live/history, delete/clear, host-restart (4.120958ms)
+✔ terminal: invalid cwd rejected (0.191333ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3630.073125

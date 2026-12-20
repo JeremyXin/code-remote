@@ -10,6 +10,7 @@
 
 | 编号 | 日期 | 标题 | 一句话结论 |
 | --- | --- | --- | --- |
+| [D-12](#d-12) | 2026-12-20 | 测试验收复用全局 test-evidence-flow + 项目自定义 adapter | 不改全局 skill；用 `type: code-remote` 自定义 adapter（node-test/xcode-test/ios-ui/artifact），截图由 runs facts 派生挂载，断言 + 副作用产物 + 截图三证合一 |
 | [D-11](#d-11) | 2026-12-20 | 模拟器截图看不到软键盘 | 原生隐藏 `UITextField` 已唤起标准键盘（测试断言 keyboard + 123 键）；模拟器接 Mac 硬件键盘时不渲染按键层，⌘K 可切换，真机正常 |
 | [D-10](#d-10) | 2026-12-20 | 容器上的 `accessibilityIdentifier` 覆盖子元素 | SwiftUI 给容器加标识会让子按钮全部变成父标识；标识必须放在叶子控件上 |
 | [D-09](#d-09) | 2026-12-20 | 卸载重装后 Keychain 残留旧主机 | Keychain 跨卸载保留而 UserDefaults 不保留 → `hasLaunched` 首启清空旧 machine/token，配对按 URL/deviceId 去重 |
@@ -91,3 +92,11 @@
 
 - 原生输入桥已生效：UI 测试断言 `app.keyboards` 出现、`123` 键存在、键盘输入 `echo UI_KBD_OK` 正确回显。
 - 模拟器连接 Mac 硬件键盘时系统不渲染软键盘按键层（即使原生 UITextField 获得焦点），`XCUIScreen` 截图也不含按键层；⌘K 或在 DeviceHub 关闭硬件键盘模拟即可看到完整键盘，真机默认展示。
+
+## D-12 测试验收复用全局 test-evidence-flow + 项目自定义 adapter（2026-12-20）
+
+- **复用**：用例 DSL（`testcases.yaml`）、证据闸（`validate-evidence.py`）、覆盖/断言强度/报告/独立审计全部走 `~/.claude/skills/test-evidence-flow`，项目通过 `.claude/test-evidence.config.json` 注入配置；**不修改全局 skill**（可跨项目维护）。
+- **新增项目 adapter**：App 证据是原生 SwiftUI/XCUITest + Host 单测，不是浏览器页（playwright 不适用）也不是 HTTP/SQL；新增 `.claude/adapters/code-remote.mjs`（`kind: node-test | xcode-test | ios-ui | artifact`），只取证不判定，测试失败返回 `ok=false` facts 让断言 FAIL，环境缺失才 `error` → BLOCKED。
+- **UI 证据三件套**：① 机读断言（XCUITest 测试计数/TEST SUCCEEDED/键盘与 123 键/截图名 contains）② 整屏截图（`XCUIScreen.main.screenshot()` 导出到 `docs/acceptance/screenshots/`，adapter 复制到 `runs/screenshots/` 并记 sha256/尺寸）③ Host 副作用产物（如 `ui-approve.txt` 内容 ok）。
+- **报告截图派生**：gen-report 只内嵌 playwright 截图，因此新增 `.claude/scripts/enrich-report-screenshots.mjs` 从 runs facts 校验 sha 后把 custom evidence 的 `screenshots[]` 挂到报告 JSON（机器派生，不手改断言）。
+- **标准化**：`docs/testing/ACCEPTANCE.md` 固化 L0–L5 分层、改动→必跑层、通过门禁与人工 L5 checklist；项目 subagent `code-remote-acceptance-tester` 只跑链路与写测试目录，独立审计复用全局 `test-evidence-auditor` 职责。

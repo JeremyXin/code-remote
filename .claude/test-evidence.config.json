@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "project": {
+    "name": "code-remote",
+    "description": "Code Remote: remote control of local Claude Code sessions and PTY terminals from a native iOS SwiftUI app.",
+    "domainGuide": "docs/testing/ACCEPTANCE.md"
+  },
+  "defaultEnv": "local",
+  "testDir": "docs/plans/{topic}/test/acceptance",
+  "environments": {
+    "local": {
+      "baseUrl": "http://127.0.0.1",
+      "path": "/health",
+      "healthPath": "/health",
+      "allowedHostPatterns": ["127.0.0.1", "localhost"]
+    }
+  },
+  "report": {
+    "payloadLayers": [],
+    "layerFields": {},
+    "flowRequired": true
+  },
+  "testData": {
+    "markers": ["cr-ui-workspace", "CR_PAIRING_STRING"],
+    "cleanupPolicy": "isolated-temp-home-and-workspace"
+  },
+  "adapters": {
+    "custom": {
+      "code-remote": ".claude/adapters/code-remote.mjs"
+    }
+  },
+  "evidenceGate": {
+    "strengthThreshold": 0.6
+  }
+}

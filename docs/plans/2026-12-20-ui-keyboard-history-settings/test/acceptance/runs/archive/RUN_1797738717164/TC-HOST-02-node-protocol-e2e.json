@@ -1,0 +1,28 @@
+{
+  "caseId": "TC-HOST-02",
+  "verifyId": "node-protocol-e2e",
+  "type": "code-remote",
+  "runId": "RUN_1797738717164",
+  "startedAt": "2026-12-20T03:52:00.000Z",
+  "finishedAt": "2026-12-20T03:52:02.472Z",
+  "executedAt": "2026-12-20T03:52:00.000Z",
+  "durationMs": 2105,
+  "status": "OK",
+  "raw": "NODE_TEST exit=0 tests=2 passed=2 failed=0 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth|terminal session e2e/acceptance.test.ts\nlog: runs/evidence/TC-HOST-02-node-protocol-e2e.log\n\n✔ auth + pairing + device revoke over WebSocket (489.728917ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (1474.166375ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2060.420792\n",
+  "sha256": "2ccd65d110d8f1431305d042045fdb81e0f86c524879af3a9eba99ee68921b76",
+  "facts": {
+    "ok": true,
+    "exitCode": 0,
+    "passed": 2,
+    "failed": 0,
+    "tests": 2,
+    "outputFile": "runs/evidence/TC-HOST-02-node-protocol-e2e.log",
+    "outputSha256": "bafda741098972ed104d1ad993554ae7b75d7f8fba97d26fa735dfa3a9eb474a",
+    "text": "NODE_TEST exit=0 tests=2 passed=2 failed=0 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth|terminal session e2e/acceptance.test.ts\n✔ auth + pairing + device revoke over WebSocket (489.728917ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (1474.166375ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2060.420792\n",
+    "kind": "node-test",
+    "skipped": 0,
+    "command": "node --test --test-concurrency=1 --test-name-pattern auth|terminal session e2e/acceptance.test.ts"
+  },
+  "error": null,
+  "payloadSha256": "f23f104ce532be978a32b8fa09f8f7fd506104c7e8facb51192aa83dd275be81"
+}

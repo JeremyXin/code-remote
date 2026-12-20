@@ -1,0 +1,28 @@
+{
+  "caseId": "TC-HOST-01",
+  "verifyId": "node-terminal-unit",
+  "type": "code-remote",
+  "runId": "RUN_1797738717164",
+  "startedAt": "2026-12-20T03:51:57.000Z",
+  "finishedAt": "2026-12-20T03:52:00.365Z",
+  "executedAt": "2026-12-20T03:51:57.000Z",
+  "durationMs": 3196,
+  "status": "OK",
+  "raw": "NODE_TEST exit=0 tests=5 passed=5 failed=0 skipped=0\ncommand: node --test host/test/terminal.test.ts\nlog: runs/evidence/TC-HOST-01-node-terminal-unit.log\n\n✔ terminal: create, echo output, seq monotonic, attach replay (8.548042ms)\n✔ terminal: resize updates pty size (1777.647833ms)\n✔ terminal: process exit emits exit event and marks dead (1060.194833ms)\n✔ terminal history: persisted on kill, rename live/history, delete/clear, host-restart (5.09425ms)\n✔ terminal: invalid cwd rejected (0.220667ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3157.163\n",
+  "sha256": "a52c4a73e2c474eecbfeb17287221db3d5d407fefbd03fd7e92f271284f3b546",
+  "facts": {
+    "ok": true,
+    "exitCode": 0,
+    "passed": 5,
+    "failed": 0,
+    "tests": 5,
+    "outputFile": "runs/evidence/TC-HOST-01-node-terminal-unit.log",
+    "outputSha256": "d8894e4d9aeff0b2559992e33a46c26ebbeabefbed94221c965de17014ac2718",
+    "text": "NODE_TEST exit=0 tests=5 passed=5 failed=0 skipped=0\ncommand: node --test host/test/terminal.test.ts\n✔ terminal: create, echo output, seq monotonic, attach replay (8.548042ms)\n✔ terminal: resize updates pty size (1777.647833ms)\n✔ terminal: process exit emits exit event and marks dead (1060.194833ms)\n✔ terminal history: persisted on kill, rename live/history, delete/clear, host-restart (5.09425ms)\n✔ terminal: invalid cwd rejected (0.220667ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3157.163\n",
+    "kind": "node-test",
+    "skipped": 0,
+    "command": "node --test host/test/terminal.test.ts"
+  },
+  "error": null,
+  "payloadSha256": "913047257f58797e500d20111fdc0442e52ba2e1aee462607dd30c08ddd1bbf0"
+}

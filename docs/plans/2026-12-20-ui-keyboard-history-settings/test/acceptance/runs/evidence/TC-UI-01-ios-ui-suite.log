@@ -1,0 +1,592 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project CodeRemote.xcodeproj -scheme CodeRemote -destination "platform=iOS Simulator,id=2DCC0CC1-9F1C-48F3-9F31-27FCCE704C40" -derivedDataPath DerivedData "-only-testing:CodeRemoteUITests" -resultBundlePath /Users/songjiayin/Leibaoxin/code/code-remote/docs/acceptance/ios-ui-20261220-115625.xcresult -parallel-testing-enabled NO "TEST_RUNNER_CR_PAIRING_STRING=coderemote://pair?d=eyJ2IjoxLCJ1cmwiOiJ3czovLzEyNy4wLjAuMTo1Nzc4Mi93cyIsImNvZGUiOiJaWDhFLUgyVksiLCJtYWNoaW5lIjoic29uZ2ppYXlpbmRlTWFjQm9vay1Qcm8tMTMwNiIsIndvcmtzcGFjZSI6ImNyLXVpLXdvcmtzcGFjZSJ9" "CR_PAIRING_STRING=coderemote://pair?d=eyJ2IjoxLCJ1cmwiOiJ3czovLzEyNy4wLjAuMTo1Nzc4Mi93cyIsImNvZGUiOiJaWDhFLUgyVksiLCJtYWNoaW5lIjoic29uZ2ppYXlpbmRlTWFjQm9vay1Qcm8tMTMwNiIsIndvcmtzcGFjZSI6ImNyLXVpLXdvcmtzcGFjZSJ9"
+
+Build settings from command line:
+    CR_PAIRING_STRING = coderemote://pair?d=eyJ2IjoxLCJ1cmwiOiJ3czovLzEyNy4wLjAuMTo1Nzc4Mi93cyIsImNvZGUiOiJaWDhFLUgyVksiLCJtYWNoaW5lIjoic29uZ2ppYXlpbmRlTWFjQm9vay1Qcm8tMTMwNiIsIndvcmtzcGFjZSI6ImNyLXVpLXdvcmtzcGFjZSJ9
+    TEST_RUNNER_CR_PAIRING_STRING = coderemote://pair?d=eyJ2IjoxLCJ1cmwiOiJ3czovLzEyNy4wLjAuMTo1Nzc4Mi93cyIsImNvZGUiOiJaWDhFLUgyVksiLCJtYWNoaW5lIjoic29uZ2ppYXlpbmRlTWFjQm9vay1Qcm8tMTMwNiIsIndvcmtzcGFjZSI6ImNyLXVpLXdvcmtzcGFjZSJ9
+
+Writing result bundle at path:
+	/Users/songjiayin/Leibaoxin/code/code-remote/docs/acceptance/ios-ui-20261220-115625.xcresult
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (3 targets)
+    Target 'CodeRemoteUITests' in project 'CodeRemote'
+        ➜ Explicit dependency on target 'CodeRemote' in project 'CodeRemote'
+    Target 'CodeRemoteTests' in project 'CodeRemote'
+        ➜ Explicit dependency on target 'CodeRemote' in project 'CodeRemote'
+    Target 'CodeRemote' in project 'CodeRemote' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: d4e15410161c488c30ee4c4a022d54c4
+Build description path: /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/XCBuildData/d4e15410161c488c30ee4c4a022d54c4.xcbuilddata
+Ld /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/__preview.dylib normal (in target 'CodeRemote' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator -F/Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator -install_name @rpath/CodeRemote.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/CodeRemote_dependency_info.dat -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote.app-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote.app-Simulated.xcent.der -Xlinker -no_adhoc_codesign -o /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/__preview.dylib
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios/CodeRemote.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -o /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
+
+ProcessInfoPlistFile /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/Info.plist /Users/songjiayin/Leibaoxin/code/code-remote/ios/CodeRemote/Info.plist (in target 'CodeRemote' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios
+    builtin-infoPlistUtility /Users/songjiayin/Leibaoxin/code/code-remote/ios/CodeRemote/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -o /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/Info.plist
+
+Ld /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote.debug.dylib normal (in target 'CodeRemote' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator -F/Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator -filelist /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/CodeRemote.LinkFileList -install_name @rpath/CodeRemote.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/CodeRemote_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/CodeRemote_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/CodeRemote.swiftmodule -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -Xlinker -no_adhoc_codesign -o /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote.debug.dylib
+
+ConstructStubExecutorLinkFileList /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote-ExecutorLinkFileList-normal-arm64.txt (in target 'CodeRemote' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios
+    construct-stub-executor-link-file-list /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote.debug.dylib /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'CodeRemote' from project 'CodeRemote')
+
+Ld /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote normal (in target 'CodeRemote' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator -F/Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote-ExecutorLinkFileList-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote.app-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote.app-Simulated.xcent.der /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote
+
+CopySwiftLibs /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app (in target 'CodeRemote' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote.debug.dylib --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/Frameworks --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/SystemExtensions --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+ExtractAppIntentsMetadata (in target 'CodeRemote' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name CodeRemote --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 17.0 --bundle-identifier dev.coderemote.app --output /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote --dependency-file /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/CodeRemote_dependency_info.dat --stringsdata-file /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/CodeRemote.SwiftFileList --metadata-file-list /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote.DependencyMetadataFileList --static-metadata-file-list /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote.DependencyStaticMetadataFileList --swift-const-vals-list /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/CodeRemote.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-20 11:56:29.017 appintentsmetadataprocessor[91693:2695855] Starting App Intents metadata extraction
+2026-12-20 11:56:29.020 appintentsmetadataprocessor[91693:2695855] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+Ld /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/CodeRemoteTests normal (in target 'CodeRemoteTests' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -filelist /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/CodeRemoteTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -bundle_loader /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote -Xlinker -object_path_lto -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/CodeRemoteTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/CodeRemoteTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/CodeRemoteTests.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/CodeRemoteTests
+
+ProcessInfoPlistFile /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/Info.plist /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/empty-CodeRemoteTests.plist (in target 'CodeRemoteTests' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios
+    builtin-infoPlistUtility /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/empty-CodeRemoteTests.plist -producttype com.apple.product-type.bundle.unit-test -expandbuildsettings -format binary -platform iphonesimulator -o /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/Info.plist
+
+ExtractAppIntentsMetadata (in target 'CodeRemoteTests' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name CodeRemoteTests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 17.0 --bundle-identifier dev.coderemote.app.tests --output /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/CodeRemoteTests --dependency-file /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/CodeRemoteTests_dependency_info.dat --stringsdata-file /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/CodeRemoteTests.SwiftFileList --metadata-file-list /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/CodeRemoteTests.DependencyMetadataFileList --static-metadata-file-list /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/CodeRemoteTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/CodeRemoteTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-20 11:56:29.474 appintentsmetadataprocessor[91704:2695891] Starting App Intents metadata extraction
+2026-12-20 11:56:29.475 appintentsmetadataprocessor[91704:2695891] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+CopySwiftLibs /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest (in target 'CodeRemoteTests' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/CodeRemoteTests --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/Frameworks --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/PlugIns --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/SystemExtensions --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+CodeSign /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest (in target 'CodeRemoteTests' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest
+
+CodeSign /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote.debug.dylib (in target 'CodeRemote' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote.debug.dylib
+
+CodeSign /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/__preview.dylib (in target 'CodeRemote' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/__preview.dylib
+
+CodeSign /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app (in target 'CodeRemote' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app
+
+Validate /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app (in target 'CodeRemote' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios
+    builtin-validationUtility /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app -shallow-bundle -infoplist-subpath Info.plist
+
+Ld /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest/CodeRemoteUITests normal (in target 'CodeRemoteUITests' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -filelist /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/Objects-normal/arm64/CodeRemoteUITests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/Objects-normal/arm64/CodeRemoteUITests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/Objects-normal/arm64/CodeRemoteUITests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/Objects-normal/arm64/CodeRemoteUITests.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/CodeRemoteUITests.xctest-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/CodeRemoteUITests.xctest-Simulated.xcent.der -Xlinker -no_adhoc_codesign -o /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest/CodeRemoteUITests
+
+ProcessInfoPlistFile /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest/Info.plist /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/empty-CodeRemoteUITests.plist (in target 'CodeRemoteUITests' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios
+    builtin-infoPlistUtility /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/empty-CodeRemoteUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/ProductTypeInfoPlistAdditions.plist -o /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest/Info.plist
+
+ExtractAppIntentsMetadata (in target 'CodeRemoteUITests' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name CodeRemoteUITests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 17.0 --bundle-identifier dev.coderemote.app.uitests --output /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest/CodeRemoteUITests --dependency-file /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/Objects-normal/arm64/CodeRemoteUITests_dependency_info.dat --stringsdata-file /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/Objects-normal/arm64/CodeRemoteUITests.SwiftFileList --metadata-file-list /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/CodeRemoteUITests.DependencyMetadataFileList --static-metadata-file-list /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/CodeRemoteUITests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/Objects-normal/arm64/CodeRemoteUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-20 11:56:29.997 appintentsmetadataprocessor[91734:2696020] Starting App Intents metadata extraction
+2026-12-20 11:56:30.000 appintentsmetadataprocessor[91734:2696020] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+CopySwiftLibs /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest (in target 'CodeRemoteUITests' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest/CodeRemoteUITests --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest/Frameworks --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest/PlugIns --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest/SystemExtensions --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+CodeSign /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest (in target 'CodeRemoteUITests' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest
+
+PruneExplicitPrecompiledModules /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/SDKExplicitPrecompiledModules
+
+2026-12-20 11:56:31.241330+0800 CodeRemoteUITests-Runner[91803:2696166] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-20 11:56:35.111.
+Test Suite 'CodeRemoteUITests.xctest' started at 2026-12-20 11:56:35.113.
+Test Suite 'PairingFlowUITests' started at 2026-12-20 11:56:35.113.
+Test Case '-[CodeRemoteUITests.PairingFlowUITests test01_TerminalAndStandardKeyboard]' started.
+    t =     0.01s Start Test at 2026-12-20 11:56:35.118
+    t =     0.09s Set Up
+    t =     0.11s Open dev.coderemote.app
+    t =     0.11s     Launch dev.coderemote.app
+2026-12-20 11:56:35.612 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-20 11:56:35.612 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.13s         Setting up automation session
+objc[91803]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.3.64.0.XVrSxZ/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.3.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10acf8310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.3.64.0.XVrSxZ/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.3.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10ac8c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+objc[91803]: Class AXSpringBoardUtilities is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.3.64.0.XVrSxZ/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.3.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/SpringBoardUIServices.axbundle/SpringBoardUIServices (0x22dea1ea0) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.3.64.0.XVrSxZ/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.3.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/SpringBoardFoundation.axbundle/SpringBoardFoundation (0x10ad2c438). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     2.94s         Wait for dev.coderemote.app to idle
+    t =     5.40s Waiting 25.0s for "活跃 Claude 会话" StaticText to exist
+    t =     6.44s     Checking `Expect predicate `existsNoRetry == 1` for object "活跃 Claude 会话" StaticText`
+    t =     6.44s         Checking existence of `"活跃 Claude 会话" StaticText`
+    t =     6.80s Added attachment named '01-session-list'
+    t =     6.80s Waiting 5.0s for "tabBar-terminals" Button to exist
+    t =     7.84s     Checking `Expect predicate `existsNoRetry == 1` for object "tabBar-terminals" Button`
+    t =     7.84s         Checking existence of `"tabBar-terminals" Button`
+    t =     7.91s Tap "tabBar-terminals" Button
+    t =     7.91s     Wait for dev.coderemote.app to idle
+    t =     7.91s     Find the "tabBar-terminals" Button
+    t =     7.97s     Check for interrupting elements affecting "tabBar-terminals" Button
+    t =     8.02s     Synthesize event
+    t =     8.35s     Wait for dev.coderemote.app to idle
+    t =     8.47s Waiting 8.0s for "addTerminalButton" Button to exist
+    t =     9.51s     Checking `Expect predicate `existsNoRetry == 1` for object "addTerminalButton" Button`
+    t =     9.51s         Checking existence of `"addTerminalButton" Button`
+    t =     9.55s Tap "addTerminalButton" Button
+    t =     9.55s     Wait for dev.coderemote.app to idle
+    t =     9.55s     Find the "addTerminalButton" Button
+    t =     9.59s     Check for interrupting elements affecting "addTerminalButton" Button
+    t =     9.61s     Synthesize event
+    t =     9.91s     Wait for dev.coderemote.app to idle
+    t =    10.50s Waiting 10.0s for "createTerminalButton" Button to exist
+    t =    11.52s     Checking `Expect predicate `existsNoRetry == 1` for object "createTerminalButton" Button`
+    t =    11.52s         Checking existence of `"createTerminalButton" Button`
+    t =    11.58s Tap "createTerminalButton" Button
+    t =    11.58s     Wait for dev.coderemote.app to idle
+    t =    11.58s     Find the "createTerminalButton" Button
+    t =    11.63s     Check for interrupting elements affecting "createTerminalButton" Button
+    t =    11.67s     Synthesize event
+    t =    11.97s     Wait for dev.coderemote.app to idle
+    t =    13.15s Waiting 15.0s for "key-esc" Button to exist
+    t =    14.18s     Checking `Expect predicate `existsNoRetry == 1` for object "key-esc" Button`
+    t =    14.19s         Checking existence of `"key-esc" Button`
+    t =    14.25s Waiting 10.0s for WebView (First Match) to exist
+    t =    15.28s     Checking `Expect predicate `existsNoRetry == 1` for object WebView (First Match)`
+    t =    15.28s         Checking existence of `WebView (First Match)`
+    t =    15.29s Waiting 15.0s for StaticText (First Match) to exist
+    t =    16.32s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    16.32s         Checking existence of `StaticText (First Match)`
+    t =    16.56s Added attachment named '02-terminal'
+    t =    16.56s Tap WebView (First Match)[0.50, 0.35]
+    t =    16.56s     Wait for dev.coderemote.app to idle
+    t =    16.57s     Find the WebView (First Match)
+    t =    16.58s     Check for interrupting elements affecting WebView
+    t =    16.63s     Synthesize event
+    t =    16.64s         Find the WebView at {{0.0, 116.0}, {402.0, 682.3}}
+    t =    16.66s         Find the WebView at {{0.0, 116.0}, {402.0, 682.3}}
+    t =    16.68s         Find the WebView at {{0.0, 116.0}, {402.0, 682.3}}
+    t =    16.98s     Wait for dev.coderemote.app to idle
+    t =    18.45s Waiting 8.0s for Keyboard (First Match) to exist
+    t =    19.49s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    19.49s         Checking existence of `Keyboard (First Match)`
+    t =    19.49s Waiting 1.5s for "Continue" Button to exist
+    t =    20.53s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
+    t =    20.53s         Checking existence of `"Continue" Button`
+    t =    20.61s         Capturing element debug description
+    t =    21.00s     Checking existence of `"Continue" Button`
+    t =    21.07s Collecting debug information to assist test failure triage
+    t =    21.07s     Requesting snapshot of accessibility hierarchy for app with pid 92128
+    t =    21.19s Checking existence of `"123" Key`
+    t =    21.26s Checking existence of `"123" Button`
+    t =    21.34s Checking existence of `"more" Key`
+    t =    21.53s Added attachment named '03-terminal-keyboard'
+    t =    21.53s Type 'echo UI_KBD_OK
+' into Target Application 'dev.coderemote.app'
+    t =    21.53s     Wait for dev.coderemote.app to idle
+    t =    21.53s     Find the Target Application 'dev.coderemote.app'
+    t =    21.58s     Check for interrupting elements affecting "Code Remote" Application
+    t =    21.64s     Synthesize event
+    t =    21.71s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    22.23s     Wait for dev.coderemote.app to idle
+    t =    22.23s Waiting 10.0s for StaticText (First Match) to exist
+    t =    23.27s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    23.27s         Checking existence of `StaticText (First Match)`
+    t =    23.44s Added attachment named '04-terminal-echo'
+    t =    23.44s Waiting 3.0s for "dismissKeyboardButton" Button to exist
+    t =    24.47s     Checking `Expect predicate `existsNoRetry == 1` for object "dismissKeyboardButton" Button`
+    t =    24.47s         Checking existence of `"dismissKeyboardButton" Button`
+    t =    24.56s Tap "dismissKeyboardButton" Button
+    t =    24.56s     Wait for dev.coderemote.app to idle
+    t =    24.56s     Find the "dismissKeyboardButton" Button
+    t =    24.64s     Check for interrupting elements affecting "dismissKeyboardButton" Button
+    t =    24.71s     Synthesize event
+    t =    25.02s     Wait for dev.coderemote.app to idle
+    t =    25.02s Tear Down
+Test Case '-[CodeRemoteUITests.PairingFlowUITests test01_TerminalAndStandardKeyboard]' passed (25.298 seconds).
+Test Case '-[CodeRemoteUITests.PairingFlowUITests test02_NewClaudeSessionKeyboardAndReply]' started.
+    t =     0.00s Start Test at 2026-12-20 11:57:00.418
+    t =     0.03s Set Up
+    t =     0.03s Open dev.coderemote.app
+    t =     0.03s     Launch dev.coderemote.app
+    t =     0.03s         Terminate dev.coderemote.app:92128
+2026-12-20 11:57:01.528 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-20 11:57:01.528 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.32s         Setting up automation session
+    t =     3.65s         Wait for dev.coderemote.app to idle
+    t =     6.75s Waiting 25.0s for "活跃 Claude 会话" StaticText to exist
+    t =     7.78s     Checking `Expect predicate `existsNoRetry == 1` for object "活跃 Claude 会话" StaticText`
+    t =     7.78s         Checking existence of `"活跃 Claude 会话" StaticText`
+    t =     7.94s Waiting 5.0s for "addSessionButton" Button to exist
+    t =     8.98s     Checking `Expect predicate `existsNoRetry == 1` for object "addSessionButton" Button`
+    t =     8.98s         Checking existence of `"addSessionButton" Button`
+    t =     9.05s Tap "addSessionButton" Button
+    t =     9.05s     Wait for dev.coderemote.app to idle
+    t =     9.05s     Find the "addSessionButton" Button
+    t =     9.10s     Check for interrupting elements affecting "addSessionButton" Button
+    t =     9.15s     Synthesize event
+    t =     9.45s     Wait for dev.coderemote.app to idle
+    t =    10.31s Waiting 10.0s for "promptField" TextView to exist
+    t =    11.34s     Checking `Expect predicate `existsNoRetry == 1` for object "promptField" TextView`
+    t =    11.35s         Checking existence of `"promptField" TextView`
+    t =    11.47s Tap "promptField" TextView
+    t =    11.47s     Wait for dev.coderemote.app to idle
+    t =    11.47s     Find the "promptField" TextView
+    t =    11.56s     Check for interrupting elements affecting "promptField" TextView
+    t =    11.63s     Synthesize event
+    t =    11.93s     Wait for dev.coderemote.app to idle
+<unknown>:0: warning: -[CodeRemoteUITests.PairingFlowUITests test02_NewClaudeSessionKeyboardAndReply] : Invalid frame dimension (negative or non-finite).
+    t =    12.43s Waiting 6.0s for Keyboard (First Match) to exist
+    t =    13.50s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    13.51s         Checking existence of `Keyboard (First Match)`
+    t =    13.52s Waiting 1.5s for "Continue" Button to exist
+    t =    14.55s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
+    t =    14.56s         Checking existence of `"Continue" Button`
+    t =    14.68s         Capturing element debug description
+    t =    15.03s     Checking existence of `"Continue" Button`
+    t =    15.14s Collecting debug information to assist test failure triage
+    t =    15.14s     Requesting snapshot of accessibility hierarchy for app with pid 93900
+    t =    15.32s Type 'Reply with exactly...' into "promptField" TextView
+    t =    15.32s     Wait for dev.coderemote.app to idle
+    t =    15.32s     Find the "promptField" TextView
+    t =    15.44s     Check for interrupting elements affecting "promptField" TextView
+    t =    15.55s     Synthesize event
+    t =    16.61s     Wait for dev.coderemote.app to idle
+    t =    16.73s Added attachment named '05-new-claude-session'
+    t =    16.73s Waiting 2.0s for "keyboardDoneButton" Button to exist
+    t =    17.77s     Checking `Expect predicate `existsNoRetry == 1` for object "keyboardDoneButton" Button`
+    t =    17.77s         Checking existence of `"keyboardDoneButton" Button`
+    t =    17.89s Tap "keyboardDoneButton" Button
+    t =    17.89s     Wait for dev.coderemote.app to idle
+    t =    17.90s     Find the "keyboardDoneButton" Button
+    t =    18.01s     Check for interrupting elements affecting "keyboardDoneButton" Button
+    t =    18.11s     Synthesize event
+    t =    18.42s     Wait for dev.coderemote.app to idle
+    t =    18.69s Tap "createClaudeButton" Button
+    t =    18.69s     Wait for dev.coderemote.app to idle
+    t =    18.69s     Find the "createClaudeButton" Button
+    t =    18.78s     Check for interrupting elements affecting "createClaudeButton" Button
+    t =    18.86s     Synthesize event
+    t =    19.19s     Wait for dev.coderemote.app to idle
+    t =    19.44s Waiting 15.0s for "chatInputField" TextField to exist
+    t =    20.47s     Checking `Expect predicate `existsNoRetry == 1` for object "chatInputField" TextField`
+    t =    20.47s         Checking existence of `"chatInputField" TextField`
+    t =    20.56s Waiting 90.0s for "PONG-OK" StaticText to exist
+    t =    21.59s     Checking `Expect predicate `existsNoRetry == 1` for object "PONG-OK" StaticText`
+    t =    21.59s         Checking existence of `"PONG-OK" StaticText`
+    t =    21.62s         Capturing element debug description
+    t =    22.65s     Checking `Expect predicate `existsNoRetry == 1` for object "PONG-OK" StaticText`
+    t =    22.65s         Checking existence of `"PONG-OK" StaticText`
+    t =    22.69s         Capturing element debug description
+    t =    23.61s     Checking `Expect predicate `existsNoRetry == 1` for object "PONG-OK" StaticText`
+    t =    23.61s         Checking existence of `"PONG-OK" StaticText`
+    t =    23.65s         Capturing element debug description
+    t =    24.58s     Checking `Expect predicate `existsNoRetry == 1` for object "PONG-OK" StaticText`
+    t =    24.58s         Checking existence of `"PONG-OK" StaticText`
+    t =    24.61s         Capturing element debug description
+    t =    25.64s     Checking `Expect predicate `existsNoRetry == 1` for object "PONG-OK" StaticText`
+    t =    25.64s         Checking existence of `"PONG-OK" StaticText`
+    t =    25.66s Checking existence of `StaticText (First Match)`
+    t =    25.78s Added attachment named '06-chat-reply'
+    t =    25.78s Tear Down
+Test Case '-[CodeRemoteUITests.PairingFlowUITests test02_NewClaudeSessionKeyboardAndReply]' passed (26.007 seconds).
+Test Case '-[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval]' started.
+    t =     0.00s Start Test at 2026-12-20 11:57:26.424
+    t =     0.02s Set Up
+    t =     0.02s Open dev.coderemote.app
+    t =     0.02s     Launch dev.coderemote.app
+    t =     0.02s         Terminate dev.coderemote.app:93900
+2026-12-20 11:57:27.499 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-20 11:57:27.499 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.28s         Setting up automation session
+    t =     2.89s         Wait for dev.coderemote.app to idle
+    t =     5.06s Waiting 25.0s for "活跃 Claude 会话" StaticText to exist
+    t =     6.13s     Checking `Expect predicate `existsNoRetry == 1` for object "活跃 Claude 会话" StaticText`
+    t =     6.13s         Checking existence of `"活跃 Claude 会话" StaticText`
+    t =     6.42s Tap "addSessionButton" Button
+    t =     6.42s     Wait for dev.coderemote.app to idle
+    t =     6.43s     Find the "addSessionButton" Button
+    t =     6.51s     Check for interrupting elements affecting "addSessionButton" Button
+    t =     6.58s     Synthesize event
+    t =     6.90s     Wait for dev.coderemote.app to idle
+    t =     7.66s Waiting 10.0s for "promptField" TextView to exist
+    t =     8.69s     Checking `Expect predicate `existsNoRetry == 1` for object "promptField" TextView`
+    t =     8.69s         Checking existence of `"promptField" TextView`
+    t =     8.80s Tap "promptField" TextView
+    t =     8.80s     Wait for dev.coderemote.app to idle
+    t =     8.80s     Find the "promptField" TextView
+    t =     8.89s     Check for interrupting elements affecting "promptField" TextView
+    t =     8.96s     Synthesize event
+    t =     9.26s     Wait for dev.coderemote.app to idle
+<unknown>:0: warning: -[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval] : Invalid frame dimension (negative or non-finite).
+    t =    10.25s Waiting 1.5s for "Continue" Button to exist
+    t =    11.28s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
+    t =    11.28s         Checking existence of `"Continue" Button`
+    t =    11.41s         Capturing element debug description
+    t =    11.76s     Checking existence of `"Continue" Button`
+    t =    11.89s Collecting debug information to assist test failure triage
+    t =    11.89s     Requesting snapshot of accessibility hierarchy for app with pid 96255
+    t =    12.06s Type 'Use the Write tool...' into "promptField" TextView
+    t =    12.06s     Wait for dev.coderemote.app to idle
+    t =    12.06s     Find the "promptField" TextView
+    t =    12.16s     Check for interrupting elements affecting "promptField" TextView
+    t =    12.25s     Synthesize event
+    t =    15.05s     Wait for dev.coderemote.app to idle
+    t =    15.05s Tap "createClaudeButton" Button
+    t =    15.05s     Wait for dev.coderemote.app to idle
+    t =    15.05s     Find the "createClaudeButton" Button
+    t =    15.16s     Check for interrupting elements affecting "createClaudeButton" Button
+    t =    15.24s     Synthesize event
+    t =    15.56s     Wait for dev.coderemote.app to idle
+    t =    15.92s Waiting 15.0s for "chatInputField" TextField to exist
+    t =    16.95s     Checking `Expect predicate `existsNoRetry == 1` for object "chatInputField" TextField`
+    t =    16.95s         Checking existence of `"chatInputField" TextField`
+    t =    17.00s Waiting 90.0s for "allowPermissionButton" Button to exist
+    t =    18.01s     Checking `Expect predicate `existsNoRetry == 1` for object "allowPermissionButton" Button`
+    t =    18.01s         Checking existence of `"allowPermissionButton" Button`
+    t =    18.04s         Capturing element debug description
+    t =    19.06s     Checking `Expect predicate `existsNoRetry == 1` for object "allowPermissionButton" Button`
+    t =    19.06s         Checking existence of `"allowPermissionButton" Button`
+    t =    19.09s         Capturing element debug description
+    t =    20.00s     Checking `Expect predicate `existsNoRetry == 1` for object "allowPermissionButton" Button`
+    t =    20.00s         Checking existence of `"allowPermissionButton" Button`
+    t =    20.03s         Capturing element debug description
+    t =    21.06s     Checking `Expect predicate `existsNoRetry == 1` for object "allowPermissionButton" Button`
+    t =    21.06s         Checking existence of `"allowPermissionButton" Button`
+    t =    21.08s         Capturing element debug description
+    t =    22.01s     Checking `Expect predicate `existsNoRetry == 1` for object "allowPermissionButton" Button`
+    t =    22.01s         Checking existence of `"allowPermissionButton" Button`
+    t =    22.17s Added attachment named '07-permission-request'
+    t =    22.17s Tap "allowPermissionButton" Button
+    t =    22.17s     Wait for dev.coderemote.app to idle
+    t =    22.18s     Find the "allowPermissionButton" Button
+    t =    22.20s     Check for interrupting elements affecting "allowPermissionButton" Button
+    t =    22.23s     Synthesize event
+    t =    22.55s     Wait for dev.coderemote.app to idle
+    t =    22.55s Waiting 90.0s for "APPROVED-DONE" StaticText to exist
+    t =    23.57s     Checking `Expect predicate `existsNoRetry == 1` for object "APPROVED-DONE" StaticText`
+    t =    23.57s         Checking existence of `"APPROVED-DONE" StaticText`
+    t =    23.60s         Capturing element debug description
+    t =    24.63s     Checking `Expect predicate `existsNoRetry == 1` for object "APPROVED-DONE" StaticText`
+    t =    24.63s         Checking existence of `"APPROVED-DONE" StaticText`
+    t =    24.78s Added attachment named '08-permission-approved'
+    t =    24.78s Tear Down
+Test Case '-[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval]' passed (25.069 seconds).
+Test Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' started.
+    t =     0.00s Start Test at 2026-12-20 11:57:51.498
+    t =     0.03s Set Up
+    t =     0.04s Open dev.coderemote.app
+    t =     0.04s     Launch dev.coderemote.app
+    t =     0.04s         Terminate dev.coderemote.app:96255
+2026-12-20 11:57:52.658 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-20 11:57:52.659 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.43s         Setting up automation session
+    t =     4.70s         Wait for dev.coderemote.app to idle
+    t =     7.73s Waiting 25.0s for "活跃 Claude 会话" StaticText to exist
+    t =     8.75s     Checking `Expect predicate `existsNoRetry == 1` for object "活跃 Claude 会话" StaticText`
+    t =     8.75s         Checking existence of `"活跃 Claude 会话" StaticText`
+    t =     8.96s Waiting 5.0s for "tabBar-terminals" Button to exist
+    t =     9.99s     Checking `Expect predicate `existsNoRetry == 1` for object "tabBar-terminals" Button`
+    t =     9.99s         Checking existence of `"tabBar-terminals" Button`
+    t =    10.07s Tap "tabBar-terminals" Button
+    t =    10.07s     Wait for dev.coderemote.app to idle
+    t =    10.07s     Find the "tabBar-terminals" Button
+    t =    10.12s     Check for interrupting elements affecting "tabBar-terminals" Button
+    t =    10.17s     Synthesize event
+    t =    10.47s     Wait for dev.coderemote.app to idle
+    t =    10.63s Waiting 8.0s for "addTerminalButton" Button to exist
+    t =    11.66s     Checking `Expect predicate `existsNoRetry == 1` for object "addTerminalButton" Button`
+    t =    11.66s         Checking existence of `"addTerminalButton" Button`
+    t =    11.78s Tap "addTerminalButton" Button
+    t =    11.78s     Wait for dev.coderemote.app to idle
+    t =    11.78s     Find the "addTerminalButton" Button
+    t =    11.81s     Check for interrupting elements affecting "addTerminalButton" Button
+    t =    11.83s     Synthesize event
+    t =    12.13s     Wait for dev.coderemote.app to idle
+    t =    12.69s Waiting 10.0s for "createTerminalButton" Button to exist
+    t =    13.71s     Checking `Expect predicate `existsNoRetry == 1` for object "createTerminalButton" Button`
+    t =    13.71s         Checking existence of `"createTerminalButton" Button`
+    t =    13.77s Tap "createTerminalButton" Button
+    t =    13.77s     Wait for dev.coderemote.app to idle
+    t =    13.77s     Find the "createTerminalButton" Button
+    t =    13.82s     Check for interrupting elements affecting "createTerminalButton" Button
+    t =    13.87s     Synthesize event
+    t =    14.18s     Wait for dev.coderemote.app to idle
+    t =    16.14s Waiting 15.0s for "key-esc" Button to exist
+    t =    17.17s     Checking `Expect predicate `existsNoRetry == 1` for object "key-esc" Button`
+    t =    17.17s         Checking existence of `"key-esc" Button`
+    t =    17.21s Tap "terminalMenuButton" Button
+    t =    17.21s     Wait for dev.coderemote.app to idle
+    t =    17.21s     Find the "terminalMenuButton" Button
+    t =    17.24s     Check for interrupting elements affecting "terminalMenuButton" Button
+    t =    17.27s     Synthesize event
+    t =    17.57s     Wait for dev.coderemote.app to idle
+    t =    18.74s Waiting 5.0s for "killTerminalButton" Button to exist
+    t =    19.78s     Checking `Expect predicate `existsNoRetry == 1` for object "killTerminalButton" Button`
+    t =    19.78s         Checking existence of `"killTerminalButton" Button`
+    t =    19.93s Tap "killTerminalButton" Button
+    t =    19.93s     Wait for dev.coderemote.app to idle
+    t =    19.94s     Find the "killTerminalButton" Button
+    t =    20.00s     Check for interrupting elements affecting "killTerminalButton" Button
+    t =    20.05s     Synthesize event
+    t =    20.34s     Wait for dev.coderemote.app to idle
+    t =    21.36s Waiting 12.0s for "reopenHistoryButton-0" Button to exist
+    t =    22.38s     Checking `Expect predicate `existsNoRetry == 1` for object "reopenHistoryButton-0" Button`
+    t =    22.38s         Checking existence of `"reopenHistoryButton-0" Button`
+    t =    22.61s Added attachment named '09-terminal-history'
+    t =    22.61s Tap "reopenHistoryButton-0" Button
+    t =    22.61s     Wait for dev.coderemote.app to idle
+    t =    22.61s     Find the "reopenHistoryButton-0" Button
+    t =    22.65s     Check for interrupting elements affecting "reopenHistoryButton-0" Button
+    t =    22.68s     Synthesize event
+    t =    22.98s     Wait for dev.coderemote.app to idle
+    t =    23.38s Waiting 15.0s for "key-esc" Button to exist
+    t =    24.41s     Checking `Expect predicate `existsNoRetry == 1` for object "key-esc" Button`
+    t =    24.41s         Checking existence of `"key-esc" Button`
+    t =    24.47s Waiting 4.0s for Button (First Match) to exist
+    t =    25.49s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    25.50s         Checking existence of `Button (First Match)`
+    t =    25.53s Tap Button (First Match)
+    t =    25.53s     Wait for dev.coderemote.app to idle
+    t =    25.54s     Find the Button (First Match)
+    t =    25.55s     Check for interrupting elements affecting "BackButton" Button
+    t =    25.60s     Synthesize event
+    t =    25.90s     Wait for dev.coderemote.app to idle
+    t =    26.25s Waiting 10.0s for Button (First Match) to exist
+    t =    27.28s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    27.28s         Checking existence of `Button (First Match)`
+    t =    27.43s Added attachment named '10-terminal-manager'
+    t =    27.43s Tear Down
+Test Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' passed (27.669 seconds).
+Test Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' started.
+    t =     0.00s Start Test at 2026-12-20 11:58:19.167
+    t =     0.03s Set Up
+    t =     0.03s Open dev.coderemote.app
+    t =     0.03s     Launch dev.coderemote.app
+    t =     0.03s         Terminate dev.coderemote.app:98476
+2026-12-20 11:58:20.279 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-20 11:58:20.279 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.33s         Setting up automation session
+    t =     2.92s         Wait for dev.coderemote.app to idle
+    t =     5.60s Waiting 25.0s for "活跃 Claude 会话" StaticText to exist
+    t =     6.63s     Checking `Expect predicate `existsNoRetry == 1` for object "活跃 Claude 会话" StaticText`
+    t =     6.63s         Checking existence of `"活跃 Claude 会话" StaticText`
+    t =     6.81s Waiting 5.0s for "tabBar-settings" Button to exist
+    t =     7.84s     Checking `Expect predicate `existsNoRetry == 1` for object "tabBar-settings" Button`
+    t =     7.85s         Checking existence of `"tabBar-settings" Button`
+    t =     7.94s Tap "tabBar-settings" Button
+    t =     7.94s     Wait for dev.coderemote.app to idle
+    t =     7.94s     Find the "tabBar-settings" Button
+    t =     8.00s     Check for interrupting elements affecting "tabBar-settings" Button
+    t =     8.06s     Synthesize event
+    t =     8.36s     Wait for dev.coderemote.app to idle
+    t =     8.59s Waiting 8.0s for "settingsAddMachineRow" Button to exist
+    t =     9.61s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsAddMachineRow" Button`
+    t =     9.61s         Checking existence of `"settingsAddMachineRow" Button`
+    t =     9.71s Checking existence of `"settingsTerminalHistoryRow" Button`
+    t =     9.76s Waiting 5.0s for "settingsTerminalHistoryRow" Button to exist
+    t =    10.78s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsTerminalHistoryRow" Button`
+    t =    10.79s         Checking existence of `"settingsTerminalHistoryRow" Button`
+    t =    10.83s Checking existence of `"settingsKeyboardRow" Button`
+    t =    10.98s Added attachment named '11-settings'
+    t =    10.98s Tap "settingsTerminalHistoryRow" Button
+    t =    10.98s     Wait for dev.coderemote.app to idle
+    t =    10.99s     Find the "settingsTerminalHistoryRow" Button
+    t =    11.03s     Check for interrupting elements affecting "settingsTerminalHistoryRow" Button
+    t =    11.07s     Synthesize event
+    t =    11.37s     Wait for dev.coderemote.app to idle
+    t =    11.86s Waiting 8.0s for "终端" NavigationBar to exist
+    t =    12.88s     Checking `Expect predicate `existsNoRetry == 1` for object "终端" NavigationBar`
+    t =    12.88s         Checking existence of `"终端" NavigationBar`
+    t =    13.07s Added attachment named '12-settings-terminal-history'
+    t =    13.07s Waiting 4.0s for Button (First Match) to exist
+    t =    14.10s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    14.10s         Checking existence of `Button (First Match)`
+    t =    14.13s Tap Button (First Match)
+    t =    14.13s     Wait for dev.coderemote.app to idle
+    t =    14.13s     Find the Button (First Match)
+    t =    14.15s     Check for interrupting elements affecting "BackButton" Button
+    t =    14.20s     Synthesize event
+    t =    14.50s     Wait for dev.coderemote.app to idle
+    t =    14.83s Swipe up Target Application 'dev.coderemote.app'
+    t =    14.83s     Wait for dev.coderemote.app to idle
+    t =    14.84s     Find the Target Application 'dev.coderemote.app'
+    t =    14.87s     Check for interrupting elements affecting "Code Remote" Application
+    t =    14.91s     Synthesize event
+    t =    15.34s     Wait for dev.coderemote.app to idle
+    t =    16.17s Waiting 5.0s for "settingsPermissionRow" Button to exist
+    t =    17.18s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsPermissionRow" Button`
+    t =    17.18s         Checking existence of `"settingsPermissionRow" Button`
+    t =    17.38s Added attachment named '13-settings-more'
+    t =    17.38s Tear Down
+Test Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' passed (17.624 seconds).
+Test Suite 'PairingFlowUITests' passed at 2026-12-20 11:58:36.792.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 121.666 (121.679) seconds
+Test Suite 'CodeRemoteUITests.xctest' passed at 2026-12-20 11:58:36.801.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 121.666 (121.689) seconds
+Test Suite 'All tests' passed at 2026-12-20 11:58:36.802.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 121.666 (121.690) seconds
+2026-12-20 11:58:53.790 xcodebuild[91465:2695279] [MT] IDETestOperationsObserverDebug: 143.741 elapsed -- Testing started completed.
+2026-12-20 11:58:53.790 xcodebuild[91465:2695279] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-20 11:58:53.790 xcodebuild[91465:2695279] [MT] IDETestOperationsObserverDebug: 143.741 sec, +143.741 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/songjiayin/Leibaoxin/code/code-remote/docs/acceptance/ios-ui-20261220-115625.xcresult
+
+** TEST SUCCEEDED **
+
+Testing started

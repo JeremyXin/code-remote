@@ -1,0 +1,592 @@
+{
+  "schemaVersion": 2,
+  "legacy": false,
+  "runId": "RUN_1797738960740",
+  "checkedAt": "2026-12-20T11:59:17",
+  "exitCode": 0,
+  "devFeedback": false,
+  "complete": true,
+  "cases": [
+    {
+      "id": "TC-HOST-01",
+      "scenario": "core",
+      "title": "终端历史持久化/重命名/删除/清空/主机重启（Host 单元）",
+      "verdict": "PASS",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-terminal-unit",
+          "raw_output_ref": "runs/TC-HOST-01-node-terminal-unit.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-terminal-unit",
+          "raw_output_ref": "runs/TC-HOST-01-node-terminal-unit.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-terminal-unit",
+          "raw_output_ref": "runs/TC-HOST-01-node-terminal-unit.json#raw"
+        },
+        {
+          "expected": "facts $.passed = >=5",
+          "actual": "5",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-terminal-unit",
+          "raw_output_ref": "runs/TC-HOST-01-node-terminal-unit.json#raw"
+        },
+        {
+          "expected": "facts 含 terminal history: persisted on kill",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-terminal-unit",
+          "raw_output_ref": "runs/TC-HOST-01-node-terminal-unit.json#raw"
+        }
+      ],
+      "runFile": "runs/TC-HOST-01.json"
+    },
+    {
+      "id": "TC-HOST-02",
+      "scenario": "core",
+      "title": "协议级 E2E：配对鉴权 + 终端会话/历史管理（真实 Host）",
+      "verdict": "PASS",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-HOST-02-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-HOST-02-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-HOST-02-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 2",
+          "actual": "2",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-HOST-02-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts 含 terminal session over WebSocket",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-HOST-02-node-protocol-e2e.json#raw"
+        }
+      ],
+      "runFile": "runs/TC-HOST-02.json"
+    },
+    {
+      "id": "TC-IOS-UNIT-01",
+      "scenario": "core",
+      "title": "iOS 单元测试：模型解码与 Keychain（CodeRemoteTests）",
+      "verdict": "PASS",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.passed = >=7",
+          "actual": "7",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.suiteStatus = TEST SUCCEEDED",
+          "actual": "TEST SUCCEEDED",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        }
+      ],
+      "runFile": "runs/TC-IOS-UNIT-01.json"
+    },
+    {
+      "id": "TC-UI-01",
+      "scenario": "core",
+      "title": "iOS 模拟器 UI 端到端：标准键盘 / 新建会话 / 权限审批 / 终端历史 / 设置页（含截图）",
+      "verdict": "PASS",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 5",
+          "actual": "5",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.suiteStatus = TEST SUCCEEDED",
+          "actual": "TEST SUCCEEDED",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotCount = 13",
+          "actual": "13",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.allShotsOk = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotNames = {\"contains\":\"03-terminal-keyboard.png\"}",
+          "actual": "[\"01-session-list.png\",\"02-terminal.png\",\"03-terminal-keyboard.png\",\"04-terminal-echo.png\",\"05-new-claude-session.png\",\"06-chat-reply.png\",\"07-permission-request.png\",\"08-permission-approved.png\",\"09-terminal-history.png\",\"10-terminal-manager.png\",\"11-settings.png\",\"12-settings-terminal-history.png\",\"13-settings-more.png\"]",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts 含 TEST SUCCEEDED、03-terminal-keyboard.png、11-settings.png",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        }
+      ],
+      "runFile": "runs/TC-UI-01.json"
+    },
+    {
+      "id": "TC-ARTIFACT-01",
+      "scenario": "core",
+      "title": "权限审批产物断言：ui-approve.txt 存在且内容为 ok",
+      "verdict": "PASS",
+      "assertions": [
+        {
+          "expected": "facts $.exists = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "approve-artifact",
+          "raw_output_ref": "runs/TC-ARTIFACT-01-approve-artifact.json#raw"
+        },
+        {
+          "expected": "facts $.content = ok",
+          "actual": "ok",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "approve-artifact",
+          "raw_output_ref": "runs/TC-ARTIFACT-01-approve-artifact.json#raw"
+        },
+        {
+          "expected": "facts $.size = 2",
+          "actual": "2",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "approve-artifact",
+          "raw_output_ref": "runs/TC-ARTIFACT-01-approve-artifact.json#raw"
+        },
+        {
+          "expected": "facts $.trimmedContent = ok",
+          "actual": "ok",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "approve-artifact",
+          "raw_output_ref": "runs/TC-ARTIFACT-01-approve-artifact.json#raw"
+        }
+      ],
+      "runFile": "runs/TC-ARTIFACT-01.json"
+    },
+    {
+      "id": "TC-UI-KEYBOARD",
+      "scenario": "core",
+      "title": "终端标准键盘与 123 键断言（复用 TC-UI-01 取证）",
+      "verdict": "PASS",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 5",
+          "actual": "5",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.suiteStatus = TEST SUCCEEDED",
+          "actual": "TEST SUCCEEDED",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotCount = 13",
+          "actual": "13",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.allShotsOk = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotNames = {\"contains\":\"03-terminal-keyboard.png\"}",
+          "actual": "[\"01-session-list.png\",\"02-terminal.png\",\"03-terminal-keyboard.png\",\"04-terminal-echo.png\",\"05-new-claude-session.png\",\"06-chat-reply.png\",\"07-permission-request.png\",\"08-permission-approved.png\",\"09-terminal-history.png\",\"10-terminal-manager.png\",\"11-settings.png\",\"12-settings-terminal-history.png\",\"13-settings-more.png\"]",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts 含 TEST SUCCEEDED、03-terminal-keyboard.png、11-settings.png",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        }
+      ],
+      "runFile": null
+    },
+    {
+      "id": "TC-UI-CHAT",
+      "scenario": "boundary",
+      "title": "新建 Claude 会话标准键盘与精确回复（复用 TC-UI-01 取证）",
+      "verdict": "PASS",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 5",
+          "actual": "5",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.suiteStatus = TEST SUCCEEDED",
+          "actual": "TEST SUCCEEDED",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotCount = 13",
+          "actual": "13",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.allShotsOk = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotNames = {\"contains\":\"03-terminal-keyboard.png\"}",
+          "actual": "[\"01-session-list.png\",\"02-terminal.png\",\"03-terminal-keyboard.png\",\"04-terminal-echo.png\",\"05-new-claude-session.png\",\"06-chat-reply.png\",\"07-permission-request.png\",\"08-permission-approved.png\",\"09-terminal-history.png\",\"10-terminal-manager.png\",\"11-settings.png\",\"12-settings-terminal-history.png\",\"13-settings-more.png\"]",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts 含 TEST SUCCEEDED、03-terminal-keyboard.png、11-settings.png",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        }
+      ],
+      "runFile": null
+    },
+    {
+      "id": "TC-UI-SETTINGS",
+      "scenario": "core",
+      "title": "设置页与历史终端入口（复用 TC-UI-01 取证）",
+      "verdict": "PASS",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 5",
+          "actual": "5",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.suiteStatus = TEST SUCCEEDED",
+          "actual": "TEST SUCCEEDED",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotCount = 13",
+          "actual": "13",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.allShotsOk = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotNames = {\"contains\":\"03-terminal-keyboard.png\"}",
+          "actual": "[\"01-session-list.png\",\"02-terminal.png\",\"03-terminal-keyboard.png\",\"04-terminal-echo.png\",\"05-new-claude-session.png\",\"06-chat-reply.png\",\"07-permission-request.png\",\"08-permission-approved.png\",\"09-terminal-history.png\",\"10-terminal-manager.png\",\"11-settings.png\",\"12-settings-terminal-history.png\",\"13-settings-more.png\"]",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts 含 TEST SUCCEEDED、03-terminal-keyboard.png、11-settings.png",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        }
+      ],
+      "runFile": null
+    }
+  ],
+  "skipped": [],
+  "failures": [],
+  "fakeSignals": [],
+  "errors": [],
+  "warnings": [],
+  "conditions": [],
+  "accounting": {
+    "cases": 8,
+    "executable": 5,
+    "runs": 5,
+    "reported": 8,
+    "skipped": 0,
+    "consistent": true
+  }
+}

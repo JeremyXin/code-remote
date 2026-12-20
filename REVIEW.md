@@ -36,6 +36,7 @@
 - **iOS（SwiftUI/WebKit）**：新增 Swift 文件后 `xcodegen generate`；不引入 SPM 依赖；不使用 `CODE_SIGNING_ALLOWED=NO`；终端/聊天键盘出现与收起路径验证；`HostClient` 不阻塞主线程；`@MainActor` 隔离正确；模拟器 UI 测试至少覆盖受影响流程。
 - **测试质量**：每个新行为有断言其可观察结果（不是只跑通）；失败路径（拒绝/过期/超时/非法输入）有覆盖；不删除/放松旧断言；新增测试在 `PROGRESS.md` 更新基线。
 - **文档与 harness**：行为/命令/协议/决策变更同步 `CLAUDE.md`、`PROGRESS.md`、`docs/DECISIONS.md`（append-only 3–5 行）与主题目录 `docs/plans/<topic>/`；提交信息符合 `<type>: <what>` ≤10 行、无 co-author trailer。
+- **验收证据门禁**：功能改动应在 `docs/plans/<topic>/test/acceptance/` 下有 `*-test-blueprint.md` + `testcases.yaml`；检查未手改 `runs/`/`validation.json`/报告 JSON、未修改全局 `test-evidence-flow`、断言为精确值而非仅 `ok`、截图/副作用产物可溯源；未跑验收时需说明原因（不得声称通过）。
 
 ## 证据要求与报告格式
 

@@ -1,0 +1,51 @@
+{
+  "caseId": "TC-HOST-02",
+  "evidenceLayout": "per-verify",
+  "scenario": "core",
+  "title": "协议级 E2E：配对鉴权 + 终端会话/历史管理（真实 Host）",
+  "runId": "RUN_1797738960740",
+  "executedAt": "2026-12-20T03:56:04.000Z",
+  "complete": true,
+  "url": "",
+  "request": null,
+  "httpStatus": null,
+  "responseText": "",
+  "durationMs": null,
+  "requestSha256": null,
+  "responseSha256": null,
+  "dbRaw": "",
+  "dbSha256": null,
+  "logRaw": "",
+  "logSha256": null,
+  "keys": [],
+  "verifications": {
+    "node-protocol-e2e": {
+      "caseId": "TC-HOST-02",
+      "verifyId": "node-protocol-e2e",
+      "type": "code-remote",
+      "runId": "RUN_1797738960740",
+      "startedAt": "2026-12-20T03:56:04.000Z",
+      "finishedAt": "2026-12-20T03:56:06.760Z",
+      "executedAt": "2026-12-20T03:56:04.000Z",
+      "durationMs": 2321,
+      "status": "OK",
+      "raw": "NODE_TEST exit=0 tests=2 passed=2 failed=0 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth|terminal session e2e/acceptance.test.ts\nlog: runs/evidence/TC-HOST-02-node-protocol-e2e.log\n\n✔ auth + pairing + device revoke over WebSocket (549.673959ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (1629.563417ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2284.983791\n",
+      "sha256": "efc736656257f2bff4d4eaac346010776ae6e8035054b6a9a28c92da75a70b27",
+      "facts": {
+        "ok": true,
+        "exitCode": 0,
+        "passed": 2,
+        "failed": 0,
+        "tests": 2,
+        "outputFile": "runs/evidence/TC-HOST-02-node-protocol-e2e.log",
+        "outputSha256": "be6833e75fa222dcbfb7ea6054a3e352f6863ae7448a07357b74c9e00c513b63",
+        "text": "NODE_TEST exit=0 tests=2 passed=2 failed=0 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth|terminal session e2e/acceptance.test.ts\n✔ auth + pairing + device revoke over WebSocket (549.673959ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (1629.563417ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2284.983791\n",
+        "kind": "node-test",
+        "skipped": 0,
+        "command": "node --test --test-concurrency=1 --test-name-pattern auth|terminal session e2e/acceptance.test.ts"
+      },
+      "error": null,
+      "payloadSha256": "4e4be95bc91b1551c6af81be0a19508e4c8950f847d9bb88aa60d5cbc5998744"
+    }
+  }
+}

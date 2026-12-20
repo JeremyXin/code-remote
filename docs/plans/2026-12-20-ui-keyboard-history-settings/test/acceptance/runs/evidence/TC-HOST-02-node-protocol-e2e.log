@@ -1,0 +1,12 @@
+$ node --test --test-concurrency=1 --test-name-pattern auth|terminal session e2e/acceptance.test.ts
+
+✔ auth + pairing + device revoke over WebSocket (549.673959ms)
+✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (1629.563417ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2284.983791

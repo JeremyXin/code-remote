@@ -16,7 +16,7 @@ docs/plans/<YYYY-MM-DD>-<slug>/
 ├── design.md          # 最终设计（草稿多轮放 design/r1.md、r2.md…，结论收敛回 design.md）
 ├── plan.md            # 实施计划与任务清单（- [ ] / - [x]）
 ├── review/            # 代码审查报告：r1.md、r2.md、final.md（主会话把 code-remote-reviewer 的返回结果落盘）
-├── test/              # 测试方案、验收记录、证据（截图引用 docs/acceptance/screenshots/ 或本目录 assets/）
+├── test/              # 测试蓝图与验收；证据门禁产物固定放 test/acceptance/（testcases.yaml、runs/、validation.json、report、audit），见 docs/testing/ACCEPTANCE.md
 ├── release/           # 可选：上线/回滚/配置变更清单
 └── meta.yaml          # 可选：机器可读事实（分支、涉及文件、协议消息、命令、测试基线）
 ```

@@ -185,6 +185,8 @@ xcodebuild test -project CodeRemote.xcodeproj -scheme CodeRemote \
 
 详见设计文档 `docs/superpowers/specs/2026-12-17-code-remote-design.md`、调研文档 `docs/research/codemote-and-oss-research.md`、实施计划 `docs/superpowers/plans/2026-12-17-code-remote.md` 与验收记录 `docs/acceptance/`。
 
+功能验收采用证据门禁流程（复用全局 `test-evidence-flow`）：标准与命令见 `docs/testing/ACCEPTANCE.md`，项目配置 `.claude/test-evidence.config.json`，自定义 adapter `.claude/adapters/code-remote.mjs`，验收产物在 `docs/plans/<topic>/test/acceptance/`（示例：`docs/plans/2026-12-20-ui-keyboard-history-settings/test/acceptance/`，含 `*-test-report.html` 内嵌截图）。
+
 ## 故障排查
 
 | 现象 | 原因 / 处理 |

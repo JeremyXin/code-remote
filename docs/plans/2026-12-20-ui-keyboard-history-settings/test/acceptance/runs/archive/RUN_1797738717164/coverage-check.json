@@ -1,0 +1,146 @@
+{
+  "dir": "/Users/songjiayin/Leibaoxin/code/code-remote/docs/plans/2026-12-20-ui-keyboard-history-settings/test/acceptance",
+  "generatedAt": "2026-12-20T11:55:31",
+  "items": [
+    {
+      "id": "CP-KEYBOARD",
+      "type": "req",
+      "requirement": "REQ-1",
+      "description": "终端点击唤起系统标准键盘（123/ABC）且键盘输入回显",
+      "coveredBy": [
+        "TC-UI-01"
+      ],
+      "coversReferencedBy": [
+        "TC-UI-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-NEW-SESSION",
+      "type": "boundary",
+      "requirement": "REQ-2",
+      "description": "新建 Claude 会话标准键盘可用并收到精确回复 PONG-OK",
+      "coveredBy": [
+        "TC-UI-01"
+      ],
+      "coversReferencedBy": [
+        "TC-UI-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-PERMISSION",
+      "type": "decision-table",
+      "requirement": "REQ-3",
+      "description": "权限卡片允许后写入 ui-approve.txt 并回复 APPROVED-DONE",
+      "coveredBy": [
+        "TC-UI-01",
+        "TC-ARTIFACT-01"
+      ],
+      "coversReferencedBy": [
+        "TC-UI-01",
+        "TC-ARTIFACT-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-TERMINAL-HISTORY",
+      "type": "state-transition",
+      "requirement": "REQ-4",
+      "description": "终端 结束→历史记录→重新打开 状态迁移与历史持久化",
+      "coveredBy": [
+        "TC-HOST-01",
+        "TC-HOST-02",
+        "TC-IOS-UNIT-01",
+        "TC-UI-01"
+      ],
+      "coversReferencedBy": [
+        "TC-HOST-01",
+        "TC-HOST-02",
+        "TC-IOS-UNIT-01",
+        "TC-UI-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-SETTINGS",
+      "type": "req",
+      "requirement": "REQ-5",
+      "description": "设置页分区展示与历史终端入口",
+      "coveredBy": [
+        "TC-UI-01"
+      ],
+      "coversReferencedBy": [
+        "TC-UI-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-MANUAL-L5",
+      "type": "req",
+      "requirement": "REQ-6",
+      "description": "真机签名、公网隧道与真机软键盘人工验收",
+      "coveredBy": [],
+      "coversReferencedBy": [],
+      "notCovered": {
+        "reason": "需要 Apple 签名 Team 与真机，自动化环境不可执行",
+        "owner": "人工验收 L5"
+      },
+      "status": "registered"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-2",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-3",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-4",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-5",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-6",
+      "inCoveragePlan": true,
+      "covered": true
+    }
+  ],
+  "summary": {
+    "total": 6,
+    "covered": 5,
+    "registered": 1,
+    "unclosed": 0,
+    "unclosedItems": [],
+    "requirementCoverage": 1.0,
+    "missingRequiredTypes": []
+  },
+  "blueprint": {
+    "file": "ui-keyboard-history-settings-test-blueprint.md",
+    "present": true,
+    "missingSections": []
+  },
+  "errors": [],
+  "warnings": [],
+  "exitCode": 0
+}

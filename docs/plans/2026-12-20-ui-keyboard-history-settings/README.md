@@ -21,6 +21,7 @@
 - 验收记录与截图：`docs/acceptance/2026-12-17-acceptance.md`（2026-12-20 小节）、`docs/acceptance/screenshots/`
 - 代码：`ios/CodeRemote/TerminalView.swift`、`ios/CodeRemote/web/terminal.html`、`ios/CodeRemote/TerminalManagerView.swift`、`ios/CodeRemote/SettingsView.swift`、`ios/CodeRemote/MainTabView.swift`、`host/src/terminal-manager.ts`
 - 测试：`ios/CodeRemoteUITests/PairingFlowUITests.swift`、`host/test/terminal.test.ts`、`e2e/acceptance.test.ts`
+- 证据门禁验收：`test/acceptance/`（蓝图 `ui-keyboard-history-settings-test-blueprint.md`、`testcases.yaml`、`runs/`、`*-test-report.html`、`audit-record.json`）；标准见 `docs/testing/ACCEPTANCE.md`
 
 ## 验收
 

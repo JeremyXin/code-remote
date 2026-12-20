@@ -1,0 +1,1551 @@
+{
+  "schemaVersion": 1,
+  "reportConfig": {
+    "payloadLayers": [],
+    "layerFields": {},
+    "flowRequired": true
+  },
+  "requirement": "UI / 终端键盘 / 终端历史 / 设置页改版",
+  "env": "local",
+  "reportDate": "2026-12-20",
+  "meta": {
+    "branch": "feat-harness",
+    "commit": "8b44565",
+    "carrier": "本地/测试环境（run-cases.mjs adapters）",
+    "executedAt": "2026-12-20T03:56:00.000Z ~ 2026-12-20T03:58:54.000Z",
+    "executor": "自动化（run-cases.mjs + adapters）",
+    "runId": "RUN_1797738960740"
+  },
+  "verdict": {
+    "publishable": true,
+    "summary": "8/8 PASS；机读断言由 validate-evidence.py 计算；断言强度 0.9911；独立审计 PASS",
+    "conditions": []
+  },
+  "executionHistory": [
+    {
+      "time": "2026-12-20 03:55",
+      "scope": "全量用例",
+      "verdict": "5/5 PASS",
+      "note": "runId=RUN_1797738717164（已归档 runs/archive/RUN_1797738717164）",
+      "round": 1
+    },
+    {
+      "time": "2026-12-20 03:58",
+      "scope": "全量用例",
+      "verdict": "8/8 PASS",
+      "note": "runId=RUN_1797738960740 · run-cases.mjs 自动执行",
+      "round": 2
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "title": "点击终端唤起系统标准键盘（含 123/ABC）且键盘输入回显",
+      "critical": true
+    },
+    {
+      "id": "REQ-2",
+      "title": "新建 Claude 会话标准键盘可用并收到精确回复 PONG-OK",
+      "critical": true
+    },
+    {
+      "id": "REQ-3",
+      "title": "工具权限允许后写入 ui-approve.txt 并回复 APPROVED-DONE",
+      "critical": true
+    },
+    {
+      "id": "REQ-4",
+      "title": "终端历史持久化与管理（结束→历史→重新打开、重命名/删除/清空）",
+      "critical": true
+    },
+    {
+      "id": "REQ-5",
+      "title": "设置页分区展示与历史终端入口跳转"
+    },
+    {
+      "id": "REQ-6",
+      "title": "真机签名与公网隧道人工验收"
+    }
+  ],
+  "cases": [
+    {
+      "id": "TC-HOST-01",
+      "title": "终端历史持久化/重命名/删除/清空/主机重启（Host 单元）",
+      "priority": "P0",
+      "verdict": "PASS",
+      "requirements": [
+        "REQ-4"
+      ],
+      "layers": [
+        "自定义层"
+      ],
+      "requirementStatement": "终端关闭/退出/主机重启时历史落盘 terminals.json，重命名/删除/清空与管理接口正确",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-terminal-unit",
+          "evidence_source": "custom",
+          "verify_id": "node-terminal-unit",
+          "raw_output_ref": "runs/TC-HOST-01-node-terminal-unit.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-terminal-unit",
+          "evidence_source": "custom",
+          "verify_id": "node-terminal-unit",
+          "raw_output_ref": "runs/TC-HOST-01-node-terminal-unit.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-terminal-unit",
+          "evidence_source": "custom",
+          "verify_id": "node-terminal-unit",
+          "raw_output_ref": "runs/TC-HOST-01-node-terminal-unit.json#raw"
+        },
+        {
+          "expected": "facts $.passed = >=5",
+          "actual": "5",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-terminal-unit",
+          "evidence_source": "custom",
+          "verify_id": "node-terminal-unit",
+          "raw_output_ref": "runs/TC-HOST-01-node-terminal-unit.json#raw"
+        },
+        {
+          "expected": "facts 含 terminal history: persisted on kill",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-terminal-unit",
+          "evidence_source": "custom",
+          "verify_id": "node-terminal-unit",
+          "raw_output_ref": "runs/TC-HOST-01-node-terminal-unit.json#raw"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E-node-terminal-unit",
+          "layer": "自定义层",
+          "at": "03:56:00",
+          "command": "custom code-remote",
+          "result": "见 raw",
+          "raw": "NODE_TEST exit=0 tests=5 passed=5 failed=0 skipped=0\ncommand: node --test host/test/terminal.test.ts\nlog: runs/evidence/TC-HOST-01-node-terminal-unit.log\n\n✔ terminal: create, echo output, seq monotonic, attach replay (11.415416ms)\n✔ terminal: resize updates pty size (2061.411958ms)\n✔ terminal: process exit emits exit event and marks dead (1192.400709ms)\n✔ terminal history: persisted on kill, rename live/history, delete/clear, host-restart (4.120958ms)\n✔ terminal: invalid cwd rejected (0.191333ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3630.073125\n",
+          "rawFile": "runs/TC-HOST-01-node-terminal-unit.json",
+          "sha256": "2af41ec9c414735257411fc17adf04293efd54438a1ae6f557d59e39b9d1558e"
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "unit",
+            "type": "service",
+            "label": "node --test terminal.test.ts",
+            "detail": "终端 PTY + 终端历史单测",
+            "evidenceRefs": [
+              "E-node-terminal-unit"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "unit"
+          },
+          {
+            "from": "unit",
+            "to": "end"
+          }
+        ]
+      },
+      "scenario": "core",
+      "assertionStrength": {
+        "score": 1,
+        "threshold": 0.6,
+        "mutants": 10,
+        "killed": 10,
+        "weak": 0
+      }
+    },
+    {
+      "id": "TC-HOST-02",
+      "title": "协议级 E2E：配对鉴权 + 终端会话/历史管理（真实 Host）",
+      "priority": "P0",
+      "verdict": "PASS",
+      "requirements": [
+        "REQ-4"
+      ],
+      "layers": [
+        "自定义层"
+      ],
+      "requirementStatement": "真实 Host 下未授权访问被拒、终端输入/resize/重连回放、结束进入历史并可重命名/删除/清空",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-protocol-e2e",
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-HOST-02-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-protocol-e2e",
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-HOST-02-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-protocol-e2e",
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-HOST-02-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 2",
+          "actual": "2",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-protocol-e2e",
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-HOST-02-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts 含 terminal session over WebSocket",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-protocol-e2e",
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-HOST-02-node-protocol-e2e.json#raw"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E-node-protocol-e2e",
+          "layer": "自定义层",
+          "at": "03:56:04",
+          "command": "custom code-remote",
+          "result": "见 raw",
+          "raw": "NODE_TEST exit=0 tests=2 passed=2 failed=0 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth|terminal session e2e/acceptance.test.ts\nlog: runs/evidence/TC-HOST-02-node-protocol-e2e.log\n\n✔ auth + pairing + device revoke over WebSocket (549.673959ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (1629.563417ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2284.983791\n",
+          "rawFile": "runs/TC-HOST-02-node-protocol-e2e.json",
+          "sha256": "efc736656257f2bff4d4eaac346010776ae6e8035054b6a9a28c92da75a70b27"
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "e2e",
+            "type": "service",
+            "label": "node --test acceptance.test.ts (auth|terminal)",
+            "detail": "真实 Host 子进程协议级 E2E",
+            "evidenceRefs": [
+              "E-node-protocol-e2e"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "e2e"
+          },
+          {
+            "from": "e2e",
+            "to": "end"
+          }
+        ]
+      },
+      "scenario": "core",
+      "assertionStrength": {
+        "score": 1,
+        "threshold": 0.6,
+        "mutants": 10,
+        "killed": 10,
+        "weak": 0
+      }
+    },
+    {
+      "id": "TC-IOS-UNIT-01",
+      "title": "iOS 单元测试：模型解码与 Keychain（CodeRemoteTests）",
+      "priority": "P1",
+      "verdict": "PASS",
+      "requirements": [
+        "REQ-4"
+      ],
+      "layers": [
+        "自定义层"
+      ],
+      "requirementStatement": "TerminalHistoryInfo 解码、Keychain 读写与 Models 编解码全部通过",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-xcode-unit-tests",
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-xcode-unit-tests",
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-xcode-unit-tests",
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.passed = >=7",
+          "actual": "7",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-xcode-unit-tests",
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.suiteStatus = TEST SUCCEEDED",
+          "actual": "TEST SUCCEEDED",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-xcode-unit-tests",
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E-xcode-unit-tests",
+          "layer": "自定义层",
+          "at": "03:56:06",
+          "command": "custom code-remote",
+          "result": "见 raw",
+          "raw": "XCODE_TEST exit=0 suite=TEST SUCCEEDED passed=7 failed=0 target=CodeRemoteTests\ntarget: CodeRemoteTests\nlog: runs/evidence/TC-IOS-UNIT-01-xcode-unit-tests.log\nTest Case '-[CodeRemoteTests.KeychainStoreTests testSaveLoadDeleteRoundtrip]' passed (0.015 seconds)\nTest Case '-[CodeRemoteTests.ModelsTests testMachineCodableRoundtrip]' passed (0.001 seconds)\nTest Case '-[CodeRemoteTests.ModelsTests testParsePairingURI]' passed (0.002 seconds)\nTest Case '-[CodeRemoteTests.ModelsTests testParseRawBase64Token]' passed (0.001 seconds)\nTest Case '-[CodeRemoteTests.ModelsTests testParseRejectsGarbage]' passed (0.008 seconds)\nTest Case '-[CodeRemoteTests.ModelsTests testSessionListDecoding]' passed (0.018 seconds)\nTest Case '-[CodeRemoteTests.ModelsTests testTerminalHistoryDecoding]' passed (0.004 seconds)\n\na/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/Objects-normal/arm64/CodeRemoteUITests.SwiftFileList --metadata-file-list /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/CodeRemoteUITests.DependencyMetadataFileList --static-metadata-file-list /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/CodeRemoteUITests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/Objects-normal/arm64/CodeRemoteUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization\n2026-12-20 11:56:11.416 appintentsmetadataprocessor[90376:2691756] Starting App Intents metadata extraction\n2026-12-20 11:56:11.417 appintentsmetadataprocessor[90376:2691756] warning: Metadata extraction skipped, no AppIntents.framework dependency found\n\nCopySwiftLibs /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest (in target 'CodeRemoteUITests' from project 'CodeRemote')\n    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios\n    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest/CodeRemoteUITests --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest/Frameworks --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest/PlugIns --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest/SystemExtensions --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os\n\nCodeSign /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest (in target 'CodeRemoteUITests' from project 'CodeRemote')\n    cd /Users/songjiayin/Leibaoxin/code/code-remote/ios\n    \n    Signing Identity:     \"Sign to Run Locally\"\n    \n    /usr/bin/codesign --force --sign - --timestamp\\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest\n\nPruneExplicitPrecompiledModules /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules\n\nPruneExplicitPrecompiledModules /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules\n\nPruneExplicitPrecompiledModules /Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/SDKExplicitPrecompiledModules\n\n2026-12-20 11:56:20.103055+0800 CodeRemote[90848:2693714] [connection] nw_socket_handle_socket_event [C1:2] Socket SO_ERROR [61: Connection refused]\n2026-12-20 11:56:20.109354+0800 CodeRemote[90848:2693714] [connection] nw_endpoint_flow_failed_with_error [C1 127.0.0.1:56336 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0, proxy)] already failing, returning\n2026-12-20 11:56:20.112393+0800 CodeRemote[90848:2693714] [Default] Connection 1: received failure notification\n2026-12-20 11:56:20.114713+0800 CodeRemote[90848:2693714] [Default] Connection 1: failed to connect 1:61, reason -1\n2026-12-20 11:56:20.114920+0800 CodeRemote[90848:2693714] [Default] Connection 1: encountered error(1:61)\n2026-12-20 11:56:20.119097+0800 CodeRemote[90848:2693714] [connection] nw_connection_copy_protocol_metadata_internal_block_invoke [C1] Client called nw_connection_copy_protocol_metadata_internal on unconnected nw_connection\n2026-12-20 11:56:20.123719+0800 CodeRemote[90848:2693714] [connection] nw_connection_copy_protocol_metadata_internal_block_invoke [C1] Client called nw_connection_copy_protocol_metadata_internal on unconnected nw_connection\n2026-12-20 11:56:20.123846+0800 CodeRemote[90848:2693714] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C1] Client called nw_connection_copy_connected_local_endpoint on unconnected nw_connection\n2026-12-20 11:56:20.123899+0800 CodeRemote[90848:2693714] [connection] nw_connection_copy_connected_remote_endpoint_block_invoke [C1] Client called nw_connection_copy_connected_remote_endpoint on unconnected nw_connection\n2026-12-20 11:56:20.147706+0800 CodeRemote[90848:2693714] [Default] Task <B2B05649-5677-44FC-8410-E77801341A28>.<1> HTTP load failed, 0/0 bytes (error code: -1004 [1:61])\n2026-12-20 11:56:20.152326+0800 CodeRemote[90848:2693714] [Default] Task <B2B05649-5677-44FC-8410-E77801341A28>.<1> finished with error [-1004] Error Domain=NSURLErrorDomain Code=-1004 \"Could not connect to the server.\" UserInfo={NSErrorFailingURLStringKey=ws://127.0.0.1:56336/ws, NSErrorFailingURLKey=ws://127.0.0.1:56336/ws, _NSURLErrorRelatedURLSessionTaskErrorKey=(\n    \"LocalWebSocketTask <B2B05649-5677-44FC-8410-E77801341A28>.<1>\"\n), _NSURLErrorFailingURLSessionTaskErrorKey=LocalWebSocketTask <B2B05649-5677-44FC-8410-E77801341A28>.<1>, NSLocalizedDescription=Could not connect to the server.}\n2026-12-20 11:56:22.211552+0800 CodeRemote[90848:2692850] [XPCErrors] non-launching port is incompatible with service identifier \"com.apple.PointerUI.pointeruid.default-service\"\n2026-12-20 11:56:22.492839+0800 CodeRemote[90848:2692850] [Assert] _dictationButton not yet initialized when setting up for the large content viewer.\nTest Suite 'All tests' started at 2026-12-20 11:56:24.017.\nTest Suite 'CodeRemoteTests.xctest' started at 2026-12-20 11:56:24.020.\nTest Suite 'KeychainStoreTests' started at 2026-12-20 11:56:24.020.\nTest Case '-[CodeRemoteTests.KeychainStoreTests testSaveLoadDeleteRoundtrip]' started.\nTest Case '-[CodeRemoteTests.KeychainStoreTests testSaveLoadDeleteRoundtrip]' passed (0.015 seconds).\nTest Suite 'KeychainStoreTests' passed at 2026-12-20 11:56:24.037.\n\t Executed 1 test, with 0 failures (0 unexpected) in 0.015 (0.017) seconds\nTest Suite 'ModelsTests' started at 2026-12-20 11:56:24.040.\nTest Case '-[CodeRemoteTests.ModelsTests testMachineCodableRoundtrip]' started.\nTest Case '-[CodeRemoteTests.ModelsTests testMachineCodableRoundtrip]' passed (0.001 seconds).\nTest Case '-[CodeRemoteTests.ModelsTests testParsePairingURI]' started.\nTest Case '-[CodeRemoteTests.ModelsTests testParsePairingURI]' passed (0.002 seconds).\nTest Case '-[CodeRemoteTests.ModelsTests testParseRawBase64Token]' started.\nTest Case '-[CodeRemoteTests.ModelsTests testParseRawBase64Token]' passed (0.001 seconds).\nTest Case '-[CodeRemoteTests.ModelsTests testParseRejectsGarbage]' started.\nTest Case '-[CodeRemoteTests.ModelsTests testParseRejectsGarbage]' passed (0.008 seconds).\nTest Case '-[CodeRemoteTests.ModelsTests testSessionListDecoding]' started.\nTest Case '-[CodeRemoteTests.ModelsTests testSessionListDecoding]' passed (0.018 seconds).\nTest Case '-[CodeRemoteTests.ModelsTests testTerminalHistoryDecoding]' started.\nTest Case '-[CodeRemoteTests.ModelsTests testTerminalHistoryDecoding]' passed (0.004 seconds).\nTest Suite 'ModelsTests' passed at 2026-12-20 11:56:24.076.\n\t Executed 6 tests, with 0 failures (0 unexpected) in 0.034 (0.037) seconds\nTest Suite 'CodeRemoteTests.xctest' passed at 2026-12-20 11:56:24.077.\n\t Executed 7 tests, with 0 failures (0 unexpected) in 0.050 (0.057) seconds\nTest Suite 'All tests' passed at 2026-12-20 11:56:24.077.\n\t Executed 7 tests, with 0 failures (0 unexpected) in 0.050 (0.060) seconds\n2026-12-20 11:56:24.110029+0800 CodeRemote[90848:2693547] [connection] nw_socket_handle_socket_event [C2:2] Socket SO_ERROR [61: Connection refused]\n2026-12-20 11:56:24.110308+0800 CodeRemote[90848:2693547] [connection] nw_endpoint_flow_failed_with_error [C2 127.0.0.1:56336 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0, proxy)] already failing, returning\n2026-12-20 11:56:24.110653+0800 CodeRemote[90848:2693547] [Default] Connection 2: received failure notification\n2026-12-20 11:56:24.110756+0800 CodeRemote[90848:2693547] [Default] Connection 2: failed to connect 1:61, reason -1\n2026-12-20 11:56:24.110866+0800 CodeRemote[90848:2693547] [Default] Connection 2: encountered error(1:61)\n2026-12-20 11:56:24.111280+0800 CodeRemote[90848:2693547] [connection] nw_connection_copy_protocol_metadata_internal_block_invoke [C2] Client called nw_connection_copy_protocol_metadata_internal on unconnected nw_connection\n2026-12-20 11:56:24.111466+0800 CodeRemote[90848:2693547] [connection] nw_connection_copy_protocol_metadata_internal_block_invoke [C2] Client called nw_connection_copy_protocol_metadata_internal on unconnected nw_connection\n2026-12-20 11:56:24.111553+0800 CodeRemote[90848:2693547] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C2] Client called nw_connection_copy_connected_local_endpoint on unconnected nw_connection\n2026-12-20 11:56:24.111634+0800 CodeRemote[90848:2693547] [connection] nw_connection_copy_connected_remote_endpoint_block_invoke [C2] Client called nw_connection_copy_connected_remote_endpoint on unconnected nw_connection\n2026-12-20 11:56:24.112341+0800 CodeRemote[90848:2693547] [Default] Task <B80E6EE3-A22C-4A6B-9C18-85EB561F4D18>.<2> HTTP load failed, 0/0 bytes (error code: -1004 [1:61])\n2026-12-20 11:56:24.113801+0800 CodeRemote[90848:2693547] [Default] Task <B80E6EE3-A22C-4A6B-9C18-85EB561F4D18>.<2> finished with error [-1004] Error Domain=NSURLErrorDomain Code=-1004 \"Could not connect to the server.\" UserInfo={NSErrorFailingURLStringKey=ws://127.0.0.1:56336/ws, NSErrorFailingURLKey=ws://127.0.0.1:56336/ws, _NSURLErrorRelatedURLSessionTaskErrorKey=(\n    \"LocalWebSocketTask <B80E6EE3-A22C-4A6B-9C18-85EB561F4D18>.<2>\"\n), _NSURLErrorFailingURLSessionTaskErrorKey=LocalWebSocketTask <B80E6EE3-A22C-4A6B-9C18-85EB561F4D18>.<2>, NSLocalizedDescription=Could not connect to the server.}\n\nTest session results, code coverage, and logs:\n\t/Users/songjiayin/Leibaoxin/code/code-remote/ios/DerivedData/Logs/Test/Test-CodeRemote-2026.12.20_11-56-09-+0800.xcresult\n\n** TEST SUCCEEDED **\n\nTesting started\n2026-12-20 11:56:24.427 xcodebuild[90067:2690765] [MT] IDETestOperationsObserverDebug: 12.978 elapsed -- Testing started completed.\n2026-12-20 11:56:24.427 xcodebuild[90067:2690765] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start\n2026-12-20 11:56:24.427 xcodebuild[90067:2690765] [MT] IDETestOperationsObserverDebug: 12.978 sec, +12.978 sec -- end\n",
+          "rawFile": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json",
+          "sha256": "3a462411d7e977ba769b70025a0db8c9b66295168ff5073072731b1da6ebc2ce"
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "unit",
+            "type": "service",
+            "label": "xcodebuild test -only-testing:CodeRemoteTests",
+            "detail": "iOS Simulator 单元测试",
+            "evidenceRefs": [
+              "E-xcode-unit-tests"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "unit"
+          },
+          {
+            "from": "unit",
+            "to": "end"
+          }
+        ]
+      },
+      "scenario": "core",
+      "assertionStrength": {
+        "score": 1,
+        "threshold": 0.6,
+        "mutants": 11,
+        "killed": 11,
+        "weak": 0
+      }
+    },
+    {
+      "id": "TC-UI-01",
+      "title": "iOS 模拟器 UI 端到端：标准键盘 / 新建会话 / 权限审批 / 终端历史 / 设置页（含截图）",
+      "priority": "P0",
+      "verdict": "PASS",
+      "requirements": [
+        "REQ-1",
+        "REQ-2",
+        "REQ-3",
+        "REQ-4",
+        "REQ-5"
+      ],
+      "layers": [
+        "自定义层"
+      ],
+      "requirementStatement": "真实 Host + iPhone 17 模拟器完成 5 条 UI 用例：终端点击弹出标准键盘并输入回显；新建会话键盘与 PONG-OK；权限允许与 APPROVED-DONE；终端结束→历史→重新打开；设置页与历史终端入口",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 5",
+          "actual": "5",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.suiteStatus = TEST SUCCEEDED",
+          "actual": "TEST SUCCEEDED",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotCount = 13",
+          "actual": "13",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.allShotsOk = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotNames = {\"contains\":\"03-terminal-keyboard.png\"}",
+          "actual": "[\"01-session-list.png\",\"02-terminal.png\",\"03-terminal-keyboard.png\",\"04-terminal-echo.png\",\"05-new-claude-session.png\",\"06-chat-reply.png\",\"07-permission-request.png\",\"08-permission-approved.png\",\"09-terminal-history.png\",\"10-terminal-manager.png\",\"11-settings.png\",\"12-settings-terminal-history.png\",\"13-settings-more.png\"]",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts 含 TEST SUCCEEDED、03-terminal-keyboard.png、11-settings.png",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E-ios-ui-suite",
+          "layer": "自定义层",
+          "at": "03:56:24",
+          "command": "custom code-remote",
+          "result": "IOS_UI exit=0 status=0 suite=TEST SUCCEEDED passed=5 failed=0 screenshots=13 missingScreenshots=0",
+          "raw": "IOS_UI exit=0 status=0 suite=TEST SUCCEEDED passed=5 failed=0 screenshots=13 missingScreenshots=0\ncommand: /Users/songjiayin/Leibaoxin/code/code-remote/e2e/run-ios-ui-tests.sh /tmp/cr-ui-workspace\nlog: runs/evidence/TC-UI-01-ios-ui-suite.log\n--- tests ---\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test01_TerminalAndStandardKeyboard]' passed (25.298 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test02_NewClaudeSessionKeyboardAndReply]' passed (26.007 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval]' passed (25.069 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' passed (27.669 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' passed (17.624 seconds)\n--- screenshots ---\n01-session-list.png 1206x2622 sha256=72d868689a62c268\n02-terminal.png 1206x2622 sha256=ebe472534d3eb4c7\n03-terminal-keyboard.png 1206x2622 sha256=46b01bfff2ab16f9\n04-terminal-echo.png 1206x2622 sha256=0f1419305e6ce60c\n05-new-claude-session.png 1206x2622 sha256=20cc7934b8ffa980\n06-chat-reply.png 1206x2622 sha256=41fbf4abbf982c45\n07-permission-request.png 1206x2622 sha256=a932e57c0e40ebf5\n08-permission-approved.png 1206x2622 sha256=8fc4282f53fbe878\n09-terminal-history.png 1206x2622 sha256=9f81d2d0c213344d\n10-terminal-manager.png 1206x2622 sha256=8e25eab4b1dbb2a8\n11-settings.png 1206x2622 sha256=70640493bbdb8bda\n12-settings-terminal-history.png 1206x2622 sha256=479c194eeffd3168\n13-settings-more.png 1206x2622 sha256=789214f8ce28b6d5\n--- log excerpt ---\npp to idle\n    t =    22.55s Waiting 90.0s for \"APPROVED-DONE\" StaticText to exist\n    t =    23.57s     Checking `Expect predicate `existsNoRetry == 1` for object \"APPROVED-DONE\" StaticText`\n    t =    23.57s         Checking existence of `\"APPROVED-DONE\" StaticText`\n    t =    23.60s         Capturing element debug description\n    t =    24.63s     Checking `Expect predicate `existsNoRetry == 1` for object \"APPROVED-DONE\" StaticText`\n    t =    24.63s         Checking existence of `\"APPROVED-DONE\" StaticText`\n    t =    24.78s Added attachment named '08-permission-approved'\n    t =    24.78s Tear Down\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval]' passed (25.069 seconds).\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' started.\n    t =     0.00s Start Test at 2026-12-20 11:57:51.498\n    t =     0.03s Set Up\n    t =     0.04s Open dev.coderemote.app\n    t =     0.04s     Launch dev.coderemote.app\n    t =     0.04s         Terminate dev.coderemote.app:96255\n2026-12-20 11:57:52.658 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL\n2026-12-20 11:57:52.659 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: no debugger version\n    t =     1.43s         Setting up automation session\n    t =     4.70s         Wait for dev.coderemote.app to idle\n    t =     7.73s Waiting 25.0s for \"活跃 Claude 会话\" StaticText to exist\n    t =     8.75s     Checking `Expect predicate `existsNoRetry == 1` for object \"活跃 Claude 会话\" StaticText`\n    t =     8.75s         Checking existence of `\"活跃 Claude 会话\" StaticText`\n    t =     8.96s Waiting 5.0s for \"tabBar-terminals\" Button to exist\n    t =     9.99s     Checking `Expect predicate `existsNoRetry == 1` for object \"tabBar-terminals\" Button`\n    t =     9.99s         Checking existence of `\"tabBar-terminals\" Button`\n    t =    10.07s Tap \"tabBar-terminals\" Button\n    t =    10.07s     Wait for dev.coderemote.app to idle\n    t =    10.07s     Find the \"tabBar-terminals\" Button\n    t =    10.12s     Check for interrupting elements affecting \"tabBar-terminals\" Button\n    t =    10.17s     Synthesize event\n    t =    10.47s     Wait for dev.coderemote.app to idle\n    t =    10.63s Waiting 8.0s for \"addTerminalButton\" Button to exist\n    t =    11.66s     Checking `Expect predicate `existsNoRetry == 1` for object \"addTerminalButton\" Button`\n    t =    11.66s         Checking existence of `\"addTerminalButton\" Button`\n    t =    11.78s Tap \"addTerminalButton\" Button\n    t =    11.78s     Wait for dev.coderemote.app to idle\n    t =    11.78s     Find the \"addTerminalButton\" Button\n    t =    11.81s     Check for interrupting elements affecting \"addTerminalButton\" Button\n    t =    11.83s     Synthesize event\n    t =    12.13s     Wait for dev.coderemote.app to idle\n    t =    12.69s Waiting 10.0s for \"createTerminalButton\" Button to exist\n    t =    13.71s     Checking `Expect predicate `existsNoRetry == 1` for object \"createTerminalButton\" Button`\n    t =    13.71s         Checking existence of `\"createTerminalButton\" Button`\n    t =    13.77s Tap \"createTerminalButton\" Button\n    t =    13.77s     Wait for dev.coderemote.app to idle\n    t =    13.77s     Find the \"createTerminalButton\" Button\n    t =    13.82s     Check for interrupting elements affecting \"createTerminalButton\" Button\n    t =    13.87s     Synthesize event\n    t =    14.18s     Wait for dev.coderemote.app to idle\n    t =    16.14s Waiting 15.0s for \"key-esc\" Button to exist\n    t =    17.17s     Checking `Expect predicate `existsNoRetry == 1` for object \"key-esc\" Button`\n    t =    17.17s         Checking existence of `\"key-esc\" Button`\n    t =    17.21s Tap \"terminalMenuButton\" Button\n    t =    17.21s     Wait for dev.coderemote.app to idle\n    t =    17.21s     Find the \"terminalMenuButton\" Button\n    t =    17.24s     Check for interrupting elements affecting \"terminalMenuButton\" Button\n    t =    17.27s     Synthesize event\n    t =    17.57s     Wait for dev.coderemote.app to idle\n    t =    18.74s Waiting 5.0s for \"killTerminalButton\" Button to exist\n    t =    19.78s     Checking `Expect predicate `existsNoRetry == 1` for object \"killTerminalButton\" Button`\n    t =    19.78s         Checking existence of `\"killTerminalButton\" Button`\n    t =    19.93s Tap \"killTerminalButton\" Button\n    t =    19.93s     Wait for dev.coderemote.app to idle\n    t =    19.94s     Find the \"killTerminalButton\" Button\n    t =    20.00s     Check for interrupting elements affecting \"killTerminalButton\" Button\n    t =    20.05s     Synthesize event\n    t =    20.34s     Wait for dev.coderemote.app to idle\n    t =    21.36s Waiting 12.0s for \"reopenHistoryButton-0\" Button to exist\n    t =    22.38s     Checking `Expect predicate `existsNoRetry == 1` for object \"reopenHistoryButton-0\" Button`\n    t =    22.38s         Checking existence of `\"reopenHistoryButton-0\" Button`\n    t =    22.61s Added attachment named '09-terminal-history'\n    t =    22.61s Tap \"reopenHistoryButton-0\" Button\n    t =    22.61s     Wait for dev.coderemote.app to idle\n    t =    22.61s     Find the \"reopenHistoryButton-0\" Button\n    t =    22.65s     Check for interrupting elements affecting \"reopenHistoryButton-0\" Button\n    t =    22.68s     Synthesize event\n    t =    22.98s     Wait for dev.coderemote.app to idle\n    t =    23.38s Waiting 15.0s for \"key-esc\" Button to exist\n    t =    24.41s     Checking `Expect predicate `existsNoRetry == 1` for object \"key-esc\" Button`\n    t =    24.41s         Checking existence of `\"key-esc\" Button`\n    t =    24.47s Waiting 4.0s for Button (First Match) to exist\n    t =    25.49s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`\n    t =    25.50s         Checking existence of `Button (First Match)`\n    t =    25.53s Tap Button (First Match)\n    t =    25.53s     Wait for dev.coderemote.app to idle\n    t =    25.54s     Find the Button (First Match)\n    t =    25.55s     Check for interrupting elements affecting \"BackButton\" Button\n    t =    25.60s     Synthesize event\n    t =    25.90s     Wait for dev.coderemote.app to idle\n    t =    26.25s Waiting 10.0s for Button (First Match) to exist\n    t =    27.28s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`\n    t =    27.28s         Checking existence of `Button (First Match)`\n    t =    27.43s Added attachment named '10-terminal-manager'\n    t =    27.43s Tear Down\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' passed (27.669 seconds).\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' started.\n    t =     0.00s Start Test at 2026-12-20 11:58:19.167\n    t =     0.03s Set Up\n    t =     0.03s Open dev.coderemote.app\n    t =     0.03s     Launch dev.coderemote.app\n    t =     0.03s         Terminate dev.coderemote.app:98476\n2026-12-20 11:58:20.279 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL\n2026-12-20 11:58:20.279 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: no debugger version\n    t =     1.33s         Setting up automation session\n    t =     2.92s         Wait for dev.coderemote.app to idle\n    t =     5.60s Waiting 25.0s for \"活跃 Claude 会话\" StaticText to exist\n    t =     6.63s     Checking `Expect predicate `existsNoRetry == 1` for object \"活跃 Claude 会话\" StaticText`\n    t =     6.63s         Checking existence of `\"活跃 Claude 会话\" StaticText`\n    t =     6.81s Waiting 5.0s for \"tabBar-settings\" Button to exist\n    t =     7.84s     Checking `Expect predicate `existsNoRetry == 1` for object \"tabBar-settings\" Button`\n    t =     7.85s         Checking existence of `\"tabBar-settings\" Button`\n    t =     7.94s Tap \"tabBar-settings\" Button\n    t =     7.94s     Wait for dev.coderemote.app to idle\n    t =     7.94s     Find the \"tabBar-settings\" Button\n    t =     8.00s     Check for interrupting elements affecting \"tabBar-settings\" Button\n    t =     8.06s     Synthesize event\n    t =     8.36s     Wait for dev.coderemote.app to idle\n    t =     8.59s Waiting 8.0s for \"settingsAddMachineRow\" Button to exist\n    t =     9.61s     Checking `Expect predicate `existsNoRetry == 1` for object \"settingsAddMachineRow\" Button`\n    t =     9.61s         Checking existence of `\"settingsAddMachineRow\" Button`\n    t =     9.71s Checking existence of `\"settingsTerminalHistoryRow\" Button`\n    t =     9.76s Waiting 5.0s for \"settingsTerminalHistoryRow\" Button to exist\n    t =    10.78s     Checking `Expect predicate `existsNoRetry == 1` for object \"settingsTerminalHistoryRow\" Button`\n    t =    10.79s         Checking existence of `\"settingsTerminalHistoryRow\" Button`\n    t =    10.83s Checking existence of `\"settingsKeyboardRow\" Button`\n    t =    10.98s Added attachment named '11-settings'\n    t =    10.98s Tap \"settingsTerminalHistoryRow\" Button\n    t =    10.98s     Wait for dev.coderemote.app to idle\n    t =    10.99s     Find the \"settingsTerminalHistoryRow\" Button\n    t =    11.03s     Check for interrupting elements affecting \"settingsTerminalHistoryRow\" Button\n    t =    11.07s     Synthesize event\n    t =    11.37s     Wait for dev.coderemote.app to idle\n    t =    11.86s Waiting 8.0s for \"终端\" NavigationBar to exist\n    t =    12.88s     Checking `Expect predicate `existsNoRetry == 1` for object \"终端\" NavigationBar`\n    t =    12.88s         Checking existence of `\"终端\" NavigationBar`\n    t =    13.07s Added attachment named '12-settings-terminal-history'\n    t =    13.07s Waiting 4.0s for Button (First Match) to exist\n    t =    14.10s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`\n    t =    14.10s         Checking existence of `Button (First Match)`\n    t =    14.13s Tap Button (First Match)\n    t =    14.13s     Wait for dev.coderemote.app to idle\n    t =    14.13s     Find the Button (First Match)\n    t =    14.15s     Check for interrupting elements affecting \"BackButton\" Button\n    t =    14.20s     Synthesize event\n    t =    14.50s     Wait for dev.coderemote.app to idle\n    t =    14.83s Swipe up Target Application 'dev.coderemote.app'\n    t =    14.83s     Wait for dev.coderemote.app to idle\n    t =    14.84s     Find the Target Application 'dev.coderemote.app'\n    t =    14.87s     Check for interrupting elements affecting \"Code Remote\" Application\n    t =    14.91s     Synthesize event\n    t =    15.34s     Wait for dev.coderemote.app to idle\n    t =    16.17s Waiting 5.0s for \"settingsPermissionRow\" Button to exist\n    t =    17.18s     Checking `Expect predicate `existsNoRetry == 1` for object \"settingsPermissionRow\" Button`\n    t =    17.18s         Checking existence of `\"settingsPermissionRow\" Button`\n    t =    17.38s Added attachment named '13-settings-more'\n    t =    17.38s Tear Down\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' passed (17.624 seconds).\nTest Suite 'PairingFlowUITests' passed at 2026-12-20 11:58:36.792.\n\t Executed 5 tests, with 0 failures (0 unexpected) in 121.666 (121.679) seconds\nTest Suite 'CodeRemoteUITests.xctest' passed at 2026-12-20 11:58:36.801.\n\t Executed 5 tests, with 0 failures (0 unexpected) in 121.666 (121.689) seconds\nTest Suite 'All tests' passed at 2026-12-20 11:58:36.802.\n\t Executed 5 tests, with 0 failures (0 unexpected) in 121.666 (121.690) seconds\n2026-12-20 11:58:53.790 xcodebuild[91465:2695279] [MT] IDETestOperationsObserverDebug: 143.741 elapsed -- Testing started completed.\n2026-12-20 11:58:53.790 xcodebuild[91465:2695279] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start\n2026-12-20 11:58:53.790 xcodebuild[91465:2695279] [MT] IDETestOperationsObserverDebug: 143.741 sec, +143.741 sec -- end\n\nTest session results, code coverage, and logs:\n\t/Users/songjiayin/Leibaoxin/code/code-remote/docs/acceptance/ios-ui-20261220-115625.xcresult\n\n** TEST SUCCEEDED **\n\nTesting started\n",
+          "rawFile": "runs/TC-UI-01-ios-ui-suite.json",
+          "sha256": "f241878564fea3b35a628cd8e7d39b2d7844aa74a4540a2de7f009feab92ec7b",
+          "screenshots": [
+            {
+              "file": "runs/screenshots/01-session-list.png",
+              "sha256": "72d868689a62c268aabcfc19dc3547a07a28ef1e12fc5c7c39da6c52b3bb415c",
+              "label": "session-list"
+            },
+            {
+              "file": "runs/screenshots/02-terminal.png",
+              "sha256": "ebe472534d3eb4c7f17f31a7b5bad27ce8ea57df8c9c69a6bc1490b9f5cc7c24",
+              "label": "terminal"
+            },
+            {
+              "file": "runs/screenshots/03-terminal-keyboard.png",
+              "sha256": "46b01bfff2ab16f96dfeb9060bf9bd05bfbd583763e7502cd9ee59a12c240b66",
+              "label": "terminal-keyboard"
+            },
+            {
+              "file": "runs/screenshots/04-terminal-echo.png",
+              "sha256": "0f1419305e6ce60cdd5c5352434c261be3babe6fcea6e90a1c98db3236526c81",
+              "label": "terminal-echo"
+            },
+            {
+              "file": "runs/screenshots/05-new-claude-session.png",
+              "sha256": "20cc7934b8ffa9809d16cc7e985458f84b3c698a75642ea93f6674395eecd415",
+              "label": "new-claude-session"
+            },
+            {
+              "file": "runs/screenshots/06-chat-reply.png",
+              "sha256": "41fbf4abbf982c45ba58fd4a9be23a7619c9aec25de7e42e80348aad85e4d973",
+              "label": "chat-reply"
+            },
+            {
+              "file": "runs/screenshots/07-permission-request.png",
+              "sha256": "a932e57c0e40ebf549fa4e4f35d54bc4d333eb1fa04b3a09fc1e1efecc81f366",
+              "label": "permission-request"
+            },
+            {
+              "file": "runs/screenshots/08-permission-approved.png",
+              "sha256": "8fc4282f53fbe8786da3da8677b76d34d6e03a58c0f7978c3784400ec5fcbf0e",
+              "label": "permission-approved"
+            },
+            {
+              "file": "runs/screenshots/09-terminal-history.png",
+              "sha256": "9f81d2d0c213344dd8e2f77a82176b63be221b55ba89652032357d67515b153d",
+              "label": "terminal-history"
+            },
+            {
+              "file": "runs/screenshots/10-terminal-manager.png",
+              "sha256": "8e25eab4b1dbb2a847807afc18754a20c54fd01971d88f805e606cd8e3acfded",
+              "label": "terminal-manager"
+            },
+            {
+              "file": "runs/screenshots/11-settings.png",
+              "sha256": "70640493bbdb8bdaa10d237f8f70b7ec93859113e4b5eed25805a1d58db579fe",
+              "label": "settings"
+            },
+            {
+              "file": "runs/screenshots/12-settings-terminal-history.png",
+              "sha256": "479c194eeffd3168fe94fa97bd1ae556dcdec90f1000268dcaa7608bcdd20da3",
+              "label": "settings-terminal-history"
+            },
+            {
+              "file": "runs/screenshots/13-settings-more.png",
+              "sha256": "789214f8ce28b6d5419de55dd6af66f1a5df2ab54374b97342581e7949a52189",
+              "label": "settings-more"
+            }
+          ]
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "keyboard",
+            "type": "service",
+            "label": "终端标准键盘 + 123 键 + 输入回显",
+            "detail": "test01_TerminalAndStandardKeyboard",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "chat",
+            "type": "service",
+            "label": "新建会话键盘 + PONG-OK",
+            "detail": "test02_NewClaudeSessionKeyboardAndReply",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "permission",
+            "type": "service",
+            "label": "权限允许 + APPROVED-DONE",
+            "detail": "test03_PermissionApproval",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "history",
+            "type": "service",
+            "label": "终端结束 → 历史 → 重新打开",
+            "detail": "test04_TerminalHistoryManagement",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "settings",
+            "type": "service",
+            "label": "设置页与历史终端入口",
+            "detail": "test05_Settings",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "keyboard"
+          },
+          {
+            "from": "keyboard",
+            "to": "chat"
+          },
+          {
+            "from": "chat",
+            "to": "permission"
+          },
+          {
+            "from": "permission",
+            "to": "history"
+          },
+          {
+            "from": "history",
+            "to": "settings"
+          },
+          {
+            "from": "settings",
+            "to": "end"
+          }
+        ]
+      },
+      "scenario": "core",
+      "assertionStrength": {
+        "score": 1,
+        "threshold": 0.6,
+        "mutants": 18,
+        "killed": 18,
+        "weak": 0
+      }
+    },
+    {
+      "id": "TC-ARTIFACT-01",
+      "title": "权限审批产物断言：ui-approve.txt 存在且内容为 ok",
+      "priority": "P0",
+      "verdict": "PASS",
+      "requirements": [
+        "REQ-3"
+      ],
+      "layers": [
+        "自定义层"
+      ],
+      "requirementStatement": "UI 上点击「允许」后 Host 工作区实际生成内容为 ok 的 ui-approve.txt（2 字节）",
+      "assertions": [
+        {
+          "expected": "facts $.exists = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-approve-artifact",
+          "evidence_source": "custom",
+          "verify_id": "approve-artifact",
+          "raw_output_ref": "runs/TC-ARTIFACT-01-approve-artifact.json#raw"
+        },
+        {
+          "expected": "facts $.content = ok",
+          "actual": "ok",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-approve-artifact",
+          "evidence_source": "custom",
+          "verify_id": "approve-artifact",
+          "raw_output_ref": "runs/TC-ARTIFACT-01-approve-artifact.json#raw"
+        },
+        {
+          "expected": "facts $.size = 2",
+          "actual": "2",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-approve-artifact",
+          "evidence_source": "custom",
+          "verify_id": "approve-artifact",
+          "raw_output_ref": "runs/TC-ARTIFACT-01-approve-artifact.json#raw"
+        },
+        {
+          "expected": "facts $.trimmedContent = ok",
+          "actual": "ok",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-approve-artifact",
+          "evidence_source": "custom",
+          "verify_id": "approve-artifact",
+          "raw_output_ref": "runs/TC-ARTIFACT-01-approve-artifact.json#raw"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E-approve-artifact",
+          "layer": "自定义层",
+          "at": "03:58:54",
+          "command": "custom code-remote",
+          "result": "见 raw",
+          "raw": "ARTIFACT path=/tmp/cr-ui-workspace/ui-approve.txt\nsize=2\nsha256=2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df\n\nok",
+          "rawFile": "runs/TC-ARTIFACT-01-approve-artifact.json",
+          "sha256": "e84b681d6905c3a75bfe3a85dc23988a882a1e6028a7212e01126ac6d23fc0d7"
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "artifact",
+            "type": "service",
+            "label": "读取 ui-approve.txt 产物",
+            "detail": "/tmp/cr-ui-workspace/ui-approve.txt",
+            "evidenceRefs": [
+              "E-approve-artifact"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "artifact"
+          },
+          {
+            "from": "artifact",
+            "to": "end"
+          }
+        ]
+      },
+      "scenario": "core",
+      "assertionStrength": {
+        "score": 0.8889,
+        "threshold": 0.6,
+        "mutants": 9,
+        "killed": 8,
+        "weak": 1
+      }
+    },
+    {
+      "id": "TC-UI-KEYBOARD",
+      "title": "终端标准键盘与 123 键断言（复用 TC-UI-01 取证）",
+      "priority": "P0",
+      "verdict": "PASS",
+      "usesRun": "TC-UI-01",
+      "requirements": [
+        "REQ-1"
+      ],
+      "layers": [
+        "自定义层"
+      ],
+      "requirementStatement": "点击终端弹出标准键盘、123 切换键存在、键盘输入 echo UI_KBD_OK 正确回显",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 5",
+          "actual": "5",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.suiteStatus = TEST SUCCEEDED",
+          "actual": "TEST SUCCEEDED",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotCount = 13",
+          "actual": "13",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.allShotsOk = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotNames = {\"contains\":\"03-terminal-keyboard.png\"}",
+          "actual": "[\"01-session-list.png\",\"02-terminal.png\",\"03-terminal-keyboard.png\",\"04-terminal-echo.png\",\"05-new-claude-session.png\",\"06-chat-reply.png\",\"07-permission-request.png\",\"08-permission-approved.png\",\"09-terminal-history.png\",\"10-terminal-manager.png\",\"11-settings.png\",\"12-settings-terminal-history.png\",\"13-settings-more.png\"]",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts 含 TEST SUCCEEDED、03-terminal-keyboard.png、11-settings.png",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E-ios-ui-suite",
+          "layer": "自定义层",
+          "at": "03:56:24",
+          "command": "custom code-remote",
+          "result": "见 raw",
+          "raw": "IOS_UI exit=0 status=0 suite=TEST SUCCEEDED passed=5 failed=0 screenshots=13 missingScreenshots=0\ncommand: /Users/songjiayin/Leibaoxin/code/code-remote/e2e/run-ios-ui-tests.sh /tmp/cr-ui-workspace\nlog: runs/evidence/TC-UI-01-ios-ui-suite.log\n--- tests ---\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test01_TerminalAndStandardKeyboard]' passed (25.298 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test02_NewClaudeSessionKeyboardAndReply]' passed (26.007 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval]' passed (25.069 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' passed (27.669 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' passed (17.624 seconds)\n--- screenshots ---\n01-session-list.png 1206x2622 sha256=72d868689a62c268\n02-terminal.png 1206x2622 sha256=ebe472534d3eb4c7\n03-terminal-keyboard.png 1206x2622 sha256=46b01bfff2ab16f9\n04-terminal-echo.png 1206x2622 sha256=0f1419305e6ce60c\n05-new-claude-session.png 1206x2622 sha256=20cc7934b8ffa980\n06-chat-reply.png 1206x2622 sha256=41fbf4abbf982c45\n07-permission-request.png 1206x2622 sha256=a932e57c0e40ebf5\n08-permission-approved.png 1206x2622 sha256=8fc4282f53fbe878\n09-terminal-history.png 1206x2622 sha256=9f81d2d0c213344d\n10-terminal-manager.png 1206x2622 sha256=8e25eab4b1dbb2a8\n11-settings.png 1206x2622 sha256=70640493bbdb8bda\n12-settings-terminal-history.png 1206x2622 sha256=479c194eeffd3168\n13-settings-more.png 1206x2622 sha256=789214f8ce28b6d5\n--- log excerpt ---\npp to idle\n    t =    22.55s Waiting 90.0s for \"APPROVED-DONE\" StaticText to exist\n    t =    23.57s     Checking `Expect predicate `existsNoRetry == 1` for object \"APPROVED-DONE\" StaticText`\n    t =    23.57s         Checking existence of `\"APPROVED-DONE\" StaticText`\n    t =    23.60s         Capturing element debug description\n    t =    24.63s     Checking `Expect predicate `existsNoRetry == 1` for object \"APPROVED-DONE\" StaticText`\n    t =    24.63s         Checking existence of `\"APPROVED-DONE\" StaticText`\n    t =    24.78s Added attachment named '08-permission-approved'\n    t =    24.78s Tear Down\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval]' passed (25.069 seconds).\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' started.\n    t =     0.00s Start Test at 2026-12-20 11:57:51.498\n    t =     0.03s Set Up\n    t =     0.04s Open dev.coderemote.app\n    t =     0.04s     Launch dev.coderemote.app\n    t =     0.04s         Terminate dev.coderemote.app:96255\n2026-12-20 11:57:52.658 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL\n2026-12-20 11:57:52.659 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: no debugger version\n    t =     1.43s         Setting up automation session\n    t =     4.70s         Wait for dev.coderemote.app to idle\n    t =     7.73s Waiting 25.0s for \"活跃 Claude 会话\" StaticText to exist\n    t =     8.75s     Checking `Expect predicate `existsNoRetry == 1` for object \"活跃 Claude 会话\" StaticText`\n    t =     8.75s         Checking existence of `\"活跃 Claude 会话\" StaticText`\n    t =     8.96s Waiting 5.0s for \"tabBar-terminals\" Button to exist\n    t =     9.99s     Checking `Expect predicate `existsNoRetry == 1` for object \"tabBar-terminals\" Button`\n    t =     9.99s         Checking existence of `\"tabBar-terminals\" Button`\n    t =    10.07s Tap \"tabBar-terminals\" Button\n    t =    10.07s     Wait for dev.coderemote.app to idle\n    t =    10.07s     Find the \"tabBar-terminals\" Button\n    t =    10.12s     Check for interrupting elements affecting \"tabBar-terminals\" Button\n    t =    10.17s     Synthesize event\n    t =    10.47s     Wait for dev.coderemote.app to idle\n    t =    10.63s Waiting 8.0s for \"addTerminalButton\" Button to exist\n    t =    11.66s     Checking `Expect predicate `existsNoRetry == 1` for object \"addTerminalButton\" Button`\n    t =    11.66s         Checking existence of `\"addTerminalButton\" Button`\n    t =    11.78s Tap \"addTerminalButton\" Button\n    t =    11.78s     Wait for dev.coderemote.app to idle\n    t =    11.78s     Find the \"addTerminalButton\" Button\n    t =    11.81s     Check for interrupting elements affecting \"addTerminalButton\" Button\n    t =    11.83s     Synthesize event\n    t =    12.13s     Wait for dev.coderemote.app to idle\n    t =    12.69s Waiting 10.0s for \"createTerminalButton\" Button to exist\n    t =    13.71s     Checking `Expect predicate `existsNoRetry == 1` for object \"createTerminalButton\" Button`\n    t =    13.71s         Checking existence of `\"createTerminalButton\" Button`\n    t =    13.77s Tap \"createTerminalButton\" Button\n    t =    13.77s     Wait for dev.coderemote.app to idle\n    t =    13.77s     Find the \"createTerminalButton\" Button\n    t =    13.82s     Check for interrupting elements affecting \"createTerminalButton\" Button\n    t =    13.87s     Synthesize event\n    t =    14.18s     Wait for dev.coderemote.app to idle\n    t =    16.14s Waiting 15.0s for \"key-esc\" Button to exist\n    t =    17.17s     Checking `Expect predicate `existsNoRetry == 1` for object \"key-esc\" Button`\n    t =    17.17s         Checking existence of `\"key-esc\" Button`\n    t =    17.21s Tap \"terminalMenuButton\" Button\n    t =    17.21s     Wait for dev.coderemote.app to idle\n    t =    17.21s     Find the \"terminalMenuButton\" Button\n    t =    17.24s     Check for interrupting elements affecting \"terminalMenuButton\" Button\n    t =    17.27s     Synthesize event\n    t =    17.57s     Wait for dev.coderemote.app to idle\n    t =    18.74s Waiting 5.0s for \"killTerminalButton\" Button to exist\n    t =    19.78s     Checking `Expect predicate `existsNoRetry == 1` for object \"killTerminalButton\" Button`\n    t =    19.78s         Checking existence of `\"killTerminalButton\" Button`\n    t =    19.93s Tap \"killTerminalButton\" Button\n    t =    19.93s     Wait for dev.coderemote.app to idle\n    t =    19.94s     Find the \"killTerminalButton\" Button\n    t =    20.00s     Check for interrupting elements affecting \"killTerminalButton\" Button\n    t =    20.05s     Synthesize event\n    t =    20.34s     Wait for dev.coderemote.app to idle\n    t =    21.36s Waiting 12.0s for \"reopenHistoryButton-0\" Button to exist\n    t =    22.38s     Checking `Expect predicate `existsNoRetry == 1` for object \"reopenHistoryButton-0\" Button`\n    t =    22.38s         Checking existence of `\"reopenHistoryButton-0\" Button`\n    t =    22.61s Added attachment named '09-terminal-history'\n    t =    22.61s Tap \"reopenHistoryButton-0\" Button\n    t =    22.61s     Wait for dev.coderemote.app to idle\n    t =    22.61s     Find the \"reopenHistoryButton-0\" Button\n    t =    22.65s     Check for interrupting elements affecting \"reopenHistoryButton-0\" Button\n    t =    22.68s     Synthesize event\n    t =    22.98s     Wait for dev.coderemote.app to idle\n    t =    23.38s Waiting 15.0s for \"key-esc\" Button to exist\n    t =    24.41s     Checking `Expect predicate `existsNoRetry == 1` for object \"key-esc\" Button`\n    t =    24.41s         Checking existence of `\"key-esc\" Button`\n    t =    24.47s Waiting 4.0s for Button (First Match) to exist\n    t =    25.49s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`\n    t =    25.50s         Checking existence of `Button (First Match)`\n    t =    25.53s Tap Button (First Match)\n    t =    25.53s     Wait for dev.coderemote.app to idle\n    t =    25.54s     Find the Button (First Match)\n    t =    25.55s     Check for interrupting elements affecting \"BackButton\" Button\n    t =    25.60s     Synthesize event\n    t =    25.90s     Wait for dev.coderemote.app to idle\n    t =    26.25s Waiting 10.0s for Button (First Match) to exist\n    t =    27.28s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`\n    t =    27.28s         Checking existence of `Button (First Match)`\n    t =    27.43s Added attachment named '10-terminal-manager'\n    t =    27.43s Tear Down\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' passed (27.669 seconds).\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' started.\n    t =     0.00s Start Test at 2026-12-20 11:58:19.167\n    t =     0.03s Set Up\n    t =     0.03s Open dev.coderemote.app\n    t =     0.03s     Launch dev.coderemote.app\n    t =     0.03s         Terminate dev.coderemote.app:98476\n2026-12-20 11:58:20.279 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL\n2026-12-20 11:58:20.279 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: no debugger version\n    t =     1.33s         Setting up automation session\n    t =     2.92s         Wait for dev.coderemote.app to idle\n    t =     5.60s Waiting 25.0s for \"活跃 Claude 会话\" StaticText to exist\n    t =     6.63s     Checking `Expect predicate `existsNoRetry == 1` for object \"活跃 Claude 会话\" StaticText`\n    t =     6.63s         Checking existence of `\"活跃 Claude 会话\" StaticText`\n    t =     6.81s Waiting 5.0s for \"tabBar-settings\" Button to exist\n    t =     7.84s     Checking `Expect predicate `existsNoRetry == 1` for object \"tabBar-settings\" Button`\n    t =     7.85s         Checking existence of `\"tabBar-settings\" Button`\n    t =     7.94s Tap \"tabBar-settings\" Button\n    t =     7.94s     Wait for dev.coderemote.app to idle\n    t =     7.94s     Find the \"tabBar-settings\" Button\n    t =     8.00s     Check for interrupting elements affecting \"tabBar-settings\" Button\n    t =     8.06s     Synthesize event\n    t =     8.36s     Wait for dev.coderemote.app to idle\n    t =     8.59s Waiting 8.0s for \"settingsAddMachineRow\" Button to exist\n    t =     9.61s     Checking `Expect predicate `existsNoRetry == 1` for object \"settingsAddMachineRow\" Button`\n    t =     9.61s         Checking existence of `\"settingsAddMachineRow\" Button`\n    t =     9.71s Checking existence of `\"settingsTerminalHistoryRow\" Button`\n    t =     9.76s Waiting 5.0s for \"settingsTerminalHistoryRow\" Button to exist\n    t =    10.78s     Checking `Expect predicate `existsNoRetry == 1` for object \"settingsTerminalHistoryRow\" Button`\n    t =    10.79s         Checking existence of `\"settingsTerminalHistoryRow\" Button`\n    t =    10.83s Checking existence of `\"settingsKeyboardRow\" Button`\n    t =    10.98s Added attachment named '11-settings'\n    t =    10.98s Tap \"settingsTerminalHistoryRow\" Button\n    t =    10.98s     Wait for dev.coderemote.app to idle\n    t =    10.99s     Find the \"settingsTerminalHistoryRow\" Button\n    t =    11.03s     Check for interrupting elements affecting \"settingsTerminalHistoryRow\" Button\n    t =    11.07s     Synthesize event\n    t =    11.37s     Wait for dev.coderemote.app to idle\n    t =    11.86s Waiting 8.0s for \"终端\" NavigationBar to exist\n    t =    12.88s     Checking `Expect predicate `existsNoRetry == 1` for object \"终端\" NavigationBar`\n    t =    12.88s         Checking existence of `\"终端\" NavigationBar`\n    t =    13.07s Added attachment named '12-settings-terminal-history'\n    t =    13.07s Waiting 4.0s for Button (First Match) to exist\n    t =    14.10s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`\n    t =    14.10s         Checking existence of `Button (First Match)`\n    t =    14.13s Tap Button (First Match)\n    t =    14.13s     Wait for dev.coderemote.app to idle\n    t =    14.13s     Find the Button (First Match)\n    t =    14.15s     Check for interrupting elements affecting \"BackButton\" Button\n    t =    14.20s     Synthesize event\n    t =    14.50s     Wait for dev.coderemote.app to idle\n    t =    14.83s Swipe up Target Application 'dev.coderemote.app'\n    t =    14.83s     Wait for dev.coderemote.app to idle\n    t =    14.84s     Find the Target Application 'dev.coderemote.app'\n    t =    14.87s     Check for interrupting elements affecting \"Code Remote\" Application\n    t =    14.91s     Synthesize event\n    t =    15.34s     Wait for dev.coderemote.app to idle\n    t =    16.17s Waiting 5.0s for \"settingsPermissionRow\" Button to exist\n    t =    17.18s     Checking `Expect predicate `existsNoRetry == 1` for object \"settingsPermissionRow\" Button`\n    t =    17.18s         Checking existence of `\"settingsPermissionRow\" Button`\n    t =    17.38s Added attachment named '13-settings-more'\n    t =    17.38s Tear Down\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' passed (17.624 seconds).\nTest Suite 'PairingFlowUITests' passed at 2026-12-20 11:58:36.792.\n\t Executed 5 tests, with 0 failures (0 unexpected) in 121.666 (121.679) seconds\nTest Suite 'CodeRemoteUITests.xctest' passed at 2026-12-20 11:58:36.801.\n\t Executed 5 tests, with 0 failures (0 unexpected) in 121.666 (121.689) seconds\nTest Suite 'All tests' passed at 2026-12-20 11:58:36.802.\n\t Executed 5 tests, with 0 failures (0 unexpected) in 121.666 (121.690) seconds\n2026-12-20 11:58:53.790 xcodebuild[91465:2695279] [MT] IDETestOperationsObserverDebug: 143.741 elapsed -- Testing started completed.\n2026-12-20 11:58:53.790 xcodebuild[91465:2695279] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start\n2026-12-20 11:58:53.790 xcodebuild[91465:2695279] [MT] IDETestOperationsObserverDebug: 143.741 sec, +143.741 sec -- end\n\nTest session results, code coverage, and logs:\n\t/Users/songjiayin/Leibaoxin/code/code-remote/docs/acceptance/ios-ui-20261220-115625.xcresult\n\n** TEST SUCCEEDED **\n\nTesting started\n",
+          "rawFile": "runs/TC-UI-01-ios-ui-suite.json",
+          "sha256": "f241878564fea3b35a628cd8e7d39b2d7844aa74a4540a2de7f009feab92ec7b"
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "ui",
+            "type": "service",
+            "label": "复用 TC-UI-01 test01 取证",
+            "detail": "test01_TerminalAndStandardKeyboard",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "ui"
+          },
+          {
+            "from": "ui",
+            "to": "end"
+          }
+        ]
+      },
+      "scenario": "core",
+      "assertionStrength": {
+        "score": 1,
+        "threshold": 0.6,
+        "mutants": 18,
+        "killed": 18,
+        "weak": 0
+      }
+    },
+    {
+      "id": "TC-UI-CHAT",
+      "title": "新建 Claude 会话标准键盘与精确回复（复用 TC-UI-01 取证）",
+      "priority": "P0",
+      "verdict": "PASS",
+      "usesRun": "TC-UI-01",
+      "requirements": [
+        "REQ-2"
+      ],
+      "layers": [
+        "自定义层"
+      ],
+      "requirementStatement": "新建会话输入框弹出标准键盘，创建后精确收到助手回复 PONG-OK",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 5",
+          "actual": "5",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.suiteStatus = TEST SUCCEEDED",
+          "actual": "TEST SUCCEEDED",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotCount = 13",
+          "actual": "13",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.allShotsOk = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotNames = {\"contains\":\"03-terminal-keyboard.png\"}",
+          "actual": "[\"01-session-list.png\",\"02-terminal.png\",\"03-terminal-keyboard.png\",\"04-terminal-echo.png\",\"05-new-claude-session.png\",\"06-chat-reply.png\",\"07-permission-request.png\",\"08-permission-approved.png\",\"09-terminal-history.png\",\"10-terminal-manager.png\",\"11-settings.png\",\"12-settings-terminal-history.png\",\"13-settings-more.png\"]",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts 含 TEST SUCCEEDED、03-terminal-keyboard.png、11-settings.png",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E-ios-ui-suite",
+          "layer": "自定义层",
+          "at": "03:56:24",
+          "command": "custom code-remote",
+          "result": "见 raw",
+          "raw": "IOS_UI exit=0 status=0 suite=TEST SUCCEEDED passed=5 failed=0 screenshots=13 missingScreenshots=0\ncommand: /Users/songjiayin/Leibaoxin/code/code-remote/e2e/run-ios-ui-tests.sh /tmp/cr-ui-workspace\nlog: runs/evidence/TC-UI-01-ios-ui-suite.log\n--- tests ---\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test01_TerminalAndStandardKeyboard]' passed (25.298 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test02_NewClaudeSessionKeyboardAndReply]' passed (26.007 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval]' passed (25.069 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' passed (27.669 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' passed (17.624 seconds)\n--- screenshots ---\n01-session-list.png 1206x2622 sha256=72d868689a62c268\n02-terminal.png 1206x2622 sha256=ebe472534d3eb4c7\n03-terminal-keyboard.png 1206x2622 sha256=46b01bfff2ab16f9\n04-terminal-echo.png 1206x2622 sha256=0f1419305e6ce60c\n05-new-claude-session.png 1206x2622 sha256=20cc7934b8ffa980\n06-chat-reply.png 1206x2622 sha256=41fbf4abbf982c45\n07-permission-request.png 1206x2622 sha256=a932e57c0e40ebf5\n08-permission-approved.png 1206x2622 sha256=8fc4282f53fbe878\n09-terminal-history.png 1206x2622 sha256=9f81d2d0c213344d\n10-terminal-manager.png 1206x2622 sha256=8e25eab4b1dbb2a8\n11-settings.png 1206x2622 sha256=70640493bbdb8bda\n12-settings-terminal-history.png 1206x2622 sha256=479c194eeffd3168\n13-settings-more.png 1206x2622 sha256=789214f8ce28b6d5\n--- log excerpt ---\npp to idle\n    t =    22.55s Waiting 90.0s for \"APPROVED-DONE\" StaticText to exist\n    t =    23.57s     Checking `Expect predicate `existsNoRetry == 1` for object \"APPROVED-DONE\" StaticText`\n    t =    23.57s         Checking existence of `\"APPROVED-DONE\" StaticText`\n    t =    23.60s         Capturing element debug description\n    t =    24.63s     Checking `Expect predicate `existsNoRetry == 1` for object \"APPROVED-DONE\" StaticText`\n    t =    24.63s         Checking existence of `\"APPROVED-DONE\" StaticText`\n    t =    24.78s Added attachment named '08-permission-approved'\n    t =    24.78s Tear Down\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval]' passed (25.069 seconds).\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' started.\n    t =     0.00s Start Test at 2026-12-20 11:57:51.498\n    t =     0.03s Set Up\n    t =     0.04s Open dev.coderemote.app\n    t =     0.04s     Launch dev.coderemote.app\n    t =     0.04s         Terminate dev.coderemote.app:96255\n2026-12-20 11:57:52.658 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL\n2026-12-20 11:57:52.659 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: no debugger version\n    t =     1.43s         Setting up automation session\n    t =     4.70s         Wait for dev.coderemote.app to idle\n    t =     7.73s Waiting 25.0s for \"活跃 Claude 会话\" StaticText to exist\n    t =     8.75s     Checking `Expect predicate `existsNoRetry == 1` for object \"活跃 Claude 会话\" StaticText`\n    t =     8.75s         Checking existence of `\"活跃 Claude 会话\" StaticText`\n    t =     8.96s Waiting 5.0s for \"tabBar-terminals\" Button to exist\n    t =     9.99s     Checking `Expect predicate `existsNoRetry == 1` for object \"tabBar-terminals\" Button`\n    t =     9.99s         Checking existence of `\"tabBar-terminals\" Button`\n    t =    10.07s Tap \"tabBar-terminals\" Button\n    t =    10.07s     Wait for dev.coderemote.app to idle\n    t =    10.07s     Find the \"tabBar-terminals\" Button\n    t =    10.12s     Check for interrupting elements affecting \"tabBar-terminals\" Button\n    t =    10.17s     Synthesize event\n    t =    10.47s     Wait for dev.coderemote.app to idle\n    t =    10.63s Waiting 8.0s for \"addTerminalButton\" Button to exist\n    t =    11.66s     Checking `Expect predicate `existsNoRetry == 1` for object \"addTerminalButton\" Button`\n    t =    11.66s         Checking existence of `\"addTerminalButton\" Button`\n    t =    11.78s Tap \"addTerminalButton\" Button\n    t =    11.78s     Wait for dev.coderemote.app to idle\n    t =    11.78s     Find the \"addTerminalButton\" Button\n    t =    11.81s     Check for interrupting elements affecting \"addTerminalButton\" Button\n    t =    11.83s     Synthesize event\n    t =    12.13s     Wait for dev.coderemote.app to idle\n    t =    12.69s Waiting 10.0s for \"createTerminalButton\" Button to exist\n    t =    13.71s     Checking `Expect predicate `existsNoRetry == 1` for object \"createTerminalButton\" Button`\n    t =    13.71s         Checking existence of `\"createTerminalButton\" Button`\n    t =    13.77s Tap \"createTerminalButton\" Button\n    t =    13.77s     Wait for dev.coderemote.app to idle\n    t =    13.77s     Find the \"createTerminalButton\" Button\n    t =    13.82s     Check for interrupting elements affecting \"createTerminalButton\" Button\n    t =    13.87s     Synthesize event\n    t =    14.18s     Wait for dev.coderemote.app to idle\n    t =    16.14s Waiting 15.0s for \"key-esc\" Button to exist\n    t =    17.17s     Checking `Expect predicate `existsNoRetry == 1` for object \"key-esc\" Button`\n    t =    17.17s         Checking existence of `\"key-esc\" Button`\n    t =    17.21s Tap \"terminalMenuButton\" Button\n    t =    17.21s     Wait for dev.coderemote.app to idle\n    t =    17.21s     Find the \"terminalMenuButton\" Button\n    t =    17.24s     Check for interrupting elements affecting \"terminalMenuButton\" Button\n    t =    17.27s     Synthesize event\n    t =    17.57s     Wait for dev.coderemote.app to idle\n    t =    18.74s Waiting 5.0s for \"killTerminalButton\" Button to exist\n    t =    19.78s     Checking `Expect predicate `existsNoRetry == 1` for object \"killTerminalButton\" Button`\n    t =    19.78s         Checking existence of `\"killTerminalButton\" Button`\n    t =    19.93s Tap \"killTerminalButton\" Button\n    t =    19.93s     Wait for dev.coderemote.app to idle\n    t =    19.94s     Find the \"killTerminalButton\" Button\n    t =    20.00s     Check for interrupting elements affecting \"killTerminalButton\" Button\n    t =    20.05s     Synthesize event\n    t =    20.34s     Wait for dev.coderemote.app to idle\n    t =    21.36s Waiting 12.0s for \"reopenHistoryButton-0\" Button to exist\n    t =    22.38s     Checking `Expect predicate `existsNoRetry == 1` for object \"reopenHistoryButton-0\" Button`\n    t =    22.38s         Checking existence of `\"reopenHistoryButton-0\" Button`\n    t =    22.61s Added attachment named '09-terminal-history'\n    t =    22.61s Tap \"reopenHistoryButton-0\" Button\n    t =    22.61s     Wait for dev.coderemote.app to idle\n    t =    22.61s     Find the \"reopenHistoryButton-0\" Button\n    t =    22.65s     Check for interrupting elements affecting \"reopenHistoryButton-0\" Button\n    t =    22.68s     Synthesize event\n    t =    22.98s     Wait for dev.coderemote.app to idle\n    t =    23.38s Waiting 15.0s for \"key-esc\" Button to exist\n    t =    24.41s     Checking `Expect predicate `existsNoRetry == 1` for object \"key-esc\" Button`\n    t =    24.41s         Checking existence of `\"key-esc\" Button`\n    t =    24.47s Waiting 4.0s for Button (First Match) to exist\n    t =    25.49s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`\n    t =    25.50s         Checking existence of `Button (First Match)`\n    t =    25.53s Tap Button (First Match)\n    t =    25.53s     Wait for dev.coderemote.app to idle\n    t =    25.54s     Find the Button (First Match)\n    t =    25.55s     Check for interrupting elements affecting \"BackButton\" Button\n    t =    25.60s     Synthesize event\n    t =    25.90s     Wait for dev.coderemote.app to idle\n    t =    26.25s Waiting 10.0s for Button (First Match) to exist\n    t =    27.28s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`\n    t =    27.28s         Checking existence of `Button (First Match)`\n    t =    27.43s Added attachment named '10-terminal-manager'\n    t =    27.43s Tear Down\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' passed (27.669 seconds).\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' started.\n    t =     0.00s Start Test at 2026-12-20 11:58:19.167\n    t =     0.03s Set Up\n    t =     0.03s Open dev.coderemote.app\n    t =     0.03s     Launch dev.coderemote.app\n    t =     0.03s         Terminate dev.coderemote.app:98476\n2026-12-20 11:58:20.279 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL\n2026-12-20 11:58:20.279 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: no debugger version\n    t =     1.33s         Setting up automation session\n    t =     2.92s         Wait for dev.coderemote.app to idle\n    t =     5.60s Waiting 25.0s for \"活跃 Claude 会话\" StaticText to exist\n    t =     6.63s     Checking `Expect predicate `existsNoRetry == 1` for object \"活跃 Claude 会话\" StaticText`\n    t =     6.63s         Checking existence of `\"活跃 Claude 会话\" StaticText`\n    t =     6.81s Waiting 5.0s for \"tabBar-settings\" Button to exist\n    t =     7.84s     Checking `Expect predicate `existsNoRetry == 1` for object \"tabBar-settings\" Button`\n    t =     7.85s         Checking existence of `\"tabBar-settings\" Button`\n    t =     7.94s Tap \"tabBar-settings\" Button\n    t =     7.94s     Wait for dev.coderemote.app to idle\n    t =     7.94s     Find the \"tabBar-settings\" Button\n    t =     8.00s     Check for interrupting elements affecting \"tabBar-settings\" Button\n    t =     8.06s     Synthesize event\n    t =     8.36s     Wait for dev.coderemote.app to idle\n    t =     8.59s Waiting 8.0s for \"settingsAddMachineRow\" Button to exist\n    t =     9.61s     Checking `Expect predicate `existsNoRetry == 1` for object \"settingsAddMachineRow\" Button`\n    t =     9.61s         Checking existence of `\"settingsAddMachineRow\" Button`\n    t =     9.71s Checking existence of `\"settingsTerminalHistoryRow\" Button`\n    t =     9.76s Waiting 5.0s for \"settingsTerminalHistoryRow\" Button to exist\n    t =    10.78s     Checking `Expect predicate `existsNoRetry == 1` for object \"settingsTerminalHistoryRow\" Button`\n    t =    10.79s         Checking existence of `\"settingsTerminalHistoryRow\" Button`\n    t =    10.83s Checking existence of `\"settingsKeyboardRow\" Button`\n    t =    10.98s Added attachment named '11-settings'\n    t =    10.98s Tap \"settingsTerminalHistoryRow\" Button\n    t =    10.98s     Wait for dev.coderemote.app to idle\n    t =    10.99s     Find the \"settingsTerminalHistoryRow\" Button\n    t =    11.03s     Check for interrupting elements affecting \"settingsTerminalHistoryRow\" Button\n    t =    11.07s     Synthesize event\n    t =    11.37s     Wait for dev.coderemote.app to idle\n    t =    11.86s Waiting 8.0s for \"终端\" NavigationBar to exist\n    t =    12.88s     Checking `Expect predicate `existsNoRetry == 1` for object \"终端\" NavigationBar`\n    t =    12.88s         Checking existence of `\"终端\" NavigationBar`\n    t =    13.07s Added attachment named '12-settings-terminal-history'\n    t =    13.07s Waiting 4.0s for Button (First Match) to exist\n    t =    14.10s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`\n    t =    14.10s         Checking existence of `Button (First Match)`\n    t =    14.13s Tap Button (First Match)\n    t =    14.13s     Wait for dev.coderemote.app to idle\n    t =    14.13s     Find the Button (First Match)\n    t =    14.15s     Check for interrupting elements affecting \"BackButton\" Button\n    t =    14.20s     Synthesize event\n    t =    14.50s     Wait for dev.coderemote.app to idle\n    t =    14.83s Swipe up Target Application 'dev.coderemote.app'\n    t =    14.83s     Wait for dev.coderemote.app to idle\n    t =    14.84s     Find the Target Application 'dev.coderemote.app'\n    t =    14.87s     Check for interrupting elements affecting \"Code Remote\" Application\n    t =    14.91s     Synthesize event\n    t =    15.34s     Wait for dev.coderemote.app to idle\n    t =    16.17s Waiting 5.0s for \"settingsPermissionRow\" Button to exist\n    t =    17.18s     Checking `Expect predicate `existsNoRetry == 1` for object \"settingsPermissionRow\" Button`\n    t =    17.18s         Checking existence of `\"settingsPermissionRow\" Button`\n    t =    17.38s Added attachment named '13-settings-more'\n    t =    17.38s Tear Down\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' passed (17.624 seconds).\nTest Suite 'PairingFlowUITests' passed at 2026-12-20 11:58:36.792.\n\t Executed 5 tests, with 0 failures (0 unexpected) in 121.666 (121.679) seconds\nTest Suite 'CodeRemoteUITests.xctest' passed at 2026-12-20 11:58:36.801.\n\t Executed 5 tests, with 0 failures (0 unexpected) in 121.666 (121.689) seconds\nTest Suite 'All tests' passed at 2026-12-20 11:58:36.802.\n\t Executed 5 tests, with 0 failures (0 unexpected) in 121.666 (121.690) seconds\n2026-12-20 11:58:53.790 xcodebuild[91465:2695279] [MT] IDETestOperationsObserverDebug: 143.741 elapsed -- Testing started completed.\n2026-12-20 11:58:53.790 xcodebuild[91465:2695279] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start\n2026-12-20 11:58:53.790 xcodebuild[91465:2695279] [MT] IDETestOperationsObserverDebug: 143.741 sec, +143.741 sec -- end\n\nTest session results, code coverage, and logs:\n\t/Users/songjiayin/Leibaoxin/code/code-remote/docs/acceptance/ios-ui-20261220-115625.xcresult\n\n** TEST SUCCEEDED **\n\nTesting started\n",
+          "rawFile": "runs/TC-UI-01-ios-ui-suite.json",
+          "sha256": "f241878564fea3b35a628cd8e7d39b2d7844aa74a4540a2de7f009feab92ec7b"
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "ui",
+            "type": "service",
+            "label": "复用 TC-UI-01 test02 取证",
+            "detail": "test02_NewClaudeSessionKeyboardAndReply",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "ui"
+          },
+          {
+            "from": "ui",
+            "to": "end"
+          }
+        ]
+      },
+      "scenario": "boundary",
+      "assertionStrength": {
+        "score": 1,
+        "threshold": 0.6,
+        "mutants": 18,
+        "killed": 18,
+        "weak": 0
+      }
+    },
+    {
+      "id": "TC-UI-SETTINGS",
+      "title": "设置页与历史终端入口（复用 TC-UI-01 取证）",
+      "priority": "P1",
+      "verdict": "PASS",
+      "usesRun": "TC-UI-01",
+      "requirements": [
+        "REQ-5"
+      ],
+      "layers": [
+        "自定义层"
+      ],
+      "requirementStatement": "设置页展示连接/终端/会话/外观/关于分区，历史终端入口可跳转并留有截图",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 5",
+          "actual": "5",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.suiteStatus = TEST SUCCEEDED",
+          "actual": "TEST SUCCEEDED",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotCount = 13",
+          "actual": "13",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.allShotsOk = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotNames = {\"contains\":\"03-terminal-keyboard.png\"}",
+          "actual": "[\"01-session-list.png\",\"02-terminal.png\",\"03-terminal-keyboard.png\",\"04-terminal-echo.png\",\"05-new-claude-session.png\",\"06-chat-reply.png\",\"07-permission-request.png\",\"08-permission-approved.png\",\"09-terminal-history.png\",\"10-terminal-manager.png\",\"11-settings.png\",\"12-settings-terminal-history.png\",\"13-settings-more.png\"]",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts 含 TEST SUCCEEDED、03-terminal-keyboard.png、11-settings.png",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E-ios-ui-suite",
+          "layer": "自定义层",
+          "at": "03:56:24",
+          "command": "custom code-remote",
+          "result": "见 raw",
+          "raw": "IOS_UI exit=0 status=0 suite=TEST SUCCEEDED passed=5 failed=0 screenshots=13 missingScreenshots=0\ncommand: /Users/songjiayin/Leibaoxin/code/code-remote/e2e/run-ios-ui-tests.sh /tmp/cr-ui-workspace\nlog: runs/evidence/TC-UI-01-ios-ui-suite.log\n--- tests ---\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test01_TerminalAndStandardKeyboard]' passed (25.298 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test02_NewClaudeSessionKeyboardAndReply]' passed (26.007 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval]' passed (25.069 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' passed (27.669 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' passed (17.624 seconds)\n--- screenshots ---\n01-session-list.png 1206x2622 sha256=72d868689a62c268\n02-terminal.png 1206x2622 sha256=ebe472534d3eb4c7\n03-terminal-keyboard.png 1206x2622 sha256=46b01bfff2ab16f9\n04-terminal-echo.png 1206x2622 sha256=0f1419305e6ce60c\n05-new-claude-session.png 1206x2622 sha256=20cc7934b8ffa980\n06-chat-reply.png 1206x2622 sha256=41fbf4abbf982c45\n07-permission-request.png 1206x2622 sha256=a932e57c0e40ebf5\n08-permission-approved.png 1206x2622 sha256=8fc4282f53fbe878\n09-terminal-history.png 1206x2622 sha256=9f81d2d0c213344d\n10-terminal-manager.png 1206x2622 sha256=8e25eab4b1dbb2a8\n11-settings.png 1206x2622 sha256=70640493bbdb8bda\n12-settings-terminal-history.png 1206x2622 sha256=479c194eeffd3168\n13-settings-more.png 1206x2622 sha256=789214f8ce28b6d5\n--- log excerpt ---\npp to idle\n    t =    22.55s Waiting 90.0s for \"APPROVED-DONE\" StaticText to exist\n    t =    23.57s     Checking `Expect predicate `existsNoRetry == 1` for object \"APPROVED-DONE\" StaticText`\n    t =    23.57s         Checking existence of `\"APPROVED-DONE\" StaticText`\n    t =    23.60s         Capturing element debug description\n    t =    24.63s     Checking `Expect predicate `existsNoRetry == 1` for object \"APPROVED-DONE\" StaticText`\n    t =    24.63s         Checking existence of `\"APPROVED-DONE\" StaticText`\n    t =    24.78s Added attachment named '08-permission-approved'\n    t =    24.78s Tear Down\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval]' passed (25.069 seconds).\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' started.\n    t =     0.00s Start Test at 2026-12-20 11:57:51.498\n    t =     0.03s Set Up\n    t =     0.04s Open dev.coderemote.app\n    t =     0.04s     Launch dev.coderemote.app\n    t =     0.04s         Terminate dev.coderemote.app:96255\n2026-12-20 11:57:52.658 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL\n2026-12-20 11:57:52.659 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: no debugger version\n    t =     1.43s         Setting up automation session\n    t =     4.70s         Wait for dev.coderemote.app to idle\n    t =     7.73s Waiting 25.0s for \"活跃 Claude 会话\" StaticText to exist\n    t =     8.75s     Checking `Expect predicate `existsNoRetry == 1` for object \"活跃 Claude 会话\" StaticText`\n    t =     8.75s         Checking existence of `\"活跃 Claude 会话\" StaticText`\n    t =     8.96s Waiting 5.0s for \"tabBar-terminals\" Button to exist\n    t =     9.99s     Checking `Expect predicate `existsNoRetry == 1` for object \"tabBar-terminals\" Button`\n    t =     9.99s         Checking existence of `\"tabBar-terminals\" Button`\n    t =    10.07s Tap \"tabBar-terminals\" Button\n    t =    10.07s     Wait for dev.coderemote.app to idle\n    t =    10.07s     Find the \"tabBar-terminals\" Button\n    t =    10.12s     Check for interrupting elements affecting \"tabBar-terminals\" Button\n    t =    10.17s     Synthesize event\n    t =    10.47s     Wait for dev.coderemote.app to idle\n    t =    10.63s Waiting 8.0s for \"addTerminalButton\" Button to exist\n    t =    11.66s     Checking `Expect predicate `existsNoRetry == 1` for object \"addTerminalButton\" Button`\n    t =    11.66s         Checking existence of `\"addTerminalButton\" Button`\n    t =    11.78s Tap \"addTerminalButton\" Button\n    t =    11.78s     Wait for dev.coderemote.app to idle\n    t =    11.78s     Find the \"addTerminalButton\" Button\n    t =    11.81s     Check for interrupting elements affecting \"addTerminalButton\" Button\n    t =    11.83s     Synthesize event\n    t =    12.13s     Wait for dev.coderemote.app to idle\n    t =    12.69s Waiting 10.0s for \"createTerminalButton\" Button to exist\n    t =    13.71s     Checking `Expect predicate `existsNoRetry == 1` for object \"createTerminalButton\" Button`\n    t =    13.71s         Checking existence of `\"createTerminalButton\" Button`\n    t =    13.77s Tap \"createTerminalButton\" Button\n    t =    13.77s     Wait for dev.coderemote.app to idle\n    t =    13.77s     Find the \"createTerminalButton\" Button\n    t =    13.82s     Check for interrupting elements affecting \"createTerminalButton\" Button\n    t =    13.87s     Synthesize event\n    t =    14.18s     Wait for dev.coderemote.app to idle\n    t =    16.14s Waiting 15.0s for \"key-esc\" Button to exist\n    t =    17.17s     Checking `Expect predicate `existsNoRetry == 1` for object \"key-esc\" Button`\n    t =    17.17s         Checking existence of `\"key-esc\" Button`\n    t =    17.21s Tap \"terminalMenuButton\" Button\n    t =    17.21s     Wait for dev.coderemote.app to idle\n    t =    17.21s     Find the \"terminalMenuButton\" Button\n    t =    17.24s     Check for interrupting elements affecting \"terminalMenuButton\" Button\n    t =    17.27s     Synthesize event\n    t =    17.57s     Wait for dev.coderemote.app to idle\n    t =    18.74s Waiting 5.0s for \"killTerminalButton\" Button to exist\n    t =    19.78s     Checking `Expect predicate `existsNoRetry == 1` for object \"killTerminalButton\" Button`\n    t =    19.78s         Checking existence of `\"killTerminalButton\" Button`\n    t =    19.93s Tap \"killTerminalButton\" Button\n    t =    19.93s     Wait for dev.coderemote.app to idle\n    t =    19.94s     Find the \"killTerminalButton\" Button\n    t =    20.00s     Check for interrupting elements affecting \"killTerminalButton\" Button\n    t =    20.05s     Synthesize event\n    t =    20.34s     Wait for dev.coderemote.app to idle\n    t =    21.36s Waiting 12.0s for \"reopenHistoryButton-0\" Button to exist\n    t =    22.38s     Checking `Expect predicate `existsNoRetry == 1` for object \"reopenHistoryButton-0\" Button`\n    t =    22.38s         Checking existence of `\"reopenHistoryButton-0\" Button`\n    t =    22.61s Added attachment named '09-terminal-history'\n    t =    22.61s Tap \"reopenHistoryButton-0\" Button\n    t =    22.61s     Wait for dev.coderemote.app to idle\n    t =    22.61s     Find the \"reopenHistoryButton-0\" Button\n    t =    22.65s     Check for interrupting elements affecting \"reopenHistoryButton-0\" Button\n    t =    22.68s     Synthesize event\n    t =    22.98s     Wait for dev.coderemote.app to idle\n    t =    23.38s Waiting 15.0s for \"key-esc\" Button to exist\n    t =    24.41s     Checking `Expect predicate `existsNoRetry == 1` for object \"key-esc\" Button`\n    t =    24.41s         Checking existence of `\"key-esc\" Button`\n    t =    24.47s Waiting 4.0s for Button (First Match) to exist\n    t =    25.49s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`\n    t =    25.50s         Checking existence of `Button (First Match)`\n    t =    25.53s Tap Button (First Match)\n    t =    25.53s     Wait for dev.coderemote.app to idle\n    t =    25.54s     Find the Button (First Match)\n    t =    25.55s     Check for interrupting elements affecting \"BackButton\" Button\n    t =    25.60s     Synthesize event\n    t =    25.90s     Wait for dev.coderemote.app to idle\n    t =    26.25s Waiting 10.0s for Button (First Match) to exist\n    t =    27.28s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`\n    t =    27.28s         Checking existence of `Button (First Match)`\n    t =    27.43s Added attachment named '10-terminal-manager'\n    t =    27.43s Tear Down\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' passed (27.669 seconds).\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' started.\n    t =     0.00s Start Test at 2026-12-20 11:58:19.167\n    t =     0.03s Set Up\n    t =     0.03s Open dev.coderemote.app\n    t =     0.03s     Launch dev.coderemote.app\n    t =     0.03s         Terminate dev.coderemote.app:98476\n2026-12-20 11:58:20.279 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL\n2026-12-20 11:58:20.279 xcodebuild[91465:2695279] [MT] IDELaunchParametersSnapshot: no debugger version\n    t =     1.33s         Setting up automation session\n    t =     2.92s         Wait for dev.coderemote.app to idle\n    t =     5.60s Waiting 25.0s for \"活跃 Claude 会话\" StaticText to exist\n    t =     6.63s     Checking `Expect predicate `existsNoRetry == 1` for object \"活跃 Claude 会话\" StaticText`\n    t =     6.63s         Checking existence of `\"活跃 Claude 会话\" StaticText`\n    t =     6.81s Waiting 5.0s for \"tabBar-settings\" Button to exist\n    t =     7.84s     Checking `Expect predicate `existsNoRetry == 1` for object \"tabBar-settings\" Button`\n    t =     7.85s         Checking existence of `\"tabBar-settings\" Button`\n    t =     7.94s Tap \"tabBar-settings\" Button\n    t =     7.94s     Wait for dev.coderemote.app to idle\n    t =     7.94s     Find the \"tabBar-settings\" Button\n    t =     8.00s     Check for interrupting elements affecting \"tabBar-settings\" Button\n    t =     8.06s     Synthesize event\n    t =     8.36s     Wait for dev.coderemote.app to idle\n    t =     8.59s Waiting 8.0s for \"settingsAddMachineRow\" Button to exist\n    t =     9.61s     Checking `Expect predicate `existsNoRetry == 1` for object \"settingsAddMachineRow\" Button`\n    t =     9.61s         Checking existence of `\"settingsAddMachineRow\" Button`\n    t =     9.71s Checking existence of `\"settingsTerminalHistoryRow\" Button`\n    t =     9.76s Waiting 5.0s for \"settingsTerminalHistoryRow\" Button to exist\n    t =    10.78s     Checking `Expect predicate `existsNoRetry == 1` for object \"settingsTerminalHistoryRow\" Button`\n    t =    10.79s         Checking existence of `\"settingsTerminalHistoryRow\" Button`\n    t =    10.83s Checking existence of `\"settingsKeyboardRow\" Button`\n    t =    10.98s Added attachment named '11-settings'\n    t =    10.98s Tap \"settingsTerminalHistoryRow\" Button\n    t =    10.98s     Wait for dev.coderemote.app to idle\n    t =    10.99s     Find the \"settingsTerminalHistoryRow\" Button\n    t =    11.03s     Check for interrupting elements affecting \"settingsTerminalHistoryRow\" Button\n    t =    11.07s     Synthesize event\n    t =    11.37s     Wait for dev.coderemote.app to idle\n    t =    11.86s Waiting 8.0s for \"终端\" NavigationBar to exist\n    t =    12.88s     Checking `Expect predicate `existsNoRetry == 1` for object \"终端\" NavigationBar`\n    t =    12.88s         Checking existence of `\"终端\" NavigationBar`\n    t =    13.07s Added attachment named '12-settings-terminal-history'\n    t =    13.07s Waiting 4.0s for Button (First Match) to exist\n    t =    14.10s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`\n    t =    14.10s         Checking existence of `Button (First Match)`\n    t =    14.13s Tap Button (First Match)\n    t =    14.13s     Wait for dev.coderemote.app to idle\n    t =    14.13s     Find the Button (First Match)\n    t =    14.15s     Check for interrupting elements affecting \"BackButton\" Button\n    t =    14.20s     Synthesize event\n    t =    14.50s     Wait for dev.coderemote.app to idle\n    t =    14.83s Swipe up Target Application 'dev.coderemote.app'\n    t =    14.83s     Wait for dev.coderemote.app to idle\n    t =    14.84s     Find the Target Application 'dev.coderemote.app'\n    t =    14.87s     Check for interrupting elements affecting \"Code Remote\" Application\n    t =    14.91s     Synthesize event\n    t =    15.34s     Wait for dev.coderemote.app to idle\n    t =    16.17s Waiting 5.0s for \"settingsPermissionRow\" Button to exist\n    t =    17.18s     Checking `Expect predicate `existsNoRetry == 1` for object \"settingsPermissionRow\" Button`\n    t =    17.18s         Checking existence of `\"settingsPermissionRow\" Button`\n    t =    17.38s Added attachment named '13-settings-more'\n    t =    17.38s Tear Down\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' passed (17.624 seconds).\nTest Suite 'PairingFlowUITests' passed at 2026-12-20 11:58:36.792.\n\t Executed 5 tests, with 0 failures (0 unexpected) in 121.666 (121.679) seconds\nTest Suite 'CodeRemoteUITests.xctest' passed at 2026-12-20 11:58:36.801.\n\t Executed 5 tests, with 0 failures (0 unexpected) in 121.666 (121.689) seconds\nTest Suite 'All tests' passed at 2026-12-20 11:58:36.802.\n\t Executed 5 tests, with 0 failures (0 unexpected) in 121.666 (121.690) seconds\n2026-12-20 11:58:53.790 xcodebuild[91465:2695279] [MT] IDETestOperationsObserverDebug: 143.741 elapsed -- Testing started completed.\n2026-12-20 11:58:53.790 xcodebuild[91465:2695279] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start\n2026-12-20 11:58:53.790 xcodebuild[91465:2695279] [MT] IDETestOperationsObserverDebug: 143.741 sec, +143.741 sec -- end\n\nTest session results, code coverage, and logs:\n\t/Users/songjiayin/Leibaoxin/code/code-remote/docs/acceptance/ios-ui-20261220-115625.xcresult\n\n** TEST SUCCEEDED **\n\nTesting started\n",
+          "rawFile": "runs/TC-UI-01-ios-ui-suite.json",
+          "sha256": "f241878564fea3b35a628cd8e7d39b2d7844aa74a4540a2de7f009feab92ec7b"
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "ui",
+            "type": "service",
+            "label": "复用 TC-UI-01 test05 取证",
+            "detail": "test05_Settings",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "ui"
+          },
+          {
+            "from": "ui",
+            "to": "end"
+          }
+        ]
+      },
+      "scenario": "core",
+      "assertionStrength": {
+        "score": 1,
+        "threshold": 0.6,
+        "mutants": 18,
+        "killed": 18,
+        "weak": 0
+      }
+    }
+  ],
+  "stats": {
+    "byPriority": [
+      {
+        "priority": "P0",
+        "total": 6,
+        "pass": 6,
+        "fail": 0,
+        "blocked": 0
+      },
+      {
+        "priority": "P1",
+        "total": 2,
+        "pass": 2,
+        "fail": 0,
+        "blocked": 0
+      }
+    ]
+  },
+  "defects": [],
+  "notCovered": [
+    {
+      "item": "真机（Apple Team 签名、公网 ngrok 隧道、真机软键盘）端到端",
+      "reason": "需要用户的 Apple 开发者签名 Team 与真机交互，自动化环境（模拟器 + 本机 localhost 隧道）无法执行",
+      "requirements": [
+        "REQ-6"
+      ],
+      "owner": "人工验收 L5"
+    }
+  ],
+  "cleanup": {
+    "method": "用例源 data 段登记 + 执行后回查",
+    "checkedItems": 2,
+    "residual": 0,
+    "detail": "provision: ios-ui adapter 启动临时 Host（独立临时 CODE_REMOTE_HOME、--tunnel none、随机端口）并自动创建 /tmp/cr-ui-workspace；xcode-test 使用 iOS Simulator（iPhone 17） | cleanup: 测试使用独立临时 HOME 与 /tmp/cr-ui-workspace；不写业务数据库；/tmp/cr-ui-workspace/ui-approve.txt 作为副作用证据保留 | retained: docs/acceptance/screenshots/ 与 docs/acceptance/ios-ui-test.log：由 ios-ui 脚本每次覆盖重建并复制到 runs/ 作为证据"
+  },
+  "conclusion": [
+    "8/8 PASS（核心 7、边界 1、异常 0、性能 0、配置 0）",
+    "机读断言 55 条；未覆盖登记 1 项"
+  ],
+  "evidenceGate": {
+    "script": "validate-evidence.py",
+    "exitCode": 0,
+    "failures": [],
+    "fakeSignals": [],
+    "errors": [],
+    "warnings": [],
+    "accounting": {
+      "cases": 8,
+      "executable": 5,
+      "runs": 5,
+      "reported": 8,
+      "skipped": 0,
+      "consistent": true
+    },
+    "scope": {
+      "mode": "full",
+      "devFeedback": false,
+      "complete": true
+    },
+    "audit": {
+      "present": true,
+      "recordFile": "audit-record.json",
+      "verdict": "PASS",
+      "pass": true,
+      "auditedAt": "2026-12-20T11:59:39",
+      "auditor": "audit-evidence.py --emit-record (mechanical)",
+      "issues": 0,
+      "fingerprint": {
+        "report": "9e19cefbc9e795a9f99396b5b437476f556248906cb42c046bb14613d904fd62",
+        "validation": "dfdc7ea28c997ccd89f60f38a50ecf88c29f7a39bcbcdda08ecaeb608818d70d",
+        "runs": {
+          "TC-ARTIFACT-01-approve-artifact.json": "44003e5b0fc818a5546f8b74b5fc8ff6fbec41ccf1fe17e97568248f123586bc",
+          "TC-ARTIFACT-01-start.json": "6db68f7ba4e7dbed7809955bb7c98ae1010348b74b9f8f7e62f9abce7347a741",
+          "TC-ARTIFACT-01.json": "5e357eaa68c52da0a7dad158ab282437ed255d8d8ebd83563ae0ff26de6f03eb",
+          "TC-HOST-01-node-terminal-unit.json": "0370b3c3c6b153baf532cc339889887e30d651aaf8aa9605e7b79415be928162",
+          "TC-HOST-01-start.json": "8335f98ee2460a36aeda8d641c8f937e8f4ab977049f5965748a790194739d2c",
+          "TC-HOST-01.json": "1f6061cdfb1da5fc5d8dad4d80d58592ad19f8dab62429f3c7189d7ee0c926cf",
+          "TC-HOST-02-node-protocol-e2e.json": "47efe437510d2905adf53acc860fd5d1dcff90be081478a525da21d51a026c20",
+          "TC-HOST-02-start.json": "e8606a918985678b6aedd4fef09670a713eb0f38294c5538053dcaf3d1422e80",
+          "TC-HOST-02.json": "d228221108ccff11448f845ade84ab5eeae179cfce18b704a9e1face3aad1bb9",
+          "TC-IOS-UNIT-01-start.json": "3f42cc3c71939433a2eb387db1fb7714639d8afcbe06d091196980e3b67db5f1",
+          "TC-IOS-UNIT-01-xcode-unit-tests.json": "06ee204a45467c728a8e25e28f22c37cbdbe51ac81e7d31ec1e69e4613fbd94f",
+          "TC-IOS-UNIT-01.json": "be8e0d8755754f9bd9e47ba45745e4ae5b60185171367ab151e61428cfba8110",
+          "TC-UI-01-ios-ui-suite.json": "1552912804a0b2973fc3146fb031d86b8ccab1da84adabf8049de57076158667",
+          "TC-UI-01-start.json": "5c3ac0d714131baee5f9a87e0b1b808dbfee8ec5850655f387ed2cc9b6d0810d",
+          "TC-UI-01.json": "f3253db8ecaeb0a07ca1a487af4b7599bacb12d7abae513a81d6f27c462820bf"
+        },
+        "snapshot": "2a8081469ac86dbffb5f5e4212426e3a499f0be9c06a12c689a34e1fd71f14bf",
+        "source": "37c2e634f03008df33daad50f20a7c60e2c8d8d68e2c63a8b5b23564b8bcd343",
+        "contracts": {},
+        "strength": "be3cce6ebbcccfed84e4dfc808e49143f3d1b7e52e4295fe4e854d6b1b3fa129",
+        "coverage": "277e4ee8fa60fedab3b8029661f10f5f5d1e50daf1d3f3f2eb76f9b3fcd92483",
+        "scope": "a8794a811b87c7c61abb3222bdda04cdba9aebccc43bf71b7661016a7dfa21c3"
+      }
+    }
+  },
+  "assertionStrength": {
+    "score": 0.9911,
+    "casesBelowThreshold": [],
+    "zeroKillAssertions": []
+  },
+  "coverage": {
+    "summary": {
+      "total": 6,
+      "covered": 5,
+      "registered": 1,
+      "unclosed": 0,
+      "unclosedItems": [],
+      "requirementCoverage": 1,
+      "missingRequiredTypes": []
+    },
+    "blueprint": {
+      "file": "ui-keyboard-history-settings-test-blueprint.md",
+      "present": true,
+      "missingSections": []
+    },
+    "items": [
+      {
+        "id": "CP-KEYBOARD",
+        "type": "req",
+        "requirement": "REQ-1",
+        "description": "终端点击唤起系统标准键盘（123/ABC）且键盘输入回显",
+        "coveredBy": [
+          "TC-UI-01",
+          "TC-UI-KEYBOARD"
+        ],
+        "coversReferencedBy": [
+          "TC-UI-01",
+          "TC-UI-KEYBOARD"
+        ],
+        "notCovered": null,
+        "status": "covered"
+      },
+      {
+        "id": "CP-NEW-SESSION",
+        "type": "boundary",
+        "requirement": "REQ-2",
+        "description": "新建 Claude 会话标准键盘可用并收到精确回复 PONG-OK",
+        "coveredBy": [
+          "TC-UI-01",
+          "TC-UI-CHAT"
+        ],
+        "coversReferencedBy": [
+          "TC-UI-01",
+          "TC-UI-CHAT"
+        ],
+        "notCovered": null,
+        "status": "covered"
+      },
+      {
+        "id": "CP-PERMISSION",
+        "type": "decision-table",
+        "requirement": "REQ-3",
+        "description": "权限卡片允许后写入 ui-approve.txt 并回复 APPROVED-DONE",
+        "coveredBy": [
+          "TC-UI-01",
+          "TC-ARTIFACT-01"
+        ],
+        "coversReferencedBy": [
+          "TC-UI-01",
+          "TC-ARTIFACT-01"
+        ],
+        "notCovered": null,
+        "status": "covered"
+      },
+      {
+        "id": "CP-TERMINAL-HISTORY",
+        "type": "state-transition",
+        "requirement": "REQ-4",
+        "description": "终端 结束→历史记录→重新打开 状态迁移与历史持久化",
+        "coveredBy": [
+          "TC-HOST-01",
+          "TC-HOST-02",
+          "TC-IOS-UNIT-01",
+          "TC-UI-01"
+        ],
+        "coversReferencedBy": [
+          "TC-HOST-01",
+          "TC-HOST-02",
+          "TC-IOS-UNIT-01",
+          "TC-UI-01"
+        ],
+        "notCovered": null,
+        "status": "covered"
+      },
+      {
+        "id": "CP-SETTINGS",
+        "type": "req",
+        "requirement": "REQ-5",
+        "description": "设置页分区展示与历史终端入口",
+        "coveredBy": [
+          "TC-UI-01",
+          "TC-UI-SETTINGS"
+        ],
+        "coversReferencedBy": [
+          "TC-UI-01",
+          "TC-UI-SETTINGS"
+        ],
+        "notCovered": null,
+        "status": "covered"
+      },
+      {
+        "id": "CP-MANUAL-L5",
+        "type": "req",
+        "requirement": "REQ-6",
+        "description": "真机签名、公网隧道与真机软键盘人工验收",
+        "coveredBy": [],
+        "coversReferencedBy": [],
+        "notCovered": {
+          "reason": "需要 Apple 签名 Team 与真机，自动化环境不可执行",
+          "owner": "人工验收 L5"
+        },
+        "status": "registered"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "REQ-1",
+        "inCoveragePlan": true,
+        "covered": true
+      },
+      {
+        "id": "REQ-2",
+        "inCoveragePlan": true,
+        "covered": true
+      },
+      {
+        "id": "REQ-3",
+        "inCoveragePlan": true,
+        "covered": true
+      },
+      {
+        "id": "REQ-4",
+        "inCoveragePlan": true,
+        "covered": true
+      },
+      {
+        "id": "REQ-5",
+        "inCoveragePlan": true,
+        "covered": true
+      },
+      {
+        "id": "REQ-6",
+        "inCoveragePlan": true,
+        "covered": true
+      }
+    ],
+    "exitCode": 0,
+    "warnings": [],
+    "errors": []
+  }
+}

@@ -37,6 +37,17 @@ echo "Pairing string saved."
 
 xcrun simctl boot "$SIM_UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$SIM_UDID" -b >/dev/null 2>&1 || true
+
+# Make the Simulator show the real software keyboard (hardware keyboard simulation hides it).
+SOFT_KB_BIN="$ROOT/scripts/.build/sim-software-keyboard"
+if [[ ! -x "$SOFT_KB_BIN" || "$ROOT/scripts/sim-software-keyboard.m" -nt "$SOFT_KB_BIN" ]]; then
+  mkdir -p "$(dirname "$SOFT_KB_BIN")"
+  clang -fobjc-arc -framework Foundation "$ROOT/scripts/sim-software-keyboard.m" -o "$SOFT_KB_BIN" 2>/dev/null || true
+fi
+if [[ -x "$SOFT_KB_BIN" ]]; then
+  "$SOFT_KB_BIN" "$SIM_UDID" off >/dev/null 2>&1 || true
+fi
+
 xcrun simctl uninstall "$SIM_UDID" dev.coderemote.app 2>/dev/null || true
 
 RESULT_BUNDLE="$ROOT/docs/acceptance/ios-ui-$(date +%Y%m%d-%H%M%S).xcresult"

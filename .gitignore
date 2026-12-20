@@ -10,3 +10,4 @@ xcuserdata/
 *.xcresult
 .omc/
 !docs/plans/**/test/acceptance/runs/evidence/*.log
+scripts/.build/

@@ -1,0 +1,85 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <link rel="stylesheet" href="xterm.css">
+  <style>
+    html, body { height: 100%; margin: 0; background: #0d1117; overflow: hidden; }
+    #term { height: 100%; width: 100%; padding: 6px; box-sizing: border-box; }
+    .xterm .xterm-viewport { overflow-y: auto !important; }
+  </style>
+</head>
+<body>
+  <div id="term"></div>
+  <script src="xterm.js"></script>
+  <script src="addon-fit.js"></script>
+  <script>
+    const term = new Terminal({
+      cursorBlink: true,
+      fontSize: 13,
+      fontFamily: 'Menlo, Monaco, "Courier New", monospace',
+      scrollback: 5000,
+      screenReaderMode: true,
+      theme: {
+        background: '#0d1117',
+        foreground: '#e6edf3',
+        cursor: '#58a6ff',
+        selectionBackground: '#264f78'
+      }
+    });
+    const fit = new FitAddon.FitAddon();
+    term.loadAddon(fit);
+    term.open(document.getElementById('term'));
+
+    function post(msg) {
+      try { window.webkit.messageHandlers.term.postMessage(msg); } catch (e) {}
+    }
+    function notifyResize() {
+      if (term.cols > 0 && term.rows > 0) post({ type: 'resize', cols: term.cols, rows: term.rows });
+    }
+    function doFit() {
+      try { fit.fit(); } catch (e) {}
+      notifyResize();
+    }
+
+    // On iOS the keyboard is owned by a native hidden text field (so the system keyboard with
+    // the 123/ABC switch appears). Tapping anywhere in the terminal asks Swift to focus it.
+    const termEl = document.getElementById('term');
+    termEl.addEventListener('pointerdown', function () { post({ type: 'focus' }); }, { passive: true });
+
+    // Keep xterm's own offscreen textarea from stealing first responder inside WKWebView.
+    function blockWebTextarea() {
+      if (!term.textarea) return;
+      term.textarea.setAttribute('inputmode', 'none');
+      term.textarea.setAttribute('autocorrect', 'off');
+      term.textarea.setAttribute('autocapitalize', 'off');
+      term.textarea.addEventListener('focus', function () {
+        term.textarea.blur();
+        post({ type: 'focus' });
+      });
+    }
+    blockWebTextarea();
+
+    window.crTerm = {
+      writeB64(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        term.write(bytes);
+      },
+      textB64(text) {
+        window.crTerm.writeB64(btoa(unescape(encodeURIComponent(text))));
+      },
+      clear() { term.clear(); },
+      focus() { post({ type: 'focus' }); },
+      fit() { doFit(); }
+    };
+
+    term.onData(data => post({ type: 'input', data }));
+    term.onResize(({ cols, rows }) => post({ type: 'resize', cols, rows }));
+    window.addEventListener('resize', () => setTimeout(doFit, 120));
+    setTimeout(function () { blockWebTextarea(); doFit(); }, 60);
+  </script>
+</body>
+</html>

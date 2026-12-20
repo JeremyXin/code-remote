@@ -1,0 +1,231 @@
+import XCTest
+
+/// End-to-end simulator flows. Requires a running host (`coderemote start --tunnel none --port 0 <dir>`)
+/// whose pairing string is provided via CR_PAIRING_STRING (or TEST_RUNNER_CR_PAIRING_STRING) or the file
+/// /tmp/coderemote-e2e-pairing.txt. The app auto-pairs on first launch when no machine is saved.
+final class PairingFlowUITests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+    }
+
+    private func pairingString() -> String {
+        let env = ProcessInfo.processInfo.environment
+        for key in ["CR_PAIRING_STRING", "TEST_RUNNER_CR_PAIRING_STRING"] {
+            if let value = env[key], !value.isEmpty { return value }
+        }
+        if let text = try? String(contentsOfFile: "/tmp/coderemote-e2e-pairing.txt", encoding: .utf8) {
+            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty { return trimmed }
+        }
+        return ""
+    }
+
+    private func dismissKeyboardIntroIfNeeded(_ app: XCUIApplication) {
+        let continueButton = app.buttons["Continue"]
+        if continueButton.waitForExistence(timeout: 1.5) {
+            continueButton.tap()
+        }
+    }
+
+    private func attachScreenshot(_ app: XCUIApplication, name: String) {
+        // XCUIScreen captures the full screen including the system keyboard window.
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private func launchPaired() throws -> XCUIApplication {
+        let pairing = pairingString()
+        guard !pairing.isEmpty else {
+            throw XCTSkip("No pairing string provided; set CR_PAIRING_STRING to run simulator E2E flows.")
+        }
+        let app = XCUIApplication()
+        app.launchEnvironment["CR_PAIRING_STRING"] = pairing
+        app.launch()
+        let activeHeader = app.staticTexts["活跃 Claude 会话"]
+        XCTAssertTrue(activeHeader.waitForExistence(timeout: 25), "session list should appear after pairing")
+        return app
+    }
+
+    private func tapBack(_ app: XCUIApplication) {
+        let back = app.navigationBars.buttons.matching(NSPredicate(format: "identifier == 'BackButton'")).firstMatch
+        if back.waitForExistence(timeout: 4) {
+            back.tap()
+        } else {
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+        }
+    }
+
+    func test01_TerminalAndStandardKeyboard() throws {
+        let app = try launchPaired()
+        attachScreenshot(app, name: "01-session-list")
+
+        // Switch to the Terminals tab
+        let terminalsTab = app.buttons["tabBar-terminals"]
+        XCTAssertTrue(terminalsTab.waitForExistence(timeout: 5), "floating tab bar should exist")
+        terminalsTab.tap()
+
+        let addTerminal = app.buttons["addTerminalButton"]
+        XCTAssertTrue(addTerminal.waitForExistence(timeout: 8), "terminal manager should open")
+        addTerminal.tap()
+        let createTerminal = app.buttons["createTerminalButton"]
+        XCTAssertTrue(createTerminal.waitForExistence(timeout: 10))
+        createTerminal.tap()
+
+        XCTAssertTrue(app.buttons["key-esc"].waitForExistence(timeout: 15), "terminal view should open")
+        let webView = app.webViews.firstMatch
+        XCTAssertTrue(webView.waitForExistence(timeout: 10), "terminal web view should exist")
+
+        // Wait for the shell prompt to be rendered by xterm (accessibility tree)
+        let prompt = webView.staticTexts.containing(NSPredicate(format: "label CONTAINS 'cr-ui-workspace'")).firstMatch
+        XCTAssertTrue(prompt.waitForExistence(timeout: 15), "shell prompt should be rendered by xterm")
+        attachScreenshot(app, name: "02-terminal")
+
+        // Tap the terminal -> native bridge focuses the hidden text field -> standard iOS keyboard appears
+        webView.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)).tap()
+        let keyboard = app.keyboards.firstMatch
+        let keyboardAppeared = keyboard.waitForExistence(timeout: 8)
+        dismissKeyboardIntroIfNeeded(app)
+        XCTAssertTrue(keyboardAppeared, "tapping the terminal should bring up the standard iOS keyboard")
+
+        // Standard keyboard exposes the 123/ABC switch key
+        let hasNumberSwitch = app.keys["123"].exists || app.buttons["123"].exists || app.keys["more"].exists || app.keys["numbers"].exists
+        XCTAssertTrue(hasNumberSwitch, "standard keyboard should expose the 123/ABC switch key")
+        attachScreenshot(app, name: "03-terminal-keyboard")
+
+        // Type a command through the system keyboard; output is rendered in the terminal
+        app.typeText("echo UI_KBD_OK\n")
+        let output = webView.staticTexts.containing(NSPredicate(format: "label CONTAINS 'UI_KBD_OK'")).firstMatch
+        XCTAssertTrue(output.waitForExistence(timeout: 10), "typed command output should render in the terminal")
+        attachScreenshot(app, name: "04-terminal-echo")
+
+        // Dismiss keyboard with the compact button in the shortcut bar
+        let dismissKeyboard = app.buttons["dismissKeyboardButton"]
+        if dismissKeyboard.waitForExistence(timeout: 3) {
+            dismissKeyboard.tap()
+        }
+    }
+
+    func test02_NewClaudeSessionKeyboardAndReply() throws {
+        let app = try launchPaired()
+
+        let addButton = app.buttons["addSessionButton"]
+        XCTAssertTrue(addButton.waitForExistence(timeout: 5))
+        addButton.tap()
+
+        let promptField = app.textViews["promptField"]
+        XCTAssertTrue(promptField.waitForExistence(timeout: 10))
+        promptField.tap()
+        let keyboard = app.keyboards.firstMatch
+        let keyboardAppeared = keyboard.waitForExistence(timeout: 6)
+        dismissKeyboardIntroIfNeeded(app)
+        XCTAssertTrue(keyboardAppeared, "tapping the prompt field should bring up the standard keyboard")
+
+        promptField.typeText("Reply with exactly: PONG-OK. Do not use any tools.")
+        attachScreenshot(app, name: "05-new-claude-session")
+
+        let doneButton = app.buttons["keyboardDoneButton"]
+        if doneButton.waitForExistence(timeout: 2) {
+            doneButton.tap()
+        }
+        app.buttons["createClaudeButton"].tap()
+
+        let inputField = app.textFields["chatInputField"]
+        XCTAssertTrue(inputField.waitForExistence(timeout: 15), "chat view should open")
+
+        let reply = app.staticTexts["PONG-OK"]
+        XCTAssertTrue(reply.waitForExistence(timeout: 90), "assistant reply should stream back")
+        let sentPrompt = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Reply with exactly'")).firstMatch
+        XCTAssertTrue(sentPrompt.exists, "the initial user prompt should be visible in the chat")
+        attachScreenshot(app, name: "06-chat-reply")
+    }
+
+    func test03_PermissionApproval() throws {
+        let app = try launchPaired()
+
+        app.buttons["addSessionButton"].tap()
+        let promptField = app.textViews["promptField"]
+        XCTAssertTrue(promptField.waitForExistence(timeout: 10))
+        promptField.tap()
+        dismissKeyboardIntroIfNeeded(app)
+        promptField.typeText("Use the Write tool to create a file named ui-approve.txt in the current directory with content ok. Do not use Bash. Then reply with exactly APPROVED-DONE.")
+        app.buttons["createClaudeButton"].tap()
+
+        XCTAssertTrue(app.textFields["chatInputField"].waitForExistence(timeout: 15), "chat view should open")
+        let allowButton = app.buttons["allowPermissionButton"]
+        XCTAssertTrue(allowButton.waitForExistence(timeout: 90), "permission request card should appear")
+        attachScreenshot(app, name: "07-permission-request")
+        allowButton.tap()
+
+        let done = app.staticTexts["APPROVED-DONE"]
+        XCTAssertTrue(done.waitForExistence(timeout: 90), "final reply after approval")
+        attachScreenshot(app, name: "08-permission-approved")
+    }
+
+    func test04_TerminalHistoryManagement() throws {
+        let app = try launchPaired()
+
+        let terminalsTab = app.buttons["tabBar-terminals"]
+        XCTAssertTrue(terminalsTab.waitForExistence(timeout: 5))
+        terminalsTab.tap()
+        XCTAssertTrue(app.buttons["addTerminalButton"].waitForExistence(timeout: 8))
+
+        // Create a terminal so history has a deterministic record
+        app.buttons["addTerminalButton"].tap()
+        let createTerminal = app.buttons["createTerminalButton"]
+        XCTAssertTrue(createTerminal.waitForExistence(timeout: 10))
+        createTerminal.tap()
+        XCTAssertTrue(app.buttons["key-esc"].waitForExistence(timeout: 15), "terminal view should open")
+
+        // End the terminal via the "…" menu
+        app.buttons["terminalMenuButton"].tap()
+        let killButton = app.buttons["killTerminalButton"]
+        XCTAssertTrue(killButton.waitForExistence(timeout: 5))
+        killButton.tap()
+
+        // Back on the terminal manager: closed terminal appears in history with reopen action
+        let reopenButton = app.buttons["reopenHistoryButton-0"]
+        XCTAssertTrue(reopenButton.waitForExistence(timeout: 12), "closed terminal should appear in terminal history")
+        attachScreenshot(app, name: "09-terminal-history")
+
+        // Reopen from history -> a new live terminal opens in the same directory
+        reopenButton.tap()
+        XCTAssertTrue(app.buttons["key-esc"].waitForExistence(timeout: 15), "reopened terminal should open")
+
+        // Back to the terminal list: running terminal row should exist
+        tapBack(app)
+        let liveRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'terminalRow-'")).firstMatch
+        XCTAssertTrue(liveRow.waitForExistence(timeout: 10), "reopened terminal should be listed as running")
+        attachScreenshot(app, name: "10-terminal-manager")
+    }
+
+    func test05_Settings() throws {
+        let app = try launchPaired()
+
+        let settingsTab = app.buttons["tabBar-settings"]
+        XCTAssertTrue(settingsTab.waitForExistence(timeout: 5))
+        settingsTab.tap()
+
+        let addMachine = app.buttons["settingsAddMachineRow"]
+        XCTAssertTrue(addMachine.waitForExistence(timeout: 8), "settings page should show connection section")
+        let keyboardRow = app.buttons["settingsKeyboardRow"]
+        let terminalHistoryRow = app.buttons["settingsTerminalHistoryRow"]
+        if !terminalHistoryRow.exists {
+            app.swipeUp()
+        }
+        XCTAssertTrue(terminalHistoryRow.waitForExistence(timeout: 5), "terminal history entry should exist in settings")
+        XCTAssertTrue(keyboardRow.exists, "keyboard entry should exist in settings")
+        attachScreenshot(app, name: "11-settings")
+
+        terminalHistoryRow.tap()
+        XCTAssertTrue(app.navigationBars["终端"].waitForExistence(timeout: 8), "settings should navigate to terminal manager")
+        attachScreenshot(app, name: "12-settings-terminal-history")
+        tapBack(app)
+
+        app.swipeUp()
+        let permissionRow = app.buttons["settingsPermissionRow"]
+        XCTAssertTrue(permissionRow.waitForExistence(timeout: 5), "default permission mode entry should exist")
+        attachScreenshot(app, name: "13-settings-more")
+    }
+}

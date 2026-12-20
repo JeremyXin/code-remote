@@ -1,0 +1,129 @@
+// Wire protocol types shared by the host components (and mirrored in the iOS app).
+
+export const PROTOCOL_VERSION = 1;
+
+export type PermissionMode = 'default' | 'acceptEdits' | 'plan' | 'bypassPermissions' | 'auto' | 'dontAsk';
+
+export interface PairingPayload {
+  v: number;
+  url: string;
+  code: string;
+  machine: string;
+  workspace: string;
+}
+
+export function encodePairingPayload(payload: PairingPayload): string {
+  const json = JSON.stringify(payload);
+  return `coderemote://pair?d=${Buffer.from(json, 'utf8').toString('base64url')}`;
+}
+
+export function decodePairingPayload(input: string): PairingPayload {
+  let encoded = input.trim();
+  const marker = 'd=';
+  const idx = encoded.indexOf(marker);
+  if (idx >= 0) encoded = encoded.slice(idx + marker.length);
+  encoded = encoded.split('&')[0];
+  const json = Buffer.from(encoded, 'base64url').toString('utf8');
+  const parsed = JSON.parse(json) as Partial<PairingPayload>;
+  if (!parsed.url || !parsed.code) throw new Error('invalid pairing payload');
+  return {
+    v: parsed.v ?? PROTOCOL_VERSION,
+    url: parsed.url,
+    code: parsed.code,
+    machine: parsed.machine ?? '',
+    workspace: parsed.workspace ?? '',
+  };
+}
+
+export interface RequestFrame {
+  id: string;
+  type: string;
+  [key: string]: unknown;
+}
+
+export interface ResponseFrame {
+  id: string;
+  ok: boolean;
+  data?: unknown;
+  error?: { code: string; message: string };
+}
+
+export interface EventFrame {
+  event: string;
+  data: unknown;
+}
+
+export type NormalizedBlock =
+  | { type: 'text'; text: string }
+  | { type: 'thinking'; text: string }
+  | { type: 'tool_use'; id: string; name: string; input: unknown };
+
+export type NormalizedMessage =
+  | { role: 'user'; text: string }
+  | { role: 'assistant'; blocks: NormalizedBlock[] }
+  | { role: 'tool'; toolUseId: string; content: string; isError?: boolean }
+  | { role: 'result'; subtype: string; isError: boolean; durationMs?: number; costUsd?: number; text?: string };
+
+export interface ClaudeActiveSessionInfo {
+  sessionId: string;
+  kind: 'claude';
+  cwd: string;
+  title: string;
+  status: string;
+  managed: boolean;
+  source: 'host' | 'cli';
+  startedAt?: number;
+}
+
+export interface ClaudeHistorySessionInfo {
+  sessionId: string;
+  cwd?: string;
+  title: string;
+  lastModified: number;
+  fileSize?: number;
+}
+
+export interface TerminalInfo {
+  sessionId: string;
+  kind: 'terminal';
+  cwd: string;
+  title: string;
+  alive: boolean;
+  createdAt: number;
+  cols: number;
+  rows: number;
+  exitCode?: number;
+}
+
+export interface TerminalHistoryInfo {
+  sessionId: string;
+  kind: 'terminal';
+  title: string;
+  cwd: string;
+  shell: string;
+  createdAt: number;
+  closedAt: number;
+  exitCode?: number;
+  reason: 'exited' | 'closed' | 'host-restart';
+}
+
+export interface SessionListData {
+  claudeActive: ClaudeActiveSessionInfo[];
+  terminal: TerminalInfo[];
+  terminalHistory: TerminalHistoryInfo[];
+  claudeHistory: ClaudeHistorySessionInfo[];
+}
+
+export function b64encode(buf: Buffer | string): string {
+  return Buffer.from(buf).toString('base64');
+}
+
+export function b64decode(s: string): string {
+  return Buffer.from(s, 'base64').toString('utf8');
+}
+
+export function clampInt(n: unknown, min: number, max: number, fallback: number): number {
+  const v = typeof n === 'number' ? n : Number(n);
+  if (!Number.isFinite(v)) return fallback;
+  return Math.max(min, Math.min(max, Math.trunc(v)));
+}

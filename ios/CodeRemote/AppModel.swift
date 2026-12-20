@@ -1,0 +1,160 @@
+import Foundation
+import Combine
+import UIKit
+
+@MainActor
+final class AppModel: ObservableObject {
+    @Published var machines: [Machine] = []
+    @Published var activeMachine: Machine?
+    @Published var state: ConnectionState = .disconnected
+    @Published var sessionList: SessionListData?
+    @Published var errorMessage: String?
+    @Published var isPairing = false
+    @Published var isRefreshing = false
+
+    private var client: HostClient?
+    private var subscribers: [UUID: ([String: Any]) -> Void] = [:]
+    private let machinesAccount = "machines"
+    private let deviceIdKey = "dev.coderemote.deviceId"
+    private let launchedKey = "dev.coderemote.hasLaunched"
+
+    init() {
+        loadMachines()
+        if let last = machines.first {
+            connect(last)
+        }
+    }
+
+    // MARK: - Persistence
+
+    private func loadMachines() {
+        // Keychain items survive app uninstall on iOS, while UserDefaults (and the deviceId stored
+        // there) do not. On a fresh install, drop stale machines/tokens so the user starts cleanly
+        // from the pairing screen instead of accumulating dead entries from previous installs.
+        if !UserDefaults.standard.bool(forKey: launchedKey) {
+            UserDefaults.standard.set(true, forKey: launchedKey)
+            KeychainStore.delete(account: machinesAccount)
+            machines = []
+            return
+        }
+        guard let data = KeychainStore.load(account: machinesAccount),
+              let decoded = try? JSONDecoder().decode([Machine].self, from: data)
+        else { return }
+        machines = decoded
+    }
+
+    private func persist() {
+        if let data = try? JSONEncoder().encode(machines) {
+            KeychainStore.save(data, account: machinesAccount)
+        }
+    }
+
+    var deviceId: String {
+        if let existing = UserDefaults.standard.string(forKey: deviceIdKey) {
+            return existing
+        }
+        let id = UUID().uuidString
+        UserDefaults.standard.set(id, forKey: deviceIdKey)
+        return id
+    }
+
+    // MARK: - Pairing & connection
+
+    func pair(_ pairingString: String) async {
+        guard !isPairing else { return }
+        isPairing = true
+        errorMessage = nil
+        defer { isPairing = false }
+        do {
+            let machine = try await HostClient.pair(
+                pairingString: pairingString,
+                deviceName: UIDevice.current.name,
+                deviceId: deviceId
+            )
+            machines.removeAll { $0.url == machine.url || $0.deviceId == machine.deviceId }
+            machines.insert(machine, at: 0)
+            persist()
+            connect(machine)
+        } catch {
+            errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+        }
+    }
+
+    func connect(_ machine: Machine) {
+        client?.stop()
+        activeMachine = machine
+        sessionList = nil
+        let newClient = HostClient(urlString: machine.url, token: machine.token)
+        newClient.onEvent = { [weak self] event in
+            self?.handleEvent(event)
+        }
+        newClient.onStateChange = { [weak self] newState in
+            Task { @MainActor in
+                self?.state = newState
+                if newState == .connected {
+                    await self?.refreshSessions()
+                } else if case .failed(let message) = newState {
+                    self?.errorMessage = message
+                }
+            }
+        }
+        client = newClient
+        newClient.start()
+    }
+
+    func disconnect() {
+        client?.stop()
+        client = nil
+        activeMachine = nil
+        sessionList = nil
+        state = .disconnected
+    }
+
+    func removeMachine(_ machine: Machine) {
+        machines.removeAll { $0.deviceId == machine.deviceId && $0.url == machine.url }
+        persist()
+        if activeMachine == machine {
+            disconnect()
+        }
+    }
+
+    func request(_ type: String, _ params: [String: Any] = [:], timeout: Double = 30) async throws -> [String: Any] {
+        guard let client else { throw HostError.notConnected }
+        return try await client.request(type, params, timeout: timeout)
+    }
+
+    func refreshSessions() async {
+        guard state == .connected, !isRefreshing else { return }
+        isRefreshing = true
+        defer { isRefreshing = false }
+        do {
+            let data = try await request("session.list", [:], timeout: 20)
+            if let list = JSONHelper.decode(SessionListData.self, from: data) {
+                sessionList = list
+            }
+        } catch {
+            // Keep previous list on transient errors; connection state surfaces problems.
+        }
+    }
+
+    // MARK: - Events
+
+    private func handleEvent(_ event: [String: Any]) {
+        if let name = event["event"] as? String, name == "session.updated" {
+            Task { await refreshSessions() }
+        }
+        for handler in subscribers.values {
+            handler(event)
+        }
+    }
+
+    func subscribe(_ handler: @escaping ([String: Any]) -> Void) -> UUID {
+        let id = UUID()
+        subscribers[id] = handler
+        return id
+    }
+
+    func unsubscribe(_ id: UUID) {
+        subscribers.removeValue(forKey: id)
+    }
+}

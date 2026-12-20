@@ -1,0 +1,81 @@
+#!/bin/zsh
+# Runs the iOS Simulator UI E2E tests against a real local Code Remote host.
+# Usage: ./e2e/run-ios-ui-tests.sh [workspace-dir]
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+WORKSPACE="${1:-$ROOT}"
+if [[ -z "${SIM_UDID:-}" ]]; then
+  SIM_UDID="$(xcrun simctl list devices available | grep -E "iPhone 17 \(" | head -1 | grep -oE "[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}")"
+fi
+if [[ -z "${SIM_UDID:-}" ]]; then
+  SIM_UDID="$(xcrun simctl list devices available | grep -E "iPhone" | head -1 | grep -oE "[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}")"
+fi
+if [[ -z "${SIM_UDID:-}" ]]; then echo "No simulator found"; exit 1; fi
+
+HOST_LOG="$(mktemp -t coderemote-host)"
+HOST_HOME="$(mktemp -d -t coderemote-home)"
+echo "Starting host for workspace: $WORKSPACE"
+CODE_REMOTE_HOME="$HOST_HOME" CODE_REMOTE_NO_QR=1 node "$ROOT/host/src/index.ts" start --tunnel none --port 0 "$WORKSPACE" > "$HOST_LOG" 2>&1 &
+HOST_PID=$!
+cleanup() {
+  kill "$HOST_PID" 2>/dev/null || true
+  rm -f /tmp/coderemote-e2e-pairing.txt
+}
+trap cleanup EXIT
+
+for i in {1..40}; do
+  if grep -q '^PAIRING: ' "$HOST_LOG"; then break; fi
+  sleep 0.25
+done
+PAIRING="$(grep '^PAIRING: ' "$HOST_LOG" | head -1 | sed 's/^PAIRING: //')"
+if [[ -z "$PAIRING" ]]; then
+  echo "Host failed to print PAIRING line:"; cat "$HOST_LOG"; exit 1
+fi
+echo "$PAIRING" > /tmp/coderemote-e2e-pairing.txt
+echo "Pairing string saved."
+
+xcrun simctl boot "$SIM_UDID" 2>/dev/null || true
+xcrun simctl bootstatus "$SIM_UDID" -b >/dev/null 2>&1 || true
+xcrun simctl uninstall "$SIM_UDID" dev.coderemote.app 2>/dev/null || true
+
+RESULT_BUNDLE="$ROOT/docs/acceptance/ios-ui-$(date +%Y%m%d-%H%M%S).xcresult"
+mkdir -p "$ROOT/docs/acceptance"
+cd "$ROOT/ios"
+ONLY_TARGET="${ONLY_TESTING:-CodeRemoteUITests}"
+set +e
+xcodebuild test \
+  -project CodeRemote.xcodeproj \
+  -scheme CodeRemote \
+  -destination "platform=iOS Simulator,id=$SIM_UDID" \
+  -derivedDataPath DerivedData \
+  -only-testing:"$ONLY_TARGET" \
+  -resultBundlePath "$RESULT_BUNDLE" \
+  -parallel-testing-enabled NO \
+  TEST_RUNNER_CR_PAIRING_STRING="$PAIRING" \
+  CR_PAIRING_STRING="$PAIRING" 2>&1 | tee "$ROOT/docs/acceptance/ios-ui-test.log" | grep -E "Test Case|Test Suite|TEST (SUCCEEDED|FAILED)|error:|failed|passed" | tail -60
+TEST_STATUS=${pipestatus[1]}
+set -e
+cp "$HOST_LOG" "$ROOT/docs/acceptance/ios-host.log" 2>/dev/null || true
+echo "TEST_STATUS=$TEST_STATUS"
+if [[ ! -d "$RESULT_BUNDLE" ]]; then echo "no result bundle"; fi
+echo "Result bundle: $RESULT_BUNDLE"
+
+EXPORT_TMP="$(mktemp -d -t coderemote-att)"
+xcrun xcresulttool export attachments --path "$RESULT_BUNDLE" --output-path "$EXPORT_TMP" >/dev/null 2>&1 || true
+SCREENSHOT_DIR="$ROOT/docs/acceptance/screenshots"
+mkdir -p "$SCREENSHOT_DIR"
+find "$SCREENSHOT_DIR" -maxdepth 1 -name '*.png' -delete 2>/dev/null || true
+python3 - "$EXPORT_TMP" "$SCREENSHOT_DIR" <<'PY'
+import json, os, shutil, sys
+src, dst = sys.argv[1], sys.argv[2]
+manifest = os.path.join(src, "manifest.json")
+if os.path.exists(manifest):
+    for test in json.load(open(manifest)):
+        for att in test.get("attachments", []):
+            name = att.get("suggestedHumanReadableName", "")
+            if name.endswith(".png"):
+                clean = name.split("_")[0] + ".png"
+                shutil.copyfile(os.path.join(src, att["exportedFileName"]), os.path.join(dst, clean))
+                print("screenshot:", clean)
+PY

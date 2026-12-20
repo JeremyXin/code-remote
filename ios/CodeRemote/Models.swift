@@ -1,0 +1,183 @@
+import Foundation
+
+// MARK: - Pairing
+
+struct PairingPayload: Codable, Equatable {
+    let v: Int
+    let url: String
+    let code: String
+    let machine: String
+    let workspace: String
+
+    enum ParseError: LocalizedError {
+        case invalidFormat
+
+        var errorDescription: String? {
+            "配对码格式无效，请扫描二维码或粘贴完整的 coderemote://pair?d=... 内容"
+        }
+    }
+
+    static func parse(_ input: String) throws -> PairingPayload {
+        let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { throw ParseError.invalidFormat }
+        var encoded = trimmed
+        if let range = trimmed.range(of: "d=") {
+            encoded = String(trimmed[range.upperBound...])
+        }
+        if let amp = encoded.firstIndex(of: "&") {
+            encoded = String(encoded[..<amp])
+        }
+        encoded = encoded.replacingOccurrences(of: "-", with: "+")
+            .replacingOccurrences(of: "_", with: "/")
+        while encoded.count % 4 != 0 { encoded += "=" }
+        guard let data = Data(base64Encoded: encoded),
+              let payload = try? JSONDecoder().decode(PairingPayload.self, from: data),
+              !payload.url.isEmpty, !payload.code.isEmpty
+        else {
+            throw ParseError.invalidFormat
+        }
+        return payload
+    }
+}
+
+struct Machine: Codable, Identifiable, Equatable {
+    let deviceId: String
+    let name: String
+    let url: String
+    let workspace: String
+    let token: String
+    var lastConnectedAt: Double?
+
+    var id: String { deviceId }
+
+    var displayName: String {
+        name.isEmpty ? URL(string: url)?.host ?? "Computer" : name
+    }
+}
+
+// MARK: - Sessions
+
+struct SessionListData: Decodable, Equatable {
+    let claudeActive: [ClaudeActiveSession]
+    let terminal: [TerminalInfo]
+    let terminalHistory: [TerminalHistoryInfo]?
+    let claudeHistory: [ClaudeHistorySession]
+
+    var historyItems: [TerminalHistoryInfo] {
+        (terminalHistory ?? []).sorted { $0.closedAt > $1.closedAt }
+    }
+
+    var liveTerminals: [TerminalInfo] {
+        terminal.filter { $0.alive }
+    }
+}
+
+struct ClaudeActiveSession: Decodable, Identifiable, Equatable {
+    let sessionId: String
+    let cwd: String
+    let title: String
+    let status: String
+    let managed: Bool
+    let source: String
+    var id: String { sessionId }
+}
+
+struct TerminalInfo: Decodable, Identifiable, Equatable {
+    let sessionId: String
+    let cwd: String
+    let title: String
+    let alive: Bool
+    let createdAt: Double
+    let cols: Int
+    let rows: Int
+    var id: String { sessionId }
+}
+
+struct TerminalHistoryInfo: Decodable, Identifiable, Equatable {
+    let sessionId: String
+    let title: String
+    let cwd: String
+    let shell: String
+    let createdAt: Double
+    let closedAt: Double
+    let exitCode: Int?
+    let reason: String
+    var id: String { sessionId }
+
+    var directoryName: String {
+        URL(fileURLWithPath: cwd).lastPathComponent
+    }
+
+    var displayTitle: String {
+        title.isEmpty ? (shell.isEmpty ? "shell" : URL(fileURLWithPath: shell).lastPathComponent) : title
+    }
+
+    var reasonLabel: String {
+        switch reason {
+        case "exited": return exitCode.map { "已退出（\($0)）" } ?? "已退出"
+        case "closed": return "已关闭"
+        case "host-restart": return "主机重启时关闭"
+        default: return "已结束"
+        }
+    }
+
+    var relativeClosedDate: String {
+        let date = Date(timeIntervalSince1970: closedAt / 1000)
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .short
+        return formatter.localizedString(for: date, relativeTo: Date())
+    }
+}
+
+struct ClaudeHistorySession: Decodable, Identifiable, Equatable {
+    let sessionId: String
+    let cwd: String?
+    let title: String
+    let lastModified: Double
+    var id: String { sessionId }
+
+    var relativeDate: String {
+        let date = Date(timeIntervalSince1970: lastModified / 1000)
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .short
+        return formatter.localizedString(for: date, relativeTo: Date())
+    }
+}
+
+struct WorkspaceInfo: Decodable, Identifiable, Equatable {
+    let path: String
+    let name: String
+    var id: String { path }
+}
+
+struct WorkspacesResponse: Decodable {
+    let home: String
+    let recent: [WorkspaceInfo]
+}
+
+struct PairResponse: Decodable {
+    let token: String
+    let deviceId: String
+    let machine: String
+    let workspace: String
+}
+
+// MARK: - JSON helpers
+
+enum JSONHelper {
+    static func decode<T: Decodable>(_ type: T.Type, from dict: [String: Any]) -> T? {
+        guard let data = try? JSONSerialization.data(withJSONObject: dict) else { return nil }
+        return try? JSONDecoder().decode(type, from: data)
+    }
+
+    static func prettyString(_ value: Any?) -> String {
+        guard let value else { return "" }
+        if let str = value as? String { return str }
+        if JSONSerialization.isValidJSONObject(value),
+           let data = try? JSONSerialization.data(withJSONObject: value, options: [.prettyPrinted, .sortedKeys]),
+           let text = String(data: data, encoding: .utf8) {
+            return text
+        }
+        return "\(value)"
+    }
+}

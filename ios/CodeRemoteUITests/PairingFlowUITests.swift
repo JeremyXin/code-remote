@@ -82,6 +82,10 @@ final class PairingFlowUITests: XCTestCase {
         XCTAssertTrue(prompt.waitForExistence(timeout: 15), "shell prompt should be rendered by xterm")
         attachScreenshot(app, name: "02-terminal")
 
+        // Explicit "pop keyboard up" button is always available when the keyboard is hidden
+        let showKeyboard = app.buttons["showKeyboardButton"]
+        XCTAssertTrue(showKeyboard.waitForExistence(timeout: 5), "an explicit show-keyboard button should be visible")
+
         // Tap the terminal -> native bridge focuses the hidden text field -> standard iOS keyboard appears
         webView.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)).tap()
         let keyboard = app.keyboards.firstMatch
@@ -89,9 +93,16 @@ final class PairingFlowUITests: XCTestCase {
         dismissKeyboardIntroIfNeeded(app)
         XCTAssertTrue(keyboardAppeared, "tapping the terminal should bring up the standard iOS keyboard")
 
-        // Standard keyboard exposes the 123/ABC switch key
-        let hasNumberSwitch = app.keys["123"].exists || app.buttons["123"].exists || app.keys["more"].exists || app.keys["numbers"].exists
+        // Standard keyboard exposes the number/letter switch key (label varies by keyboard layout:
+        // e.g. "Number-Plane" for the Chinese 9-key keyboard, "123" / "more" for QWERTY layouts).
+        let hasNumberSwitch = keyboard.keys["Number-Plane"].exists
+            || keyboard.keys["123"].exists
+            || keyboard.keys["more"].exists
+            || keyboard.keys["numbers"].exists
+            || app.keys["123"].exists
+            || app.buttons["123"].exists
         XCTAssertTrue(hasNumberSwitch, "standard keyboard should expose the 123/ABC switch key")
+        XCTAssertTrue(keyboard.keys.count >= 10, "standard keyboard should expose alpha/number keys")
         attachScreenshot(app, name: "03-terminal-keyboard")
 
         // Type a command through the system keyboard; output is rendered in the terminal
@@ -100,11 +111,44 @@ final class PairingFlowUITests: XCTestCase {
         XCTAssertTrue(output.waitForExistence(timeout: 10), "typed command output should render in the terminal")
         attachScreenshot(app, name: "04-terminal-echo")
 
-        // Dismiss keyboard with the compact button in the shortcut bar
+        // Extra shortcuts panel: Shift+Tab (Claude Code mode switch) and common Ctrl shortcuts
+        let extraToggle = app.buttons["extraKeysToggleButton"]
+        XCTAssertTrue(extraToggle.waitForExistence(timeout: 3), "extra keys toggle should exist")
+        extraToggle.tap()
+        XCTAssertTrue(app.buttons["key-shiftTab"].waitForExistence(timeout: 5), "extra shortcuts panel should open")
+        XCTAssertTrue(app.buttons["key-ctrlC"].exists, "extra panel should expose Ctrl+C")
+        XCTAssertTrue(app.buttons["key-ctrlL"].exists, "extra panel should expose Ctrl+L")
+        attachScreenshot(app, name: "14-terminal-shortcuts")
+        extraToggle.tap()
+
+        // Shift+Tab sends ESC [ Z (CSI Z); verify with `cat -v` which prints control chars visibly
+        app.typeText("cat -v\n")
+        let shiftTabKey = app.buttons["key-⇧tab"]
+        XCTAssertTrue(shiftTabKey.waitForExistence(timeout: 3), "Shift+Tab key should exist in the shortcut bar")
+        shiftTabKey.tap()
+        let shiftTabOutput = webView.staticTexts.containing(NSPredicate(format: "label CONTAINS '^[[Z'")).firstMatch
+        XCTAssertTrue(shiftTabOutput.waitForExistence(timeout: 8), "Shift+Tab should deliver ESC [ Z to the PTY")
+
+        // Sticky Ctrl: arm Ctrl, then type "d" -> Ctrl+D (EOT) ends `cat`
+        let ctrlToggle = app.buttons["ctrlToggleButton"]
+        XCTAssertTrue(ctrlToggle.waitForExistence(timeout: 3), "sticky Ctrl toggle should exist")
+        ctrlToggle.tap()
+        app.typeText("d")
+        let ctrlDonePrompt = webView.staticTexts.containing(NSPredicate(format: "label CONTAINS 'cr-ui-workspace'")).firstMatch
+        XCTAssertTrue(ctrlDonePrompt.waitForExistence(timeout: 5))
+        app.typeText("echo CTRL_DONE\n")
+        let ctrlDone = webView.staticTexts.containing(NSPredicate(format: "label CONTAINS 'CTRL_DONE'")).firstMatch
+        XCTAssertTrue(ctrlDone.waitForExistence(timeout: 10), "sticky Ctrl+D should end cat and return to the shell")
+
+        // Hide keyboard, then bring it back with the explicit show-keyboard button
         let dismissKeyboard = app.buttons["dismissKeyboardButton"]
         if dismissKeyboard.waitForExistence(timeout: 3) {
             dismissKeyboard.tap()
         }
+        let showAgain = app.buttons["showKeyboardButton"]
+        XCTAssertTrue(showAgain.waitForExistence(timeout: 5), "show-keyboard button should reappear after hiding the keyboard")
+        showAgain.tap()
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 8), "tapping the show-keyboard button should pop the keyboard back up")
     }
 
     func test02_NewClaudeSessionKeyboardAndReply() throws {

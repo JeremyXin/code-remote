@@ -9,6 +9,7 @@ final class TerminalController: ObservableObject {
     @Published var errorMessage: String?
     @Published var info: TerminalInfo?
     @Published var keyboardVisible = false
+    @Published var stickyCtrl = false
 
     weak var webView: WKWebView?
     weak var inputField: UITextField?
@@ -43,6 +44,18 @@ final class TerminalController: ObservableObject {
 
     func dismissKeyboard() {
         inputField?.resignFirstResponder()
+    }
+
+    func toggleKeyboard() {
+        if keyboardVisible {
+            dismissKeyboard()
+        } else {
+            focusInput()
+        }
+    }
+
+    func toggleStickyCtrl() {
+        stickyCtrl.toggle()
     }
 
     func pageReady(model: AppModel) {
@@ -143,6 +156,7 @@ struct TerminalView: View {
     @StateObject private var controller: TerminalController
     @State private var showManager = false
     @State private var showInfo = false
+    @State private var showExtraKeys = false
 
     private let terminalBackground = Color(red: 0.05, green: 0.07, blue: 0.09)
 
@@ -189,8 +203,12 @@ struct TerminalView: View {
             )
             .background(terminalBackground)
             if showKeyBar {
+                if showExtraKeys {
+                    extraKeysPanel
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
                 keyBar
-            } else if controller.keyboardVisible {
+            } else {
                 dismissOnlyBar
             }
         }
@@ -258,64 +276,168 @@ struct TerminalView: View {
     // MARK: - Bars
 
     private var keyBar: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                if controller.keyboardVisible {
-                    Button {
-                        controller.dismissKeyboard()
-                    } label: {
-                        Image(systemName: "keyboard.chevron.compact.down")
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(.white.opacity(0.9))
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(Color.white.opacity(0.12))
-                            .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+        HStack(spacing: 8) {
+            // Always-visible keyboard toggle: shows "pop keyboard up" when hidden, "hide" when visible.
+            Button {
+                controller.toggleKeyboard()
+            } label: {
+                ZStack(alignment: .bottomTrailing) {
+                    Image(systemName: controller.keyboardVisible ? "keyboard.chevron.compact.down" : "keyboard")
+                        .font(.system(size: 15, weight: .semibold))
+                    if !controller.keyboardVisible {
+                        Image(systemName: "chevron.up.circle.fill")
+                            .font(.system(size: 9, weight: .bold))
+                            .offset(x: 4, y: 3)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("dismissKeyboardButton")
                 }
-                keyButton("esc", "\u{1b}")
-                keyButton("tab", "\t")
-                keyButton("^C", "\u{03}")
-                keyButton("^D", "\u{04}")
-                keyButton("↑", "\u{1b}[A")
-                keyButton("↓", "\u{1b}[B")
-                keyButton("←", "\u{1b}[D")
-                keyButton("→", "\u{1b}[C")
-                keyButton("|", "|")
-                keyButton("~", "~")
-                keyButton("-", "-")
+                .foregroundStyle(controller.keyboardVisible ? Color.white.opacity(0.9) : Color.accentColor)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(Color.white.opacity(controller.keyboardVisible ? 0.12 : 0.2))
+                .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier(controller.keyboardVisible ? "dismissKeyboardButton" : "showKeyboardButton")
+            .accessibilityLabel(controller.keyboardVisible ? "收起键盘" : "显示键盘")
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    keyButton("⇧tab", "\u{1b}[Z", identifier: "key-⇧tab")
+                    keyButton("esc", "\u{1b}")
+                    keyButton("tab", "\t")
+                    keyButton("^C", "\u{03}")
+                    keyButton("^D", "\u{04}")
+                    keyButton("↑", "\u{1b}[A")
+                    keyButton("↓", "\u{1b}[B")
+                    keyButton("←", "\u{1b}[D")
+                    keyButton("→", "\u{1b}[C")
+                    keyButton("|", "|")
+                    keyButton("~", "~")
+                    keyButton("-", "-")
+                }
+            }
+            .frame(maxWidth: .infinity)
+
+            // Sticky Ctrl: arms Ctrl for the next character typed on the system keyboard.
+            Button {
+                controller.toggleStickyCtrl()
+            } label: {
+                Image(systemName: "control")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(controller.stickyCtrl ? Color.white : Color.white.opacity(0.92))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(controller.stickyCtrl ? Color.accentColor : Color.white.opacity(0.12))
+                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("ctrlToggleButton")
+            .accessibilityLabel(controller.stickyCtrl ? "Ctrl 已按下，等待下一个按键" : "Ctrl 组合键")
+
+            Button {
+                withAnimation(.snappy(duration: 0.22)) {
+                    showExtraKeys.toggle()
+                }
+            } label: {
+                Image(systemName: showExtraKeys ? "chevron.down" : "chevron.up")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .background(Color.white.opacity(0.12))
+                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("extraKeysToggleButton")
+            .accessibilityLabel(showExtraKeys ? "收起更多快捷键" : "更多快捷键")
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(Color(red: 0.09, green: 0.11, blue: 0.13))
+    }
+
+    private var extraKeysPanel: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "command")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.6))
+                Text("常用快捷键 · ⇧Tab 切换 Claude Code 模式 / ^ 粘滞 Ctrl")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.65))
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    extraKeyButton("⇧Tab", "切换模式", "\u{1b}[Z", identifier: "key-shiftTab")
+                    extraKeyButton("^C", "中断", "\u{03}", identifier: "key-ctrlC")
+                    extraKeyButton("^D", "退出/EOF", "\u{04}", identifier: "key-ctrlD")
+                    extraKeyButton("^Z", "挂起", "\u{1a}", identifier: "key-ctrlZ")
+                    extraKeyButton("^L", "清屏", "\u{0c}", identifier: "key-ctrlL")
+                    extraKeyButton("^R", "历史搜索", "\u{12}", identifier: "key-ctrlR")
+                    extraKeyButton("^U", "清行", "\u{15}", identifier: "key-ctrlU")
+                    extraKeyButton("^W", "删词", "\u{17}", identifier: "key-ctrlW")
+                    extraKeyButton("^A", "行首", "\u{01}", identifier: "key-ctrlA")
+                    extraKeyButton("^E", "行尾", "\u{05}", identifier: "key-ctrlE")
+                    extraKeyButton("Home", "行首", "\u{1b}[H", identifier: "key-Home")
+                    extraKeyButton("End", "行尾", "\u{1b}[F", identifier: "key-End")
+                    extraKeyButton("PgUp", "上翻页", "\u{1b}[5~", identifier: "key-PgUp")
+                    extraKeyButton("PgDn", "下翻页", "\u{1b}[6~", identifier: "key-PgDn")
+                }
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(red: 0.08, green: 0.10, blue: 0.12))
+    }
+
+    private func extraKeyButton(_ label: String, _ hint: String, _ text: String, identifier: String) -> some View {
+        Button {
+            send(text)
+        } label: {
+            VStack(spacing: 2) {
+                Text(label)
+                    .font(.system(size: 13, weight: .semibold, design: .monospaced))
+                    .foregroundStyle(.white)
+                Text(hint)
+                    .font(.system(size: 9))
+                    .foregroundStyle(.white.opacity(0.55))
             }
             .padding(.horizontal, 10)
-            .padding(.vertical, 7)
+            .padding(.vertical, 6)
+            .background(Color.white.opacity(0.1))
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
-        .background(Color(red: 0.09, green: 0.11, blue: 0.13))
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
     }
 
     private var dismissOnlyBar: some View {
         HStack {
             Spacer()
             Button {
-                controller.dismissKeyboard()
+                controller.toggleKeyboard()
             } label: {
-                Label("收起键盘", systemImage: "keyboard.chevron.compact.down")
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(.white.opacity(0.9))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 7)
-                    .background(Color.white.opacity(0.12))
-                    .clipShape(Capsule())
+                Label(
+                    controller.keyboardVisible ? "收起键盘" : "显示键盘",
+                    systemImage: controller.keyboardVisible ? "keyboard.chevron.compact.down" : "keyboard"
+                )
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(.white.opacity(0.9))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(Color.white.opacity(0.12))
+                .clipShape(Capsule())
             }
             .buttonStyle(.plain)
-            .accessibilityIdentifier("dismissKeyboardButton")
+            .accessibilityIdentifier(controller.keyboardVisible ? "dismissKeyboardButton" : "showKeyboardButton")
             Spacer()
         }
         .padding(.vertical, 6)
         .background(Color(red: 0.09, green: 0.11, blue: 0.13))
     }
 
-    private func keyButton(_ label: String, _ text: String) -> some View {
+    private func keyButton(_ label: String, _ text: String, identifier: String? = nil) -> some View {
         Button {
             send(text)
         } label: {
@@ -328,7 +450,7 @@ struct TerminalView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier("key-\(label)")
+        .accessibilityIdentifier(identifier ?? "key-\(label)")
     }
 
     // MARK: - Actions
@@ -420,6 +542,7 @@ struct TerminalInfoSheet: View {
 /// and dictation). Keystrokes are forwarded to the PTY through `onInput`.
 final class TerminalInputField: UITextField {
     var onBackspace: (() -> Void)?
+    var onSpecialKey: ((String) -> Void)?
 
     override func deleteBackward() {
         if markedTextRange != nil {
@@ -431,6 +554,35 @@ final class TerminalInputField: UITextField {
 
     override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
         false
+    }
+
+    // Hardware keyboard (Mac Simulator / Bluetooth keyboard) shortcuts commonly used by terminal apps.
+    override var keyCommands: [UIKeyCommand]? {
+        var commands: [UIKeyCommand] = []
+        commands.append(UIKeyCommand(title: "Shift+Tab", action: #selector(handleShiftTab), input: "\t", modifierFlags: .shift))
+        commands.append(UIKeyCommand(title: "Esc", action: #selector(handleEscape), input: UIKeyCommand.inputEscape, modifierFlags: []))
+        commands.append(UIKeyCommand(title: "Up", action: #selector(handleArrowUp), input: UIKeyCommand.inputUpArrow, modifierFlags: []))
+        commands.append(UIKeyCommand(title: "Down", action: #selector(handleArrowDown), input: UIKeyCommand.inputDownArrow, modifierFlags: []))
+        commands.append(UIKeyCommand(title: "Left", action: #selector(handleArrowLeft), input: UIKeyCommand.inputLeftArrow, modifierFlags: []))
+        commands.append(UIKeyCommand(title: "Right", action: #selector(handleArrowRight), input: UIKeyCommand.inputRightArrow, modifierFlags: []))
+        for letter in "acdeklruwz" {
+            commands.append(UIKeyCommand(title: "Ctrl+\(letter.uppercased())", action: #selector(handleControlKey(_:)), input: String(letter), modifierFlags: .control))
+        }
+        return commands
+    }
+
+    @objc private func handleShiftTab() { onSpecialKey?("\u{1b}[Z") }
+    @objc private func handleEscape() { onSpecialKey?("\u{1b}") }
+    @objc private func handleArrowUp() { onSpecialKey?("\u{1b}[A") }
+    @objc private func handleArrowDown() { onSpecialKey?("\u{1b}[B") }
+    @objc private func handleArrowLeft() { onSpecialKey?("\u{1b}[D") }
+    @objc private func handleArrowRight() { onSpecialKey?("\u{1b}[C") }
+
+    @objc private func handleControlKey(_ command: UIKeyCommand) {
+        guard let input = command.input?.lowercased(), let scalar = input.unicodeScalars.first else { return }
+        if let mapped = TerminalWebView.Coordinator.controlCharacter(for: scalar) {
+            onSpecialKey?(mapped)
+        }
     }
 }
 
@@ -479,7 +631,7 @@ struct TerminalWebView: UIViewRepresentable {
 
         let field = TerminalInputField(frame: .zero)
         field.translatesAutoresizingMaskIntoConstraints = false
-        field.alpha = 0.02
+        field.alpha = 1
         field.textColor = .clear
         field.tintColor = .clear
         field.backgroundColor = .clear
@@ -505,7 +657,11 @@ struct TerminalWebView: UIViewRepresentable {
         field.onBackspace = { [weak coordinator] in
             coordinator?.handleBackspace()
         }
+        field.onSpecialKey = { [weak coordinator] text in
+            coordinator?.sendSpecial(text)
+        }
 
+        coordinator.controller = controller
         coordinator.webView = webView
         coordinator.inputField = field
         controller.webView = webView
@@ -525,6 +681,7 @@ struct TerminalWebView: UIViewRepresentable {
         let onResize: (Int, Int) -> Void
         let onReady: () -> Void
         let onKeyboardVisibilityChange: (Bool) -> Void
+        weak var controller: TerminalController?
         weak var webView: WKWebView?
         weak var inputField: TerminalInputField?
 
@@ -544,13 +701,43 @@ struct TerminalWebView: UIViewRepresentable {
             onInput("\u{7f}")
         }
 
+        func sendSpecial(_ sequence: String) {
+            onInput(sequence)
+        }
+
+        /// Map a single typed character to its control character when sticky Ctrl is armed.
+        static func controlCharacter(for scalar: Unicode.Scalar) -> String? {
+            let v = scalar.value
+            switch v {
+            case 0x61...0x7A, 0x41...0x5A: // a-z / A-Z -> Ctrl+A..Ctrl+Z
+                guard let ctrl = Unicode.Scalar(v & 0x1F) else { return nil }
+                return String(Character(ctrl))
+            case 0x40: return "\u{00}" // @
+            case 0x5B: return "\u{1B}" // [
+            case 0x5C: return "\u{1C}" // backslash
+            case 0x5D: return "\u{1D}" // ]
+            case 0x5E: return "\u{1E}" // ^
+            case 0x5F: return "\u{1F}" // _
+            case 0x3F: return "\u{7F}" // ?
+            default: return nil
+            }
+        }
+
         @objc func editingChanged(_ field: UITextField) {
             guard field.markedTextRange == nil else { return }
             let text = field.text ?? ""
-            if !text.isEmpty {
-                onInput(text)
-                field.text = ""
+            guard !text.isEmpty else { return }
+            field.text = ""
+            if controller?.stickyCtrl == true {
+                controller?.stickyCtrl = false
+                if text.unicodeScalars.count == 1,
+                   let scalar = text.unicodeScalars.first,
+                   let mapped = Self.controlCharacter(for: scalar) {
+                    onInput(mapped)
+                    return
+                }
             }
+            onInput(text)
         }
 
         // UIKit text input delegate

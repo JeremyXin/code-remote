@@ -133,6 +133,8 @@ final class PairingFlowUITests: XCTestCase {
         let ctrlToggle = app.buttons["ctrlToggleButton"]
         XCTAssertTrue(ctrlToggle.waitForExistence(timeout: 3), "sticky Ctrl toggle should exist")
         ctrlToggle.tap()
+        XCTAssertTrue(app.buttons["cancelCtrlButton"].waitForExistence(timeout: 3), "Ctrl armed banner should appear")
+        attachScreenshot(app, name: "15-terminal-ctrl-armed")
         app.typeText("d")
         let ctrlDonePrompt = webView.staticTexts.containing(NSPredicate(format: "label CONTAINS 'cr-ui-workspace'")).firstMatch
         XCTAssertTrue(ctrlDonePrompt.waitForExistence(timeout: 5))
@@ -215,12 +217,43 @@ final class PairingFlowUITests: XCTestCase {
         terminalsTab.tap()
         XCTAssertTrue(app.buttons["addTerminalButton"].waitForExistence(timeout: 8))
 
-        // Create a terminal so history has a deterministic record
+        // Create a terminal using the host directory browser and pick a new path
         app.buttons["addTerminalButton"].tap()
+        let browse = app.buttons["browseDirectoryButton"]
+        XCTAssertTrue(browse.waitForExistence(timeout: 10), "workspace picker should show browse action")
+        browse.tap()
+        let chooseDirectory = app.buttons["chooseDirectoryButton"]
+        XCTAssertTrue(chooseDirectory.waitForExistence(timeout: 10), "directory browser should open")
+        let parentButton = app.buttons["directoryParentButton"]
+        if parentButton.waitForExistence(timeout: 5) {
+            parentButton.tap()
+            sleep(1)
+        }
+        attachScreenshot(app, name: "16-terminal-directory-picker")
+        chooseDirectory.tap()
+
         let createTerminal = app.buttons["createTerminalButton"]
         XCTAssertTrue(createTerminal.waitForExistence(timeout: 10))
         createTerminal.tap()
         XCTAssertTrue(app.buttons["key-esc"].waitForExistence(timeout: 15), "terminal view should open")
+
+        // Rename the live terminal from the "…" menu
+        app.buttons["terminalMenuButton"].tap()
+        let renameItem = app.buttons["renameTerminalMenuItem"]
+        XCTAssertTrue(renameItem.waitForExistence(timeout: 5), "rename menu item should exist")
+        renameItem.tap()
+        let renameAlert = app.alerts["重命名终端"]
+        XCTAssertTrue(renameAlert.waitForExistence(timeout: 5), "rename alert should appear")
+        let renameField = renameAlert.textFields.firstMatch
+        XCTAssertTrue(renameField.waitForExistence(timeout: 3))
+        renameField.tap()
+        if let existing = renameField.value as? String, !existing.isEmpty {
+            renameField.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: existing.count + 1))
+        }
+        renameField.typeText("my-term")
+        renameAlert.buttons["保存"].tap()
+        XCTAssertTrue(app.navigationBars["my-term"].waitForExistence(timeout: 8), "terminal title should update after rename")
+        attachScreenshot(app, name: "17-terminal-renamed")
 
         // End the terminal via the "…" menu
         app.buttons["terminalMenuButton"].tap()

@@ -79,7 +79,19 @@ struct ClaudeActiveSession: Decodable, Identifiable, Equatable {
     let status: String
     let managed: Bool
     let source: String
+    let agentId: String?
+    let agentKind: String?
+    let pid: Int?
     var id: String { sessionId }
+
+    var isBackground: Bool { agentKind == "background" }
+
+    var sourceLabel: String {
+        if managed { return "应用" }
+        if agentKind == "background" { return "后台" }
+        if agentKind == "interactive" { return "终端" }
+        return "CLI"
+    }
 }
 
 struct TerminalInfo: Decodable, Identifiable, Equatable {
@@ -153,6 +165,19 @@ struct WorkspaceInfo: Decodable, Identifiable, Equatable {
 struct WorkspacesResponse: Decodable {
     let home: String
     let recent: [WorkspaceInfo]
+}
+
+struct WorkspaceBrowseEntry: Decodable, Identifiable, Equatable {
+    let name: String
+    let path: String
+    var id: String { path }
+}
+
+struct WorkspaceBrowseResponse: Decodable, Equatable {
+    let path: String
+    let parent: String?
+    let home: String
+    let entries: [WorkspaceBrowseEntry]
 }
 
 struct PairResponse: Decodable {

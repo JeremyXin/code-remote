@@ -124,7 +124,7 @@ export class TerminalManager extends EventEmitter {
     this.#loadHistory();
   }
 
-  create(opts: { cwd?: string; shell?: string; cols?: number; rows?: number }): TerminalInfo {
+  create(opts: { cwd?: string; shell?: string; cols?: number; rows?: number; title?: string; initialCommand?: string }): TerminalInfo {
     const cwd = opts.cwd && opts.cwd.trim() ? path.resolve(opts.cwd) : process.cwd();
     let stat: fs.Stats;
     try {
@@ -157,7 +157,7 @@ export class TerminalManager extends EventEmitter {
       pty: ptyProcess,
       shell,
       cwd,
-      title: path.basename(shell) || 'shell',
+      title: sanitizeTitle(opts.title ?? '') || path.basename(shell) || 'shell',
       cols,
       rows,
       createdAt: Date.now(),
@@ -183,6 +183,26 @@ export class TerminalManager extends EventEmitter {
       this.#recordHistory(record, 'exited');
       this.emit('exit', { sessionId: id, exitCode, signal } satisfies TerminalExitEvent);
     });
+
+    // Shell startup (rc files/prompt) can discard input written before it starts reading.
+    // Send the command once the shell has produced its first output, with a fallback timer.
+    if (opts.initialCommand && opts.initialCommand.trim()) {
+      const command = opts.initialCommand.trim();
+      let sent = false;
+      const sendCommand = () => {
+        if (sent || !record.alive) return;
+        sent = true;
+        try {
+          ptyProcess.write(`${command}\r`);
+        } catch {
+          // process already exited
+        }
+      };
+      ptyProcess.onData(() => {
+        if (!sent) setTimeout(sendCommand, 350);
+      });
+      setTimeout(sendCommand, 1500);
+    }
 
     return this.#info(record);
   }

@@ -73,6 +73,22 @@ export interface ClaudeActiveSessionInfo {
   managed: boolean;
   source: 'host' | 'cli';
   startedAt?: number;
+  /** Short agent id from `claude agents --json` (used by `claude attach`). */
+  agentId?: string;
+  agentKind?: 'interactive' | 'background';
+  pid?: number;
+}
+
+export interface WorkspaceBrowseEntry {
+  name: string;
+  path: string;
+}
+
+export interface WorkspaceBrowseResponse {
+  path: string;
+  parent: string | null;
+  home: string;
+  entries: WorkspaceBrowseEntry[];
 }
 
 export interface ClaudeHistorySessionInfo {

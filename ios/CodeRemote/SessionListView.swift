@@ -3,6 +3,19 @@ import SwiftUI
 enum AppRoute: Hashable {
     case claudeActive(sessionId: String, cwd: String, title: String, managed: Bool, initialPrompt: String?)
     case claudeHistory(sessionId: String, cwd: String?, title: String)
+    case terminal(sessionId: String, title: String)
+}
+
+private enum SessionAlert: Identifiable {
+    case busy(ClaudeActiveSession)
+    case error(String)
+
+    var id: String {
+        switch self {
+        case .busy(let session): return "busy-\(session.sessionId)"
+        case .error(let message): return "error-\(message)"
+        }
+    }
 }
 
 struct SessionListView: View {
@@ -11,6 +24,8 @@ struct SessionListView: View {
     @State private var path: [AppRoute] = []
     @State private var searchText = ""
     @State private var showNewClaude = false
+    @State private var alert: SessionAlert?
+    @State private var openingSessionId: String?
 
     private var activeSessions: [ClaudeActiveSession] {
         model.sessionList?.claudeActive ?? []
@@ -38,13 +53,39 @@ struct SessionListView: View {
                         emptyRow("没有活跃的 Claude 会话", icon: "bubble.left.and.bubble.right")
                     } else {
                         ForEach(activeSessions) { session in
-                            Button {
-                                path.append(.claudeActive(sessionId: session.sessionId, cwd: session.cwd, title: session.title, managed: session.managed, initialPrompt: nil))
-                            } label: {
-                                activeRow(session)
+                            HStack(spacing: 8) {
+                                Button {
+                                    path.append(.claudeActive(sessionId: session.sessionId, cwd: session.cwd, title: session.title, managed: session.managed, initialPrompt: nil))
+                                } label: {
+                                    activeRow(session)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("activeClaudeRow-\(session.sessionId)")
+
+                                if !session.managed {
+                                    Button {
+                                        requestTerminal(session)
+                                    } label: {
+                                        Group {
+                                            if openingSessionId == session.sessionId {
+                                                ProgressView()
+                                            } else {
+                                                Image(systemName: "terminal")
+                                                    .font(.footnote.weight(.semibold))
+                                            }
+                                        }
+                                        .foregroundStyle(.blue)
+                                        .frame(width: 34, height: 34)
+                                        .background(Color.accentColor.opacity(0.12))
+                                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                    }
+                                    .buttonStyle(.plain)
+                                    .disabled(openingSessionId != nil)
+                                    .accessibilityIdentifier("openSessionTerminalButton-\(session.sessionId)")
+                                    .accessibilityLabel("在终端中继续")
+                                }
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("activeClaudeRow-\(session.sessionId)")
                         }
                     }
                 } header: {
@@ -104,6 +145,9 @@ struct SessionListView: View {
                         title: title,
                         openOnAppear: true
                     )
+                case .terminal(let sessionId, let title):
+                    TerminalView(sessionId: sessionId, title: title)
+                        .environmentObject(model)
                 }
             }
             .sheet(isPresented: $showNewClaude) {
@@ -114,8 +158,50 @@ struct SessionListView: View {
                 }
                 .environmentObject(model)
             }
+            .alert(item: $alert) { item in
+                switch item {
+                case .busy(let session):
+                    return Alert(
+                        title: Text("会话仍在电脑上运行"),
+                        message: Text("继续操作可能在两端并发写入同一会话。建议先在电脑端退出该会话，或将手机端作为唯一输入端。"),
+                        primaryButton: .default(Text("继续进入终端")) { openTerminal(session) },
+                        secondaryButton: .cancel(Text("取消"))
+                    )
+                case .error(let message):
+                    return Alert(
+                        title: Text("无法打开终端"),
+                        message: Text(message),
+                        dismissButton: .default(Text("好"))
+                    )
+                }
+            }
             .task {
                 await model.refreshSessions()
+            }
+        }
+    }
+
+    // MARK: - Terminal continuation
+
+    private func requestTerminal(_ session: ClaudeActiveSession) {
+        if !session.isBackground && ["running", "busy", "starting"].contains(session.status) {
+            alert = .busy(session)
+        } else {
+            openTerminal(session)
+        }
+    }
+
+    private func openTerminal(_ session: ClaudeActiveSession) {
+        guard openingSessionId == nil else { return }
+        openingSessionId = session.sessionId
+        Task {
+            defer { openingSessionId = nil }
+            do {
+                let opened = try await model.openClaudeSessionInTerminal(sessionId: session.sessionId)
+                path.append(.terminal(sessionId: opened.sessionId, title: opened.title))
+                await model.refreshSessions()
+            } catch {
+                alert = .error((error as? LocalizedError)?.errorDescription ?? error.localizedDescription)
             }
         }
     }
@@ -175,7 +261,7 @@ struct SessionListView: View {
                 Text(sessionStatusLabel(session.status))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
-                Text(session.managed ? "应用" : "CLI")
+                Text(session.sourceLabel)
                     .font(.caption2)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
@@ -231,6 +317,7 @@ struct SessionListView: View {
         case "running", "busy": return .green
         case "starting": return .yellow
         case "idle": return .blue
+        case "blocked": return .orange
         case "error": return .red
         default: return .gray
         }
@@ -241,6 +328,7 @@ struct SessionListView: View {
         case "running", "busy": return "运行中"
         case "starting": return "启动中"
         case "idle": return "空闲"
+        case "blocked": return "等待确认"
         case "interrupted": return "已打断"
         case "exited": return "已结束"
         case "error": return "出错"

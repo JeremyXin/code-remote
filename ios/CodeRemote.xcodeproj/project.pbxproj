@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0D094CD8F091BC2AAA52D086 /* PairingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF2BD935FAF102A698770F5D /* PairingView.swift */; };
 		236A9DE285D3EBB5D805321B /* ClaudeChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 538B042CD5369295C5019A08 /* ClaudeChatView.swift */; };
+		24E60A886D7A8C37ABC3B482 /* WorkspacePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6C9FD0E4BEBACF886B0104C /* WorkspacePicker.swift */; };
 		50B2A70C195282C09D4F025E /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC366753E8EE9A6D59302C78 /* KeychainStore.swift */; };
 		61FFEFC42072C3CF27061B63 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FA4B5ECD2561821B047A958 /* SettingsView.swift */; };
 		65BBC37B1DE3D4C316374576 /* TerminalManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72944E9B0607A6EC4E6D6140 /* TerminalManagerView.swift */; };
@@ -24,6 +25,7 @@
 		B7F67DC5F36DBA014F285CBA /* CodeRemoteApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75B475405778CC5393C8D929 /* CodeRemoteApp.swift */; };
 		C8789D910A9F4B72A05F1CA1 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B2434433343C805EF1AD4EE /* MainTabView.swift */; };
 		DF0D387325BC49778786F030 /* PairingFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 102DD8E2652049FBB7DAC497 /* PairingFlowUITests.swift */; };
+		F2C15C2EF1EAAC7F019B4912 /* ContinuityModelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB724EF811A9CC7D84B5F58D /* ContinuityModelsTests.swift */; };
 		F7B64C0E31B18740E14A8364 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87872B628673EEF00EC6650F /* Models.swift */; };
 		FB706F5B45DC195C367E5223 /* TerminalShortcutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0DA7EB8A8E154FE57E27B91 /* TerminalShortcutTests.swift */; };
 /* End PBXBuildFile section */
@@ -64,10 +66,12 @@
 		ADAEE96E87E95C0B09F02444 /* HostClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostClient.swift; sourceTree = "<group>"; };
 		AF2BD935FAF102A698770F5D /* PairingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingView.swift; sourceTree = "<group>"; };
 		B1E3E8B5E4185A674280E496 /* ModelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelsTests.swift; sourceTree = "<group>"; };
+		C6C9FD0E4BEBACF886B0104C /* WorkspacePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspacePicker.swift; sourceTree = "<group>"; };
 		C80138878AC24D59DAF85ACB /* NewSessionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewSessionViews.swift; sourceTree = "<group>"; };
 		C8B0556375A6296FD7BD2CD9 /* SessionListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionListView.swift; sourceTree = "<group>"; };
 		E0DA7EB8A8E154FE57E27B91 /* TerminalShortcutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalShortcutTests.swift; sourceTree = "<group>"; };
 		E23B68812C504AEADF3C9EFE /* CodeRemoteTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CodeRemoteTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EB724EF811A9CC7D84B5F58D /* ContinuityModelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContinuityModelsTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -94,6 +98,7 @@
 		92A3F9C7A39186AF745F6E60 /* CodeRemoteTests */ = {
 			isa = PBXGroup;
 			children = (
+				EB724EF811A9CC7D84B5F58D /* ContinuityModelsTests.swift */,
 				3EA0ADA72EE39EEEB53503D3 /* KeychainStoreTests.swift */,
 				B1E3E8B5E4185A674280E496 /* ModelsTests.swift */,
 				E0DA7EB8A8E154FE57E27B91 /* TerminalShortcutTests.swift */,
@@ -127,6 +132,7 @@
 				72944E9B0607A6EC4E6D6140 /* TerminalManagerView.swift */,
 				9473BC2BABA3DDC96DE56D17 /* TerminalView.swift */,
 				A1415BDFD516943D748C3FFB /* web */,
+				C6C9FD0E4BEBACF886B0104C /* WorkspacePicker.swift */,
 			);
 			path = CodeRemote;
 			sourceTree = "<group>";
@@ -198,7 +204,7 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					116C220266FE2A4968453DDD = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = J67NX9TN2X;
 						ProvisioningStyle = Automatic;
 					};
 					BAF636B4A1F82A52567B893A = {
@@ -243,6 +249,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F2C15C2EF1EAAC7F019B4912 /* ContinuityModelsTests.swift in Sources */,
 				6FFBD62C8D77285D84E356C5 /* KeychainStoreTests.swift in Sources */,
 				8365CFBD8C9F80170C71400C /* ModelsTests.swift in Sources */,
 				FB706F5B45DC195C367E5223 /* TerminalShortcutTests.swift in Sources */,
@@ -267,6 +274,7 @@
 				61FFEFC42072C3CF27061B63 /* SettingsView.swift in Sources */,
 				65BBC37B1DE3D4C316374576 /* TerminalManagerView.swift in Sources */,
 				79BA4BFE555F79E9660486B2 /* TerminalView.swift in Sources */,
+				24E60A886D7A8C37ABC3B482 /* WorkspacePicker.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -420,7 +428,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = J67NX9TN2X;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = CodeRemote/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -443,7 +451,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = J67NX9TN2X;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = CodeRemote/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;

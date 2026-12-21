@@ -123,6 +123,16 @@ final class AppModel: ObservableObject {
         return try await client.request(type, params, timeout: timeout)
     }
 
+    /// Open an active PC Claude session in a fresh terminal on the host.
+    func openClaudeSessionInTerminal(sessionId: String) async throws -> (sessionId: String, title: String) {
+        let response = try await request("terminal.openClaudeSession", ["sessionId": sessionId], timeout: 20)
+        guard let terminalId = response["sessionId"] as? String, !terminalId.isEmpty else {
+            throw HostError.invalidResponse
+        }
+        let title = response["title"] as? String ?? "Claude"
+        return (terminalId, title)
+    }
+
     func refreshSessions() async {
         guard state == .connected, !isRefreshing else { return }
         isRefreshing = true

@@ -33,9 +33,17 @@ struct TerminalManagerView: View {
     @State private var showClearConfirm = false
     @State private var errorMessage: String?
     @State private var didAppear = false
+    @State private var pendingOpenSession: ClaudeActiveSession?
+    @State private var showBusyConfirm = false
+    @State private var openingSessionId: String?
+    @State private var showActiveClaude = false
 
     private var liveTerminals: [TerminalInfo] {
         model.sessionList?.liveTerminals ?? []
+    }
+
+    private var activeClaudeSessions: [ClaudeActiveSession] {
+        (model.sessionList?.claudeActive ?? []).filter { !$0.managed }
     }
 
     private var historyItems: [TerminalHistoryInfo] {
@@ -64,13 +72,54 @@ struct TerminalManagerView: View {
                 }
             }
 
+            if !activeClaudeSessions.isEmpty {
+                Section {
+                    if showActiveClaude {
+                        ForEach(activeClaudeSessions) { session in
+                            Button {
+                                requestClaudeTerminal(session)
+                            } label: {
+                                activeClaudeRow(session)
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(openingSessionId != nil)
+                            .accessibilityIdentifier("activeClaudeTerminalRow-\(session.sessionId)")
+                        }
+                    }
+                } header: {
+                    Button {
+                        withAnimation(.snappy(duration: 0.2)) {
+                            showActiveClaude.toggle()
+                        }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text("电脑上的活跃 Claude 会话")
+                            Spacer()
+                            Text("\(activeClaudeSessions.count)")
+                                .foregroundStyle(.secondary)
+                            Image(systemName: showActiveClaude ? "chevron.up" : "chevron.down")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("toggleActiveClaudeSection")
+                } footer: {
+                    if showActiveClaude {
+                        Text("点击进入终端并延续该会话：后台会话用 claude attach，交互式会话用 claude --resume。")
+                            .font(.caption2)
+                    }
+                }
+            }
+
             Section {
                 if liveTerminals.isEmpty {
                     emptyRow(icon: "terminal", title: "没有运行中的终端", subtitle: "点右上角 + 新建一个终端会话")
                 } else {
                     ForEach(liveTerminals) { terminal in
                         Button {
-                            openedTerminal = TerminalRouteRef(id: terminal.sessionId, title: terminalDisplayTitle(terminal))
+                            openedTerminal = TerminalRouteRef(id: terminal.sessionId, title: terminalRouteTitle(terminal))
                         } label: {
                             liveTerminalRow(terminal)
                         }
@@ -196,6 +245,21 @@ struct TerminalManagerView: View {
             Button("保存") { commitRename() }
         }
         .confirmationDialog(
+            "会话仍在电脑上运行",
+            isPresented: $showBusyConfirm,
+            titleVisibility: .visible
+        ) {
+            Button("继续进入终端") {
+                if let session = pendingOpenSession {
+                    pendingOpenSession = nil
+                    openClaudeTerminal(session)
+                }
+            }
+            Button("取消", role: .cancel) { pendingOpenSession = nil }
+        } message: {
+            Text("继续操作可能在两端并发写入同一会话。建议先在电脑端退出该会话，或将手机端作为唯一输入端。")
+        }
+        .confirmationDialog(
             "清除全部历史终端记录？",
             isPresented: $showClearConfirm,
             titleVisibility: .visible
@@ -222,6 +286,67 @@ struct TerminalManagerView: View {
     }
 
     // MARK: - Rows
+
+    private func activeClaudeRow(_ session: ClaudeActiveSession) -> some View {
+        HStack(spacing: 12) {
+            Circle()
+                .fill(claudeStatusColor(session.status))
+                .frame(width: 9, height: 9)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(session.title)
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                Text(session.cwd)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+            Spacer(minLength: 6)
+            VStack(alignment: .trailing, spacing: 3) {
+                Text(claudeStatusLabel(session.status))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                Text(session.sourceLabel)
+                    .font(.caption2)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Color(.tertiarySystemFill))
+                    .clipShape(Capsule())
+            }
+            if openingSessionId == session.sessionId {
+                ProgressView()
+            } else {
+                Image(systemName: "terminal")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.blue)
+            }
+        }
+        .padding(.vertical, 3)
+        .contentShape(Rectangle())
+    }
+
+    private func claudeStatusColor(_ status: String) -> Color {
+        switch status {
+        case "running", "busy": return .green
+        case "starting", "blocked": return .orange
+        case "idle": return .blue
+        case "error": return .red
+        default: return .gray
+        }
+    }
+
+    private func claudeStatusLabel(_ status: String) -> String {
+        switch status {
+        case "running", "busy": return "运行中"
+        case "starting": return "启动中"
+        case "blocked": return "等待确认"
+        case "idle": return "空闲"
+        case "interrupted": return "已打断"
+        default: return status
+        }
+    }
 
     private func liveTerminalRow(_ terminal: TerminalInfo) -> some View {
         HStack(spacing: 12) {
@@ -334,6 +459,17 @@ struct TerminalManagerView: View {
         .padding(.vertical, 4)
     }
 
+    /// Title passed to the terminal page: custom title when set, otherwise the directory name
+    /// (the host's default title is the shell basename, which is not meaningful to the user).
+    private func terminalRouteTitle(_ terminal: TerminalInfo) -> String {
+        let dir = URL(fileURLWithPath: terminal.cwd).lastPathComponent
+        let shellDefaults: Set<String> = ["zsh", "bash", "sh", "fish", "shell"]
+        if terminal.title.isEmpty || shellDefaults.contains(terminal.title) {
+            return dir.isEmpty ? "终端" : dir
+        }
+        return terminal.title
+    }
+
     private func terminalDisplayTitle(_ terminal: TerminalInfo) -> String {
         let dir = URL(fileURLWithPath: terminal.cwd).lastPathComponent
         if terminal.title.isEmpty { return dir.isEmpty ? "终端" : dir }
@@ -355,6 +491,30 @@ struct TerminalManagerView: View {
         Task {
             do {
                 _ = try await model.request("terminal.rename", ["sessionId": target.id, "title": title], timeout: 10)
+                await model.refreshSessions()
+            } catch {
+                errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            }
+        }
+    }
+
+    private func requestClaudeTerminal(_ session: ClaudeActiveSession) {
+        if !session.isBackground && ["running", "busy", "starting"].contains(session.status) {
+            pendingOpenSession = session
+            showBusyConfirm = true
+        } else {
+            openClaudeTerminal(session)
+        }
+    }
+
+    private func openClaudeTerminal(_ session: ClaudeActiveSession) {
+        guard openingSessionId == nil else { return }
+        openingSessionId = session.sessionId
+        Task {
+            defer { openingSessionId = nil }
+            do {
+                let opened = try await model.openClaudeSessionInTerminal(sessionId: session.sessionId)
+                openedTerminal = TerminalRouteRef(id: opened.sessionId, title: opened.title)
                 await model.refreshSessions()
             } catch {
                 errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription

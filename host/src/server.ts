@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
@@ -24,6 +25,8 @@ export interface HostServerOptions {
   host?: string;
   port?: number;
   version?: string;
+  /** Optional JSON file used to persist recently used workspace paths across host restarts. */
+  workspaceFile?: string;
 }
 
 interface ClientState {
@@ -54,7 +57,7 @@ export class HostServer {
 
   constructor(opts: HostServerOptions) {
     this.#opts = opts;
-    this.#recentWorkspaces = [path.resolve(opts.workspace)];
+    this.#recentWorkspaces = [path.resolve(opts.workspace), ...this.#loadPersistedWorkspaces()];
     this.#onClaudeEvent = (event, data) => this.broadcast(event, data);
     this.#onTerminalOutput = (data) => this.broadcast('terminal.output', data);
     this.#onTerminalExit = (data) => {
@@ -259,6 +262,8 @@ export class HostServer {
         return this.#sessionList();
       case 'workspace.list':
         return this.#workspaceList();
+      case 'workspace.browse':
+        return this.#workspaceBrowse(frame.path);
 
       case 'claude.create': {
         const cwd = this.#requireString(frame, 'cwd');
@@ -329,12 +334,15 @@ export class HostServer {
         const info = this.#opts.terminal.create({
           cwd,
           shell: typeof frame.shell === 'string' ? frame.shell : undefined,
+          title: typeof frame.title === 'string' ? frame.title : undefined,
           cols: clampInt(frame.cols, 2, 500, 80),
           rows: clampInt(frame.rows, 1, 200, 24),
         });
         this.broadcast('session.updated', {});
         return { sessionId: info.sessionId };
       }
+      case 'terminal.openClaudeSession':
+        return this.#openClaudeSession(frame);
       case 'terminal.attach': {
         const sessionId = this.#requireString(frame, 'sessionId');
         const afterSeq = typeof frame.afterSeq === 'number' ? frame.afterSeq : undefined;
@@ -367,7 +375,9 @@ export class HostServer {
       case 'terminal.rename': {
         const sessionId = this.#requireString(frame, 'sessionId');
         const title = this.#requireString(frame, 'title');
-        return this.#opts.terminal.rename(sessionId, title);
+        const result = this.#opts.terminal.rename(sessionId, title);
+        this.broadcast('session.updated', {});
+        return result;
       }
       case 'terminal.history.delete': {
         const sessionId = this.#requireString(frame, 'sessionId');
@@ -416,23 +426,153 @@ export class HostServer {
   }
 
   async #workspaceList(): Promise<{ home: string; recent: { path: string; name: string; lastUsed: number }[] }> {
-    const { default: fs } = await import('node:fs');
-    const recent = this.#recentWorkspaces
-      .filter((p) => {
-        try {
-          return fs.statSync(p).isDirectory();
-        } catch {
-          return false;
-        }
-      })
-      .map((p) => ({ path: p, name: path.basename(p) || p, lastUsed: 0 }));
+    const candidates = [...this.#recentWorkspaces];
+    for (const terminal of this.#opts.terminal.list()) candidates.push(terminal.cwd);
+    try {
+      for (const agent of await this.#opts.claude.listActiveFromAgents()) {
+        if (agent.cwd) candidates.push(agent.cwd);
+      }
+    } catch {
+      // active session discovery is best-effort
+    }
+    const seen = new Set<string>();
+    const recent: { path: string; name: string; lastUsed: number }[] = [];
+    for (const raw of candidates) {
+      let resolved: string;
+      try {
+        resolved = path.resolve(raw);
+        if (seen.has(resolved) || !fs.statSync(resolved).isDirectory()) continue;
+      } catch {
+        continue;
+      }
+      seen.add(resolved);
+      recent.push({ path: resolved, name: path.basename(resolved) || resolved, lastUsed: 0 });
+      if (recent.length >= 20) break;
+    }
     return { home: os.homedir(), recent };
+  }
+
+  async #workspaceBrowse(input: unknown): Promise<{
+    path: string;
+    parent: string | null;
+    home: string;
+    entries: { name: string; path: string }[];
+  }> {
+    const home = os.homedir();
+    let raw = typeof input === 'string' && input.trim() ? input.trim() : home;
+    if (raw === '~') raw = home;
+    else if (raw.startsWith('~/')) raw = path.join(home, raw.slice(2));
+    if (!path.isAbsolute(raw)) throw new HostError('bad_request', '请输入绝对路径');
+    const resolved = path.resolve(raw);
+    let stat: fs.Stats;
+    try {
+      stat = fs.statSync(resolved);
+    } catch {
+      throw new HostError('not_found', `目录不存在：${resolved}`);
+    }
+    if (!stat.isDirectory()) throw new HostError('bad_request', `不是目录：${resolved}`);
+    let dirents: fs.Dirent[];
+    try {
+      dirents = fs.readdirSync(resolved, { withFileTypes: true });
+    } catch {
+      throw new HostError('fs_error', `无法读取目录：${resolved}`);
+    }
+    const entries: { name: string; path: string }[] = [];
+    for (const dirent of dirents) {
+      if (dirent.name.startsWith('.')) continue;
+      const full = path.join(resolved, dirent.name);
+      let isDir = dirent.isDirectory();
+      if (!isDir && dirent.isSymbolicLink()) {
+        try {
+          isDir = fs.statSync(full).isDirectory();
+        } catch {
+          isDir = false;
+        }
+      }
+      if (!isDir) continue;
+      entries.push({ name: dirent.name, path: full });
+      if (entries.length >= 500) break;
+    }
+    entries.sort((a, b) => a.name.localeCompare(b.name, 'zh-Hans-CN'));
+    const parentDir = path.dirname(resolved);
+    return { path: resolved, parent: parentDir === resolved ? null : parentDir, home, entries };
+  }
+
+  async #openClaudeSession(frame: RequestFrame): Promise<{
+    sessionId: string;
+    title: string;
+    command: string;
+    agentKind: 'interactive' | 'background';
+  }> {
+    const target = this.#requireString(frame, 'sessionId');
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(target)) {
+      throw new HostError('bad_request', 'Invalid sessionId');
+    }
+    const fork = Boolean(frame.fork);
+    const agents = await this.#opts.claude.listAgents();
+    const agent = agents.find((a) => a.sessionId === target);
+    if (!agent) {
+      if (this.#opts.claude.listManaged().some((m) => m.sessionId === target)) {
+        throw new HostError('managed_session', '该会话由应用管理，请直接在聊天页继续');
+      }
+      throw new HostError('not_found', '未找到活跃的 Claude 会话，可能已在电脑上结束');
+    }
+    const cwd = path.resolve(agent.cwd || this.#opts.workspace);
+    try {
+      if (!fs.statSync(cwd).isDirectory()) throw new Error('not a directory');
+    } catch {
+      throw new HostError('not_found', `会话工作目录不存在：${cwd}`);
+    }
+    const shellQuote = (value: string): string => `'${value.replace(/'/g, `'\\''`)}'`;
+    const agentKind: 'interactive' | 'background' = agent.agentKind === 'background' ? 'background' : 'interactive';
+    let command: string;
+    if (agentKind === 'background' && agent.agentId && !fork) {
+      command = `claude attach ${shellQuote(agent.agentId)}`;
+    } else {
+      command = `claude --resume ${shellQuote(target)}${fork ? ' --fork-session' : ''}`;
+    }
+    const title = `Claude · ${agent.title || '会话'}`;
+    this.#rememberWorkspace(cwd);
+    const info = this.#opts.terminal.create({
+      cwd,
+      title,
+      initialCommand: command,
+      cols: 80,
+      rows: 24,
+    });
+    this.broadcast('session.updated', {});
+    return { sessionId: info.sessionId, title: info.title, command, agentKind };
+  }
+
+  #loadPersistedWorkspaces(): string[] {
+    const file = this.#opts.workspaceFile;
+    if (!file) return [];
+    try {
+      const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+      return Array.isArray(parsed) ? parsed.filter((p): p is string => typeof p === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+
+  #saveWorkspaces(): void {
+    const file = this.#opts.workspaceFile;
+    if (!file) return;
+    try {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      const tmp = `${file}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify(this.#recentWorkspaces.slice(0, 20), null, 2));
+      fs.renameSync(tmp, file);
+    } catch {
+      // best-effort persistence
+    }
   }
 
   #rememberWorkspace(cwd: string): void {
     try {
       const resolved = path.resolve(cwd);
       this.#recentWorkspaces = [resolved, ...this.#recentWorkspaces.filter((p) => p !== resolved)].slice(0, 20);
+      this.#saveWorkspaces();
     } catch {
       // ignore invalid paths; validation happens in managers
     }

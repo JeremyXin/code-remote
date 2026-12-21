@@ -152,16 +152,20 @@ struct TerminalView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("settings.showKeyBar") private var showKeyBar = true
 
-    let title: String
+    let initialTitle: String
     @StateObject private var controller: TerminalController
+    @State private var displayTitle: String
     @State private var showManager = false
     @State private var showInfo = false
     @State private var showExtraKeys = false
+    @State private var showRename = false
+    @State private var renameText = ""
 
     private let terminalBackground = Color(red: 0.05, green: 0.07, blue: 0.09)
 
     init(sessionId: String, title: String) {
-        self.title = title
+        self.initialTitle = title
+        _displayTitle = State(initialValue: title)
         _controller = StateObject(wrappedValue: TerminalController(sessionId: sessionId))
     }
 
@@ -207,19 +211,32 @@ struct TerminalView: View {
                     extraKeysPanel
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
+                if controller.stickyCtrl {
+                    stickyCtrlBanner
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
                 keyBar
             } else {
                 dismissOnlyBar
             }
         }
         .background(terminalBackground)
-        .navigationTitle(title.isEmpty ? "终端" : title)
+        .navigationTitle(displayTitle.isEmpty ? "终端" : displayTitle)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    Button {
+                        controller.dismissKeyboard()
+                        renameText = displayTitle
+                        showRename = true
+                    } label: {
+                        Label("重命名终端…", systemImage: "pencil")
+                    }
+                    .accessibilityIdentifier("renameTerminalMenuItem")
+
                     Button {
                         controller.dismissKeyboard()
                         showManager = true
@@ -262,8 +279,17 @@ struct TerminalView: View {
                 .environmentObject(model)
         }
         .sheet(isPresented: $showInfo) {
-            TerminalInfoSheet(controller: controller, title: title)
+            TerminalInfoSheet(controller: controller, title: displayTitle)
                 .presentationDetents([.medium])
+        }
+        .alert("重命名终端", isPresented: $showRename) {
+            TextField("终端名称", text: $renameText)
+                .accessibilityIdentifier("renameTerminalField")
+            Button("取消", role: .cancel) {}
+            Button("保存") { commitRename() }
+                .disabled(renameText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        } message: {
+            Text("名称会同步到终端列表和历史记录。")
         }
         .onAppear {
             controller.start(model: model)
@@ -322,11 +348,12 @@ struct TerminalView: View {
             Button {
                 controller.toggleStickyCtrl()
             } label: {
-                Image(systemName: "control")
-                    .font(.system(size: 15, weight: .semibold))
+                Text("Ctrl")
+                    .font(.system(.footnote, design: .monospaced).weight(.semibold))
                     .foregroundStyle(controller.stickyCtrl ? Color.white : Color.white.opacity(0.92))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
+                    .frame(minHeight: 32)
                     .background(controller.stickyCtrl ? Color.accentColor : Color.white.opacity(0.12))
                     .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
             }
@@ -339,13 +366,18 @@ struct TerminalView: View {
                     showExtraKeys.toggle()
                 }
             } label: {
-                Image(systemName: showExtraKeys ? "chevron.down" : "chevron.up")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.9))
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 7)
-                    .background(Color.white.opacity(0.12))
-                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                HStack(spacing: 3) {
+                    Text(showExtraKeys ? "收起" : "更多")
+                        .font(.system(.footnote, design: .monospaced).weight(.medium))
+                    Image(systemName: showExtraKeys ? "chevron.down" : "chevron.up")
+                        .font(.system(size: 11, weight: .semibold))
+                }
+                .foregroundStyle(showExtraKeys ? Color.white : Color.white.opacity(0.92))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .frame(minHeight: 32)
+                .background(showExtraKeys ? Color.white.opacity(0.24) : Color.white.opacity(0.12))
+                .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("extraKeysToggleButton")
@@ -354,6 +386,30 @@ struct TerminalView: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 7)
         .background(Color(red: 0.09, green: 0.11, blue: 0.13))
+        .sensoryFeedback(.selection, trigger: controller.stickyCtrl)
+        .sensoryFeedback(.selection, trigger: showExtraKeys)
+    }
+
+    private var stickyCtrlBanner: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "control")
+                .font(.system(size: 12, weight: .semibold))
+            Text("Ctrl 已按下 · 按一个键发送组合键（C 中断 / D 退出 / L 清屏）")
+                .font(.system(size: 12, weight: .medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: 4)
+            Button("取消") {
+                controller.stickyCtrl = false
+            }
+            .font(.system(size: 12, weight: .semibold))
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("cancelCtrlButton")
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(Color.accentColor.opacity(0.92))
     }
 
     private var extraKeysPanel: some View {
@@ -473,6 +529,25 @@ struct TerminalView: View {
             _ = try? await model.request("terminal.resize", ["sessionId": controller.sessionId, "cols": 80, "rows": 24])
             if let webView = controller.webView {
                 webView.evaluateJavaScript("window.crTerm && window.crTerm.fit();", completionHandler: nil)
+            }
+        }
+    }
+
+    private func commitRename() {
+        let newTitle = renameText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !newTitle.isEmpty else { return }
+        showRename = false
+        Task {
+            do {
+                let response = try await model.request(
+                    "terminal.rename",
+                    ["sessionId": controller.sessionId, "title": newTitle],
+                    timeout: 10
+                )
+                displayTitle = response["title"] as? String ?? newTitle
+                await model.refreshSessions()
+            } catch {
+                controller.errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
             }
         }
     }

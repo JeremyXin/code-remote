@@ -139,6 +139,7 @@ async function runStart(args: ParsedArgs): Promise<void> {
     terminal,
     workspace,
     machineName,
+    workspaceFile: path.join(dataDir(), 'workspaces.json'),
     host: tunnelName === 'lan' ? '0.0.0.0' : '127.0.0.1',
     port: requestedPort,
     version: VERSION,

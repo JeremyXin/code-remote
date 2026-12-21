@@ -103,7 +103,7 @@ export interface ClaudeStatusEvent {
   cwd?: string;
 }
 
-function safeParseAgents(raw: string): ClaudeActiveSessionInfo[] {
+export function safeParseAgents(raw: string): ClaudeActiveSessionInfo[] {
   try {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -114,10 +114,13 @@ function safeParseAgents(raw: string): ClaudeActiveSessionInfo[] {
         kind: 'claude' as const,
         cwd: String(a.cwd ?? ''),
         title: String(a.name || (a.cwd ? path.basename(String(a.cwd)) : 'claude')),
-        status: String(a.status ?? 'running'),
+        status: String(a.status ?? a.state ?? 'running'),
         managed: false,
         source: 'cli' as const,
         startedAt: typeof a.startedAt === 'number' ? a.startedAt : undefined,
+        agentId: typeof a.id === 'string' && a.id ? a.id : undefined,
+        agentKind: a.kind === 'interactive' || a.kind === 'background' ? a.kind : undefined,
+        pid: typeof a.pid === 'number' ? a.pid : undefined,
       }));
   } catch {
     return [];

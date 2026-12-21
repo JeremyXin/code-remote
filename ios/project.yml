@@ -52,7 +52,7 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         MARKETING_VERSION: "0.1.0"
         CODE_SIGN_STYLE: Automatic
-        DEVELOPMENT_TEAM: ""
+        DEVELOPMENT_TEAM: "J67NX9TN2X"
   CodeRemoteTests:
     type: bundle.unit-test
     platform: iOS

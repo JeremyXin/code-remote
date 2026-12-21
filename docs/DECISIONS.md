@@ -117,3 +117,23 @@
 - **布局**：键盘开关、粘滞 Ctrl、更多快捷键 chevron 固定在栏两端，仅中间按键芯片横向滚动，避免窄屏把右侧按钮挤出屏幕（XCUITest 曾报 `extraKeysToggleButton` x=640 不可点击）。
 - 硬件键盘补 `UIKeyCommand`：Shift+Tab、Esc、方向键、Ctrl+a/c/d/e/k/l/r/u/w/z。
 - 验证：`test01_TerminalAndStandardKeyboard` 覆盖显式显示键盘按钮、`cat -v` 下 `⇧tab` 输出 `^[[Z`、粘滞 Ctrl+D 退出 `cat`、扩展面板截图 `14-terminal-shortcuts.png`。
+
+## D-15 终端交互优化与活跃 Claude 会话进入终端（2026-12-20）
+
+- **快捷键栏按钮**：`Ctrl` 改为文字按钮；点亮后顶部显示「Ctrl 已按下」提示条（可取消），切换带触觉反馈；`更多` 文字 + chevron，展开时高亮。解决图标语义弱、点亮后看似无反应的问题。
+- **终端内重命名**：终端页 `…` 菜单「重命名终端…」调用 `terminal.rename`；Host 同时广播 `session.updated`，页面标题立即更新、终端列表与历史同步。
+- **工作目录选择**：新增共享 `WorkspacePicker` + `DirectoryBrowserView`（使用 NavigationStack push，避免嵌套 sheet 冲突）；Host 新增 `workspace.browse`（仅目录、隐藏点目录、绝对路径校验、上限 500），`workspace.list` 合并默认/持久化最近路径/运行中终端/活跃会话 cwd，最近路径持久化到 `~/.code-remote/workspaces.json`。
+- **活跃会话进入终端**：`terminal.openClaudeSession` 校验 `claude agents --json` 中的会话，后台会话执行 `claude attach <agentId>`，交互式会话执行 `claude --resume <sessionId>`（可选 `--fork-session`）；初始命令在 shell 首次输出后 350ms 发送（兜底 1.5s），避免被 shell 初始化吞掉。macOS 无跨进程 PTY attach 能力，无法接管已存在的交互式终端进程本身，只能以同一 sessionId 恢复会话；原会话 busy/running 时 UI 弹确认避免并发写入；managed 会话继续走聊天页。
+- **活跃会话字段**：`ClaudeActiveSessionInfo` 新增可选 `agentId/agentKind/pid`，`status` 兜底读取 `state`（blocked → 等待确认）；iOS 对旧 Host 字段可选解码。
+
+## D-16 UI 设计 Agent 与设计门禁（2026-12-20）
+
+- 新增项目 subagent `.claude/agents/code-remote-ui-designer.md`：只写 `docs/plans/<topic>/design/` 设计稿，必读 `~/.claude/skills/apple-design/SKILL.md`，输出交互流程（Mermaid）、线框、状态矩阵、中文文案、无障碍标识、测试/截图计划与协议影响，不修改产品/测试代码。
+- `CLAUDE.md` 增加 UI design gate：新界面/控件/交互或视觉改版先派发设计 Agent，经用户确认后实现；`docs/plans/README.md` 记录 `design/r1.md → design.md` 生命周期；`REVIEW.md` #10 增加与已确认设计稿一致性检查。
+
+## D-17 真机扫码黑屏：Device Hub 占用相机与帧渲染预览（2026-12-20）
+
+- **现象**：真机首次打开扫码页，权限已允许、状态栏出现绿色相机指示、日志确认 `AVCaptureSession` 正在运行且收到 1920×1080 视频帧，但画面全黑；`AVCaptureVideoPreviewLayer` 与 `AVSampleBufferDisplayLayer`（displayStatus=rendering, error=nil）均无画面。
+- **根因**：Mac 上的 Device Hub 仍与 iPhone 配对/连接并占用相机，导致第三方 App 拿到的相机帧异常/预览不渲染；断开/退出 Device Hub 后相机恢复正常。
+- **实现**：`QRScannerView` 改用 `AVCaptureVideoDataOutput`（BGRA）+ `AVSampleBufferDisplayLayer` 直接渲染帧（`DisplayImmediately`，竖屏旋转 90°），提示文字与取景框盖在预览之上；权限/中断/运行时错误有可读提示。真机验证：断开 Device Hub 后扫码页可正常显示相机画面。
+- **记录**：真机调试相机相关功能前先断开 Device Hub / 关闭其设备连接。

@@ -1,0 +1,726 @@
+{
+  "version": 2,
+  "configFile": ".claude/test-evidence.config.json",
+  "configSha256": "01d13c8e3bf39a10489f282268fdb3a667d909c74605ca1e4b12b0be42ce3487",
+  "resolvedEnv": "local",
+  "sourceFile": "testcases.yaml",
+  "sourceSha256": "284d98b6a07937869f9797ad0bc2bf362c654afcb055a168e5afd98bc08aa595",
+  "protocol": "code-remote-acceptance-v1",
+  "requirement": "终端会话连续性与交互优化（Ctrl/更多按钮、终端重命名、目录选择、活跃会话进入终端、UI 设计 Agent）",
+  "env": "local",
+  "reportName": "code-remote-terminal-session-continuity",
+  "carrier": "",
+  "baseUrl": "http://127.0.0.1",
+  "path": "/health",
+  "runId": "RUN",
+  "target": {
+    "platform": "macOS + iOS Simulator (iPhone 17)",
+    "workspace": "/tmp/cr-ui-workspace"
+  },
+  "storage": {},
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "title": "快捷键栏 Ctrl/更多文字按钮与 Ctrl 提示条，控制字符与 ⇧Tab 输入正确",
+      "critical": true
+    },
+    {
+      "id": "REQ-2",
+      "title": "终端页内重命名当前终端并同步标题与历史",
+      "critical": true
+    },
+    {
+      "id": "REQ-3",
+      "title": "新建终端可浏览/选择/手动输入工作目录，Host 目录边界与最近路径持久化正确",
+      "critical": true
+    },
+    {
+      "id": "REQ-4",
+      "title": "活跃 Claude 会话补全字段并可进入终端延续（background attach / interactive resume，非法输入拒绝）",
+      "critical": true
+    },
+    {
+      "id": "REQ-5",
+      "title": "UI 设计 Agent（code-remote-ui-designer）与设计门禁文档落地"
+    }
+  ],
+  "notCovered": [
+    {
+      "item": "UI 设计 Agent 与门禁规范（文档类）",
+      "reason": "文档/subagent 定义无运行时行为，由代码审查与人工评审检查",
+      "requirements": [
+        "REQ-5"
+      ],
+      "owner": "人工验收 L5"
+    }
+  ],
+  "data": {
+    "provision": [
+      "ios-ui adapter 启动临时 Host（独立临时 CODE_REMOTE_HOME、--tunnel none、随机端口）并自动创建 /tmp/cr-ui-workspace",
+      "node-test 使用临时目录与 FakeClaude，不触碰真实 ~/.claude 会话"
+    ],
+    "cleanup": [
+      "测试使用独立临时 HOME 与 /tmp/cr-ui-workspace"
+    ],
+    "retained": [
+      "docs/acceptance/screenshots/ 与 docs/acceptance/ios-ui-test.log 每次运行覆盖重建并复制到 runs/ 作为证据"
+    ]
+  },
+  "cleanup": {},
+  "sqlTemplates": {},
+  "logTemplates": {},
+  "contracts": [],
+  "contractsIndex": {},
+  "coveragePlan": [
+    {
+      "id": "CP-CTRL",
+      "type": "req",
+      "requirement": "REQ-1",
+      "description": "Ctrl/更多文字按钮 + Ctrl 提示条 + 控制字符映射"
+    },
+    {
+      "id": "CP-RENAME",
+      "type": "state-transition",
+      "requirement": "REQ-2",
+      "description": "终端内重命名与历史同步"
+    },
+    {
+      "id": "CP-WORKSPACE",
+      "type": "boundary",
+      "requirement": "REQ-3",
+      "description": "目录浏览器边界与最近路径持久化"
+    },
+    {
+      "id": "CP-RESUME",
+      "type": "decision-table",
+      "requirement": "REQ-4",
+      "description": "attach/resume/fork 决策与拒绝路径"
+    },
+    {
+      "id": "CP-DESIGN-AGENT",
+      "type": "req",
+      "requirement": "REQ-5",
+      "description": "UI 设计 Agent 与门禁文档",
+      "notCovered": {
+        "reason": "文档/流程规范类改动，无运行时行为",
+        "owner": "人工验收 L5"
+      }
+    }
+  ],
+  "coveragePolicy": {
+    "requiredTypes": [
+      "req",
+      "boundary",
+      "decision-table",
+      "state-transition"
+    ]
+  },
+  "assertionStrength": {
+    "threshold": 0.6
+  },
+  "adapters": {
+    "code-remote": "/Users/songjiayin/Leibaoxin/code/code-remote/.claude/adapters/code-remote.mjs"
+  },
+  "reportConfig": {
+    "payloadLayers": [],
+    "layerFields": {},
+    "flowRequired": true
+  },
+  "logHighlight": [],
+  "cases": [
+    {
+      "id": "TC-HOST-01",
+      "scenario": "core",
+      "title": "Host 单测：活跃会话解析、目录浏览、最近路径持久化、终端延续命令映射",
+      "priority": "P0",
+      "requirements": [
+        "REQ-3",
+        "REQ-4"
+      ],
+      "requirementStatement": "safeParseAgents 保留 agentId/agentKind/pid 与 state；workspace.browse 过滤隐藏项并拒绝非目录/相对路径；最近路径落盘；openClaudeSession 映射 attach/resume/fork 并拒绝非法/未知/managed",
+      "covers": [
+        "CP-WORKSPACE",
+        "CP-RESUME"
+      ],
+      "core": true,
+      "legacy": false,
+      "verify": [
+        {
+          "id": "node-session-continuity",
+          "type": "code-remote",
+          "with": {
+            "kind": "node-test",
+            "testFile": "host/test/session-continuity.test.ts",
+            "timeoutMs": 60000
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.failed": 0,
+              "$.passed": 3
+            },
+            "facts_contains": [
+              "workspace.browse, workspace.list persistence",
+              "terminal.create delivers initialCommand"
+            ]
+          }
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "unit",
+            "type": "service",
+            "label": "node --test session-continuity.test.ts",
+            "detail": "会话延续与目录选择 Host 单测",
+            "evidenceRefs": [
+              "E-node-session-continuity"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "unit"
+          },
+          {
+            "from": "unit",
+            "to": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-IOS-UNIT-01",
+      "scenario": "core",
+      "title": "iOS 单元测试：模型解码与快捷键/Ctrl 映射（CodeRemoteTests）",
+      "priority": "P1",
+      "requirements": [
+        "REQ-4"
+      ],
+      "requirementStatement": "ClaudeActiveSession 兼容旧字段并解析 agentId/agentKind/pid 与来源标签；WorkspaceBrowseResponse 解码正确；既有模型/Keychain/控制字符映射通过",
+      "covers": [
+        "CP-RESUME"
+      ],
+      "legacy": false,
+      "verify": [
+        {
+          "id": "xcode-unit-tests",
+          "type": "code-remote",
+          "with": {
+            "kind": "xcode-test",
+            "onlyTesting": "CodeRemoteTests",
+            "timeoutMs": 300000
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.failed": 0,
+              "$.passed": ">=12",
+              "$.suiteStatus": "TEST SUCCEEDED"
+            }
+          }
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "unit",
+            "type": "service",
+            "label": "xcodebuild test -only-testing:CodeRemoteTests",
+            "detail": "iOS Simulator 单元测试",
+            "evidenceRefs": [
+              "E-xcode-unit-tests"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "unit"
+          },
+          {
+            "from": "unit",
+            "to": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-UI-01",
+      "scenario": "core",
+      "title": "iOS 模拟器 UI 端到端：Ctrl 提示条 / 目录选择 / 终端重命名 / 既有键盘与会话流程（含截图）",
+      "priority": "P0",
+      "requirements": [
+        "REQ-1",
+        "REQ-2",
+        "REQ-3"
+      ],
+      "requirementStatement": "真实 Host + iPhone 17 模拟器完成 5 条 UI 用例：Ctrl 文字按钮点亮显示提示条并发送 Ctrl+D、⇧Tab 输出 ESC[Z、扩展面板可用；新建终端通过目录浏览器切换目录；终端内重命名标题生效并进入历史；新建会话/权限/设置页流程保持通过",
+      "covers": [
+        "CP-CTRL",
+        "CP-RENAME",
+        "CP-WORKSPACE"
+      ],
+      "core": true,
+      "legacy": false,
+      "verify": [
+        {
+          "id": "ios-ui-suite",
+          "type": "code-remote",
+          "with": {
+            "kind": "ios-ui",
+            "workspace": "/tmp/cr-ui-workspace",
+            "timeoutMs": 600000,
+            "expectScreenshots": [
+              "01-session-list.png",
+              "02-terminal.png",
+              "03-terminal-keyboard.png",
+              "04-terminal-echo.png",
+              "05-new-claude-session.png",
+              "06-chat-reply.png",
+              "07-permission-request.png",
+              "08-permission-approved.png",
+              "09-terminal-history.png",
+              "10-terminal-manager.png",
+              "11-settings.png",
+              "12-settings-terminal-history.png",
+              "13-settings-more.png",
+              "14-terminal-shortcuts.png",
+              "15-terminal-ctrl-armed.png",
+              "16-terminal-directory-picker.png",
+              "17-terminal-renamed.png"
+            ]
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.passed": 5,
+              "$.failed": 0,
+              "$.suiteStatus": "TEST SUCCEEDED",
+              "$.screenshotCount": 17,
+              "$.allShotsOk": true,
+              "$.screenshotNames": {
+                "contains": "17-terminal-renamed.png"
+              }
+            },
+            "facts_contains": [
+              "TEST SUCCEEDED",
+              "15-terminal-ctrl-armed.png",
+              "16-terminal-directory-picker.png",
+              "17-terminal-renamed.png"
+            ]
+          }
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "keyboard",
+            "type": "service",
+            "label": "终端 Ctrl 提示条 + ⇧Tab + 扩展面板",
+            "detail": "test01_TerminalAndStandardKeyboard",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "chat",
+            "type": "service",
+            "label": "新建会话键盘 + PONG-OK",
+            "detail": "test02_NewClaudeSessionKeyboardAndReply",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "permission",
+            "type": "service",
+            "label": "权限允许 + APPROVED-DONE",
+            "detail": "test03_PermissionApproval",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "history",
+            "type": "service",
+            "label": "目录浏览器 + 终端重命名 + 历史重开",
+            "detail": "test04_TerminalHistoryManagement",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "settings",
+            "type": "service",
+            "label": "设置页与历史终端入口",
+            "detail": "test05_Settings",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "keyboard"
+          },
+          {
+            "from": "keyboard",
+            "to": "chat"
+          },
+          {
+            "from": "chat",
+            "to": "permission"
+          },
+          {
+            "from": "permission",
+            "to": "history"
+          },
+          {
+            "from": "history",
+            "to": "settings"
+          },
+          {
+            "from": "settings",
+            "to": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-UI-CTRL",
+      "scenario": "core",
+      "title": "Ctrl 文字按钮与提示条断言（复用 TC-UI-01 取证）",
+      "priority": "P0",
+      "requirements": [
+        "REQ-1"
+      ],
+      "requirementStatement": "Ctrl 按钮点亮后出现提示条与取消按钮，按 d 发送 Ctrl+D 退出 cat；⇧tab 输出 ^[[Z；更多面板展开可用",
+      "usesRun": "TC-UI-01",
+      "covers": [
+        "CP-CTRL"
+      ],
+      "legacy": false,
+      "verify": [
+        {
+          "id": "ios-ui-suite",
+          "type": "code-remote",
+          "with": {
+            "kind": "ios-ui",
+            "workspace": "/tmp/cr-ui-workspace",
+            "timeoutMs": 600000,
+            "expectScreenshots": [
+              "01-session-list.png",
+              "02-terminal.png",
+              "03-terminal-keyboard.png",
+              "04-terminal-echo.png",
+              "05-new-claude-session.png",
+              "06-chat-reply.png",
+              "07-permission-request.png",
+              "08-permission-approved.png",
+              "09-terminal-history.png",
+              "10-terminal-manager.png",
+              "11-settings.png",
+              "12-settings-terminal-history.png",
+              "13-settings-more.png",
+              "14-terminal-shortcuts.png",
+              "15-terminal-ctrl-armed.png",
+              "16-terminal-directory-picker.png",
+              "17-terminal-renamed.png"
+            ]
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.passed": 5,
+              "$.failed": 0,
+              "$.suiteStatus": "TEST SUCCEEDED",
+              "$.screenshotCount": 17,
+              "$.allShotsOk": true,
+              "$.screenshotNames": {
+                "contains": "17-terminal-renamed.png"
+              }
+            },
+            "facts_contains": [
+              "TEST SUCCEEDED",
+              "15-terminal-ctrl-armed.png",
+              "16-terminal-directory-picker.png",
+              "17-terminal-renamed.png"
+            ]
+          }
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "ui",
+            "type": "service",
+            "label": "复用 TC-UI-01 test01 取证",
+            "detail": "test01_TerminalAndStandardKeyboard",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "ui"
+          },
+          {
+            "from": "ui",
+            "to": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-UI-RENAME",
+      "scenario": "core",
+      "title": "终端页内重命名与历史同步（复用 TC-UI-01 取证）",
+      "priority": "P0",
+      "requirements": [
+        "REQ-2"
+      ],
+      "requirementStatement": "终端菜单重命名保存后导航标题变为 my-term，结束终端后历史行保留新名称，重新打开成功",
+      "usesRun": "TC-UI-01",
+      "covers": [
+        "CP-RENAME"
+      ],
+      "legacy": false,
+      "verify": [
+        {
+          "id": "ios-ui-suite",
+          "type": "code-remote",
+          "with": {
+            "kind": "ios-ui",
+            "workspace": "/tmp/cr-ui-workspace",
+            "timeoutMs": 600000,
+            "expectScreenshots": [
+              "01-session-list.png",
+              "02-terminal.png",
+              "03-terminal-keyboard.png",
+              "04-terminal-echo.png",
+              "05-new-claude-session.png",
+              "06-chat-reply.png",
+              "07-permission-request.png",
+              "08-permission-approved.png",
+              "09-terminal-history.png",
+              "10-terminal-manager.png",
+              "11-settings.png",
+              "12-settings-terminal-history.png",
+              "13-settings-more.png",
+              "14-terminal-shortcuts.png",
+              "15-terminal-ctrl-armed.png",
+              "16-terminal-directory-picker.png",
+              "17-terminal-renamed.png"
+            ]
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.passed": 5,
+              "$.failed": 0,
+              "$.suiteStatus": "TEST SUCCEEDED",
+              "$.screenshotCount": 17,
+              "$.allShotsOk": true,
+              "$.screenshotNames": {
+                "contains": "17-terminal-renamed.png"
+              }
+            },
+            "facts_contains": [
+              "TEST SUCCEEDED",
+              "15-terminal-ctrl-armed.png",
+              "16-terminal-directory-picker.png",
+              "17-terminal-renamed.png"
+            ]
+          }
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "ui",
+            "type": "service",
+            "label": "复用 TC-UI-01 test04 取证",
+            "detail": "test04_TerminalHistoryManagement",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "ui"
+          },
+          {
+            "from": "ui",
+            "to": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-UI-WORKSPACE",
+      "scenario": "boundary",
+      "title": "目录浏览器选择路径并创建终端（复用 TC-UI-01 取证）",
+      "priority": "P0",
+      "requirements": [
+        "REQ-3"
+      ],
+      "requirementStatement": "新建终端页打开目录浏览器，切换上一级并选择当前目录后创建终端成功",
+      "usesRun": "TC-UI-01",
+      "covers": [
+        "CP-WORKSPACE"
+      ],
+      "legacy": false,
+      "verify": [
+        {
+          "id": "ios-ui-suite",
+          "type": "code-remote",
+          "with": {
+            "kind": "ios-ui",
+            "workspace": "/tmp/cr-ui-workspace",
+            "timeoutMs": 600000,
+            "expectScreenshots": [
+              "01-session-list.png",
+              "02-terminal.png",
+              "03-terminal-keyboard.png",
+              "04-terminal-echo.png",
+              "05-new-claude-session.png",
+              "06-chat-reply.png",
+              "07-permission-request.png",
+              "08-permission-approved.png",
+              "09-terminal-history.png",
+              "10-terminal-manager.png",
+              "11-settings.png",
+              "12-settings-terminal-history.png",
+              "13-settings-more.png",
+              "14-terminal-shortcuts.png",
+              "15-terminal-ctrl-armed.png",
+              "16-terminal-directory-picker.png",
+              "17-terminal-renamed.png"
+            ]
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.passed": 5,
+              "$.failed": 0,
+              "$.suiteStatus": "TEST SUCCEEDED",
+              "$.screenshotCount": 17,
+              "$.allShotsOk": true,
+              "$.screenshotNames": {
+                "contains": "17-terminal-renamed.png"
+              }
+            },
+            "facts_contains": [
+              "TEST SUCCEEDED",
+              "15-terminal-ctrl-armed.png",
+              "16-terminal-directory-picker.png",
+              "17-terminal-renamed.png"
+            ]
+          }
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "ui",
+            "type": "service",
+            "label": "复用 TC-UI-01 test04 取证",
+            "detail": "test04_TerminalHistoryManagement",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "ui"
+          },
+          {
+            "from": "ui",
+            "to": "end"
+          }
+        ]
+      }
+    }
+  ]
+}

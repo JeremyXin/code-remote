@@ -1,0 +1,28 @@
+{
+  "verdict": "PASS",
+  "auditedAt": "2026-12-20T21:29:57",
+  "auditor": "audit-evidence.py --emit-record (mechanical)",
+  "fingerprint": {
+    "report": "f5c500df5242389249f3344704c87b54209d85652cd75acdaf1422a91a4ba2aa",
+    "validation": "909a866fe556e197437c5a76a46e14b31241b8ef0ca222adb1bb27c5810065e6",
+    "runs": {
+      "TC-HOST-01-node-session-continuity.json": "4266a0dd8081f97806b385936572c02e4a1e924e8a03587726ab0b95126fd466",
+      "TC-HOST-01-start.json": "8e3a386ff69c649481156bb50350fdfe6f5e5c5e777284b3cb7471b792cf907d",
+      "TC-HOST-01.json": "60845161a34c13a55324479f4ce64c54a4a22a4074638305b33cefd05191b3ee",
+      "TC-IOS-UNIT-01-start.json": "03d30e59ce924c3fda3476f28cebd88e1eb01d0005eda38100da1e742c498b75",
+      "TC-IOS-UNIT-01-xcode-unit-tests.json": "6dfedf1313de2fdc78a8711403d25e7053ae7f30cec8746c9462e3a3625765d0",
+      "TC-IOS-UNIT-01.json": "bf7530cc6adbdfc835dbf03cb8255fb3a2d890429f8fabcb413ccb1b3524eefd",
+      "TC-UI-01-ios-ui-suite.json": "26feff403e06c418b759c57c018a05d4d22d71f6ebd8b1933d9d58e7f4431593",
+      "TC-UI-01-start.json": "2f19608bdc972313007758ab9c6115ea4900d67e7c916e9fcb395873f23e7d0a",
+      "TC-UI-01.json": "74503260ad8fedcbfc54d1bd1370251fb335ece74bd8835c94d61c4339a1d792"
+    },
+    "snapshot": "7af61475efa1b2741b1210bbd0355e44f05b6a1a907d5425937cac25633f9ccd",
+    "source": "284d98b6a07937869f9797ad0bc2bf362c654afcb055a168e5afd98bc08aa595",
+    "contracts": {},
+    "strength": "5e6da0d8fab636ab614f67d3857faff0325251fef9a74426e3bae13076b80703",
+    "coverage": "1fe9da753fdb80faaae442b7648287ff0c5cfacd2ffd6f6e4849b0e08a8363e3",
+    "scope": "1febe8300aa6df8dcf3915088a8c68f50ce5dc8a6af49a2a5c7b92cb69271a39"
+  },
+  "issues": [],
+  "contentSha256": "286117e2a8d670bd4da9a571f0797584902139560e8f230ce6b6b15c12466f79"
+}

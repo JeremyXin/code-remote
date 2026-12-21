@@ -1,0 +1,28 @@
+{
+  "caseId": "TC-HOST-01",
+  "verifyId": "node-session-continuity",
+  "type": "code-remote",
+  "runId": "RUN_1797773165725",
+  "startedAt": "2026-12-20T13:26:05.000Z",
+  "finishedAt": "2026-12-20T13:26:07.489Z",
+  "executedAt": "2026-12-20T13:26:05.000Z",
+  "durationMs": 1761,
+  "status": "OK",
+  "raw": "NODE_TEST exit=0 tests=3 passed=3 failed=0 skipped=0\ncommand: node --test host/test/session-continuity.test.ts\nlog: runs/evidence/TC-HOST-01-node-session-continuity.log\n\n✔ safeParseAgents keeps agent id, kind, pid and state fallback (1.313834ms)\n✔ workspace.browse, workspace.list persistence and terminal.openClaudeSession (41.573459ms)\n✔ terminal.create delivers initialCommand after the shell starts (408.836041ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1724.886833\n",
+  "sha256": "8bda9794fd792347ae84c3f720c6664228b6dd7c455aa36a0e594732671ab875",
+  "facts": {
+    "ok": true,
+    "exitCode": 0,
+    "passed": 3,
+    "failed": 0,
+    "tests": 3,
+    "outputFile": "runs/evidence/TC-HOST-01-node-session-continuity.log",
+    "outputSha256": "a3cb04ef0f20ffd48ecdda8bd78b594df8c70b400f9891af4264621e6b74cd18",
+    "text": "NODE_TEST exit=0 tests=3 passed=3 failed=0 skipped=0\ncommand: node --test host/test/session-continuity.test.ts\n✔ safeParseAgents keeps agent id, kind, pid and state fallback (1.313834ms)\n✔ workspace.browse, workspace.list persistence and terminal.openClaudeSession (41.573459ms)\n✔ terminal.create delivers initialCommand after the shell starts (408.836041ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1724.886833\n",
+    "kind": "node-test",
+    "skipped": 0,
+    "command": "node --test host/test/session-continuity.test.ts"
+  },
+  "error": null,
+  "payloadSha256": "3f09b5f97f16e36a99408a74522791d9dbad6fb8d6fbdec7f814a9768fe2d1f9"
+}

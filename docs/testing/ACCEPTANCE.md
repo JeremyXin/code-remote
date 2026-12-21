@@ -44,7 +44,7 @@
   - 由 XCUITest 的 `XCUIScreen.main.screenshot()` 采集并经 `xcodebuild` 附件导出到 `docs/acceptance/screenshots/NN-name.png`（`run-ios-ui-tests.sh` 自动清空旧图后重建）；
   - adapter 校验期望截图存在并复制到 `<testDir>/runs/screenshots/`，记录 `name/file/sha256/width/height/label`；
   - `enrich-report-screenshots.mjs` 从 runs facts 把截图挂到报告 evidence 并校验 sha256；HTML 报告内嵌预览；
-  - 命名保持 `NN-<主题>.png` 稳定（`01-session-list` … `13-settings-more`、`14-terminal-shortcuts`），截图必须与断言同一次运行产生。
+  - 命名保持 `NN-<主题>.png` 稳定（`01-session-list` … `13-settings-more`、`14-terminal-shortcuts`、`15-terminal-ctrl-armed`、`16-terminal-directory-picker`、`17-terminal-renamed`），截图必须与断言同一次运行产生。
   - `run-ios-ui-tests.sh` 启动前会通过 `scripts/.build/sim-software-keyboard <udid> off` 关闭模拟器的硬件键盘模拟，因此截图会展示真实系统软键盘（含 123/ABC 切换）；断言同时校验 `app.keyboards`、数字/字母切换键（中文九宫格标签为 `Number-Plane`，英文为 `123`/`more`）与键盘输入回显。
 - **副作用文件证据**：UI 操作在 Host 工作区产生的文件（如 `/tmp/cr-ui-workspace/ui-approve.txt`）用 `artifact` verify 断言 `exists/content/size/sha256`。
 - **原始日志证据**：每次 adapter 执行把完整 stdout/stderr/日志落 `runs/evidence/<caseId>-<verifyId>.log`，在 facts 中记录相对路径与 sha256；`raw` 为摘要+关键片段（报告展示用）。

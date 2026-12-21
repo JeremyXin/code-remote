@@ -1,0 +1,129 @@
+{
+  "dir": "/Users/songjiayin/Leibaoxin/code/code-remote/docs/plans/2026-12-20-terminal-session-continuity/test/acceptance",
+  "generatedAt": "2026-12-20T21:35:08",
+  "items": [
+    {
+      "id": "CP-CTRL",
+      "type": "req",
+      "requirement": "REQ-1",
+      "description": "Ctrl/更多文字按钮 + Ctrl 提示条 + 控制字符映射",
+      "coveredBy": [
+        "TC-UI-01",
+        "TC-UI-CTRL"
+      ],
+      "coversReferencedBy": [
+        "TC-UI-01",
+        "TC-UI-CTRL"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-RENAME",
+      "type": "state-transition",
+      "requirement": "REQ-2",
+      "description": "终端内重命名与历史同步",
+      "coveredBy": [
+        "TC-UI-01",
+        "TC-UI-RENAME"
+      ],
+      "coversReferencedBy": [
+        "TC-UI-01",
+        "TC-UI-RENAME"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-WORKSPACE",
+      "type": "boundary",
+      "requirement": "REQ-3",
+      "description": "目录浏览器边界与最近路径持久化",
+      "coveredBy": [
+        "TC-HOST-01",
+        "TC-UI-01",
+        "TC-UI-WORKSPACE"
+      ],
+      "coversReferencedBy": [
+        "TC-HOST-01",
+        "TC-UI-01",
+        "TC-UI-WORKSPACE"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-RESUME",
+      "type": "decision-table",
+      "requirement": "REQ-4",
+      "description": "attach/resume/fork 决策与拒绝路径",
+      "coveredBy": [
+        "TC-HOST-01",
+        "TC-IOS-UNIT-01"
+      ],
+      "coversReferencedBy": [
+        "TC-HOST-01",
+        "TC-IOS-UNIT-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-DESIGN-AGENT",
+      "type": "req",
+      "requirement": "REQ-5",
+      "description": "UI 设计 Agent 与门禁文档",
+      "coveredBy": [],
+      "coversReferencedBy": [],
+      "notCovered": {
+        "reason": "文档/流程规范类改动，无运行时行为",
+        "owner": "人工验收 L5"
+      },
+      "status": "registered"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-2",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-3",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-4",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-5",
+      "inCoveragePlan": true,
+      "covered": true
+    }
+  ],
+  "summary": {
+    "total": 5,
+    "covered": 4,
+    "registered": 1,
+    "unclosed": 0,
+    "unclosedItems": [],
+    "requirementCoverage": 1.0,
+    "missingRequiredTypes": []
+  },
+  "blueprint": {
+    "file": "terminal-session-continuity-test-blueprint.md",
+    "present": true,
+    "missingSections": []
+  },
+  "errors": [],
+  "warnings": [],
+  "exitCode": 0
+}

@@ -1,0 +1,51 @@
+{
+  "caseId": "TC-HOST-01",
+  "evidenceLayout": "per-verify",
+  "scenario": "core",
+  "title": "Host 单测：活跃会话解析、目录浏览、最近路径持久化、终端延续命令映射",
+  "runId": "RUN_1797773484735",
+  "executedAt": "2026-12-20T13:31:24.000Z",
+  "complete": true,
+  "url": "",
+  "request": null,
+  "httpStatus": null,
+  "responseText": "",
+  "durationMs": null,
+  "requestSha256": null,
+  "responseSha256": null,
+  "dbRaw": "",
+  "dbSha256": null,
+  "logRaw": "",
+  "logSha256": null,
+  "keys": [],
+  "verifications": {
+    "node-session-continuity": {
+      "caseId": "TC-HOST-01",
+      "verifyId": "node-session-continuity",
+      "type": "code-remote",
+      "runId": "RUN_1797773484735",
+      "startedAt": "2026-12-20T13:31:24.000Z",
+      "finishedAt": "2026-12-20T13:31:26.525Z",
+      "executedAt": "2026-12-20T13:31:24.000Z",
+      "durationMs": 1783,
+      "status": "OK",
+      "raw": "NODE_TEST exit=0 tests=3 passed=3 failed=0 skipped=0\ncommand: node --test host/test/session-continuity.test.ts\nlog: runs/evidence/TC-HOST-01-node-session-continuity.log\n\n✔ safeParseAgents keeps agent id, kind, pid and state fallback (1.266084ms)\n✔ workspace.browse, workspace.list persistence and terminal.openClaudeSession (62.277375ms)\n✔ terminal.create delivers initialCommand after the shell starts (408.13325ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1747.443208\n",
+      "sha256": "b05a910cd88977c0e3a8bf55417662722c889adddafaf0042452fcfc75737232",
+      "facts": {
+        "ok": true,
+        "exitCode": 0,
+        "passed": 3,
+        "failed": 0,
+        "tests": 3,
+        "outputFile": "runs/evidence/TC-HOST-01-node-session-continuity.log",
+        "outputSha256": "6792fe1506636e464fbdeb94b0236a445c5883c0ce29b8c0d94d5d019a5d69d2",
+        "text": "NODE_TEST exit=0 tests=3 passed=3 failed=0 skipped=0\ncommand: node --test host/test/session-continuity.test.ts\n✔ safeParseAgents keeps agent id, kind, pid and state fallback (1.266084ms)\n✔ workspace.browse, workspace.list persistence and terminal.openClaudeSession (62.277375ms)\n✔ terminal.create delivers initialCommand after the shell starts (408.13325ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1747.443208\n",
+        "kind": "node-test",
+        "skipped": 0,
+        "command": "node --test host/test/session-continuity.test.ts"
+      },
+      "error": null,
+      "payloadSha256": "97ee9f31cc8e66744b32e36c7ca179bbcb3e40bf4b8076ff28fd8af07e9be27a"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+$ node --test host/test/session-continuity.test.ts
+
+✔ safeParseAgents keeps agent id, kind, pid and state fallback (1.266084ms)
+✔ workspace.browse, workspace.list persistence and terminal.openClaudeSession (62.277375ms)
+✔ terminal.create delivers initialCommand after the shell starts (408.13325ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1747.443208

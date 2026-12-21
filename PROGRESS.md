@@ -4,17 +4,16 @@
 
 ## 当前分支
 
-`feat-harness`（harness 完善：CLAUDE.md / PROGRESS / DECISIONS / REVIEW / code-remote-reviewer / docs/plans 规则）
-此前：`main` @ `a56015d`（Code Remote v1 + 2026-12-20 UI/键盘/终端历史优化）
+`main`（最新已推送：终端软键盘修复 / 显式键盘入口与快捷键 / 提交规范与验收证据；本轮：终端会话连续性 + UI 设计 Agent，待提交）
 
 ## 当前已交付能力
 
 - **Host**（`host/`，Node 24 + TS，无构建步骤）：WebSocket `/ws` JSON 协议 + `/health`；一次性配对码 → 设备 token（sha256 存储、可撤销）；Claude Code 会话（新建/历史/流式/权限审批/打断/resume，占用冲突提示 fork）；终端 PTY（512KiB 环形缓冲 seq 回放、resize、kill）；终端历史（`~/.code-remote/terminals.json`，重命名/删除/清空/重新打开，`exited|closed|host-restart`）；隧道 provider：cloudflare（自动下载，GitHub 失败回退 npm）、ngrok（自动下载 + token）、devtunnel（含指引）、lan、none。
 - **iOS**（`ios/`，SwiftUI，iOS 17+，xcodegen）：配对（扫码/粘贴/URL Scheme/`CR_PAIRING_STRING` 测试钩子）；悬浮胶囊 Tab（会话/终端/设置）；Claude 聊天（流式、工具卡片、权限审批、停止）；终端（原生隐藏 UITextField 系统键盘 + 快捷键栏、WKWebView xterm.js、重连回放）；终端管理页（运行中/历史/重新打开/重命名/删除/清空）；设置页（连接/多电脑/添加电脑/历史终端/键盘开关/默认权限模式/主题/关于）；Keychain 持久化与首启清理。
-- **测试**：`host/test/*`（21 单测）+ `e2e/acceptance.test.ts`（6 协议级 E2E：auth/终端/Claude/隧道）→ 27 例；iOS 单元测试 10 例（含 `TerminalShortcutTests` 粘滞 Ctrl 映射）；模拟器 UI 测试 5 例（键盘断言、权限审批、终端历史、设置页）。
+- **测试**：`host/test/*`（24 单测，含 `session-continuity.test.ts`）+ `e2e/acceptance.test.ts`（6 协议级 E2E：auth/终端/Claude/隧道）→ 30 例；iOS 单元测试 12 例（含 `TerminalShortcutTests`、`ContinuityModelsTests`）；模拟器 UI 测试 5 例（键盘/快捷键/Ctrl 提示条、目录浏览器、终端重命名、权限审批、终端历史、设置页）。
 - **文档**：`docs/research/codemote-and-oss-research.md`、`docs/superpowers/specs/2026-12-17-code-remote-design.md`、`docs/superpowers/plans/2026-12-17-code-remote.md`、`docs/acceptance/2026-12-17-acceptance.md`（含 13 张截图）、`docs/DECISIONS.md`。
 
-## 当前分支工作（feat-harness，进行中）
+## 已完成工作（历史记录）
 
 - [x] 根 `CLAUDE.md`（英文精简：架构/命令/坑点/设计规范/工作流）
 - [x] `PROGRESS.md`、`docs/DECISIONS.md`、`REVIEW.md`（项目审查口径与 checklist）
@@ -29,9 +28,9 @@
 ## 测试基线（2026-12-20 实测）
 
 - `npm run typecheck`：通过
-- `npm test`：**27/27 通过**（含 ngrok 公网隧道；cloudflare 受网络 429 限制会自动诊断跳过；运行前先停掉占用 ngrok 的演示 Host）
-- iOS 单元测试：**7/7 通过**
-- iOS UI 测试（`./e2e/run-ios-ui-tests.sh /tmp/cr-ui-workspace`）：**5/5 通过**（约 2.5 分钟；含新增快捷键与显式键盘按钮断言）
+- `npm run test:unit`：**24/24 通过**；`npm test`（含 E2E）此前基线 27/27，本轮以单测 + 证据门禁验收为准（含 ngrok 公网隧道；cloudflare 受网络 429 限制会自动诊断跳过；运行前先停掉占用 ngrok 的演示 Host）
+- iOS 单元测试：**12/12 通过**
+- iOS UI 测试（`./e2e/run-ios-ui-tests.sh /tmp/cr-ui-workspace`）：**5/5 通过**（17 张截图，含 Ctrl 提示条 / 目录浏览器 / 终端重命名）
 - 环境：macOS arm64、Node 24.14、Xcode 27.3、iOS 27.3 Simulator（iPhone 17）、Claude Code 2.1.351（自定义 provider）、本机已有 ngrok 配置
 
 ## 已知环境限制 / 待办
@@ -42,13 +41,28 @@
 - 代码审查 subagent 首次实跑已完成（harness 分支文档改动，0 Critical/0 Major；修复 1 Major + 3 Minor）。
 - 验收测试 harness 已在本主题实跑（5 执行用例 + 3 复用用例，8/8 PASS，报告 `docs/plans/2026-12-20-ui-keyboard-history-settings/test/acceptance/code-remote-ui-keyboard-history-settings-test-report.html`）；真机/公网隧道（L5）为 `notCovered` 人工项，待真机验收后补。
 
-## 近期修复（2026-12-20，待提交）
+## 本轮工作（2026-12-20 终端会话连续性 + UI 设计 Agent，待提交）
+
+- [x] UI 设计 Agent：`.claude/agents/code-remote-ui-designer.md` + `CLAUDE.md` UI design gate + `docs/plans/README.md` + `REVIEW.md` #10
+- [x] 主题 `docs/plans/2026-12-20-terminal-session-continuity/`（README / design.md / plan.md）
+- [x] 快捷键栏：`Ctrl`/`更多` 文字按钮、Ctrl 已按下提示条、触觉反馈；重命名终端（终端页菜单 + Host 广播）；`WorkspacePicker` + 目录浏览器 + `workspace.browse` + 最近路径持久化；活跃 Claude 会话补全字段 + `terminal.openClaudeSession`（attach/resume/fork）+ 会话页/终端页入口 + busy 确认
+- [x] 真实环境验证：`terminal.openClaudeSession` 恢复交互式会话（streampark-02）到新 PTY 并显示历史会话输出
+- [x] 测试：`host/test/session-continuity.test.ts`（3 例）、`ContinuityModelsTests`（2 例）、UI test01/test04 新断言与截图 15–17
+- [x] 证据门禁验收：`docs/plans/2026-12-20-terminal-session-continuity/test/acceptance/`（6/6 PASS，`publishable=true`，断言强度 1.0000，coverage 4 covered + 1 registered[L5 人工]，validate 0 warnings/0 failures，mechanical audit PASS、`--check-fresh` 通过；报告 `code-remote-terminal-session-continuity-test-report.html` 内嵌 17 张截图；渲染有 2 条预期 warn：REQ-5 文档类无运行时用例 + 存在 L5 notCovered）
+
+## 近期修复（2026-12-20，已提交）
 
 - 终端显式键盘入口 + 移动端快捷键：快捷键栏左侧常驻键盘开关（`showKeyboardButton` / `dismissKeyboardButton`）；`⇧tab`（`ESC[Z`）与可展开更多快捷键面板（Ctrl-L/R/U/W/A/E/Z、Home/End、PgUp/PgDn）；粘滞 Ctrl（`ctrlToggleButton` + 下一字符控制码映射）；硬件键盘 `UIKeyCommand`；键盘开关/Ctrl/展开按钮固定两端仅中间芯片横向滚动。
 - UI 测试 `test01_TerminalAndStandardKeyboard` 新增断言：显式显示键盘按钮可再次弹出键盘、`cat -v` 验证 `⇧tab` 输出 `^[[Z`、粘滞 Ctrl+D 退出 `cat`、扩展面板截图 `14-terminal-shortcuts.png`（截图 14 张）。
 
 - 模拟器软键盘：`scripts/sim-software-keyboard.m`（通过 CoreSimulator 关闭硬件键盘模拟）+ `run-ios-ui-tests.sh` 自动调用；`TerminalInputField` 改为 alpha=1 透明输入框；UI 测试兼容中文九宫格键盘切换键标签（`Number-Plane` / `123` / `more`）；截图 `03-terminal-keyboard.png` 现展示真实系统软键盘。
 - 本轮变更后重跑了模拟器 UI 套件与证据门禁验收，报告/审计已刷新（见主题 `test/acceptance/`）。
+
+## 真机部署与扫码修复（2026-12-20）
+
+- 已配置签名 Team `J67NX9TN2X`（`ios/project.yml`），首次真机安装成功（iPhone 17 Pro，iOS 27.2.1，需信任 Apple Development 证书与开发者模式）
+- 真机扫码页黑屏排查：日志证实相机权限、session running、1920×1080 帧到达；根因是 Mac Device Hub 与 iPhone 配对占用相机。`QRScannerView` 改为 `AVCaptureVideoDataOutput` + `AVSampleBufferDisplayLayer` 帧渲染并清理调试日志；断开 Device Hub 后真机扫码画面正常（D-17）
+- Host（ngrok）供真机配对；真机未配对前无需改 Host 代码
 
 ## 下一步
 

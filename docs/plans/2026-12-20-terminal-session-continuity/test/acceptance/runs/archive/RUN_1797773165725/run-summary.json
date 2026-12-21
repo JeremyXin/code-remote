@@ -1,0 +1,51 @@
+{
+  "runId": "RUN_1797773165725",
+  "at": "2026-12-20T13:29:38.707Z",
+  "mode": "full",
+  "devFeedback": false,
+  "complete": true,
+  "execute": [
+    {
+      "id": "TC-HOST-01",
+      "reason": "protected_p0"
+    },
+    {
+      "id": "TC-IOS-UNIT-01",
+      "reason": "protected_critical_req:REQ-4"
+    },
+    {
+      "id": "TC-UI-01",
+      "reason": "protected_p0"
+    },
+    {
+      "id": "TC-UI-CTRL",
+      "reason": "derived_usesRun"
+    },
+    {
+      "id": "TC-UI-RENAME",
+      "reason": "derived_usesRun"
+    },
+    {
+      "id": "TC-UI-WORKSPACE",
+      "reason": "derived_usesRun"
+    }
+  ],
+  "skip": [],
+  "results": [
+    {
+      "id": "TC-UI-CTRL",
+      "status": "DERIVED_USES_RUN",
+      "usesRun": "TC-UI-01"
+    },
+    {
+      "id": "TC-UI-RENAME",
+      "status": "DERIVED_USES_RUN",
+      "usesRun": "TC-UI-01"
+    },
+    {
+      "id": "TC-UI-WORKSPACE",
+      "status": "DERIVED_USES_RUN",
+      "usesRun": "TC-UI-01"
+    }
+  ]
+}

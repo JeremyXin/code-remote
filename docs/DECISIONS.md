@@ -10,6 +10,8 @@
 
 | 编号 | 日期 | 标题 | 一句话结论 |
 | --- | --- | --- | --- |
+| [D-20](#d-20) | 2026-12-22 | 会话正文阅读（原生 Markdown + 问答轮次） | 隐藏工具日志、按轮次渲染 Markdown、Host dialogueHistory 先过滤再按 uuid 轮次分页；保留权限审批与真实错误 |
+| [D-19](#d-19) | 2026-12-22 | Route B + Geist 定稿，会话阅读另行减法 | Route B + T2 取代 D-18 的 SF 字体/会话卡片方向；会话正文与工具事件分层的具体设计待确认，不改变模型上下文 |
 | [D-13](#d-13) | 2026-12-20 | 模拟器软键盘：关闭硬件键盘模拟并固化脚本 | 原生 UITextField 已聚焦但 DeviceHub 默认开启硬件键盘模拟会隐藏软键盘；用 CoreSimulator `setHardwareKeyboardEnabled:NO` 关闭，`scripts/sim-software-keyboard.m` 固化并接入 UI 测试脚本 |
 | [D-12](#d-12) | 2026-12-20 | 测试验收复用全局 test-evidence-flow + 项目自定义 adapter | 不改全局 skill；用 `type: code-remote` 自定义 adapter（node-test/xcode-test/ios-ui/artifact），截图由 runs facts 派生挂载，断言 + 副作用产物 + 截图三证合一 |
 | [D-11](#d-11) | 2026-12-20 | 模拟器截图看不到软键盘 | 原生隐藏 `UITextField` 已唤起标准键盘（测试断言 keyboard + 123 键）；模拟器接 Mac 硬件键盘时不渲染按键层，⌘K 可切换，真机正常 |
@@ -144,3 +146,18 @@
 - **视觉规范**：详见根 `DESIGN.md` 与 `ios/CodeRemote/Theme.swift`——95% 纯净黑白中性灰（`#FAFAFA`/`#FFFFFF`/`#E4E4E7` 浅色，`#09090B`/`#131316`/`#26262C` 深色）、黑↔白反转主按钮，去除通用蓝色，全局唯一品牌强调色为暖陶色 `#C85934`（深色 `#E06D46`，写入 `Assets.xcassets/AccentColor`）；绿/琥珀/红仅用于真实状态信号。
 - **品牌图标**：`PULSE`（深炭 `#141416` 底 + 等宽粗体纯白 `>` 与竖条 + 单颗暖陶点 `#DF6B45`），无细边框、无蓝黑渐变，落入 `Assets.xcassets/AppIcon`、`BrandIcon` 并同步 `docs/assets/logo.svg`。
 - **交互升级**：分体式 Liquid Glass 底部栏（3-Tab 胶囊 + 独立 `+` 玻璃圆键）、会话页实时状态卡 + 快捷电脑切换弹窗、对话页可折叠工具卡 + 权限模式胶囊 + 哑光黑用户气泡、终端物理微高光键帽与暖陶 Ctrl 武装提示。全部既有无障碍标识保持稳定，5/5 UI 测试与 12/12 iOS 单测通过。
+
+## D-19 Route B + Geist 定稿与会话阅读减法（2026-12-22）
+
+- 用户已确认 Route B 纯净通栏 + T2 Geist/Geist Mono + 苹方，保留 PULSE；取代 D-18 的 SF 字体与会话卡片方向，相关实现当前尚未提交。
+- 真机反馈表明「工具卡折叠」仍会刷屏；新的正文阅读稿按问答轮次展示 Markdown，隐藏执行日志但保留审批与真实失败，**具体设计待用户确认，尚未实现**。
+- 阅读投影不能删除源 transcript 或改变 resume/fork 上下文；工具事件占满最近 300 条的历史配额时，仅客户端隐藏无法恢复对应提问，需正文优先读取并明确分页/截断边界。
+- 保持 iOS 17 与不引入 SPM 的既有约束；草稿与验收点见 `docs/plans/2026-12-21-ui-visual-redesign/design/chat-reading-r1.md`，本轮不复用旧 PASS 宣称新功能已验收。
+
+## D-20 会话正文阅读（Route B + 原生 Markdown）（2026-12-22）
+
+- 用户确认 HTML 原型后落地：会话页改为「用户提问 → 助手文本段」轮次结构，隐藏 tool_use/tool_result/thinking/成功 result，保留权限审批与真实任务错误。
+- Markdown 采用无 SPM 的块级解析（`MarkdownRenderView.swift`）+ Foundation `AttributedString` 行内排版：标题、列表、引用、行内代码、围栏代码（语言标签 + 复制 + 局部横向滚动）、GFM 表格横向滚动、仅 http/https 链接。
+- Host 新增可选 `claude.history` `view:"dialogue"`：先过滤工具再分页（`before` 游标、`hasMore`/`nextBefore`/`hiddenToolCount`/`sourceMessageCount`）；不带 `view` 保持旧行为。实测 `cf-semantic-layer-43` 从 1276 条原始事件中过滤 1244 条工具记录，保留 31 条可读对话。
+- 滚动改为接近底部才跟随并显示「回到最新」；只读电脑会话显示「只读快照 · 加载于 HH:mm」与刷新按钮，不再假装实时。
+- 本条目取代 D-19 中「设计待确认 / 尚未实现」的状态说明。

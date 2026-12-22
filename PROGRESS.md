@@ -4,7 +4,7 @@
 
 ## 当前分支
 
-`main`（已提交至 `0b62538`：终端会话连续性 / UI 设计 Agent / 真机扫码修复；本轮：MONOLITH 视觉系统 + PULSE App 图标 + 交互升级，待提交）
+`main`（最近提交 `7408a7b`）；工作区包含 Route B + Geist 视觉改版、会话分组与只读分叉、以及已确认实现的「会话正文阅读与 Markdown」优化，尚未提交。
 
 ## 当前已交付能力
 
@@ -73,6 +73,20 @@
 
 ## 下一步
 
-1. 运行 `code-remote-reviewer` 对 `feat-harness` 分支改动自查（或下一功能改动时作为第一次实战验证）。
-2. 合并 `feat-harness` → `main`（用户确认后）。
-3. 真机（iPhone + ngrok）端到端复核。
+1. 确认会话正文阅读设计：`docs/plans/2026-12-21-ui-visual-redesign/design/chat-reading-r1.md`（隐藏工具日志、Markdown、问答轮次，审批/错误保留）。
+2. 确认后编写实施计划，补确定性历史/流式夹具，验证正文历史不被工具配额挤掉、Markdown 与滚动行为，并执行项目证据门禁验收。
+3. 新实现通过后再更新手机；提交仅在用户要求时进行，并先运行项目代码审查。
+
+## 本轮工作（2026-12-22 会话正文阅读，设计待确认）
+
+- [x] 核对真机截图与当前代码：工具事件逐条成卡、动态正文 `Text(text)`、历史按含工具事件的最近 300 条裁剪，是本轮阅读问题的主要来源。
+- [x] 项目 UI 设计 Agent 产出草稿，主会话收敛为正文优先 / Markdown / 问答轮次，保留 Route B + Geist、权限审批、任务错误、只读分叉与终端入口。
+- [x] 核验依赖约束：`REVIEW.md` 不引入 SPM；新设计保留 iOS 17，使用原生结构化 Markdown 解析与块布局作为工程方向，不安装新依赖。
+- [x] 可点击本地 HTML 原型 `design/prototype-chat-reading.html`：正文排版、连续问答、审批允许/拒绝、只读刷新、分叉、终端入口预览与浅深色；本地复用已有 Geist 字体，无新增软件依赖。
+- [x] 用现有 arm64 Chrome 验证演示按钮、流式完成、上翻不抢滚动/回到最新与 402px 手机布局，无 JS 异常；这是浏览器原型检查，不是原生 App 验收。
+- [x] 用户确认可点击原型后完成原生实现：`MarkdownRenderView.swift`（标题/粗斜体/列表/引用/行内代码/围栏代码+复制/表格横向滚动/链接限制 http(s)，无 SPM）、`ClaudeChatView.swift`（问答轮次、隐藏 tool_use/tool_result/成功 result、只读快照刷新、回到最新、加载更早、分叉分隔）、Host `dialogueHistory`（先过滤工具再分页，向后兼容旧 `history`）。
+- [x] 验证：`npm run typecheck` + `npm run test:unit`（26/26）、`CodeRemoteTests`（16/16，含 `MarkdownParserTests`）、`./e2e/run-ios-ui-tests.sh`（5/5，含工具卡/结果标记负断言与短会话无「回到最新」断言）；真实会话 `cf-semantic-layer-43` 过滤 1244 条工具事件后保留 31 条可读对话。
+- [x] 已构建、安装并启动真机 iPhone 17 Pro；ngrok Host 已用新代码重启。
+- [x] 代码审查（`code-remote-reviewer`）发现 4 个 Major：文本去重吞连续相同提问、历史失败静默、分页游标依赖数组下标、UI 负断言恒真；已修复为消息 id/uuid 去重、显式加载/刷新/翻页错误与重试、uuid 轮次游标、真实文案断言 + Host 分发测试，并补 OFL 许可声明。
+- [x] 复审后重测：Host 单测 26/26、iOS 单测 17/17、模拟器 UI 测试 5/5 均通过。
+- [x] 已提交（见提交记录）。

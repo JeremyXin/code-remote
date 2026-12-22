@@ -14,7 +14,9 @@
 
 ## 状态
 
-**已完成设计与正式代码落地（2026-12-22）**：定稿 **MONOLITH**（极简黑白 + 暖陶单强调）+ **#4 PULSE（`>!`）** 品牌图标，已接入 `Assets.xcassets`、`Theme.swift` 与全套 SwiftUI 视图；iOS 单测 12/12、模拟器 UI 测试 5/5（17 张截图）全部通过。
+**最新方向已确认（2026-12-22）**：在 MONOLITH + PULSE 基础上收敛为 **Route B（纯净黑白通栏）+ T2（Geist / Geist Mono + 苹方）**，保留 PULSE 图标；相关 SwiftUI、字体与会话分组/只读分叉改动在工作区，尚未提交。
+
+**当前迭代：会话正文阅读与 Markdown，已确认并实现。** 用户真机反馈折叠工具卡仍刷屏、Markdown 原样显示；设计稿见 `design/chat-reading-r1.md`，可点击原型见 `design/prototype-chat-reading.html`。原生实现：`ios/CodeRemote/MarkdownRenderView.swift`（块级解析 + 原生 SwiftUI 渲染，无 SPM）、`ios/CodeRemote/ClaudeChatView.swift`（问答轮次、隐藏工具、只读快照刷新、上翻不抢滚动、加载更早）、`host/src/claude-manager.ts`（`dialogueHistory` 先过滤再分页）。
 
 ## 参考规范
 

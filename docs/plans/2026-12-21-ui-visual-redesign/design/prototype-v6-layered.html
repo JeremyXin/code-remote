@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Remote · V6 Layered Contrast Redesign</title>
+<style>
+  :root {
+    --ui: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Clear tonal contrast — NO more white-on-white! */
+    --page: #E5E7EC;
+    --canvas: #EFEFF3;
+    --surface: #FFFFFF;
+    --surface-2: #F4F5F8;
+    --border: rgba(15, 23, 42, 0.08);
+    --border-strong: rgba(15, 23, 42, 0.14);
+    --ink: #111318;
+    --ink-2: #5C6270;
+    --ink-3: #969CA8;
+
+    /* Dark Obsidian Hero Contrast Card */
+    --hero-bg: linear-gradient(145deg, #1E2026 0%, #13151A 100%);
+    --hero-border: rgba(255, 255, 255, 0.11);
+    --hero-ink: #F8F9FA;
+    --hero-muted: #9AA1AE;
+    --hero-inner: rgba(255, 255, 255, 0.07);
+
+    /* Curated Semantic Tints (Alive, Scannable, Zero Clutter) */
+    --coral: #D4603A;
+    --coral-bg: #FDF0EB;
+    --amber: #C97A16;
+    --amber-bg: #FEF5E4;
+    --emerald: #1B8A5A;
+    --emerald-bg: #E8F6EF;
+    --slate: #475569;
+    --slate-bg: #EEF1F6;
+    --indigo: #4F5BD5;
+    --indigo-bg: #EEF0FD;
+    --term-bg: #181A20;
+    --term-fg: #FFFFFF;
+
+    --cta-bg: #14161B;
+    --cta-ink: #FFFFFF;
+    --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.045);
+    --dock-bg: rgba(255, 255, 255, 0.84);
+    --dock-shadow: 0 12px 32px rgba(15, 23, 42, 0.13), inset 0 1px 0 rgba(255,255,255,0.95);
+  }
+
+  html[data-mode="dark"] {
+    --page: #050608;
+    --canvas: #0B0C10;
+    --surface: #15171D;
+    --surface-2: #1E212A;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.15);
+    --ink: #F3F5F8;
+    --ink-2: #9299A8;
+    --ink-3: #5B6272;
+
+    --hero-bg: linear-gradient(145deg, #22252F 0%, #171921 100%);
+    --hero-border: rgba(255, 255, 255, 0.13);
+    --hero-ink: #FFFFFF;
+    --hero-muted: #98A0B0;
+    --hero-inner: rgba(255, 255, 255, 0.07);
+
+    --coral: #E6754E;
+    --coral-bg: rgba(230, 117, 78, 0.16);
+    --amber: #F5A623;
+    --amber-bg: rgba(245, 166, 35, 0.16);
+    --emerald: #34D399;
+    --emerald-bg: rgba(52, 211, 153, 0.15);
+    --slate: #94A3B8;
+    --slate-bg: rgba(148, 163, 184, 0.14);
+    --indigo: #818CF8;
+    --indigo-bg: rgba(129, 140, 248, 0.16);
+    --term-bg: #262A36;
+    --term-fg: #F8FAFC;
+
+    --cta-bg: #F3F5F8;
+    --cta-ink: #0B0C10;
+    --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --dock-bg: rgba(24, 27, 35, 0.86);
+    --dock-shadow: 0 16px 40px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--ui);
+    background: var(--page);
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.25s var(--spring), color 0.2s;
+  }
+
+  .studio {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 28px 24px 52px;
+    display: flex;
+    gap: 48px;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .panel { width: 392px; flex-shrink: 0; }
+  .kicker { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; color: var(--coral); font-weight: 700; }
+  .panel h1 { font-size: 27px; letter-spacing: -0.03em; margin: 8px 0 8px; line-height: 1.18; font-weight: 800; }
+  .panel .sub { font-size: 13px; color: var(--ink-2); line-height: 1.56; margin: 0 0 16px; }
+
+  .mode-seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 16px; }
+  .mode-seg button { flex: 1; border: none; background: transparent; color: var(--ink-2); font-size: 12.5px; font-weight: 650; padding: 8px; border-radius: 8px; cursor: pointer; font-family: inherit; }
+  .mode-seg button.active { background: var(--cta-bg); color: var(--cta-ink); }
+
+  .fix-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
+  .fix-item {
+    padding: 12px 13px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--card-shadow);
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+  }
+  .fix-dot {
+    width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+    display: grid; place-items: center; font-size: 13px; font-weight: 800;
+  }
+  .fix-item b { display: block; font-size: 13px; color: var(--ink); margin-bottom: 2px; }
+  .fix-item span { display: block; font-size: 11.5px; color: var(--ink-2); line-height: 1.44; }
+
+  .jump-cap { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; color: var(--ink-2); font-weight: 700; margin: 14px 2px 8px; }
+  .jump-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .jump-row button {
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    border-radius: 11px; padding: 9px 4px; font-size: 12px; font-weight: 650; cursor: pointer; font-family: inherit;
+  }
+  .jump-row button.active { background: var(--cta-bg); color: var(--cta-ink); border-color: var(--cta-bg); }
+
+  .swatch-bar { display: flex; gap: 6px; margin-top: 14px; }
+  .sw { flex: 1; height: 32px; border-radius: 9px; border: 1px solid var(--border); display: grid; place-items: center; font-family: var(--mono); font-size: 8.5px; font-weight: 700; }
+
+  /* ================= IPHONE 17 PRO ================= */
+  .phone-col { flex: 1; display: flex; justify-content: center; }
+  .iphone {
+    width: 398px;
+    height: 856px;
+    border-radius: 58px;
+    background: linear-gradient(145deg, #2A2D34, #0F1115 45%, #1D2026);
+    padding: 10px;
+    box-shadow: 0 36px 86px rgba(15, 23, 42, 0.24), inset 0 0 0 1.5px rgba(255,255,255,0.16);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .screen {
+    width: 100%; height: 100%; border-radius: 48px; overflow: hidden;
+    background: var(--canvas); position: relative; display: flex; flex-direction: column;
+    transition: background 0.25s var(--spring);
+  }
+  .island { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 118px; height: 33px; border-radius: 20px; background: #000; z-index: 50; }
+  .statusbar {
+    height: 52px; padding: 17px 26px 0 30px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 15px; font-weight: 700; color: var(--ink); flex-shrink: 0; z-index: 40;
+  }
+  .sb-r { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .batt { width: 25px; height: 12px; border: 1.5px solid currentColor; border-radius: 3.5px; padding: 1.5px; position: relative; }
+  .batt::after { content:""; position: absolute; right: -3.5px; top: 3px; width: 2px; height: 4px; background: currentColor; border-radius: 0 1px 1px 0; }
+  .batt i { display: block; width: 82%; height: 100%; background: currentColor; border-radius: 1.5px; }
+
+  .view { display: none; flex: 1; flex-direction: column; min-height: 0; }
+  .view.active { display: flex; }
+  .scroll { flex: 1; overflow-y: auto; padding: 2px 16px 104px; scrollbar-width: none; }
+  .scroll::-webkit-scrollbar { display: none; }
+
+  /* ================= CLEAN TOP BRAND BAR (T3 Code × POPO Inspired) ================= */
+  .brand-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 2px 12px;
+  }
+  .brand-left { display: flex; align-items: center; gap: 9px; }
+  .brand-left img { width: 30px; height: 30px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
+  .brand-left .b-title { font-size: 21px; font-weight: 800; letter-spacing: -0.025em; color: var(--ink); }
+  .brand-left .b-sub { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--coral); padding: 2px 6px; border-radius: 6px; background: var(--coral-bg); }
+  .hdr-btns { display: flex; gap: 8px; }
+  .hdr-circle {
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--surface); color: var(--ink); display: grid; place-items: center;
+    cursor: pointer; box-shadow: 0 2px 6px rgba(15,23,42,0.05);
+  }
+  .hdr-circle svg { width: 17px; height: 17px; }
+
+  /* Inline collapsible search bar (Zero collision with bottom dock!) */
+  .search-drawer {
+    display: none; align-items: center; gap: 8px; padding: 9px 12px;
+    border-radius: 13px; background: var(--surface); border: 1px solid var(--border-strong);
+    margin-bottom: 12px; box-shadow: var(--card-shadow);
+  }
+  .search-drawer.open { display: flex; }
+  .search-drawer input { flex: 1; border: none; background: transparent; color: var(--ink); font-size: 13.5px; outline: none; font-family: inherit; }
+
+  /* ================= DARK OBSIDIAN HERO HOST CARD ================= */
+  .hero-host {
+    border-radius: 22px;
+    padding: 15px 15px 14px;
+    background: var(--hero-bg);
+    border: 1px solid var(--hero-border);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+    color: var(--hero-ink);
+    margin-bottom: 14px;
+  }
+  .hh-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .hh-machine { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .hh-dot { width: 7.5px; height: 7.5px; border-radius: 50%; background: #34D399; box-shadow: 0 0 0 3px rgba(52,211,153,0.22); }
+  .hh-name { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+  .hh-chev { font-size: 11px; color: var(--hero-muted); }
+  .hh-pill {
+    font-family: var(--mono); font-size: 10.5px; font-weight: 650; color: #D1D5DB;
+    padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.10);
+  }
+
+  .hh-alert {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 10px 10px 11px; border-radius: 14px;
+    background: var(--hero-inner); border: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 11px;
+  }
+  .hh-alert-ic {
+    width: 32px; height: 32px; border-radius: 10px;
+    background: rgba(245, 166, 35, 0.18); color: #FBBF24;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .hh-alert-tx { flex: 1; min-width: 0; }
+  .hh-alert-tx b { display: block; font-size: 12.5px; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hh-alert-tx span { display: block; font-family: var(--mono); font-size: 10px; color: var(--hero-muted); margin-top: 2px; }
+  .hh-go {
+    border: none; border-radius: 999px; padding: 6px 13px;
+    background: #DF6B45; color: #FFFFFF; font-family: inherit;
+    font-size: 11.5px; font-weight: 750; cursor: pointer; flex-shrink: 0;
+  }
+  .hh-go:active { transform: scale(0.94); }
+
+  .hh-foot { display: flex; align-items: center; justify-content: space-between; }
+  .hh-stats { display: flex; gap: 12px; font-size: 11.5px; color: var(--hero-muted); }
+  .hh-stats b { color: #FFFFFF; font-weight: 700; margin-right: 2px; }
+  .hh-pty {
+    border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.09); color: #FFFFFF;
+    border-radius: 999px; padding: 5px 11px; font-family: var(--mono); font-size: 11px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  }
+
+  /* ================= HORIZONTAL FILTER PILLS (T3 Code × POPO) ================= */
+  .filter-pills {
+    display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none;
+    margin-bottom: 14px; padding: 1px 0;
+  }
+  .fpill {
+    flex-shrink: 0; border: 1px solid var(--border); background: var(--surface); color: var(--ink-2);
+    border-radius: 999px; padding: 7px 13px; font-family: inherit; font-size: 12.5px; font-weight: 650;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.03);
+    transition: background 0.16s, color 0.16s;
+  }
+  .fpill .cnt { font-family: var(--mono); font-size: 11px; opacity: 0.72; }
+  .fpill.active { background: var(--cta-bg); color: var(--cta-ink); border-color: var(--cta-bg); }
+  .fpill.warn-pill .dot-w { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+
+  /* ================= INDIVIDUAL ELEVATED SESSION CARDS WITH TINTED SQUIRCLE AVATARS ================= */
+  .sec-hd { display: flex; justify-content: space-between; align-items: center; margin: 10px 4px 8px; }
+  .sec-hd b { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+  .sec-hd span { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--card-shadow);
+    padding: 13px 12px 13px 13px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: transform 0.12s var(--spring);
+  }
+  .card:active { transform: scale(0.985); }
+
+  /* Rich Curated Tinted Avatars (Scannable like POPO, Refined like Apple HIG) */
+  .avatar {
+    width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
+    display: grid; place-items: center; position: relative;
+  }
+  .avatar svg { width: 20px; height: 20px; }
+  .avatar.amber { background: var(--amber-bg); color: var(--amber); }
+  .avatar.coral { background: var(--coral-bg); color: var(--coral); }
+  .avatar.slate { background: var(--slate-bg); color: var(--slate); }
+  .avatar.emerald { background: var(--emerald-bg); color: var(--emerald); }
+  .avatar.dark { background: var(--term-bg); color: var(--term-fg); }
+  .avatar.indigo { background: var(--indigo-bg); color: var(--indigo); }
+  .avatar .badge-dot {
+    position: absolute; top: -2px; right: -2px; width: 10px; height: 10px;
+    border-radius: 50%; border: 2px solid var(--surface);
+  }
+
+  .c-main { flex: 1; min-width: 0; }
+  .c-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .c-title { font-size: 14.8px; font-weight: 700; color: var(--ink); letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c-time { font-size: 11px; color: var(--ink-3); flex-shrink: 0; }
+  .c-path { font-family: var(--mono); font-size: 10.5px; color: var(--ink-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c-tags { display: flex; align-items: center; gap: 6px; margin-top: 7px; }
+  .tag { font-size: 10px; font-weight: 700; padding: 2.5px 8px; border-radius: 999px; }
+  .tag.amber { background: var(--amber-bg); color: var(--amber); }
+  .tag.coral { background: var(--coral-bg); color: var(--coral); }
+  .tag.emerald { background: var(--emerald-bg); color: var(--emerald); }
+  .tag.neutral { background: var(--surface-2); color: var(--ink-2); font-family: var(--mono); }
+
+  /* Distinct Dark Graphite Quick-Terminal Action Button */
+  .pty-btn {
+    width: 36px; height: 36px; border-radius: 11px; border: none;
+    background: var(--term-bg); color: var(--term-fg);
+    display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+    box-shadow: 0 3px 8px rgba(15,23,42,0.16);
+  }
+  .pty-btn:active { transform: scale(0.92); }
+  .pty-btn svg { width: 16px; height: 16px; }
+
+  /* ================= CHAT SCREEN (LAYERED CONTRAST) ================= */
+  .sub-header { display: flex; align-items: center; justify-content: space-between; padding: 2px 16px 10px; }
+  .sub-title { font-size: 16px; font-weight: 750; color: var(--ink); }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
+    border-radius: 999px; background: var(--emerald-bg); color: var(--emerald);
+    font-size: 11px; font-weight: 700;
+  }
+  .status-pill i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .msg { display: flex; margin: 9px 0; }
+  .msg.u { justify-content: flex-end; }
+  .msg.u .bub {
+    max-width: 84%; padding: 11px 14px; border-radius: 18px 18px 5px 18px;
+    background: #181A20; color: #FFFFFF; font-size: 14px; line-height: 1.48;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.14);
+  }
+  html[data-mode="dark"] .msg.u .bub { background: #E6754E; color: #FFFFFF; }
+  .msg.a .bub {
+    max-width: 90%; padding: 11px 14px; border-radius: 18px 18px 18px 5px;
+    background: var(--surface); border: 1px solid var(--border); box-shadow: var(--card-shadow);
+    color: var(--ink); font-size: 14px; line-height: 1.54;
+  }
+
+  .tool-card {
+    border-radius: 16px; overflow: hidden; margin: 10px 0;
+    background: var(--surface); border: 1px solid var(--border); box-shadow: var(--card-shadow);
+  }
+  .tc-head {
+    display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+    background: var(--slate-bg); font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--ink);
+  }
+  .tc-head .ic { width: 22px; height: 22px; border-radius: 6px; background: var(--coral-bg); color: var(--coral); display: grid; place-items: center; font-size: 11px; }
+  .tc-code {
+    background: #14161B; color: #A7F3D0; padding: 10px 12px;
+    font-family: var(--mono); font-size: 11px; line-height: 1.55;
+  }
+
+  .perm-card {
+    border-radius: 18px; padding: 14px; margin: 12px 0;
+    background: var(--surface); border: 1.5px solid rgba(201, 122, 22, 0.38);
+    box-shadow: 0 8px 24px rgba(201, 122, 22, 0.08);
+  }
+  .pc-top { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+  .pc-top b { font-size: 14px; color: var(--ink); }
+  .pc-code {
+    padding: 10px 11px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 11px; color: var(--ink-2); line-height: 1.5; margin-bottom: 12px;
+  }
+  .pc-btns { display: flex; gap: 8px; }
+  .pc-btns button {
+    flex: 1; padding: 10px; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .pc-deny { border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--ink); }
+  .pc-allow { border: none; background: var(--cta-bg); color: var(--cta-ink); }
+
+  .composer-box { padding: 8px 14px 18px; background: var(--canvas); border-top: 1px solid var(--border); }
+  .mode-row { display: flex; gap: 6px; margin-bottom: 8px; }
+  .mchip {
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink-2);
+    border-radius: 999px; padding: 4px 11px; font-size: 11px; font-weight: 650; cursor: pointer; font-family: inherit;
+  }
+  .mchip.active { background: var(--coral-bg); color: var(--coral); border-color: transparent; }
+  .c-pill {
+    display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px;
+    border-radius: 999px; background: var(--surface); border: 1px solid var(--border-strong);
+    box-shadow: 0 2px 8px rgba(15,23,42,0.05);
+  }
+  .c-pill input { flex: 1; border: none; background: transparent; color: var(--ink); font-size: 13.5px; outline: none; font-family: inherit; }
+  .c-send { width: 34px; height: 34px; border-radius: 50%; border: none; background: var(--coral); color: #FFF; font-weight: 800; font-size: 15px; cursor: pointer; }
+
+  /* ================= SETTINGS & TERMINAL MANAGER ================= */
+  .set-group {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    box-shadow: var(--card-shadow); overflow: hidden; margin-bottom: 14px;
+  }
+  .set-row {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .set-row:last-child { border-bottom: none; }
+  .set-row b { display: block; font-size: 14px; font-weight: 650; color: var(--ink); }
+  .set-row span { display: block; font-size: 11.5px; color: var(--ink-2); margin-top: 2px; }
+  .set-row .chev { margin-left: auto; color: var(--ink-3); font-size: 16px; }
+
+  /* ================= SPLIT LIQUID GLASS DOCK ================= */
+  .dock-wrap {
+    position: absolute; left: 16px; right: 16px; bottom: 16px;
+    display: flex; align-items: center; gap: 12px; z-index: 35;
+  }
+  .dock-pill {
+    flex: 1; height: 58px; padding: 5px; border-radius: 999px;
+    background: var(--dock-bg); border: 1px solid var(--border-strong);
+    box-shadow: var(--dock-shadow); backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    display: flex; gap: 4px;
+  }
+  .dock-pill button {
+    flex: 1; border: none; background: transparent; color: var(--ink-2);
+    border-radius: 999px; font-family: inherit; font-size: 10px; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer;
+  }
+  .dock-pill button svg { width: 18px; height: 18px; }
+  .dock-pill button.active { background: var(--coral-bg); color: var(--coral); }
+  .dock-fab {
+    width: 58px; height: 58px; border-radius: 50%; border: none;
+    background: var(--cta-bg); color: var(--cta-ink);
+    box-shadow: 0 10px 24px rgba(15,23,42,0.22);
+    font-size: 24px; font-weight: 500; display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+  }
+  .dock-fab:active { transform: scale(0.92); }
+
+  @media (max-width: 920px) {
+    .studio { flex-direction: column; align-items: center; gap: 20px; padding: 14px 12px 36px; }
+    .panel { width: 100%; max-width: 420px; }
+    .iphone { width: min(398px, 95vw); height: min(856px, 196vw); }
+  }
+</style>
+</head>
+<body>
+<div class="studio">
+  <aside class="panel">
+    <div class="kicker">CODE REMOTE · V6 LAYERED REDESIGN</div>
+    <h1>告别「一片全白」的层次精修</h1>
+    <p class="sub">对照你在真机上看到的问题与 4 张参考截图，这次做 4 个关键结构重构，让每个区域、图标与按钮都有清晰的背景层次和颜色语义。</p>
+
+    <div class="mode-seg">
+      <button data-mode="light" class="active">☀︎ 浅色模式</button>
+      <button data-mode="dark">☾ 深色模式</button>
+    </div>
+
+    <div class="fix-list">
+      <div class="fix-item">
+        <div class="fix-dot" style="background:#181A20;color:#FFF">1</div>
+        <div><b>拉开画布与卡片层次 + 深炭黑主状态卡</b><span>画布改为柔和冷灰 <code>#EFEFF3</code>，纯白独立卡片带轻投影立起来；顶部主机卡做成<b>深炭黑对比块</b> + 暖陶「进入」键，彻底打破一片白。</span></div>
+      </div>
+      <div class="fix-item">
+        <div class="fix-dot" style="background:var(--coral-bg);color:var(--coral)">2</div>
+        <div><b>语义化柔和色块图标（告别全灰单调）</b><span>参考 POPO 列表的可扫读性：等待确认用暖琥珀、运行中 Claude 用暖陶色、终端入口用深炭黑、权限用翠绿、外观用靛蓝——克制但不死板。</span></div>
+      </div>
+      <div class="fix-item">
+        <div class="fix-dot" style="background:var(--emerald-bg);color:var(--emerald)">3</div>
+        <div><b>T3 Code 式紧凑顶栏 + 横向筛选胶囊</b><span>去掉大块空白导航条；顶部左对齐 <b>Code Remote</b> 品牌标，右侧放搜索按钮（修复 iOS 27 底部搜索栏压住 Dock 的问题），下方直接放 <code>全部 / 待处理 / 运行中 / 历史</code> 筛选胶囊。</span></div>
+      </div>
+      <div class="fix-item">
+        <div class="fix-dot" style="background:var(--indigo-bg);color:var(--indigo)">4</div>
+        <div><b>实心深色 `+` 悬浮键 + 暖陶选中底栏</b><span>底部毛玻璃栏选中态使用淡暖陶底 + 暖陶图标，右侧 `+` 改为实心深黑圆键形成清晰主视觉焦点。</span></div>
+      </div>
+    </div>
+
+    <div class="jump-cap">PREVIEW SCREENS · 切换页面</div>
+    <div class="jump-row">
+      <button data-view="sessions" class="active">会话</button>
+      <button data-view="chat">对话</button>
+      <button data-view="terminals">终端</button>
+      <button data-view="settings">设置</button>
+    </div>
+
+    <div class="swatch-bar">
+      <div class="sw" style="background:#EFEFF3;color:#111">#EFEFF3</div>
+      <div class="sw" style="background:#FFFFFF;color:#111">#FFFFFF</div>
+      <div class="sw" style="background:#181A20;color:#FFF">#181A20</div>
+      <div class="sw" style="background:#D4603A;color:#FFF">#D4603A</div>
+      <div class="sw" style="background:#1B8A5A;color:#FFF">#1B8A5A</div>
+    </div>
+  </aside>
+
+  <main class="phone-col">
+    <div class="iphone">
+      <div class="island"></div>
+      <div class="screen">
+        <div class="statusbar">
+          <span>13:36</span>
+          <div class="sb-r">
+            <svg width="16" height="11" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0.5" width="3" height="11.5" rx="1"/></svg>
+            <span>5G</span>
+            <span class="batt"><i></i></span>
+          </div>
+        </div>
+
+        <!-- ========== 1. SESSIONS ========== -->
+        <section class="view active" id="view-sessions">
+          <div class="scroll">
+            <div class="brand-header">
+              <div class="brand-left">
+                <img src="assets/icon-v5-pulse.png" alt="">
+                <span class="b-title">Code Remote</span>
+              </div>
+              <div class="hdr-btns">
+                <button class="hdr-circle" id="toggleSearch" title="搜索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+              </div>
+            </div>
+
+            <div class="search-drawer" id="searchDrawer">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input placeholder="搜索会话名称或目录路径…">
+            </div>
+
+            <!-- Dark Obsidian Contrast Hero Card -->
+            <div class="hero-host">
+              <div class="hh-top">
+                <div class="hh-machine">
+                  <span class="hh-dot"></span>
+                  <span class="hh-name">MacBook Pro 1306</span>
+                  <span class="hh-chev">⌄</span>
+                </div>
+                <span class="hh-pill">ngrok · 38ms</span>
+              </div>
+
+              <div class="hh-alert" id="heroAlert">
+                <div class="hh-alert-ic">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>
+                </div>
+                <div class="hh-alert-tx">
+                  <b>bdinfra flink · 等待确认</b>
+                  <span>Write scripts/fetch-jobmanager.sh</span>
+                </div>
+                <button class="hh-go" data-view="chat">审批</button>
+              </div>
+
+              <div class="hh-foot">
+                <div class="hh-stats">
+                  <span><b>2</b> 运行中</span>
+                  <span><b>1</b> 待处理</span>
+                  <span><b>21</b> 活跃</span>
+                </div>
+                <button class="hh-pty" data-view="terminals">&gt;_ 终端</button>
+              </div>
+            </div>
+
+            <!-- Horizontal Filter Pills (T3 Code × POPO) -->
+            <div class="filter-pills" id="filterBar">
+              <button class="fpill active" data-f="all">全部 <span class="cnt">21</span></button>
+              <button class="fpill warn-pill" data-f="wait"><i class="dot-w"></i>待处理 <span class="cnt">1</span></button>
+              <button class="fpill" data-f="run">运行中 <span class="cnt">2</span></button>
+              <button class="fpill" data-f="hist">历史 <span class="cnt">24</span></button>
+            </div>
+
+            <!-- Elevated Individual Cards with Curated Tinted Avatars -->
+            <div class="sec-hd"><b>活跃 Claude 会话</b><span>21</span></div>
+
+            <div class="card" data-cat="wait" data-view="chat">
+              <div class="avatar amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>
+                <span class="badge-dot" style="background:var(--amber)"></span>
+              </div>
+              <div class="c-main">
+                <div class="c-top"><span class="c-title">bdinfra flink 日志排查</span><span class="c-time">刚刚</span></div>
+                <div class="c-path">~/netease/code/cf-leads-dataflow</div>
+                <div class="c-tags"><span class="tag amber">等待确认</span><span class="tag neutral">后台</span></div>
+              </div>
+              <button class="pty-btn" data-view="terminals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l6 5-6 5M13 17h6"/></svg></button>
+            </div>
+
+            <div class="card" data-cat="run" data-view="chat">
+              <div class="avatar coral">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg>
+                <span class="badge-dot" style="background:var(--emerald)"></span>
+              </div>
+              <div class="c-main">
+                <div class="c-top"><span class="c-title">code-remote-fa</span><span class="c-time">2 分钟前</span></div>
+                <div class="c-path">~/code/code-remote · main</div>
+                <div class="c-tags"><span class="tag coral">运行中</span><span class="tag neutral">终端</span></div>
+              </div>
+              <button class="pty-btn" data-view="terminals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l6 5-6 5M13 17h6"/></svg></button>
+            </div>
+
+            <div class="card" data-cat="all" data-view="chat">
+              <div class="avatar slate">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H8.5L4 19.5z"/></svg>
+              </div>
+              <div class="c-main">
+                <div class="c-top"><span class="c-title">streampark-02</span><span class="c-time">12 分钟前</span></div>
+                <div class="c-path">~/netease/code/streampark</div>
+                <div class="c-tags"><span class="tag neutral">空闲</span><span class="tag neutral">终端</span></div>
+              </div>
+              <button class="pty-btn" data-view="terminals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l6 5-6 5M13 17h6"/></svg></button>
+            </div>
+
+            <div class="sec-hd"><b>历史会话</b><span>24</span></div>
+            <div class="card" data-cat="hist" data-view="chat">
+              <div class="avatar emerald">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg>
+              </div>
+              <div class="c-main">
+                <div class="c-top"><span class="c-title">cf-leads-dataflow-c1</span><span class="c-time">2 小时前</span></div>
+                <div class="c-path">cf-leads-dataflow · 历史对话</div>
+              </div>
+              <span style="color:var(--ink-3);font-size:16px">›</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 2. CHAT ========== -->
+        <section class="view" id="view-chat">
+          <div class="sub-header">
+            <button class="hdr-circle" data-view="sessions">‹</button>
+            <span class="sub-title">code-remote-fa</span>
+            <span class="status-pill"><i></i>运行中</span>
+          </div>
+          <div class="scroll" style="padding-bottom:14px">
+            <div class="msg u"><div class="bub">把页面整体层次拉开，不要全白一片，卡片与图标要有明确的区分色</div></div>
+            <div class="msg a"><div class="bub">已重构配色层次：画布改为 <code>#EFEFF3</code>，顶部使用深炭黑主机卡，卡片按状态搭配琥珀/暖陶/翠绿柔和角标。</div></div>
+
+            <div class="tool-card">
+              <div class="tc-head"><span class="ic">✎</span><span>Write · Theme.swift</span><span style="margin-left:auto;color:var(--ink-3)">▾</span></div>
+              <div class="tc-code">static let canvas = dynamic(light: 0xEFEFF3, dark: 0x0B0C10)<br>static let heroSurface = Color(hex: 0x17191F)</div>
+            </div>
+
+            <div class="perm-card">
+              <div class="pc-top">
+                <div class="avatar amber" style="width:32px;height:32px;border-radius:10px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div>
+                <b>工具权限请求 · Write</b>
+              </div>
+              <div class="pc-code">file_path: "ios/CodeRemote/SessionListView.swift"<br>action: update layered card contrast</div>
+              <div class="pc-btns">
+                <button class="pc-deny">拒绝</button>
+                <button class="pc-allow">允许写入</button>
+              </div>
+            </div>
+          </div>
+          <div class="composer-box">
+            <div class="mode-row">
+              <button class="mchip active">默认审批</button>
+              <button class="mchip">自动编辑</button>
+              <button class="mchip">仅规划</button>
+            </div>
+            <div class="c-pill">
+              <input placeholder="给 Claude 发消息…">
+              <button class="c-send">↑</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 3. TERMINALS ========== -->
+        <section class="view" id="view-terminals">
+          <div class="scroll">
+            <div class="brand-header">
+              <div class="brand-left"><span class="b-title">终端</span><span class="b-sub">2 运行中</span></div>
+              <button class="hdr-circle">⋯</button>
+            </div>
+
+            <div class="sec-hd"><b>运行中的终端</b><span>2</span></div>
+            <div class="card">
+              <div class="avatar dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7l6 5-6 5M13 17h6"/></svg><span class="badge-dot" style="background:var(--emerald)"></span></div>
+              <div class="c-main">
+                <div class="c-top"><span class="c-title">zsh · code-remote</span><span class="tag emerald">在线</span></div>
+                <div class="c-path">/Users/songjiayin/code/code-remote · 49×24</div>
+              </div>
+              <span style="color:var(--ink-3);font-size:16px">›</span>
+            </div>
+
+            <div class="card">
+              <div class="avatar dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7l6 5-6 5M13 17h6"/></svg><span class="badge-dot" style="background:var(--emerald)"></span></div>
+              <div class="c-main">
+                <div class="c-top"><span class="c-title">Claude · streampark-02</span><span class="tag coral">CLI</span></div>
+                <div class="c-path">/Users/songjiayin/netease/code/streampark</div>
+              </div>
+              <span style="color:var(--ink-3);font-size:16px">›</span>
+            </div>
+
+            <div class="sec-hd"><b>历史终端</b><span>4</span></div>
+            <div class="card">
+              <div class="avatar slate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg></div>
+              <div class="c-main">
+                <div class="c-title">my-term</div>
+                <div class="c-path">/tmp/cr-ui-workspace · 已关闭 · 5 分钟前</div>
+              </div>
+              <button class="fpill" style="padding:6px 11px;font-size:11.5px">重新打开</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 4. SETTINGS ========== -->
+        <section class="view" id="view-settings">
+          <div class="scroll">
+            <div class="brand-header"><div class="brand-left"><span class="b-title">设置</span></div></div>
+
+            <!-- Dark Brand Card -->
+            <div class="hero-host" style="display:flex;align-items:center;gap:14px;padding:15px">
+              <img src="assets/icon-v5-pulse.png" style="width:52px;height:52px;border-radius:13px;border:1px solid rgba(255,255,255,0.14)" alt="">
+              <div>
+                <div style="display:flex;align-items:center;gap:7px"><b style="font-size:17px">Code Remote</b><span class="hh-pill">v0.1.0</span></div>
+                <div style="font-size:11.5px;color:var(--hero-muted);margin-top:4px">MacBook Pro 1306 · ngrok 已连接</div>
+              </div>
+            </div>
+
+            <div class="sec-hd"><b>连接与电脑</b></div>
+            <div class="set-group">
+              <div class="set-row">
+                <div class="avatar emerald" style="width:34px;height:34px;border-radius:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/></svg></div>
+                <div><b>MacBook Pro 1306</b><span>已连接 · ~/code/code-remote</span></div>
+                <span class="chev" style="color:var(--emerald);font-weight:700">✓</span>
+              </div>
+              <div class="set-row">
+                <div class="avatar coral" style="width:34px;height:34px;border-radius:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+                <div><b>添加电脑</b><span>扫描二维码或粘贴配对码</span></div>
+                <span class="chev">›</span>
+              </div>
+            </div>
+
+            <div class="sec-hd"><b>终端与偏好</b></div>
+            <div class="set-group">
+              <div class="set-row" data-view="terminals">
+                <div class="avatar dark" style="width:34px;height:34px;border-radius:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7l6 5-6 5M13 17h6"/></svg></div>
+                <div><b>历史终端</b><span>4 条记录 · 2 个运行中</span></div>
+                <span class="chev">›</span>
+              </div>
+              <div class="set-row">
+                <div class="avatar amber" style="width:34px;height:34px;border-radius:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h2M10 10h2M14 10h2M7 14h10" stroke-linecap="round"/></svg></div>
+                <div><b>键盘与快捷键栏</b><span>系统标准键盘 · 显示键帽栏</span></div>
+                <span class="chev">›</span>
+              </div>
+              <div class="set-row">
+                <div class="avatar emerald" style="width:34px;height:34px;border-radius:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div>
+                <div><b>默认权限模式</b><span>默认（手机审批）</span></div>
+                <span class="chev">›</span>
+              </div>
+              <div class="set-row">
+                <div class="avatar indigo" style="width:34px;height:34px;border-radius:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></div>
+                <div><b>外观主题</b><span>跟随系统</span></div>
+                <span class="chev">›</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== SPLIT DOCK ========== -->
+        <div class="dock-wrap" id="dockWrap">
+          <nav class="dock-pill">
+            <button class="active" data-view="sessions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5h16v11H8.5L4 19.5z"/></svg>会话</button>
+            <button data-view="terminals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7 9.5l2.5 2.5L7 14.5M12.5 14.5H17"/></svg>终端</button>
+            <button data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg>设置</button>
+          </nav>
+          <button class="dock-fab" id="fabBtn">+</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const root = document.documentElement;
+function setMode(m) {
+  root.dataset.mode = m;
+  document.querySelectorAll('.mode-seg button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+}
+function showView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === 'view-' + v));
+  document.querySelectorAll('.jump-row button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  document.getElementById('dockWrap').style.display = v === 'chat' ? 'none' : 'flex';
+  document.getElementById('fabBtn').style.display = v === 'settings' ? 'none' : 'grid';
+  document.querySelectorAll('.dock-pill button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+}
+document.querySelectorAll('.mode-seg button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.querySelectorAll('[data-view]').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); showView(el.dataset.view); }));
+document.getElementById('toggleSearch').addEventListener('click', () => document.getElementById('searchDrawer').classList.toggle('open'));
+document.querySelectorAll('#filterBar .fpill').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('#filterBar .fpill').forEach(b => b.classList.toggle('active', b === btn));
+  const f = btn.dataset.f;
+  document.querySelectorAll('#view-sessions .card').forEach(c => {
+    c.style.display = (f === 'all' || c.dataset.cat === f) ? 'flex' : 'none';
+  });
+}));
+const q = new URLSearchParams(location.search);
+if (q.get('mode') === 'dark') setMode('dark');
+if (q.get('view')) showView(q.get('view'));
+</script>
+</body>
+</html>

@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="light" data-title-style="dual">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Remote · Route B 字体与排版方案对比</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sf: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", sans-serif;
+    --sf-mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --geist: "Geist", -apple-system, "PingFang SC", sans-serif;
+    --geist-mono: "Geist Mono", ui-monospace, "SF Mono", monospace;
+    --inter: "Inter", -apple-system, "PingFang SC", sans-serif;
+    --newsreader: "Newsreader", "New York", "Songti SC", Georgia, serif;
+    --jb-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    --page-bg: #EFEFF1;
+    --page-ink: #111113;
+    --page-muted: #6C6C75;
+    --ctrl-bg: #FFFFFF;
+    --ctrl-bd: rgba(0, 0, 0, 0.08);
+  }
+  html[data-mode="dark"] {
+    --page-bg: #070709;
+    --page-ink: #F5F5F7;
+    --page-muted: #8E8E98;
+    --ctrl-bg: #151518;
+    --ctrl-bd: rgba(255, 255, 255, 0.10);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--geist);
+    background: var(--page-bg);
+    color: var(--page-ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition: background 0.25s var(--ease), color 0.2s;
+  }
+
+  /* ================= TOP CONTROL BAR ================= */
+  .top-bar {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 20px 24px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .top-bar h1 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    margin: 0;
+  }
+  .top-bar p {
+    font-size: 12.5px;
+    color: var(--page-muted);
+    margin: 4px 0 0;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .pill-group {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--ctrl-bg);
+    border: 1px solid var(--ctrl-bd);
+    gap: 2px;
+  }
+  .pill-group button {
+    border: none;
+    background: transparent;
+    color: var(--page-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5.5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.16s, color 0.16s;
+  }
+  .pill-group button.active {
+    background: var(--page-ink);
+    color: var(--page-bg);
+    font-weight: 600;
+  }
+
+  /* ================= 3-COLUMN STAGE ================= */
+  .compare {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 6px 24px 48px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    justify-items: center;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 396px;
+  }
+  .col-head {
+    width: 100%;
+    max-width: 368px;
+    margin-bottom: 12px;
+    padding: 0 2px;
+  }
+  .col-head .tag {
+    display: inline-block;
+    font-family: var(--geist-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    padding: 3px 8px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    background: var(--ctrl-bg);
+    border: 1px solid var(--ctrl-bd);
+    color: var(--page-ink);
+  }
+  .col-head .tag.rec {
+    background: #111113;
+    color: #FFFFFF;
+    border-color: transparent;
+  }
+  html[data-mode="dark"] .col-head .tag.rec {
+    background: #F5F5F7;
+    color: #0B0B0D;
+  }
+  .col-head h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .col-head p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: var(--page-muted);
+    line-height: 1.5;
+  }
+
+  /* ================= IPHONE SHELL ================= */
+  .phone {
+    width: 368px;
+    height: 790px;
+    border-radius: 52px;
+    background: linear-gradient(145deg, #2B2C30, #111214 45%, #1D1E22);
+    padding: 9px;
+    box-shadow: 0 26px 64px rgba(0, 0, 0, 0.16), inset 0 0 0 1.5px rgba(255,255,255,0.16);
+    position: relative;
+  }
+  html[data-mode="dark"] .phone {
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72), inset 0 0 0 1.5px rgba(255,255,255,0.14);
+  }
+  .screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 43px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.25s var(--ease), color 0.2s;
+
+    /* Route B Crisp Palette */
+    --bg: #FFFFFF;
+    --bg-grouped: #F2F2F7;
+    --surface: #FFFFFF;
+    --subtle: #F4F4F6;
+    --line: #EFEFF2;
+    --ink: #111113;
+    --ink-2: #6E6E77;
+    --ink-3: #A8A8B2;
+    --cta: #111113;
+    --cta-ink: #FFFFFF;
+    --live: #16A34A;
+    --warn: #C27803;
+    --warn-bg: #FDF6E7;
+    --glass: rgba(255, 255, 255, 0.85);
+    --glass-bd: rgba(17, 17, 19, 0.08);
+    --tab-active-bg: #EFEFF3;
+    --tab-active-fg: #111113;
+  }
+  html[data-mode="dark"] .screen {
+    --bg: #0B0B0D;
+    --bg-grouped: #000000;
+    --surface: #16161A;
+    --subtle: #1D1D22;
+    --line: #232329;
+    --ink: #F3F3F6;
+    --ink-2: #8E8E98;
+    --ink-3: #575761;
+    --cta: #F5F5F7;
+    --cta-ink: #0B0B0D;
+    --live: #22C55E;
+    --warn: #F59E0B;
+    --warn-bg: rgba(245, 158, 11, 0.14);
+    --glass: rgba(22, 22, 26, 0.85);
+    --glass-bd: rgba(255, 255, 255, 0.11);
+    --tab-active-bg: #26262E;
+    --tab-active-fg: #FFFFFF;
+  }
+
+  /* ================= 3 TYPOGRAPHY SYSTEMS ON ROUTE B ================= */
+  /* T1: Native SF Pro Precision (Semibold 600 display, Medium 500 titles, SF Mono) */
+  .type-sf {
+    --f-display: var(--sf);
+    --f-body: var(--sf);
+    --f-mono: var(--sf-mono);
+    --title-size: 24px;
+    --title-wt: 600;
+    --title-wt-soft: 400;
+    --title-track: -0.025em;
+    --row-wt: 500;
+    --row-track: -0.012em;
+    --mono-size: 11.5px;
+  }
+
+  /* T2: Geist + Geist Mono (Vercel / T3 Code / Linear Studio Precision) */
+  .type-geist {
+    --f-display: var(--geist);
+    --f-body: var(--geist);
+    --f-mono: var(--geist-mono);
+    --title-size: 25px;
+    --title-wt: 600;
+    --title-wt-soft: 400;
+    --title-track: -0.038em;
+    --row-wt: 500;
+    --row-track: -0.016em;
+    --mono-size: 11.5px;
+  }
+
+  /* T3: Editorial Display Serif (Newsreader / New York) + Crisp Inter Sans + JetBrains Mono */
+  .type-serif {
+    --f-display: var(--newsreader);
+    --f-body: var(--inter);
+    --f-mono: var(--jb-mono);
+    --title-size: 27.5px;
+    --title-wt: 500;
+    --title-wt-soft: 400;
+    --title-track: -0.025em;
+    --row-wt: 500;
+    --row-track: -0.014em;
+    --mono-size: 11px;
+  }
+
+  .screen { font-family: var(--f-body); }
+
+  /* Dark-mode optical compensation: slightly more tracking & crisp rendering */
+  html[data-mode="dark"] .screen .r-title { letter-spacing: 0em; }
+  html[data-mode="dark"] .screen .a-msg { letter-spacing: 0.005em; line-height: 1.66; }
+
+  .island {
+    position: absolute;
+    top: 11px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 106px;
+    height: 29px;
+    border-radius: 17px;
+    background: #000;
+    z-index: 40;
+  }
+  .sb {
+    height: 48px;
+    padding: 15px 24px 0 26px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+  .sb-r { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+  .batt { width: 22px; height: 11px; border: 1.4px solid currentColor; border-radius: 3px; padding: 1.4px; position: relative; }
+  .batt::after { content:""; position: absolute; right: -3.2px; top: 2.3px; width: 2px; height: 4px; background: currentColor; border-radius: 0 1px 1px 0; }
+  .batt i { display: block; width: 82%; height: 100%; background: currentColor; border-radius: 1px; }
+
+  /* ================= VIEWS ================= */
+  .view { display: none; flex: 1; flex-direction: column; min-height: 0; }
+  .view.active { display: flex; }
+  .scroll { flex: 1; overflow-y: auto; padding-bottom: 96px; scrollbar-width: none; }
+  .scroll::-webkit-scrollbar { display: none; }
+  .scroll.grouped { background: var(--bg-grouped); padding-top: 4px; }
+
+  /* Refined Header Typography */
+  .hd {
+    padding: 8px 20px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .hd-left { min-width: 0; }
+  .hd-title {
+    font-family: var(--f-display);
+    font-size: var(--title-size);
+    font-weight: var(--title-wt);
+    letter-spacing: var(--title-track);
+    line-height: 1.08;
+    margin: 0;
+    color: var(--ink);
+    font-feature-settings: "ss01" 1, "cv01" 1;
+  }
+  .hd-title .t-soft {
+    font-weight: var(--title-wt-soft);
+    color: var(--ink-2);
+  }
+  .type-serif .hd-title .t-soft {
+    font-style: italic;
+  }
+  .hd-host {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 5px;
+    font-size: 12px;
+    font-weight: 450;
+    color: var(--ink-2);
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    padding: 0;
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+  }
+  .hd-host .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--live); }
+  .hd-host .chev { font-size: 10px; color: var(--ink-3); }
+
+  .hd-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .hd-btn svg { width: 15px; height: 15px; }
+
+  /* Filter Pills */
+  .filters {
+    display: flex;
+    gap: 6px;
+    padding: 2px 20px 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .fchip {
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-2);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    padding: 5.5px 11.5px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .fchip.active {
+    background: var(--subtle);
+    color: var(--ink);
+    border-color: transparent;
+    font-weight: 600;
+  }
+  .fchip .n { font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .fchip.active .n { color: var(--ink-2); }
+
+  /* Quiet Approval Notice */
+  .notice-bar {
+    margin: 2px 20px 12px;
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: var(--warn-bg);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .notice-bar .ndot { width: 6.5px; height: 6.5px; border-radius: 50%; background: var(--warn); flex-shrink: 0; }
+  .notice-bar .ntx { flex: 1; min-width: 0; }
+  .notice-bar b { display: block; font-size: 12.8px; font-weight: 550; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
+  .notice-bar span { display: block; font-family: var(--f-mono); font-size: 11px; color: var(--ink-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .notice-bar .ngo {
+    border: none;
+    border-radius: 999px;
+    padding: 5px 11.5px;
+    background: var(--cta);
+    color: var(--cta-ink);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Edge-to-Edge Distilled List */
+  .sect-cap {
+    padding: 13px 20px 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .list-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12.5px 20px;
+    position: relative;
+    cursor: pointer;
+  }
+  .list-row:active { background: var(--subtle); }
+  .list-row::after {
+    content: "";
+    position: absolute;
+    left: 40px;
+    right: 20px;
+    bottom: 0;
+    height: 0.75px;
+    background: var(--line);
+  }
+  .list-row.last::after { display: none; }
+
+  .s-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--ink-3);
+    opacity: 0.45;
+  }
+  .s-dot.run { background: var(--live); opacity: 1; }
+  .s-dot.wait { background: var(--warn); opacity: 1; }
+
+  .r-body { flex: 1; min-width: 0; }
+  .r-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .r-title {
+    font-size: 15px;
+    font-weight: var(--row-wt);
+    color: var(--ink);
+    letter-spacing: var(--row-track);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .r-time {
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--ink-3);
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .r-sub {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .r-sub .dir {
+    font-family: var(--f-mono);
+    font-size: var(--mono-size);
+    letter-spacing: -0.01em;
+    color: var(--ink-2);
+  }
+  .r-sub .state-hi { color: var(--ink); font-weight: 500; }
+  .r-sub .state-warn { color: var(--warn); font-weight: 500; }
+
+  .r-term {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--ink-3);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .r-term:hover, .r-term:active { background: var(--subtle); color: var(--ink); }
+  .r-term svg { width: 15px; height: 15px; }
+
+  /* ================= CHAT ================= */
+  .chat-hd {
+    padding: 4px 16px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 0.75px solid var(--line);
+  }
+  .chat-hd .ct { font-size: 15px; font-weight: 550; letter-spacing: var(--row-track); }
+  .chat-hd .cs { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--ink-2); }
+  .chat-hd .cs i { width: 6px; height: 6px; border-radius: 50%; background: var(--live); }
+
+  .chat-body { padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 15px; }
+  .u-msg {
+    align-self: flex-end;
+    max-width: 82%;
+    padding: 9.5px 13.5px;
+    border-radius: 17px 17px 4px 17px;
+    background: var(--cta);
+    color: var(--cta-ink);
+    font-size: 14px;
+    line-height: 1.48;
+    font-weight: 450;
+  }
+  .a-msg {
+    font-size: 14.5px;
+    line-height: 1.62;
+    color: var(--ink);
+  }
+  .tool-line {
+    padding: 9px 12px;
+    border-radius: 11px;
+    background: var(--subtle);
+    font-size: 12px;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tool-line code { font-family: var(--f-mono); font-size: 11.5px; color: var(--ink); font-weight: 500; }
+
+  .perm-card {
+    padding: 13px;
+    border-radius: 15px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+  }
+  .perm-card .ph { font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 7px; letter-spacing: -0.01em; }
+  .perm-card .ph i { width: 6.5px; height: 6.5px; border-radius: 50%; background: var(--warn); }
+  .perm-card .pd { font-family: var(--f-mono); font-size: 11px; color: var(--ink-2); margin: 8px 0 11px; padding: 8px 10px; border-radius: 8px; background: var(--subtle); }
+  .perm-card .pb { display: flex; gap: 8px; }
+  .perm-card button { flex: 1; padding: 9.5px; border-radius: 999px; font-family: inherit; font-size: 12.5px; font-weight: 550; cursor: pointer; }
+  .perm-card .deny { border: 1px solid var(--line); background: transparent; color: var(--ink); }
+  .perm-card .allow { border: none; background: var(--cta); color: var(--cta-ink); }
+
+  .composer {
+    padding: 8px 14px 18px;
+    background: var(--bg);
+    border-top: 0.75px solid var(--line);
+  }
+  .comp-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 5px 5px 14px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .comp-pill input { flex: 1; border: none; background: transparent; color: var(--ink); font-size: 13.5px; outline: none; font-family: inherit; }
+  .comp-pill button { width: 30px; height: 30px; border-radius: 50%; border: none; background: var(--cta); color: var(--cta-ink); font-weight: 600; font-size: 14px; cursor: pointer; }
+
+  /* ================= SETTINGS ================= */
+  .set-sec-hd { padding: 13px 26px 6px; font-size: 11.5px; font-weight: 500; color: var(--ink-2); }
+  .set-card {
+    margin: 0 16px 6px;
+    border-radius: 15px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .set-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11.5px 14px;
+    position: relative;
+  }
+  .set-row::after { content:""; position: absolute; left: 48px; right: 0; bottom: 0; height: 0.5px; background: var(--line); }
+  .set-row:last-child::after { display: none; }
+  .set-ic { width: 24px; display: grid; place-items: center; color: var(--ink-2); }
+  .set-ic svg { width: 17px; height: 17px; }
+  .set-row .st { font-size: 14.5px; font-weight: 450; color: var(--ink); letter-spacing: -0.01em; }
+  .set-row .ss { font-size: 11.5px; color: var(--ink-2); margin-top: 1.5px; font-variant-numeric: tabular-nums; }
+  .set-row .sv { margin-left: auto; font-size: 13.5px; color: var(--ink-3); display: flex; align-items: center; gap: 5px; font-variant-numeric: tabular-nums; }
+
+  /* ================= DOCK ================= */
+  .dock {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 30;
+  }
+  .dock-tabs {
+    flex: 1;
+    height: 54px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid var(--glass-bd);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.09);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    display: flex;
+  }
+  .dock-tabs button {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 550;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+  }
+  .dock-tabs button svg { width: 17px; height: 17px; }
+  .dock-tabs button.active { background: var(--tab-active-bg); color: var(--tab-active-fg); }
+  .dock-plus {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 1px solid var(--glass-bd);
+    background: var(--glass);
+    color: var(--ink);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.09);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    font-size: 21px;
+    font-weight: 300;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 1180px) {
+    .compare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 800px) {
+    .compare { grid-template-columns: 1fr; }
+    .phone { width: min(368px, 94vw); height: min(790px, 192vw); }
+  }
+</style>
+</head>
+<body>
+
+<header class="top-bar">
+  <div>
+    <h1>Route B · 字体与排版调校对比</h1>
+    <p>把原先笨重的 800 黑体大标题降回精炼字重（500/600），对比 3 套 iOS 可直接落地的字体体系</p>
+  </div>
+  <div class="controls">
+    <div class="pill-group" id="titleSwitch" title="切换顶栏标题样式">
+      <button class="active" data-title="dual">双字重 Code Remote</button>
+      <button data-title="solid">统一字重 Code Remote</button>
+      <button data-title="zh">中文页名（会话）</button>
+    </div>
+    <div class="pill-group" id="viewSwitch">
+      <button class="active" data-view="sessions">会话列表</button>
+      <button data-view="chat">对话</button>
+      <button data-view="settings">设置</button>
+    </div>
+    <div class="pill-group" id="modeSwitch">
+      <button class="active" data-mode="light">浅色</button>
+      <button data-mode="dark">深色</button>
+    </div>
+  </div>
+</header>
+
+<main class="compare">
+
+  <div class="col">
+    <div class="col-head">
+      <span class="tag">T1 · 原生 SF 精调（零外挂）</span>
+      <h2>SF Pro 600 / 500 + SF Mono</h2>
+      <p>零额外字体文件，100% iOS 原生 Dynamic Type；标题从 800 降到 Semibold 600，列表标题降到 Medium 500，干净利落。</p>
+    </div>
+    <div class="phone">
+      <div class="island"></div>
+      <div class="screen type-sf" data-phone="sf"></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="col-head">
+      <span class="tag rec">T2 · 推荐 · Geist 几何科技</span>
+      <h2>Geist + Geist Mono + 苹方</h2>
+      <p>Vercel / T3 Code / Linear 同源现代几何字体（开源可内嵌 iOS 仅 ~120KB），英文标识、数字和仓库路径最锋利高级。</p>
+    </div>
+    <div class="phone">
+      <div class="island"></div>
+      <div class="screen type-geist" data-phone="geist"></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="col-head">
+      <span class="tag">T3 · 现代衬线标题 × 纯白无衬线</span>
+      <h2>New York 标题 + Inter + JetBrains Mono</h2>
+      <p>仅页首大标题用精致的编辑衬线（iOS 内置 New York），下方列表和控件保持极锐利无衬线，既有辨识度又不显臃肿。</p>
+    </div>
+    <div class="phone">
+      <div class="island"></div>
+      <div class="screen type-serif" data-phone="serif"></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+function titleMarkup(style) {
+  if (style === 'zh') return '会话';
+  if (style === 'solid') return 'Code Remote';
+  return 'Code <span class="t-soft">Remote</span>';
+}
+
+function buildPhoneHTML(titleStyle) {
+  return `
+    <div class="sb">
+      <span>13:36</span>
+      <div class="sb-r">
+        <svg width="14" height="10" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0.5" width="3" height="11.5" rx="1"/></svg>
+        <span>5G</span>
+        <span class="batt"><i></i></span>
+      </div>
+    </div>
+
+    <section class="view active" data-v="sessions">
+      <div class="scroll">
+        <div class="hd">
+          <div class="hd-left">
+            <h2 class="hd-title js-main-title">${titleMarkup(titleStyle)}</h2>
+            <button class="hd-host"><span class="dot"></span><span>MacBook Pro 1306</span><span class="chev">⌄</span></button>
+          </div>
+          <button class="hd-btn" aria-label="搜索">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          </button>
+        </div>
+
+        <div class="filters">
+          <button class="fchip active">全部 <span class="n">21</span></button>
+          <button class="fchip">待确认 <span class="n">1</span></button>
+          <button class="fchip">运行中 <span class="n">2</span></button>
+          <button class="fchip">历史 <span class="n">24</span></button>
+        </div>
+
+        <div class="notice-bar" data-jump="chat">
+          <span class="ndot"></span>
+          <div class="ntx">
+            <b>bdinfra flink 请求写入文件</b>
+            <span>scripts/fetch-jobmanager.sh</span>
+          </div>
+          <button class="ngo">审批</button>
+        </div>
+
+        <div class="sect-cap"><span>活跃</span><span>3</span></div>
+
+        <div class="list-row" data-jump="chat">
+          <span class="s-dot wait"></span>
+          <div class="r-body">
+            <div class="r-top"><span class="r-title">bdinfra flink 日志排查</span><span class="r-time">刚刚</span></div>
+            <div class="r-sub"><span class="state-warn">等待确认</span><span>·</span><span class="dir">cf-leads-dataflow</span></div>
+          </div>
+          <button class="r-term" title="在终端继续"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l6 5-6 5M13 17h6"/></svg></button>
+        </div>
+
+        <div class="list-row" data-jump="chat">
+          <span class="s-dot run"></span>
+          <div class="r-body">
+            <div class="r-top"><span class="r-title">code-remote-fa</span><span class="r-time">2分钟前</span></div>
+            <div class="r-sub"><span class="state-hi">运行中</span><span>·</span><span class="dir">code-remote</span></div>
+          </div>
+          <button class="r-term" title="在终端继续"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l6 5-6 5M13 17h6"/></svg></button>
+        </div>
+
+        <div class="list-row last" data-jump="chat">
+          <span class="s-dot"></span>
+          <div class="r-body">
+            <div class="r-top"><span class="r-title">streampark-02</span><span class="r-time">12分钟前</span></div>
+            <div class="r-sub"><span>空闲</span><span>·</span><span class="dir">streampark</span></div>
+          </div>
+          <button class="r-term" title="在终端继续"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l6 5-6 5M13 17h6"/></svg></button>
+        </div>
+
+        <div class="sect-cap"><span>历史会话</span><span>24</span></div>
+
+        <div class="list-row" data-jump="chat">
+          <span class="s-dot"></span>
+          <div class="r-body">
+            <div class="r-top"><span class="r-title">cf-leads-dataflow-c1</span><span class="r-time">2小时前</span></div>
+            <div class="r-sub"><span class="dir">cf-leads-dataflow</span></div>
+          </div>
+        </div>
+
+        <div class="list-row" data-jump="chat">
+          <span class="s-dot"></span>
+          <div class="r-body">
+            <div class="r-top"><span class="r-title">multica-5a</span><span class="r-time">昨天</span></div>
+            <div class="r-sub"><span class="dir">multica</span></div>
+          </div>
+        </div>
+
+        <div class="list-row last" data-jump="chat">
+          <span class="s-dot"></span>
+          <div class="r-body">
+            <div class="r-top"><span class="r-title">真机扫码黑屏排查</span><span class="r-time">昨天</span></div>
+            <div class="r-sub"><span class="dir">code-remote</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" data-v="chat">
+      <div class="chat-hd">
+        <button class="hd-btn" data-jump="sessions">‹</button>
+        <span class="ct">code-remote-fa</span>
+        <span class="cs"><i></i>运行中</span>
+      </div>
+      <div class="scroll">
+        <div class="chat-body">
+          <div class="u-msg">把列表改回干净的通栏结构，同时把字体字重调精细一些</div>
+          <div class="a-msg">已按 Route B 精简会话列表：大标题降回精炼字重并收紧字距，正文与列表标题统一 Medium 500，仓库路径与命令用等宽字体区分层级。</div>
+          <div class="tool-line"><span>✎</span><code>Edit SessionListView.swift</code><span style="margin-left:auto">▾</span></div>
+          <div class="perm-card">
+            <div class="ph"><i></i>请求写入文件</div>
+            <div class="pd">ios/CodeRemote/SessionListView.swift</div>
+            <div class="pb">
+              <button class="deny">拒绝</button>
+              <button class="allow">允许</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="composer">
+        <div class="comp-pill">
+          <input placeholder="发消息给 Claude…">
+          <button>↑</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" data-v="settings">
+      <div class="scroll grouped">
+        <div class="hd"><h2 class="hd-title">设置</h2></div>
+        <div class="set-card" style="margin-top:4px">
+          <div class="set-row">
+            <img src="assets/icon-v5-pulse.png" style="width:46px;height:46px;border-radius:11px" alt="">
+            <div>
+              <div class="st" style="font-weight:600;letter-spacing:-0.02em">Code Remote</div>
+              <div class="ss">v0.1.0 · 已连接 MacBook Pro 1306</div>
+            </div>
+          </div>
+        </div>
+        <div class="set-sec-hd">连接</div>
+        <div class="set-card">
+          <div class="set-row">
+            <div class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/></svg></div>
+            <div><div class="st">MacBook Pro 1306</div><div class="ss">已连接 · ngrok</div></div>
+            <div class="sv" style="color:var(--live)">●</div>
+          </div>
+          <div class="set-row">
+            <div class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+            <div class="st">添加电脑</div>
+            <div class="sv">›</div>
+          </div>
+        </div>
+        <div class="set-sec-hd">终端与会话</div>
+        <div class="set-card">
+          <div class="set-row">
+            <div class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 7l6 5-6 5M13 17h6"/></svg></div>
+            <div class="st">历史终端</div>
+            <div class="sv">4 条 ›</div>
+          </div>
+          <div class="set-row">
+            <div class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M7 14h10" stroke-linecap="round"/></svg></div>
+            <div class="st">快捷键栏</div>
+            <div class="sv">开启 ›</div>
+          </div>
+          <div class="set-row">
+            <div class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div>
+            <div class="st">默认权限模式</div>
+            <div class="sv">默认 ›</div>
+          </div>
+          <div class="set-row">
+            <div class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></div>
+            <div class="st">外观</div>
+            <div class="sv">跟随系统 ›</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="dock">
+      <div class="dock-tabs">
+        <button class="active" data-jump="sessions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5h16v11H8.5L4 19.5z"/></svg>会话</button>
+        <button data-jump="sessions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7 9.5l2.5 2.5L7 14.5M12.5 14.5H17"/></svg>终端</button>
+        <button data-jump="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg>设置</button>
+      </div>
+      <button class="dock-plus">+</button>
+    </div>
+  `;
+}
+
+document.querySelectorAll('.screen').forEach(el => { el.innerHTML = buildPhoneHTML('dual'); });
+
+function syncView(v) {
+  document.querySelectorAll('#viewSwitch button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  document.querySelectorAll('.screen').forEach(sc => {
+    sc.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.dataset.v === v));
+    sc.querySelector('.dock').style.display = v === 'chat' ? 'none' : 'flex';
+    sc.querySelector('.dock-plus').style.display = v === 'settings' ? 'none' : 'grid';
+    sc.querySelectorAll('.dock-tabs button').forEach((btn, idx) => {
+      btn.classList.toggle('active', (v === 'sessions' && idx === 0) || (v === 'settings' && idx === 2));
+    });
+  });
+}
+
+function syncTitleStyle(style) {
+  document.querySelectorAll('#titleSwitch button').forEach(b => b.classList.toggle('active', b.dataset.title === style));
+  document.querySelectorAll('.js-main-title').forEach(el => { el.innerHTML = titleMarkup(style); });
+}
+
+document.querySelectorAll('#viewSwitch button').forEach(b => b.addEventListener('click', () => syncView(b.dataset.view)));
+document.querySelectorAll('#titleSwitch button').forEach(b => b.addEventListener('click', () => syncTitleStyle(b.dataset.title)));
+document.querySelectorAll('#modeSwitch button').forEach(b => b.addEventListener('click', () => {
+  document.documentElement.dataset.mode = b.dataset.mode;
+  document.querySelectorAll('#modeSwitch button').forEach(x => x.classList.toggle('active', x === b));
+}));
+document.querySelectorAll('[data-jump]').forEach(el => el.addEventListener('click', e => {
+  e.stopPropagation();
+  syncView(el.dataset.jump);
+}));
+document.querySelectorAll('.filters .fchip').forEach(chip => chip.addEventListener('click', () => {
+  chip.parentElement.querySelectorAll('.fchip').forEach(c => c.classList.toggle('active', c === chip));
+}));
+
+const q = new URLSearchParams(location.search);
+if (q.get('mode') === 'dark') {
+  document.documentElement.dataset.mode = 'dark';
+  document.querySelectorAll('#modeSwitch button').forEach(x => x.classList.toggle('active', x.dataset.mode === 'dark'));
+}
+if (q.get('view')) syncView(q.get('view'));
+if (q.get('title')) syncTitleStyle(q.get('title'));
+</script>
+</body>
+</html>

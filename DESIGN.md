@@ -29,8 +29,7 @@
 
 ## 3. Typography & Layout
 
-- **SF Pro** (Dynamic Type semantic styles) carries all Chinese UI titles, labels, and chat prose.
-- **SF Mono** is reserved strictly for factual technical data: workspace paths, hostnames, CLI commands, terminal output, and shortcut keycaps.
+- **Geist / Geist Mono** (bundled, Dynamic Type scaled; Chinese cascades to PingFang SC) carries UI titles, labels, list rows, and chat prose; **Geist Mono** is reserved for workspace paths, hostnames, CLI commands, code, numbers, and shortcut keycaps.
 - Native iOS controls (`NavigationStack`, `List(.insetGrouped)`, `Sheet`, `Alert`, `SF Symbols`, system keyboard) govern navigation and ergonomics; edge-swipe back and `44×44pt` touch targets are preserved everywhere.
 
 ## 4. Signature Interactions
@@ -38,5 +37,5 @@
 1. **Split Liquid Glass Dock (`FloatingTabBar`)**: Translucent system-material 3-tab capsule (`会话 / 终端 / 设置`) with matched-geometry active selection, paired with a detached circular floating `+` primary action button on root tabs where creation applies.
 2. **Header Machine Switcher Pill**: Live host status pill (`● <Machine> ⌄`) directly in the Sessions navigation bar to switch, reconnect, or add computers in one tap.
 3. **Live Status Summary Card**: Clean modern glass/porcelain status header card showing brand mini-mark, host online indicator, active session count pill, and quick `>_ 终端` action.
-4. **Chat Craft**: Matte obsidian user bubbles, collapsible tool cards, restrained permission approval card with primary CTA, and inline permission-mode selector pills (`默认 / 自动编辑 / 仅规划`) above the rounded composer.
+4. **Chat Reading**: Turn-based reading (user prompt in matte obsidian bubble → ordered assistant Markdown prose), tool calls/results hidden, standalone permission approval card with primary CTA, read-only snapshot refresh, and inline permission-mode selector pills (`默认 / 自动编辑 / 仅规划`) above the rounded composer.
 5. **Hardware Keycap Terminal Bar**: Top-lit subtle gradient keycaps with instant press feedback, warm terracotta armed `Ctrl` state + clear banner, and `⋯` menu session quick-switcher.

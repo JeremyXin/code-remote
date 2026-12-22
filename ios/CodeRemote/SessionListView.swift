@@ -24,11 +24,24 @@ struct SessionListView: View {
     @State private var path: [AppRoute] = []
     @State private var searchText = ""
     @State private var showNewClaude = false
+    @State private var showMachineSheet = false
     @State private var alert: SessionAlert?
     @State private var openingSessionId: String?
 
     private var activeSessions: [ClaudeActiveSession] {
         model.sessionList?.claudeActive ?? []
+    }
+
+    private var runningCount: Int {
+        activeSessions.filter { ["running", "busy", "starting"].contains($0.status) }.count
+    }
+
+    private var blockedSession: ClaudeActiveSession? {
+        activeSessions.first { $0.status == "blocked" }
+    }
+
+    private var liveTerminalCount: Int {
+        model.sessionList?.liveTerminals.count ?? 0
     }
 
     private var historySessions: [ClaudeHistorySession] {
@@ -46,6 +59,8 @@ struct SessionListView: View {
             List {
                 if model.state != .connected {
                     connectionBanner
+                } else {
+                    liveStatusSection
                 }
 
                 Section {
@@ -53,7 +68,7 @@ struct SessionListView: View {
                         emptyRow("没有活跃的 Claude 会话", icon: "bubble.left.and.bubble.right")
                     } else {
                         ForEach(activeSessions) { session in
-                            HStack(spacing: 8) {
+                            HStack(spacing: 10) {
                                 Button {
                                     path.append(.claudeActive(sessionId: session.sessionId, cwd: session.cwd, title: session.title, managed: session.managed, initialPrompt: nil))
                                 } label: {
@@ -75,10 +90,14 @@ struct SessionListView: View {
                                                     .font(.footnote.weight(.semibold))
                                             }
                                         }
-                                        .foregroundStyle(.blue)
-                                        .frame(width: 34, height: 34)
-                                        .background(Color.accentColor.opacity(0.12))
-                                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                        .foregroundStyle(Theme.ink)
+                                        .frame(width: 36, height: 36)
+                                        .background(Theme.surfaceSecondary)
+                                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                                .strokeBorder(Theme.border, lineWidth: 0.7)
+                                        )
                                     }
                                     .buttonStyle(.plain)
                                     .disabled(openingSessionId != nil)
@@ -86,6 +105,7 @@ struct SessionListView: View {
                                     .accessibilityLabel("在终端中继续")
                                 }
                             }
+                            .listRowBackground(Theme.surface)
                         }
                     }
                 } header: {
@@ -104,6 +124,7 @@ struct SessionListView: View {
                             }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("historyClaudeRow-\(index)")
+                            .listRowBackground(Theme.surface)
                         }
                     }
                 } header: {
@@ -111,22 +132,33 @@ struct SessionListView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(Theme.canvas)
             .searchable(text: $searchText, prompt: "搜索历史会话")
             .refreshable { await model.refreshSessions() }
-            .navigationTitle(model.activeMachine?.displayName ?? "会话")
+            .navigationTitle("会话")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .topBarLeading) {
                     Button {
-                        showNewClaude = true
+                        showMachineSheet = true
                     } label: {
-                        Image(systemName: "plus")
+                        Image(systemName: "desktopcomputer")
+                            .font(.body.weight(.medium))
+                            .foregroundStyle(Theme.ink)
                     }
-                    .accessibilityIdentifier("addSessionButton")
+                    .accessibilityIdentifier("machineSwitcherButton")
+                    .accessibilityLabel("切换电脑")
                 }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                FloatingTabBar(selection: $selectedTab)
+                FloatingTabBar(
+                    selection: $selectedTab,
+                    actionIcon: "plus",
+                    actionLabel: "新建 Claude 会话",
+                    actionIdentifier: "addSessionButton",
+                    onAction: { showNewClaude = true }
+                )
             }
             .navigationDestination(for: AppRoute.self) { route in
                 switch route {
@@ -158,6 +190,11 @@ struct SessionListView: View {
                 }
                 .environmentObject(model)
             }
+            .sheet(isPresented: $showMachineSheet) {
+                MachineSwitcherSheet()
+                    .environmentObject(model)
+                    .presentationDetents([.medium])
+            }
             .alert(item: $alert) { item in
                 switch item {
                 case .busy(let session):
@@ -178,6 +215,122 @@ struct SessionListView: View {
             .task {
                 await model.refreshSessions()
             }
+        }
+    }
+
+    // MARK: - Live Status Card
+
+    private var liveStatusSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 11) {
+                HStack(spacing: 8) {
+                    Button {
+                        showMachineSheet = true
+                    } label: {
+                        HStack(spacing: 8) {
+                            BrandMarkView(size: 22, cornerRadius: 6)
+                            Text(model.activeMachine?.displayName ?? "本机电脑")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(Theme.ink)
+                                .lineLimit(1)
+                            Circle()
+                                .fill(Theme.live)
+                                .frame(width: 6.5, height: 6.5)
+                            Image(systemName: "chevron.down")
+                                .font(.system(size: 9, weight: .bold))
+                                .foregroundStyle(Theme.inkTertiary)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    Spacer(minLength: 6)
+                    Text("\(activeSessions.count) 活跃")
+                        .font(.system(size: 10.5, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(Theme.inkSecondary)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Theme.surfaceSecondary, in: Capsule())
+                        .overlay(Capsule().strokeBorder(Theme.border, lineWidth: 0.6))
+                }
+
+                if let blocked = blockedSession {
+                    HStack(spacing: 10) {
+                        Image(systemName: "hand.raised.fill")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(Theme.warn)
+                            .frame(width: 30, height: 30)
+                            .background(Theme.warnSoft)
+                            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(blocked.title)
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(Theme.ink)
+                                .lineLimit(1)
+                            Text("等待确认 · \(URL(fileURLWithPath: blocked.cwd).lastPathComponent)")
+                                .font(.system(size: 10.5, design: .monospaced))
+                                .foregroundStyle(Theme.inkSecondary)
+                                .lineLimit(1)
+                        }
+                        Spacer(minLength: 4)
+                        Button("进入") {
+                            if blocked.managed {
+                                path.append(.claudeActive(sessionId: blocked.sessionId, cwd: blocked.cwd, title: blocked.title, managed: true, initialPrompt: nil))
+                            } else {
+                                requestTerminal(blocked)
+                            }
+                        }
+                        .buttonStyle(MonolithPrimaryButtonStyle(compact: true))
+                        .accessibilityIdentifier("liveCardOpenBlockedButton")
+                    }
+                    .padding(9)
+                    .background(Theme.surfaceSecondary.opacity(0.7))
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .strokeBorder(Theme.border, lineWidth: 0.6)
+                    )
+                }
+
+                HStack(spacing: 12) {
+                    statusSummaryChip(color: Theme.live, text: "\(runningCount) 运行中")
+                    if liveTerminalCount > 0 {
+                        statusSummaryChip(color: Theme.inkSecondary, text: "\(liveTerminalCount) 终端")
+                    }
+                    Spacer()
+                    Button {
+                        withAnimation(.snappy(duration: 0.25)) {
+                            selectedTab = .terminals
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "terminal")
+                                .font(.system(size: 10, weight: .bold))
+                            Text("终端")
+                                .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                        }
+                        .foregroundStyle(Theme.ink)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .background(Theme.surfaceSecondary, in: Capsule())
+                        .overlay(Capsule().strokeBorder(Theme.border, lineWidth: 0.6))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("liveCardQuickTerminalButton")
+                }
+            }
+            .padding(.vertical, 4)
+            .listRowBackground(Theme.surface)
+        }
+    }
+
+    private func statusSummaryChip(color: Color, text: String) -> some View {
+        HStack(spacing: 5) {
+            Circle()
+                .fill(color)
+                .frame(width: 6, height: 6)
+            Text(text)
+                .font(.caption)
+                .foregroundStyle(Theme.inkSecondary)
         }
     }
 
@@ -211,21 +364,22 @@ struct SessionListView: View {
             HStack(spacing: 10) {
                 if case .failed = model.state {
                     Image(systemName: "wifi.exclamationmark")
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Theme.warn)
                 } else {
                     ProgressView()
                 }
                 Text(model.state.label)
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.inkSecondary)
                 Spacer()
                 if let machine = model.activeMachine {
                     Button("重连") {
                         model.connect(machine)
                     }
-                    .font(.footnote)
+                    .buttonStyle(MonolithSecondaryButtonStyle(compact: true))
                 }
             }
+            .listRowBackground(Theme.surface)
         }
     }
 
@@ -235,91 +389,113 @@ struct SessionListView: View {
             Spacer()
             if count > 0 {
                 Text("\(count)")
-                    .foregroundStyle(.secondary)
+                    .font(.system(.caption, design: .monospaced))
+                    .foregroundStyle(Theme.inkTertiary)
             }
         }
     }
 
     private func activeRow(_ session: ClaudeActiveSession) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 11) {
             Circle()
                 .fill(statusColor(session.status))
-                .frame(width: 9, height: 9)
+                .frame(width: 8, height: 8)
             VStack(alignment: .leading, spacing: 3) {
                 Text(session.title)
-                    .font(.body.weight(.medium))
+                    .font(.body.weight(.semibold))
                     .lineLimit(1)
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Theme.ink)
                 Text(session.cwd)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.system(.caption2, design: .monospaced))
+                    .foregroundStyle(Theme.inkSecondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
+                HStack(spacing: 6) {
+                    Text(sessionStatusLabel(session.status))
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(statusPillForeground(session.status))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(statusPillBackground(session.status), in: Capsule())
+                    Text(session.sourceLabel)
+                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                        .foregroundStyle(Theme.inkSecondary)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Theme.surfaceSecondary, in: Capsule())
+                }
+                .padding(.top, 2)
             }
-            Spacer()
-            VStack(alignment: .trailing, spacing: 3) {
-                Text(sessionStatusLabel(session.status))
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                Text(session.sourceLabel)
-                    .font(.caption2)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Color(.tertiarySystemFill))
-                    .clipShape(Capsule())
-            }
+            Spacer(minLength: 4)
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 3)
     }
 
     private func historyRow(_ session: ClaudeHistorySession) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: "bubble.left")
-                .foregroundStyle(.blue)
-                .frame(width: 24)
+            MonochromeIconBadge(systemName: "bubble.left")
             VStack(alignment: .leading, spacing: 3) {
                 Text(session.title)
-                    .font(.body.weight(.medium))
+                    .font(.subheadline.weight(.semibold))
                     .lineLimit(2)
-                    .foregroundStyle(.primary)
-                HStack(spacing: 6) {
+                    .foregroundStyle(Theme.ink)
+                HStack(spacing: 5) {
                     if let cwd = session.cwd, !cwd.isEmpty {
                         Text(URL(fileURLWithPath: cwd).lastPathComponent)
+                            .font(.system(.caption2, design: .monospaced))
                     }
                     Text("·")
                     Text(session.relativeDate)
                 }
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.inkSecondary)
                 .lineLimit(1)
             }
             Spacer()
             Image(systemName: "chevron.right")
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Theme.inkTertiary)
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 3)
     }
 
     private func emptyRow(_ text: String, icon: String) -> some View {
         HStack(spacing: 8) {
             Image(systemName: icon)
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Theme.inkTertiary)
             Text(text)
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.inkSecondary)
         }
         .padding(.vertical, 4)
+        .listRowBackground(Theme.surface)
     }
 
     private func statusColor(_ status: String) -> Color {
         switch status {
-        case "running", "busy": return .green
-        case "starting": return .yellow
-        case "idle": return .blue
-        case "blocked": return .orange
-        case "error": return .red
-        default: return .gray
+        case "running", "busy": return Theme.live
+        case "starting", "blocked": return Theme.warn
+        case "idle": return Theme.inkTertiary
+        case "error": return Theme.danger
+        default: return Theme.inkTertiary
+        }
+    }
+
+    private func statusPillForeground(_ status: String) -> Color {
+        switch status {
+        case "running", "busy": return Theme.accent
+        case "blocked", "starting": return Theme.warn
+        case "error": return Theme.danger
+        default: return Theme.inkSecondary
+        }
+    }
+
+    private func statusPillBackground(_ status: String) -> Color {
+        switch status {
+        case "running", "busy": return Theme.accentSoft
+        case "blocked", "starting": return Theme.warnSoft
+        case "error": return Theme.danger.opacity(0.12)
+        default: return Theme.surfaceSecondary
         }
     }
 
@@ -333,6 +509,83 @@ struct SessionListView: View {
         case "exited": return "已结束"
         case "error": return "出错"
         default: return status
+        }
+    }
+}
+
+/// Quick machine switcher presented from the Sessions header pill.
+struct MachineSwitcherSheet: View {
+    @EnvironmentObject var model: AppModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var showAddMachine = false
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("已配对的电脑") {
+                    ForEach(model.machines) { machine in
+                        let isCurrent = machine.url == model.activeMachine?.url
+                        Button {
+                            model.errorMessage = nil
+                            model.connect(machine)
+                            dismiss()
+                        } label: {
+                            HStack(spacing: 12) {
+                                MonochromeIconBadge(systemName: "desktopcomputer", highlighted: isCurrent)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(machine.displayName)
+                                        .font(.body.weight(.semibold))
+                                        .foregroundStyle(Theme.ink)
+                                    Text(isCurrent ? "\(model.state.label) · \(machine.workspace)" : machine.workspace)
+                                        .font(.system(.caption2, design: .monospaced))
+                                        .foregroundStyle(Theme.inkSecondary)
+                                        .lineLimit(1)
+                                        .truncationMode(.middle)
+                                }
+                                Spacer()
+                                if isCurrent {
+                                    Image(systemName: "checkmark")
+                                        .font(.footnote.weight(.semibold))
+                                        .foregroundStyle(Theme.accent)
+                                }
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                Section {
+                    Button {
+                        showAddMachine = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            MonochromeIconBadge(systemName: "qrcode.viewfinder", highlighted: true)
+                            Text("配对新电脑…")
+                                .font(.body.weight(.medium))
+                                .foregroundStyle(Theme.ink)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Theme.inkTertiary)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(Theme.canvas)
+            .navigationTitle("切换电脑")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("关闭") { dismiss() }
+                }
+            }
+            .sheet(isPresented: $showAddMachine) {
+                AddMachineView()
+                    .environmentObject(model)
+            }
         }
     }
 }

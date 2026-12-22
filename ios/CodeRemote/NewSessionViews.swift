@@ -58,6 +58,8 @@ struct NewClaudeSessionView: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
+            .scrollContentBackground(.hidden)
+            .background(Theme.canvas)
             .navigationTitle("新建 Claude 会话")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -145,6 +147,8 @@ struct NewTerminalSessionView: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
+            .scrollContentBackground(.hidden)
+            .background(Theme.canvas)
             .navigationTitle("新建终端")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

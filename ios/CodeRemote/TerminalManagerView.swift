@@ -188,6 +188,8 @@ struct TerminalManagerView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(Theme.canvas)
         .refreshable { await model.refreshSessions() }
         .navigationTitle("终端")
         .navigationBarTitleDisplayMode(.inline)
@@ -207,18 +209,26 @@ struct TerminalManagerView: View {
                     .accessibilityIdentifier("terminalManagerMenuButton")
                 }
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    showNewTerminal = true
-                } label: {
-                    Image(systemName: "plus")
+            if tabSelection == nil {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showNewTerminal = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .accessibilityIdentifier("addTerminalButton")
                 }
-                .accessibilityIdentifier("addTerminalButton")
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let tabSelection {
-                FloatingTabBar(selection: tabSelection)
+                FloatingTabBar(
+                    selection: tabSelection,
+                    actionIcon: "plus",
+                    actionLabel: "新建终端",
+                    actionIdentifier: "addTerminalButton",
+                    onAction: { showNewTerminal = true }
+                )
             }
         }
         .sheet(isPresented: $showNewTerminal) {
@@ -291,15 +301,15 @@ struct TerminalManagerView: View {
         HStack(spacing: 12) {
             Circle()
                 .fill(claudeStatusColor(session.status))
-                .frame(width: 9, height: 9)
+                .frame(width: 8, height: 8)
             VStack(alignment: .leading, spacing: 3) {
                 Text(session.title)
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(.primary)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Theme.ink)
                     .lineLimit(1)
                 Text(session.cwd)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.system(.caption2, design: .monospaced))
+                    .foregroundStyle(Theme.inkSecondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
@@ -307,20 +317,23 @@ struct TerminalManagerView: View {
             VStack(alignment: .trailing, spacing: 3) {
                 Text(claudeStatusLabel(session.status))
                     .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.inkSecondary)
                 Text(session.sourceLabel)
-                    .font(.caption2)
+                    .font(.system(size: 10, weight: .medium, design: .monospaced))
+                    .foregroundStyle(Theme.inkSecondary)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .background(Color(.tertiarySystemFill))
-                    .clipShape(Capsule())
+                    .background(Theme.surfaceSecondary, in: Capsule())
             }
             if openingSessionId == session.sessionId {
                 ProgressView()
             } else {
                 Image(systemName: "terminal")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.blue)
+                    .foregroundStyle(Theme.ink)
+                    .frame(width: 30, height: 30)
+                    .background(Theme.surfaceSecondary)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
         }
         .padding(.vertical, 3)
@@ -329,11 +342,11 @@ struct TerminalManagerView: View {
 
     private func claudeStatusColor(_ status: String) -> Color {
         switch status {
-        case "running", "busy": return .green
-        case "starting", "blocked": return .orange
-        case "idle": return .blue
-        case "error": return .red
-        default: return .gray
+        case "running", "busy": return Theme.live
+        case "starting", "blocked": return Theme.warn
+        case "idle": return Theme.inkTertiary
+        case "error": return Theme.danger
+        default: return Theme.inkTertiary
         }
     }
 
@@ -351,48 +364,43 @@ struct TerminalManagerView: View {
     private func liveTerminalRow(_ terminal: TerminalInfo) -> some View {
         HStack(spacing: 12) {
             Circle()
-                .fill(Color.green)
-                .frame(width: 9, height: 9)
+                .fill(Theme.live)
+                .frame(width: 8, height: 8)
             VStack(alignment: .leading, spacing: 3) {
                 Text(terminalDisplayTitle(terminal))
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(.primary)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Theme.ink)
                     .lineLimit(1)
                 Text("\(terminal.cwd) · \(terminal.cols)×\(terminal.rows)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.system(.caption2, design: .monospaced))
+                    .foregroundStyle(Theme.inkSecondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
             Spacer()
             Image(systemName: "chevron.right")
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(Theme.inkTertiary)
         }
         .padding(.vertical, 3)
     }
 
     private func historyRow(_ item: TerminalHistoryInfo, index: Int) -> some View {
         HStack(alignment: .center, spacing: 12) {
-            Image(systemName: "terminal")
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(.secondary)
-                .frame(width: 30, height: 30)
-                .background(Color(.tertiarySystemFill))
-                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            MonochromeIconBadge(systemName: "terminal")
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.displayTitle)
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(.primary)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Theme.ink)
                     .lineLimit(1)
                 Text(item.cwd)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.system(.caption2, design: .monospaced))
+                    .foregroundStyle(Theme.inkSecondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Text("\(item.reasonLabel) · \(item.relativeClosedDate)")
                     .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(Theme.inkTertiary)
             }
             Spacer(minLength: 6)
             Button {
@@ -401,8 +409,7 @@ struct TerminalManagerView: View {
                 Text("重新打开")
                     .font(.footnote.weight(.medium))
             }
-            .buttonStyle(.bordered)
-            .controlSize(.small)
+            .buttonStyle(MonolithSecondaryButtonStyle(compact: true))
             .accessibilityIdentifier("reopenHistoryButton-\(index)")
         }
         .padding(.vertical, 3)

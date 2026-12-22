@@ -161,7 +161,7 @@ struct TerminalView: View {
     @State private var showRename = false
     @State private var renameText = ""
 
-    private let terminalBackground = Color(red: 0.05, green: 0.07, blue: 0.09)
+    private let terminalBackground = Theme.terminalBg
 
     init(sessionId: String, title: String) {
         self.initialTitle = title
@@ -316,18 +316,29 @@ struct TerminalView: View {
                             .offset(x: 4, y: 3)
                     }
                 }
-                .foregroundStyle(controller.keyboardVisible ? Color.white.opacity(0.9) : Color.accentColor)
+                .foregroundStyle(controller.keyboardVisible ? Color.white.opacity(0.9) : Theme.accent)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .background(Color.white.opacity(controller.keyboardVisible ? 0.12 : 0.2))
-                .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .frame(minHeight: 33)
+                .background(
+                    LinearGradient(
+                        colors: [Theme.keycapTop, Theme.keycapBottom],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .strokeBorder(controller.keyboardVisible ? Theme.keycapRim : Theme.accent.opacity(0.45), lineWidth: 0.8)
+                )
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier(controller.keyboardVisible ? "dismissKeyboardButton" : "showKeyboardButton")
             .accessibilityLabel(controller.keyboardVisible ? "收起键盘" : "显示键盘")
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                HStack(spacing: 6) {
                     keyButton("⇧tab", "\u{1b}[Z", identifier: "key-⇧tab")
                     keyButton("esc", "\u{1b}")
                     keyButton("tab", "\t")
@@ -353,9 +364,17 @@ struct TerminalView: View {
                     .foregroundStyle(controller.stickyCtrl ? Color.white : Color.white.opacity(0.92))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .frame(minHeight: 32)
-                    .background(controller.stickyCtrl ? Color.accentColor : Color.white.opacity(0.12))
-                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    .frame(minHeight: 33)
+                    .background(
+                        controller.stickyCtrl
+                            ? AnyShapeStyle(Theme.accent)
+                            : AnyShapeStyle(LinearGradient(colors: [Theme.keycapTop, Theme.keycapBottom], startPoint: .top, endPoint: .bottom))
+                    )
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .strokeBorder(controller.stickyCtrl ? Color.white.opacity(0.25) : Theme.keycapRim, lineWidth: 0.8)
+                    )
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("ctrlToggleButton")
@@ -375,9 +394,17 @@ struct TerminalView: View {
                 .foregroundStyle(showExtraKeys ? Color.white : Color.white.opacity(0.92))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .frame(minHeight: 32)
-                .background(showExtraKeys ? Color.white.opacity(0.24) : Color.white.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .frame(minHeight: 33)
+                .background(
+                    showExtraKeys
+                        ? AnyShapeStyle(Color.white.opacity(0.22))
+                        : AnyShapeStyle(LinearGradient(colors: [Theme.keycapTop, Theme.keycapBottom], startPoint: .top, endPoint: .bottom))
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .strokeBorder(Theme.keycapRim, lineWidth: 0.8)
+                )
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("extraKeysToggleButton")
@@ -385,7 +412,10 @@ struct TerminalView: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 7)
-        .background(Color(red: 0.09, green: 0.11, blue: 0.13))
+        .background(Theme.terminalChrome)
+        .overlay(alignment: .top) {
+            Rectangle().fill(Color.white.opacity(0.08)).frame(height: 0.6)
+        }
         .sensoryFeedback(.selection, trigger: controller.stickyCtrl)
         .sensoryFeedback(.selection, trigger: showExtraKeys)
     }
@@ -409,7 +439,7 @@ struct TerminalView: View {
         .foregroundStyle(.white)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(Color.accentColor.opacity(0.92))
+        .background(Theme.accent)
     }
 
     private var extraKeysPanel: some View {
@@ -418,12 +448,12 @@ struct TerminalView: View {
                 Image(systemName: "command")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.6))
-                Text("常用快捷键 · ⇧Tab 切换 Claude Code 模式 / ^ 粘滞 Ctrl")
+                Text("常用快捷键 · ⇧Tab 切换 Claude Code 模式 / Ctrl 粘滞")
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.white.opacity(0.65))
             }
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                HStack(spacing: 7) {
                     extraKeyButton("⇧Tab", "切换模式", "\u{1b}[Z", identifier: "key-shiftTab")
                     extraKeyButton("^C", "中断", "\u{03}", identifier: "key-ctrlC")
                     extraKeyButton("^D", "退出/EOF", "\u{04}", identifier: "key-ctrlD")
@@ -444,7 +474,7 @@ struct TerminalView: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(red: 0.08, green: 0.10, blue: 0.12))
+        .background(Theme.terminalPanel)
     }
 
     private func extraKeyButton(_ label: String, _ hint: String, _ text: String, identifier: String) -> some View {
@@ -461,8 +491,14 @@ struct TerminalView: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .background(Color.white.opacity(0.1))
+            .background(
+                LinearGradient(colors: [Theme.keycapTop, Theme.keycapBottom], startPoint: .top, endPoint: .bottom)
+            )
             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .strokeBorder(Theme.keycapRim, lineWidth: 0.7)
+            )
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier)
@@ -490,7 +526,7 @@ struct TerminalView: View {
             Spacer()
         }
         .padding(.vertical, 6)
-        .background(Color(red: 0.09, green: 0.11, blue: 0.13))
+        .background(Theme.terminalChrome)
     }
 
     private func keyButton(_ label: String, _ text: String, identifier: String? = nil) -> some View {
@@ -500,10 +536,17 @@ struct TerminalView: View {
             Text(label)
                 .font(.system(.footnote, design: .monospaced).weight(.medium))
                 .foregroundStyle(.white.opacity(0.92))
-                .padding(.horizontal, 11)
+                .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .background(Color.white.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                .frame(minHeight: 33)
+                .background(
+                    LinearGradient(colors: [Theme.keycapTop, Theme.keycapBottom], startPoint: .top, endPoint: .bottom)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .strokeBorder(Theme.keycapRim, lineWidth: 0.7)
+                )
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier(identifier ?? "key-\(label)")

@@ -44,6 +44,14 @@ struct ClaudeChatView: View {
     @State private var errorMessage: String?
     @State private var showForkAlert = false
     @State private var actionError: String?
+    @State private var permissionMode = UserDefaults.standard.string(forKey: "settings.defaultPermissionMode") ?? "default"
+    @State private var expandedTools: Set<UUID> = []
+
+    private let quickModes: [(id: String, label: String)] = [
+        ("default", "默认审批"),
+        ("acceptEdits", "自动编辑"),
+        ("plan", "仅规划"),
+    ]
 
     init(sessionId: String, cwd: String?, title: String, openOnAppear: Bool, initialPrompt: String? = nil) {
         self.title = title
@@ -129,6 +137,7 @@ struct ClaudeChatView: View {
 
             inputBar
         }
+        .background(Theme.canvas)
         .navigationTitle(title.isEmpty ? "Claude" : title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -184,13 +193,13 @@ struct ClaudeChatView: View {
 
     private var statusColor: Color {
         switch status {
-        case "running": return .green
-        case "starting": return .yellow
-        case "idle": return .blue
-        case "interrupted": return .orange
-        case "error": return .red
-        case "exited": return .gray
-        default: return .gray
+        case "running": return Theme.live
+        case "starting": return Theme.warn
+        case "idle": return Theme.inkTertiary
+        case "interrupted": return Theme.warn
+        case "error": return Theme.danger
+        case "exited": return Theme.inkTertiary
+        default: return Theme.inkTertiary
         }
     }
 
@@ -209,34 +218,80 @@ struct ClaudeChatView: View {
     // MARK: - Input bar
 
     private var inputBar: some View {
-        HStack(alignment: .bottom, spacing: 8) {
-            TextField("给 Claude 发消息…", text: $inputText, axis: .vertical)
-                .lineLimit(1...5)
-                .textFieldStyle(.roundedBorder)
-                .accessibilityIdentifier("chatInputField")
-            if status == "running" {
-                Button {
-                    interrupt()
-                } label: {
-                    Image(systemName: "stop.circle.fill")
-                        .font(.title2)
-                        .foregroundStyle(.red)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                ForEach(quickModes, id: \.id) { mode in
+                    let isSelected = permissionMode == mode.id
+                    Button {
+                        switchPermissionMode(mode.id)
+                    } label: {
+                        Text(mode.label)
+                            .font(.system(size: 11, weight: isSelected ? .semibold : .medium))
+                            .foregroundStyle(isSelected ? Theme.accent : Theme.inkSecondary)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(isSelected ? Theme.accentSoft : Theme.surface, in: Capsule())
+                            .overlay(
+                                Capsule()
+                                    .strokeBorder(isSelected ? Color.clear : Theme.border, lineWidth: 0.7)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("chatMode-\(mode.id)")
                 }
-                .accessibilityIdentifier("stopButton")
+                Spacer()
             }
-            Button {
-                sendMessage()
-            } label: {
-                Image(systemName: "arrow.up.circle.fill")
-                    .font(.title2)
-                    .foregroundStyle(canSend ? Color.blue : Color.gray)
+
+            HStack(alignment: .bottom, spacing: 8) {
+                TextField("给 Claude 发消息…", text: $inputText, axis: .vertical)
+                    .lineLimit(1...5)
+                    .font(.body)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 9)
+                    .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .strokeBorder(Theme.border, lineWidth: 0.8)
+                    )
+                    .accessibilityIdentifier("chatInputField")
+                if status == "running" {
+                    Button {
+                        interrupt()
+                    } label: {
+                        Image(systemName: "stop.fill")
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 36, height: 36)
+                            .background(Theme.danger, in: Circle())
+                    }
+                    .accessibilityIdentifier("stopButton")
+                }
+                Button {
+                    sendMessage()
+                } label: {
+                    Image(systemName: "arrow.up")
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(canSend ? Theme.primaryLabel : Theme.inkTertiary)
+                        .frame(width: 36, height: 36)
+                        .background(canSend ? Theme.primaryFill : Theme.surfaceSecondary, in: Circle())
+                }
+                .disabled(!canSend)
+                .accessibilityIdentifier("sendMessageButton")
             }
-            .disabled(!canSend)
-            .accessibilityIdentifier("sendMessageButton")
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(.bar)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(Theme.canvas)
+        .overlay(alignment: .top) {
+            Divider().overlay(Theme.border)
+        }
+    }
+
+    private func switchPermissionMode(_ mode: String) {
+        permissionMode = mode
+        Task {
+            _ = try? await model.request("claude.setPermissionMode", ["sessionId": sessionId, "mode": mode], timeout: 10)
+        }
     }
 
     private var canSend: Bool {
@@ -253,73 +308,105 @@ struct ClaudeChatView: View {
                 Spacer(minLength: 40)
                 Text(text)
                     .font(.body)
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(Color.blue)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .foregroundStyle(Theme.primaryLabel)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 9)
+                    .background(Theme.primaryFill)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .textSelection(.enabled)
             }
         case .assistant(_, let text):
             assistantBubble(text, streaming: false)
-        case .toolUse(_, let name, let inputText):
+        case .toolUse(let id, let name, let inputText):
+            let expanded = expandedTools.contains(id)
             VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
-                    Image(systemName: "hammer.fill")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
-                    Text("调用工具：\(name)")
-                        .font(.caption.bold())
-                        .foregroundStyle(.primary)
+                Button {
+                    withAnimation(.snappy(duration: 0.2)) {
+                        if expanded { expandedTools.remove(id) } else { expandedTools.insert(id) }
+                    }
+                } label: {
+                    HStack(spacing: 7) {
+                        Image(systemName: "wrench.and.screwdriver")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Theme.accent)
+                        Text(name)
+                            .font(.system(.caption, design: .monospaced).bold())
+                            .foregroundStyle(Theme.ink)
+                        Spacer()
+                        Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(Theme.inkTertiary)
+                    }
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
                 if !inputText.isEmpty {
-                    Text(truncate(inputText, 1200))
+                    Text(truncate(inputText, expanded ? 2400 : 280))
                         .font(.system(.caption2, design: .monospaced))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(10)
+                        .foregroundStyle(Theme.code)
+                        .lineLimit(expanded ? 24 : 3)
                         .textSelection(.enabled)
                 }
             }
-            .padding(10)
+            .padding(11)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.secondarySystemBackground))
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(Theme.surface)
+            .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .stroke(Color.orange.opacity(0.35), lineWidth: 0.8)
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    .strokeBorder(Theme.border, lineWidth: 0.8)
             )
             .accessibilityIdentifier("toolUseCard")
-        case .toolResult(_, _, let content, let isError):
+        case .toolResult(let id, _, let content, let isError):
+            let expanded = expandedTools.contains(id)
             VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
-                    Image(systemName: isError ? "xmark.octagon.fill" : "checkmark.circle.fill")
-                        .font(.caption)
-                        .foregroundStyle(isError ? .red : .green)
-                    Text(isError ? "工具结果（失败）" : "工具结果")
-                        .font(.caption.bold())
-                        .foregroundStyle(.primary)
+                Button {
+                    withAnimation(.snappy(duration: 0.2)) {
+                        if expanded { expandedTools.remove(id) } else { expandedTools.insert(id) }
+                    }
+                } label: {
+                    HStack(spacing: 7) {
+                        Image(systemName: isError ? "xmark.circle.fill" : "checkmark.circle.fill")
+                            .font(.caption)
+                            .foregroundStyle(isError ? Theme.danger : Theme.live)
+                        Text(isError ? "工具结果（失败）" : "工具结果")
+                            .font(.caption.bold())
+                            .foregroundStyle(Theme.ink)
+                        Spacer()
+                        if !content.isEmpty {
+                            Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(Theme.inkTertiary)
+                        }
+                    }
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
                 if !content.isEmpty {
-                    Text(truncate(content, 3000))
+                    Text(truncate(content, expanded ? 3000 : 320))
                         .font(.system(.caption2, design: .monospaced))
-                        .foregroundStyle(isError ? .red : .secondary)
-                        .lineLimit(14)
+                        .foregroundStyle(isError ? Theme.danger : Theme.inkSecondary)
+                        .lineLimit(expanded ? 28 : 4)
                         .textSelection(.enabled)
                 }
             }
-            .padding(10)
+            .padding(11)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.tertiarySystemBackground))
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(Theme.surfaceSecondary)
+            .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    .strokeBorder(Theme.border, lineWidth: 0.6)
+            )
             .accessibilityIdentifier("toolResultCard")
         case .result(_, let isError, let durationMs, let costUsd):
             HStack(spacing: 6) {
                 Image(systemName: isError ? "exclamationmark.triangle.fill" : "checkmark.circle")
                     .font(.caption2)
-                    .foregroundStyle(isError ? .red : .secondary)
+                    .foregroundStyle(isError ? Theme.danger : Theme.inkTertiary)
                 Text(resultSummary(isError: isError, durationMs: durationMs, costUsd: costUsd))
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .font(.system(.caption2, design: .monospaced))
+                    .foregroundStyle(Theme.inkSecondary)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 2)
@@ -332,71 +419,85 @@ struct ClaudeChatView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(streaming ? text + "▍" : text)
                     .font(.body)
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Theme.ink)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 9)
-            .background(Color(.secondarySystemGroupedBackground))
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            Spacer(minLength: 40)
+            .padding(.horizontal, 13)
+            .padding(.vertical, 10)
+            .background(Theme.surface)
+            .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 15, style: .continuous)
+                    .strokeBorder(Theme.border, lineWidth: 0.7)
+            )
+            Spacer(minLength: 32)
         }
         .accessibilityIdentifier(streaming ? "streamingText" : "assistantBubble")
     }
 
     private func permissionCard(_ request: PermissionRequestItem) -> some View {
-        VStack(alignment: .leading, spacing: 9) {
-            HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
                 Image(systemName: "lock.shield.fill")
-                    .foregroundStyle(.orange)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.warn)
+                    .frame(width: 28, height: 28)
+                    .background(Theme.warnSoft)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 Text("工具权限请求：\(request.toolName)")
                     .font(.subheadline.bold())
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Theme.ink)
                     .accessibilityIdentifier("permissionCard")
             }
             if !request.inputText.isEmpty {
                 Text(truncate(request.inputText, 900))
                     .font(.system(.caption2, design: .monospaced))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.inkSecondary)
                     .lineLimit(8)
+                    .padding(9)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Theme.surfaceSecondary)
+                    .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                     .textSelection(.enabled)
             }
             HStack(spacing: 8) {
-                Button {
-                    respond(request, allow: true)
-                } label: {
-                    Text("允许")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("allowPermissionButton")
-
                 Button(role: .destructive) {
                     respond(request, allow: false)
                 } label: {
                     Text("拒绝")
                         .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(MonolithSecondaryButtonStyle(compact: true))
                 .accessibilityIdentifier("denyPermissionButton")
+
+                Button {
+                    respond(request, allow: true)
+                } label: {
+                    Text("允许")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(MonolithPrimaryButtonStyle(compact: true))
+                .accessibilityIdentifier("allowPermissionButton")
             }
             Button {
                 respond(request, allow: true, remember: true)
             } label: {
                 Text("本会话总是允许 \(request.toolName)")
-                    .font(.caption)
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(Theme.inkSecondary)
                     .frame(maxWidth: .infinity)
+                    .padding(.vertical, 3)
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.plain)
             .accessibilityIdentifier("alwaysAllowPermissionButton")
         }
-        .padding(12)
-        .background(Color.orange.opacity(0.12))
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(14)
+        .background(Theme.surface)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(Color.orange.opacity(0.4), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Theme.warn.opacity(0.45), lineWidth: 1)
         )
     }
 

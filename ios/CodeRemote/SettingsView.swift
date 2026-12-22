@@ -8,7 +8,7 @@ struct SettingsRow: View {
     }
 
     let icon: String
-    let tint: Color
+    var highlighted: Bool = false
     let title: String
     var subtitle: String? = nil
     var trailing: Trailing = .none
@@ -16,26 +16,23 @@ struct SettingsRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: icon)
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(tint)
-                .frame(width: 28, alignment: .center)
+            MonochromeIconBadge(systemName: icon, highlighted: highlighted)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.body)
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Theme.ink)
                 if let subtitle, !subtitle.isEmpty {
                     Text(subtitle)
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.inkSecondary)
                         .lineLimit(1)
                 }
             }
             Spacer(minLength: 8)
             if let trailingText {
                 Text(trailingText)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .font(.system(.footnote, design: .monospaced))
+                    .foregroundStyle(Theme.inkSecondary)
             }
             switch trailing {
             case .none:
@@ -43,11 +40,11 @@ struct SettingsRow: View {
             case .chevron:
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(Theme.inkTertiary)
             case .checkmark:
                 Image(systemName: "checkmark")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Theme.accent)
             }
         }
         .contentShape(Rectangle())
@@ -74,6 +71,8 @@ struct SettingsView: View {
                 aboutSection
             }
             .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(Theme.canvas)
             .navigationTitle("设置")
             .navigationBarTitleDisplayMode(.inline)
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -94,29 +93,27 @@ struct SettingsView: View {
     private var brandSection: some View {
         Section {
             HStack(spacing: 14) {
-                Image(systemName: "terminal.fill")
-                    .font(.system(size: 26, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 60, height: 60)
-                    .background(
-                        LinearGradient(
-                            colors: [Color.accentColor, Color.indigo],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .shadow(color: Color.accentColor.opacity(0.28), radius: 8, x: 0, y: 4)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Code Remote")
-                        .font(.title2.bold())
+                BrandMarkView(size: 56)
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 7) {
+                        Text("Code Remote")
+                            .font(.title3.bold())
+                            .foregroundStyle(Theme.ink)
+                        Text("v0.1")
+                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                            .foregroundStyle(Theme.inkSecondary)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Theme.surfaceSecondary, in: Capsule())
+                    }
                     Text("在手机上控制电脑的 Claude 会话与终端")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.inkSecondary)
                 }
                 Spacer()
             }
-            .padding(.vertical, 6)
+            .padding(.vertical, 5)
+            .listRowBackground(Theme.surface)
         }
     }
 
@@ -125,10 +122,10 @@ struct SettingsView: View {
             if model.machines.isEmpty {
                 SettingsRow(
                     icon: "desktopcomputer",
-                    tint: .secondary,
                     title: "尚未配对电脑",
                     subtitle: "在电脑上运行 coderemote start 后扫码配对"
                 )
+                .listRowBackground(Theme.surface)
             } else {
                 ForEach(model.machines) { machine in
                     let isCurrent = machine.url == model.activeMachine?.url
@@ -138,7 +135,7 @@ struct SettingsView: View {
                     } label: {
                         SettingsRow(
                             icon: "desktopcomputer",
-                            tint: isCurrent ? .blue : .secondary,
+                            highlighted: isCurrent,
                             title: machine.displayName,
                             subtitle: isCurrent
                                 ? "\(model.state.label) · \(machine.workspace.isEmpty ? "—" : machine.workspace)"
@@ -148,6 +145,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("settingsMachineRow-\(machine.displayName)")
+                    .listRowBackground(Theme.surface)
                     .swipeActions(edge: .trailing) {
                         Button(role: .destructive) {
                             model.removeMachine(machine)
@@ -157,15 +155,14 @@ struct SettingsView: View {
                     }
                 }
                 if let machine = model.activeMachine {
-                    HStack(spacing: 12) {
+                    HStack(spacing: 10) {
                         Button {
                             model.connect(machine)
                         } label: {
                             Label("重新连接", systemImage: "arrow.clockwise")
                                 .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
+                        .buttonStyle(MonolithSecondaryButtonStyle(compact: true))
                         .accessibilityIdentifier("settingsReconnectButton")
 
                         Button(role: .destructive) {
@@ -174,10 +171,11 @@ struct SettingsView: View {
                             Label("断开连接", systemImage: "wifi.slash")
                                 .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
+                        .buttonStyle(MonolithSecondaryButtonStyle(compact: true))
                         .accessibilityIdentifier("settingsDisconnectButton")
                     }
+                    .padding(.vertical, 2)
+                    .listRowBackground(Theme.surface)
                 }
             }
             Button {
@@ -185,7 +183,7 @@ struct SettingsView: View {
             } label: {
                 SettingsRow(
                     icon: "qrcode.viewfinder",
-                    tint: .blue,
+                    highlighted: true,
                     title: "添加电脑",
                     subtitle: "扫描二维码配对或粘贴配对码",
                     trailing: .chevron
@@ -193,12 +191,13 @@ struct SettingsView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("settingsAddMachineRow")
+            .listRowBackground(Theme.surface)
         } header: {
             Text("连接")
         } footer: {
             if let machine = model.activeMachine {
                 Text("地址：\(hostDisplay(machine.url))")
-                    .font(.caption2)
+                    .font(.system(.caption2, design: .monospaced))
             }
         }
     }
@@ -211,24 +210,24 @@ struct SettingsView: View {
             } label: {
                 SettingsRow(
                     icon: "clock.arrow.circlepath",
-                    tint: .orange,
                     title: "历史终端",
                     subtitle: terminalSubtitle
                 )
             }
             .accessibilityIdentifier("settingsTerminalHistoryRow")
+            .listRowBackground(Theme.surface)
 
             NavigationLink {
                 KeyboardSettingsView()
             } label: {
                 SettingsRow(
                     icon: "keyboard",
-                    tint: .purple,
                     title: "键盘",
                     subtitle: showKeyBar ? "系统标准键盘 · 显示快捷键栏" : "系统标准键盘"
                 )
             }
             .accessibilityIdentifier("settingsKeyboardRow")
+            .listRowBackground(Theme.surface)
         }
     }
 
@@ -239,12 +238,12 @@ struct SettingsView: View {
             } label: {
                 SettingsRow(
                     icon: "checkmark.shield",
-                    tint: .green,
                     title: "默认权限模式",
                     subtitle: permissionModeLabel(defaultPermissionMode)
                 )
             }
             .accessibilityIdentifier("settingsPermissionRow")
+            .listRowBackground(Theme.surface)
         }
     }
 
@@ -255,12 +254,12 @@ struct SettingsView: View {
             } label: {
                 SettingsRow(
                     icon: "circle.lefthalf.filled",
-                    tint: .indigo,
                     title: "主题",
                     subtitle: appearanceLabel(appearance)
                 )
             }
             .accessibilityIdentifier("settingsAppearanceRow")
+            .listRowBackground(Theme.surface)
         }
     }
 
@@ -268,19 +267,20 @@ struct SettingsView: View {
         Section {
             SettingsRow(
                 icon: "info.circle",
-                tint: .gray,
                 title: "版本",
                 trailingText: "0.1.0"
             )
+            .listRowBackground(Theme.surface)
             SettingsRow(
                 icon: "lock.shield",
-                tint: .blue,
                 title: "安全模型",
                 subtitle: "设备 token 仅存哈希，配对码一次性且可撤销设备"
             )
+            .listRowBackground(Theme.surface)
             Text("Code Remote 通过加密隧道把手机连接到你的电脑。所有会话、代码和命令都在电脑本机运行，不会上传到云端。")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.inkSecondary)
+                .listRowBackground(Theme.surface)
         } header: {
             Text("关于")
         }
@@ -327,22 +327,26 @@ struct KeyboardSettingsView: View {
         List {
             Section {
                 Toggle("显示快捷键栏", isOn: $showKeyBar)
+                    .tint(Theme.accent)
                     .accessibilityIdentifier("showKeyBarToggle")
             } footer: {
-                Text("快捷键栏显示在键盘上方，提供 Esc、Tab、Ctrl-C、Ctrl-D、方向键等终端常用按键。")
+                Text("快捷键栏显示在键盘上方，提供 ⇧Tab、Esc、Tab、Ctrl 组合键与方向键。")
             }
             Section("终端键盘") {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("点击终端区域即可唤起系统标准键盘", systemImage: "keyboard")
+                    Label("点击终端区域或键盘按钮即可唤起系统标准键盘", systemImage: "keyboard")
                         .font(.subheadline.weight(.medium))
+                        .foregroundStyle(Theme.ink)
                     Text("支持 123 / ABC 切换、中英文输入与语音输入；回车键发送换行，退格键发送删除。键盘唤起后终端会自动调整尺寸。")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.inkSecondary)
                 }
                 .padding(.vertical, 4)
             }
         }
         .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(Theme.canvas)
         .navigationTitle("键盘")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -361,27 +365,25 @@ struct PermissionModeSettingsView: View {
         List {
             Section {
                 ForEach(options, id: \.id) { option in
+                    let isSelected = defaultPermissionMode == option.id
                     Button {
                         defaultPermissionMode = option.id
                     } label: {
                         HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: option.icon)
-                                .font(.system(size: 16, weight: .medium))
-                                .foregroundStyle(.green)
-                                .frame(width: 28)
+                            MonochromeIconBadge(systemName: option.icon, highlighted: isSelected)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(option.title)
                                     .font(.body)
-                                    .foregroundStyle(.primary)
+                                    .foregroundStyle(Theme.ink)
                                 Text(option.detail)
                                     .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Theme.inkSecondary)
                             }
                             Spacer()
-                            if defaultPermissionMode == option.id {
+                            if isSelected {
                                 Image(systemName: "checkmark")
                                     .font(.footnote.weight(.semibold))
-                                    .foregroundStyle(Color.accentColor)
+                                    .foregroundStyle(Theme.accent)
                             }
                         }
                         .contentShape(Rectangle())
@@ -394,6 +396,8 @@ struct PermissionModeSettingsView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(Theme.canvas)
         .navigationTitle("默认权限模式")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -412,21 +416,19 @@ struct AppearanceSettingsView: View {
         List {
             Section {
                 ForEach(options, id: \.id) { option in
+                    let isSelected = appearance == option.id
                     Button {
                         appearance = option.id
                     } label: {
                         HStack(spacing: 12) {
-                            Image(systemName: option.icon)
-                                .font(.system(size: 16, weight: .medium))
-                                .foregroundStyle(.indigo)
-                                .frame(width: 28)
+                            MonochromeIconBadge(systemName: option.icon, highlighted: isSelected)
                             Text(option.title)
-                                .foregroundStyle(.primary)
+                                .foregroundStyle(Theme.ink)
                             Spacer()
-                            if appearance == option.id {
+                            if isSelected {
                                 Image(systemName: "checkmark")
                                     .font(.footnote.weight(.semibold))
-                                    .foregroundStyle(Color.accentColor)
+                                    .foregroundStyle(Theme.accent)
                             }
                         }
                         .contentShape(Rectangle())
@@ -437,6 +439,8 @@ struct AppearanceSettingsView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(Theme.canvas)
         .navigationTitle("主题")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -462,7 +466,7 @@ struct AddMachineView: View {
                     } label: {
                         SettingsRow(
                             icon: "qrcode.viewfinder",
-                            tint: .blue,
+                            highlighted: true,
                             title: "扫描二维码",
                             subtitle: "扫描电脑端终端显示的二维码",
                             trailing: .chevron
@@ -476,7 +480,6 @@ struct AddMachineView: View {
                     } label: {
                         SettingsRow(
                             icon: "doc.on.clipboard",
-                            tint: .indigo,
                             title: "粘贴配对码",
                             subtitle: "粘贴 PAIRING: 后的整行内容",
                             trailing: .chevron
@@ -496,23 +499,20 @@ struct AddMachineView: View {
                             ProgressView()
                             Text("正在配对…")
                                 .font(.footnote)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Theme.inkSecondary)
                         }
                     }
                 }
 
                 if let error = model.errorMessage {
                     Section {
-                        HStack(alignment: .top, spacing: 8) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundStyle(.orange)
-                            Text(error)
-                                .font(.footnote)
-                        }
+                        PairingErrorBanner(message: error)
                     }
                 }
             }
             .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(Theme.canvas)
             .navigationTitle("添加电脑")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

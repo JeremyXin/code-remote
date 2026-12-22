@@ -21,9 +21,10 @@ struct WorkspacePicker: View {
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 8) {
                     Image(systemName: "folder.fill")
-                        .foregroundStyle(.blue)
+                        .foregroundStyle(Theme.ink)
                     Text(selectedName)
-                        .font(.body.weight(.medium))
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Theme.ink)
                         .lineLimit(1)
                         .accessibilityIdentifier("selectedWorkspaceName")
                 }
@@ -97,7 +98,8 @@ struct WorkspacePicker: View {
                             Spacer()
                             if cwd == workspace.path {
                                 Image(systemName: "checkmark")
-                                    .foregroundStyle(.blue)
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(Theme.accent)
                             }
                         }
                     }
@@ -204,7 +206,7 @@ struct DirectoryBrowserView: View {
                             } label: {
                                 HStack(spacing: 10) {
                                     Image(systemName: "folder.fill")
-                                        .foregroundStyle(.blue)
+                                        .foregroundStyle(Theme.ink)
                                     Text(entry.name)
                                         .foregroundStyle(.primary)
                                         .lineLimit(1)

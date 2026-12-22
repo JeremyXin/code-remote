@@ -17,7 +17,7 @@ enum MainTab: String, CaseIterable, Identifiable {
 
     var icon: String {
         switch self {
-        case .sessions: return "bubble.left.and.bubble.right"
+        case .sessions: return "bubble.left"
         case .terminals: return "terminal"
         case .settings: return "gearshape"
         }
@@ -25,7 +25,7 @@ enum MainTab: String, CaseIterable, Identifiable {
 
     var selectedIcon: String {
         switch self {
-        case .sessions: return "bubble.left.and.bubble.right.fill"
+        case .sessions: return "bubble.left.fill"
         case .terminals: return "terminal.fill"
         case .settings: return "gearshape.fill"
         }
@@ -46,7 +46,7 @@ struct FloatingTabBar: View {
     @Namespace private var namespace
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 11) {
             HStack(spacing: 4) {
                 ForEach(MainTab.allCases) { tab in
                     let isSelected = selection == tab
@@ -55,11 +55,11 @@ struct FloatingTabBar: View {
                             selection = tab
                         }
                     } label: {
-                        VStack(spacing: 3) {
+                        VStack(spacing: 2.5) {
                             Image(systemName: isSelected ? tab.selectedIcon : tab.icon)
-                                .font(.system(size: 16, weight: isSelected ? .semibold : .medium))
+                                .font(.system(size: 15.5, weight: isSelected ? .semibold : .regular))
                             Text(tab.title)
-                                .font(.system(size: 10, weight: isSelected ? .semibold : .medium))
+                                .font(Theme.label(10, weight: isSelected ? .semibold : .medium))
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
@@ -77,34 +77,34 @@ struct FloatingTabBar: View {
                     .accessibilityIdentifier(tab.accessibilityIdentifier)
                 }
             }
-            .padding(5)
-            .frame(maxWidth: onAction == nil ? 290 : 256)
+            .padding(4)
+            .frame(maxWidth: onAction == nil ? 286 : 256)
             .background(.ultraThinMaterial, in: Capsule(style: .continuous))
             .overlay(
                 Capsule(style: .continuous)
-                    .strokeBorder(Color.primary.opacity(0.09), lineWidth: 0.6)
+                    .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.6)
             )
-            .shadow(color: Color.black.opacity(0.14), radius: 16, x: 0, y: 8)
+            .shadow(color: Color.black.opacity(0.11), radius: 16, x: 0, y: 8)
 
             if let onAction {
                 Button(action: onAction) {
                     Image(systemName: actionIcon)
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(.system(size: 20, weight: .regular))
                         .foregroundStyle(Theme.ink)
-                        .frame(width: 56, height: 56)
+                        .frame(width: 54, height: 54)
                         .background(.ultraThinMaterial, in: Circle())
                         .overlay(
                             Circle()
-                                .strokeBorder(Color.primary.opacity(0.09), lineWidth: 0.6)
+                                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.6)
                         )
-                        .shadow(color: Color.black.opacity(0.14), radius: 16, x: 0, y: 8)
+                        .shadow(color: Color.black.opacity(0.11), radius: 16, x: 0, y: 8)
                 }
                 .buttonStyle(DockCircleButtonStyle())
                 .accessibilityLabel(actionLabel)
                 .modifier(OptionalAccessibilityIdentifier(id: actionIdentifier))
             }
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 18)
         .padding(.bottom, 6)
         .sensoryFeedback(.selection, trigger: selection)
     }

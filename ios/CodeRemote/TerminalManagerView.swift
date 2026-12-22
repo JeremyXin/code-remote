@@ -56,19 +56,22 @@ struct TerminalManagerView: View {
                 Section {
                     HStack(spacing: 10) {
                         if case .failed = model.state {
-                            Image(systemName: "wifi.exclamationmark").foregroundStyle(.orange)
+                            Image(systemName: "wifi.exclamationmark")
+                                .foregroundStyle(Theme.warn)
                         } else {
                             ProgressView()
+                                .controlSize(.small)
                         }
                         Text(model.state.label)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
+                            .font(Theme.subhead(13))
+                            .foregroundStyle(Theme.inkSecondary)
                         Spacer()
                         if let machine = model.activeMachine {
                             Button("重连") { model.connect(machine) }
-                                .font(.footnote)
+                                .buttonStyle(MonolithSecondaryButtonStyle(compact: true, pill: true))
                         }
                     }
+                    .listRowBackground(Theme.surface)
                 }
             }
 
@@ -84,6 +87,7 @@ struct TerminalManagerView: View {
                             .buttonStyle(.plain)
                             .disabled(openingSessionId != nil)
                             .accessibilityIdentifier("activeClaudeTerminalRow-\(session.sessionId)")
+                            .listRowBackground(Theme.surface)
                         }
                     }
                 } header: {
@@ -94,13 +98,18 @@ struct TerminalManagerView: View {
                     } label: {
                         HStack(spacing: 6) {
                             Text("电脑上的活跃 Claude 会话")
+                                .font(Theme.caption(12, weight: .medium))
+                                .foregroundStyle(Theme.inkSecondary)
                             Spacer()
                             Text("\(activeClaudeSessions.count)")
-                                .foregroundStyle(.secondary)
+                                .font(Theme.caption(12))
+                                .monospacedDigit()
+                                .foregroundStyle(Theme.inkTertiary)
                             Image(systemName: showActiveClaude ? "chevron.up" : "chevron.down")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.secondary)
+                                .font(.system(size: 10, weight: .medium))
+                                .foregroundStyle(Theme.inkTertiary)
                         }
+                        .textCase(nil)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -108,14 +117,15 @@ struct TerminalManagerView: View {
                 } footer: {
                     if showActiveClaude {
                         Text("点击进入终端并延续该会话：后台会话用 claude attach，交互式会话用 claude --resume。")
-                            .font(.caption2)
+                            .font(Theme.caption(11.5))
                     }
                 }
             }
 
             Section {
                 if liveTerminals.isEmpty {
-                    emptyRow(icon: "terminal", title: "没有运行中的终端", subtitle: "点右上角 + 新建一个终端会话")
+                    emptyRow(icon: "terminal", title: "没有运行中的终端", subtitle: "点右下角 + 新建一个终端会话")
+                        .listRowBackground(Theme.surface)
                 } else {
                     ForEach(liveTerminals) { terminal in
                         Button {
@@ -125,6 +135,7 @@ struct TerminalManagerView: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("terminalRow-\(terminal.sessionId)")
+                        .listRowBackground(Theme.surface)
                         .contextMenu {
                             Button {
                                 beginRename(id: terminal.sessionId, title: terminal.title)
@@ -153,46 +164,34 @@ struct TerminalManagerView: View {
                     }
                 }
             } header: {
-                HStack {
-                    Text("运行中的终端")
-                    Spacer()
-                    if !liveTerminals.isEmpty {
-                        Text("\(liveTerminals.count)")
-                            .foregroundStyle(.secondary)
-                    }
-                }
+                sectionHeader("运行中的终端", count: liveTerminals.count)
             }
 
             Section {
                 if historyItems.isEmpty {
                     emptyRow(icon: "clock.arrow.circlepath", title: "暂无历史终端", subtitle: "结束或退出的终端会保留在这里，随时重新打开")
+                        .listRowBackground(Theme.surface)
                 } else {
                     ForEach(Array(historyItems.enumerated()), id: \.element.id) { index, item in
                         historyRow(item, index: index)
+                            .listRowBackground(Theme.surface)
                     }
                 }
             } header: {
-                HStack {
-                    Text("历史终端")
-                    Spacer()
-                    if !historyItems.isEmpty {
-                        Text("\(historyItems.count)")
-                            .foregroundStyle(.secondary)
-                    }
-                }
+                sectionHeader("历史终端", count: historyItems.count)
             } footer: {
                 if !historyItems.isEmpty {
                     Text("历史记录保存在电脑端 ~/.code-remote/terminals.json。「重新打开」会在同一目录启动一个新的终端会话。")
-                        .font(.caption2)
+                        .font(Theme.caption(11.5))
                 }
             }
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
-        .background(Theme.canvas)
+        .background(Theme.groupedCanvas)
         .refreshable { await model.refreshSessions() }
         .navigationTitle("终端")
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(tabSelection == nil ? .inline : .large)
         .toolbar {
             if !historyItems.isEmpty {
                 ToolbarItem(placement: .topBarLeading) {
@@ -205,6 +204,7 @@ struct TerminalManagerView: View {
                         .accessibilityIdentifier("clearTerminalHistoryButton")
                     } label: {
                         Image(systemName: "ellipsis.circle")
+                            .foregroundStyle(Theme.ink)
                     }
                     .accessibilityIdentifier("terminalManagerMenuButton")
                 }
@@ -215,6 +215,7 @@ struct TerminalManagerView: View {
                         showNewTerminal = true
                     } label: {
                         Image(systemName: "plus")
+                            .foregroundStyle(Theme.ink)
                     }
                     .accessibilityIdentifier("addTerminalButton")
                 }
@@ -295,45 +296,56 @@ struct TerminalManagerView: View {
         }
     }
 
-    // MARK: - Rows
+    // MARK: - Section & Rows
+
+    private func sectionHeader(_ title: String, count: Int) -> some View {
+        HStack {
+            Text(title)
+                .font(Theme.caption(12, weight: .medium))
+                .foregroundStyle(Theme.inkSecondary)
+            Spacer()
+            if count > 0 {
+                Text("\(count)")
+                    .font(Theme.caption(12))
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.inkTertiary)
+            }
+        }
+        .textCase(nil)
+    }
 
     private func activeClaudeRow(_ session: ClaudeActiveSession) -> some View {
         HStack(spacing: 12) {
             Circle()
                 .fill(claudeStatusColor(session.status))
-                .frame(width: 8, height: 8)
+                .frame(width: 7, height: 7)
             VStack(alignment: .leading, spacing: 3) {
                 Text(session.title)
-                    .font(.body.weight(.semibold))
+                    .font(Theme.rowTitle(15))
+                    .tracking(-0.15)
                     .foregroundStyle(Theme.ink)
                     .lineLimit(1)
-                Text(session.cwd)
-                    .font(.system(.caption2, design: .monospaced))
-                    .foregroundStyle(Theme.inkSecondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+                HStack(spacing: 5) {
+                    Text(claudeStatusLabel(session.status))
+                        .font(Theme.caption(12))
+                        .foregroundStyle(Theme.inkSecondary)
+                    Text("·")
+                        .font(Theme.caption(12))
+                        .foregroundStyle(Theme.inkTertiary)
+                    Text(shortDirName(session.cwd))
+                        .font(Theme.geistMono(11.5))
+                        .foregroundStyle(Theme.inkSecondary)
+                        .lineLimit(1)
+                }
             }
             Spacer(minLength: 6)
-            VStack(alignment: .trailing, spacing: 3) {
-                Text(claudeStatusLabel(session.status))
-                    .font(.caption2)
-                    .foregroundStyle(Theme.inkSecondary)
-                Text(session.sourceLabel)
-                    .font(.system(size: 10, weight: .medium, design: .monospaced))
-                    .foregroundStyle(Theme.inkSecondary)
-                    .padding(.horizontal, 6)
-                    .padding(.vertical, 2)
-                    .background(Theme.surfaceSecondary, in: Capsule())
-            }
             if openingSessionId == session.sessionId {
                 ProgressView()
+                    .controlSize(.small)
             } else {
                 Image(systemName: "terminal")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Theme.ink)
-                    .frame(width: 30, height: 30)
-                    .background(Theme.surfaceSecondary)
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(Theme.inkTertiary)
             }
         }
         .padding(.vertical, 3)
@@ -344,9 +356,8 @@ struct TerminalManagerView: View {
         switch status {
         case "running", "busy": return Theme.live
         case "starting", "blocked": return Theme.warn
-        case "idle": return Theme.inkTertiary
         case "error": return Theme.danger
-        default: return Theme.inkTertiary
+        default: return Theme.inkTertiary.opacity(0.45)
         }
     }
 
@@ -365,21 +376,22 @@ struct TerminalManagerView: View {
         HStack(spacing: 12) {
             Circle()
                 .fill(Theme.live)
-                .frame(width: 8, height: 8)
+                .frame(width: 7, height: 7)
             VStack(alignment: .leading, spacing: 3) {
                 Text(terminalDisplayTitle(terminal))
-                    .font(.body.weight(.semibold))
+                    .font(Theme.rowTitle(15))
+                    .tracking(-0.15)
                     .foregroundStyle(Theme.ink)
                     .lineLimit(1)
-                Text("\(terminal.cwd) · \(terminal.cols)×\(terminal.rows)")
-                    .font(.system(.caption2, design: .monospaced))
+                Text("\(shortDirName(terminal.cwd)) · \(terminal.cols)×\(terminal.rows)")
+                    .font(Theme.geistMono(11.5))
+                    .monospacedDigit()
                     .foregroundStyle(Theme.inkSecondary)
                     .lineLimit(1)
-                    .truncationMode(.middle)
             }
             Spacer()
             Image(systemName: "chevron.right")
-                .font(.caption.weight(.semibold))
+                .font(.system(size: 11.5, weight: .medium))
                 .foregroundStyle(Theme.inkTertiary)
         }
         .padding(.vertical, 3)
@@ -387,29 +399,36 @@ struct TerminalManagerView: View {
 
     private func historyRow(_ item: TerminalHistoryInfo, index: Int) -> some View {
         HStack(alignment: .center, spacing: 12) {
-            MonochromeIconBadge(systemName: "terminal")
+            Circle()
+                .fill(Theme.inkTertiary.opacity(0.45))
+                .frame(width: 7, height: 7)
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.displayTitle)
-                    .font(.body.weight(.semibold))
+                    .font(Theme.rowTitle(15))
+                    .tracking(-0.15)
                     .foregroundStyle(Theme.ink)
                     .lineLimit(1)
-                Text(item.cwd)
-                    .font(.system(.caption2, design: .monospaced))
-                    .foregroundStyle(Theme.inkSecondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                Text("\(item.reasonLabel) · \(item.relativeClosedDate)")
-                    .font(.caption2)
-                    .foregroundStyle(Theme.inkTertiary)
+                HStack(spacing: 5) {
+                    Text(shortDirName(item.cwd))
+                        .font(Theme.geistMono(11.5))
+                        .foregroundStyle(Theme.inkSecondary)
+                        .lineLimit(1)
+                    Text("·")
+                        .font(Theme.caption(11.5))
+                        .foregroundStyle(Theme.inkTertiary)
+                    Text(item.relativeClosedDate)
+                        .font(Theme.caption(11.5))
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.inkTertiary)
+                }
             }
             Spacer(minLength: 6)
             Button {
                 reopen(item)
             } label: {
                 Text("重新打开")
-                    .font(.footnote.weight(.medium))
             }
-            .buttonStyle(MonolithSecondaryButtonStyle(compact: true))
+            .buttonStyle(MonolithSecondaryButtonStyle(compact: true, pill: true))
             .accessibilityIdentifier("reopenHistoryButton-\(index)")
         }
         .padding(.vertical, 3)
@@ -450,20 +469,25 @@ struct TerminalManagerView: View {
     private func emptyRow(icon: String, title: String, subtitle: String) -> some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
-                .font(.title3)
-                .foregroundStyle(.tertiary)
-                .frame(width: 32)
+                .font(.system(size: 17, weight: .regular))
+                .foregroundStyle(Theme.inkTertiary)
+                .frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.secondary)
+                    .font(Theme.subhead(14, weight: .medium))
+                    .foregroundStyle(Theme.inkSecondary)
                 Text(subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
+                    .font(Theme.caption(12))
+                    .foregroundStyle(Theme.inkTertiary)
             }
             Spacer()
         }
         .padding(.vertical, 4)
+    }
+
+    private func shortDirName(_ path: String) -> String {
+        let dir = URL(fileURLWithPath: path).lastPathComponent
+        return dir.isEmpty ? path : dir
     }
 
     /// Title passed to the terminal page: custom title when set, otherwise the directory name

@@ -43,6 +43,12 @@ targets:
           - CFBundleURLName: dev.coderemote.app
             CFBundleURLSchemes:
               - coderemote
+        UIAppFonts:
+          - Geist-Regular.ttf
+          - Geist-Medium.ttf
+          - Geist-SemiBold.ttf
+          - GeistMono-Regular.ttf
+          - GeistMono-Medium.ttf
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.coderemote.app

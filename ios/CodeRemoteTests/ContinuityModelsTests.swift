@@ -28,10 +28,15 @@ final class ContinuityModelsTests: XCTestCase {
         XCTAssertEqual(cli.sourceLabel, "终端")
 
         let managed = """
-        {"sessionId":"s4","cwd":"/tmp/d","title":"app","status":"running","managed":true,"source":"host"}
+        {"sessionId":"s4","cwd":"/tmp/d","title":"app","status":"running","managed":true,"source":"host","forkedFromSessionId":"s1"}
         """.data(using: .utf8)!
         let app = try JSONDecoder().decode(ClaudeActiveSession.self, from: managed)
         XCTAssertEqual(app.sourceLabel, "应用")
+        XCTAssertEqual(app.forkedFromSessionId, "s1")
+        XCTAssertTrue(app.isWorking)
+        XCTAssertTrue(bg.isWorking)
+        XCTAssertFalse(cli.isWorking)
+        XCTAssertFalse(old.isWorking)
     }
 
     func testWorkspaceBrowseResponseDecodes() throws {

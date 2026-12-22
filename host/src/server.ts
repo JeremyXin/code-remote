@@ -314,6 +314,15 @@ export class HostServer {
       case 'claude.history': {
         const sessionId = this.#requireString(frame, 'sessionId');
         const cwd = typeof frame.cwd === 'string' ? frame.cwd : undefined;
+        if (frame.view === 'dialogue') {
+          const before =
+            typeof frame.before === 'string' && frame.before.trim() ? frame.before.trim() : undefined;
+          const limit =
+            typeof frame.limit === 'number' && Number.isFinite(frame.limit) && frame.limit > 0
+              ? Math.trunc(frame.limit)
+              : undefined;
+          return this.#opts.claude.dialogueHistory(sessionId, cwd, { before, limit });
+        }
         const messages = await this.#opts.claude.history(sessionId, cwd);
         return { messages };
       }
@@ -324,6 +333,7 @@ export class HostServer {
           sessionId,
           managed: status !== null,
           status: status ?? 'unknown',
+          forkedFromSessionId: this.#opts.claude.forkedFrom(sessionId) ?? null,
           pendingPermissions: this.#opts.claude.pendingPermissions(sessionId),
         };
       }

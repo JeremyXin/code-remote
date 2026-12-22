@@ -32,7 +32,7 @@ struct PastePairingSheet: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 14) {
                 Text("粘贴电脑端 `PAIRING:` 后的整行内容，或 `coderemote://pair?d=...` 链接。")
-                    .font(.footnote)
+                    .font(Theme.subhead(13))
                     .foregroundStyle(Theme.inkSecondary)
                 Button {
                     if let text = UIPasteboard.general.string {
@@ -41,9 +41,9 @@ struct PastePairingSheet: View {
                 } label: {
                     Label("从剪贴板粘贴", systemImage: "doc.on.doc")
                 }
-                .buttonStyle(MonolithSecondaryButtonStyle(compact: true))
+                .buttonStyle(MonolithSecondaryButtonStyle(compact: true, pill: true))
                 TextEditor(text: $pairingText)
-                    .font(.system(.footnote, design: .monospaced))
+                    .font(Theme.geistMono(12.5))
                     .frame(minHeight: 140)
                     .padding(10)
                     .scrollContentBackground(.hidden)
@@ -51,7 +51,7 @@ struct PastePairingSheet: View {
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(Theme.border, lineWidth: 0.8)
+                            .strokeBorder(Theme.borderStrong, lineWidth: 0.8)
                     )
                     .scrollDismissesKeyboard(.interactively)
                     .accessibilityIdentifier("pairingCodeEditor")
@@ -61,7 +61,7 @@ struct PastePairingSheet: View {
                 Spacer()
             }
             .padding(20)
-            .background(Theme.canvas.ignoresSafeArea())
+            .background(Theme.groupedCanvas.ignoresSafeArea())
             .navigationTitle("粘贴配对码")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -93,21 +93,18 @@ struct PairingErrorBanner: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .foregroundStyle(Theme.warn)
+            Circle()
+                .fill(Theme.warn)
+                .frame(width: 7, height: 7)
+                .padding(.top, 5)
             Text(message)
-                .font(.footnote)
+                .font(Theme.subhead(13))
                 .foregroundStyle(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.warnSoft)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(Theme.warn.opacity(0.25), lineWidth: 0.8)
-        )
+        .background(Theme.warnSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityIdentifier("pairingErrorBanner")
     }
 }
@@ -127,7 +124,7 @@ struct PairingView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 18) {
                     header
                     connectCard
                     if let error = model.errorMessage {
@@ -140,7 +137,7 @@ struct PairingView: View {
                 }
                 .padding(20)
             }
-            .background(Theme.canvas.ignoresSafeArea())
+            .background(Theme.groupedCanvas.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
             .sheet(isPresented: $showScanner) {
                 ScanPairingSheet()
@@ -154,39 +151,28 @@ struct PairingView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center) {
-                Text("LOCAL HOST · ZERO CLOUD")
-                    .font(.system(size: 10, weight: .semibold, design: .monospaced))
-                    .foregroundStyle(Theme.inkSecondary)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(Theme.surface)
-                    .clipShape(Capsule())
-                    .overlay(Capsule().strokeBorder(Theme.border, lineWidth: 0.8))
+                BrandWordmarkView(size: 26)
                 Spacer()
-                BrandMarkView(size: 52)
+                BrandMarkView(size: 46, cornerRadius: 11)
             }
-            VStack(alignment: .leading, spacing: 6) {
-                Text("连接你的电脑")
-                    .font(.largeTitle.bold())
-                    .foregroundStyle(Theme.ink)
-                Text("代码、Claude 会话与终端全部留在本机电脑，手机只作加密控制端。")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.inkSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            Text("代码、Claude 会话与终端全部留在本机电脑，手机只作加密控制端。")
+                .font(Theme.subhead(14))
+                .foregroundStyle(Theme.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, 6)
     }
 
     private var connectCard: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("配对设备")
-                .font(.headline)
+        VStack(alignment: .leading, spacing: 13) {
+            Text("连接你的电脑")
+                .font(Theme.geist(16, weight: .semibold, relativeTo: .headline))
+                .tracking(-0.3)
                 .foregroundStyle(Theme.ink)
             Text("在电脑端启动 Host 后，扫描终端里的二维码，或粘贴 `PAIRING:` 链接。")
-                .font(.footnote)
+                .font(Theme.subhead(13))
                 .foregroundStyle(Theme.inkSecondary)
             Button {
                 showScanner = true
@@ -194,7 +180,7 @@ struct PairingView: View {
                 Label("扫描二维码配对", systemImage: "qrcode.viewfinder")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(MonolithPrimaryButtonStyle())
+            .buttonStyle(MonolithPrimaryButtonStyle(pill: true))
             .disabled(model.isPairing)
             .accessibilityIdentifier("scanQrButton")
 
@@ -204,43 +190,43 @@ struct PairingView: View {
                 Label("粘贴配对码", systemImage: "doc.on.clipboard")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(MonolithSecondaryButtonStyle())
+            .buttonStyle(MonolithSecondaryButtonStyle(pill: true))
             .disabled(model.isPairing)
             .accessibilityIdentifier("pasteCodeButton")
 
             if model.isPairing {
                 HStack(spacing: 8) {
                     ProgressView()
+                        .controlSize(.small)
                     Text("正在配对…")
-                        .font(.footnote)
+                        .font(Theme.subhead(13))
                         .foregroundStyle(Theme.inkSecondary)
                 }
             }
         }
         .padding(16)
-        .background(Theme.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Theme.border, lineWidth: 0.8)
-        )
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private var savedMachinesSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("已配对的电脑")
-                .font(.headline)
-                .foregroundStyle(Theme.ink)
+                .font(Theme.caption(12, weight: .medium))
+                .foregroundStyle(Theme.inkSecondary)
+                .padding(.horizontal, 4)
             VStack(spacing: 0) {
                 ForEach(Array(model.machines.enumerated()), id: \.element.id) { index, machine in
                     HStack(spacing: 12) {
-                        MonochromeIconBadge(systemName: "desktopcomputer")
+                        Image(systemName: "desktopcomputer")
+                            .font(.system(size: 16, weight: .regular))
+                            .foregroundStyle(Theme.inkSecondary)
+                            .frame(width: 24)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(machine.displayName)
-                                .font(.body.weight(.medium))
+                                .font(Theme.rowTitle(15))
                                 .foregroundStyle(Theme.ink)
                             Text(machine.workspace.isEmpty ? machine.url : "\(machine.workspace) · \(URL(string: machine.url)?.host ?? "")")
-                                .font(.system(.caption, design: .monospaced))
+                                .font(Theme.geistMono(11.5))
                                 .foregroundStyle(Theme.inkSecondary)
                                 .lineLimit(1)
                                 .truncationMode(.middle)
@@ -250,33 +236,29 @@ struct PairingView: View {
                             model.errorMessage = nil
                             model.connect(machine)
                         }
-                        .buttonStyle(MonolithSecondaryButtonStyle(compact: true))
+                        .buttonStyle(MonolithSecondaryButtonStyle(compact: true, pill: true))
                         .accessibilityIdentifier("connectSavedMachine-\(index)")
                     }
-                    .padding(12)
+                    .padding(13)
                     if index < model.machines.count - 1 {
-                        Divider().padding(.leading, 54)
+                        Divider().padding(.leading, 49)
                     }
                 }
             }
-            .background(Theme.surface)
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(Theme.border, lineWidth: 0.8)
-            )
+            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
     }
 
     private var howItWorks: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("在电脑上启动 Host")
-                .font(.headline)
+                .font(Theme.geist(15, weight: .semibold, relativeTo: .headline))
+                .tracking(-0.2)
                 .foregroundStyle(Theme.ink)
             HStack(spacing: 10) {
                 Text(startCommand)
-                    .font(.system(.caption, design: .monospaced))
-                    .foregroundStyle(Theme.code)
+                    .font(Theme.geistMono(12))
+                    .foregroundStyle(Theme.ink)
                     .lineLimit(2)
                     .textSelection(.enabled)
                 Spacer(minLength: 6)
@@ -288,27 +270,17 @@ struct PairingView: View {
                     }
                 } label: {
                     Image(systemName: copiedCommand ? "checkmark" : "doc.on.doc")
-                        .font(.caption.weight(.semibold))
+                        .font(.caption.weight(.medium))
                         .foregroundStyle(copiedCommand ? Theme.live : Theme.inkSecondary)
                         .frame(width: 28, height: 28)
-                        .background(Theme.surface)
-                        .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                .strokeBorder(Theme.border, lineWidth: 0.8)
-                        )
+                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("复制启动命令")
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
-            .background(Theme.surfaceSecondary)
-            .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 11, style: .continuous)
-                    .strokeBorder(Theme.border, lineWidth: 0.8)
-            )
+            .background(Theme.surfaceSecondary, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
 
             stepRow("1", "在项目目录下运行上面命令，终端会打印二维码与配对串")
             stepRow("2", "配对码一次性、10 分钟失效，设备 token 仅以 SHA-256 哈希保存")
@@ -316,24 +288,19 @@ struct PairingView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.surface)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Theme.border, lineWidth: 0.8)
-        )
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
     private func stepRow(_ number: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Text(number)
-                .font(.system(.caption2, design: .monospaced).bold())
-                .foregroundStyle(Theme.ink)
+                .font(Theme.geistMono(11, medium: true))
+                .monospacedDigit()
+                .foregroundStyle(Theme.inkSecondary)
                 .frame(width: 20, height: 20)
                 .background(Theme.surfaceSecondary, in: Circle())
-                .overlay(Circle().strokeBorder(Theme.border, lineWidth: 0.8))
             Text(text)
-                .font(.footnote)
+                .font(Theme.subhead(13))
                 .foregroundStyle(Theme.inkSecondary)
         }
     }

@@ -82,9 +82,15 @@ struct ClaudeActiveSession: Decodable, Identifiable, Equatable {
     let agentId: String?
     let agentKind: String?
     let pid: Int?
+    let forkedFromSessionId: String?
     var id: String { sessionId }
 
     var isBackground: Bool { agentKind == "background" }
+
+    /// True when the session is actively working, starting, or blocked on approval (not idle/exited).
+    var isWorking: Bool {
+        ["running", "busy", "starting", "blocked"].contains(status)
+    }
 
     var sourceLabel: String {
         if managed { return "应用" }

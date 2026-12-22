@@ -59,8 +59,8 @@ export type NormalizedBlock =
   | { type: 'tool_use'; id: string; name: string; input: unknown };
 
 export type NormalizedMessage =
-  | { role: 'user'; text: string }
-  | { role: 'assistant'; blocks: NormalizedBlock[] }
+  | { role: 'user'; text: string; id?: string }
+  | { role: 'assistant'; blocks: NormalizedBlock[]; id?: string }
   | { role: 'tool'; toolUseId: string; content: string; isError?: boolean }
   | { role: 'result'; subtype: string; isError: boolean; durationMs?: number; costUsd?: number; text?: string };
 
@@ -77,6 +77,8 @@ export interface ClaudeActiveSessionInfo {
   agentId?: string;
   agentKind?: 'interactive' | 'background';
   pid?: number;
+  /** Original session id when this managed session was forked from another session. */
+  forkedFromSessionId?: string;
 }
 
 export interface WorkspaceBrowseEntry {

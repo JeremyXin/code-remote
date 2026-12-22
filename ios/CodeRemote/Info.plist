@@ -40,6 +40,14 @@
 	<string>扫描电脑端二维码以配对 Code Remote。</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>通过本地网络连接你电脑上的 Code Remote Host。</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Geist-Regular.ttf</string>
+		<string>Geist-Medium.ttf</string>
+		<string>Geist-SemiBold.ttf</string>
+		<string>GeistMono-Regular.ttf</string>
+		<string>GeistMono-Medium.ttf</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

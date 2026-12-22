@@ -7,7 +7,7 @@ import { EventEmitter } from 'node:events';
 import { AuthStore } from '../src/auth.ts';
 import { HostServer } from '../src/server.ts';
 import { TerminalManager } from '../src/terminal-manager.ts';
-import { safeParseAgents } from '../src/claude-manager.ts';
+import { ClaudeManager, safeParseAgents } from '../src/claude-manager.ts';
 import type { ClaudeActiveSessionInfo } from '../src/protocol.ts';
 import { PhoneClient, pairPhone } from '../../e2e/phone-client.ts';
 
@@ -30,6 +30,7 @@ function waitFor(predicate: () => boolean, timeoutMs = 8000): Promise<void> {
 class FakeClaude extends EventEmitter {
   agents: ClaudeActiveSessionInfo[];
   managed: ClaudeActiveSessionInfo[];
+  lastDialogueArgs: unknown = null;
   constructor(agents: ClaudeActiveSessionInfo[], managed: ClaudeActiveSessionInfo[] = []) {
     super();
     this.agents = agents;
@@ -46,6 +47,13 @@ class FakeClaude extends EventEmitter {
   }
   listHistory() {
     return Promise.resolve([]);
+  }
+  dialogueHistory(sessionId: string, cwd?: string, opts?: unknown) {
+    this.lastDialogueArgs = { sessionId, cwd, opts };
+    return Promise.resolve({ messages: [], hasMore: false, nextBefore: null, hiddenToolCount: 0, sourceMessageCount: 0 });
+  }
+  forkedFrom() {
+    return undefined;
   }
   close() {}
 }
@@ -164,6 +172,10 @@ test('workspace.browse, workspace.list persistence and terminal.openClaudeSessio
     const forked = await client.request<{ sessionId: string; command: string }>('terminal.openClaudeSession', { sessionId: bgId, fork: true });
     assert.equal(forked.command, `claude --resume '${bgId}' --fork-session`);
 
+    // claude.history view=dialogue forwards validated before/limit parameters.
+    await client.request('claude.history', { sessionId: managedId, cwd: alpha, view: 'dialogue', before: 'u-1', limit: 5 });
+    assert.deepEqual(fakeClaude.lastDialogueArgs, { sessionId: managedId, cwd: alpha, opts: { before: 'u-1', limit: 5 } });
+
     // Invalid / unknown / managed sessions are rejected.
     await assert.rejects(() => client.request('terminal.openClaudeSession', { sessionId: 'x; rm -rf /' }), /Invalid sessionId/);
     await assert.rejects(() => client.request('terminal.openClaudeSession', { sessionId: managedId }), /应用管理/);
@@ -192,5 +204,133 @@ test('terminal.create delivers initialCommand after the shell starts', async () 
     assert.equal(info.title, 'init-test');
   } finally {
     tm.disposeAll();
+  }
+});
+
+test('ClaudeManager.dialogueHistory filters tools, pages whole turns with uuid cursor', async () => {
+  const raw: { uuid: string; type: 'user' | 'assistant'; message: { content: unknown } }[] = [];
+  // 120 tool-result user messages, a thinking-only assistant message, then real dialogue.
+  for (let i = 0; i < 120; i++) {
+    raw.push({ uuid: `u-${i}`, type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: `t${i}`, content: 'ok' }] } });
+  }
+  raw.push({ uuid: 'u-120', type: 'user', message: { content: 'first question' } });
+  raw.push({ uuid: 'u-121', type: 'assistant', message: { content: [{ type: 'thinking', thinking: 'hmm' }] } });
+  raw.push({
+    uuid: 'u-122',
+    type: 'assistant',
+    message: {
+      content: [
+        { type: 'text', text: 'first answer' },
+        { type: 'tool_use', id: 'tool-1', name: 'Bash', input: { command: 'ls' } },
+      ],
+    },
+  });
+  raw.push({ uuid: 'u-123', type: 'user', message: { content: 'second question' } });
+  raw.push({ uuid: 'u-124', type: 'assistant', message: { content: [{ type: 'text', text: 'second answer' }] } });
+
+  const manager = new ClaudeManager({
+    getSessionMessagesFn: (async () => raw) as never,
+    queryFn: (() => ({
+      async *[Symbol.asyncIterator]() {},
+      interrupt: async () => {},
+      setPermissionMode: async () => {},
+    })) as never,
+  });
+  try {
+    const all = await manager.dialogueHistory('s-dialogue');
+    assert.equal(all.sourceMessageCount, raw.length);
+    assert.equal(all.hiddenToolCount, 121);
+    assert.equal(all.hasMore, false);
+    assert.equal(all.nextBefore, null);
+    assert.deepEqual(
+      all.messages.map((m) => (m.role === 'user' ? m.text : m.role === 'assistant' ? m.blocks.map((b) => (b.type === 'text' ? b.text : '')).join('|') : m.role)),
+      ['first question', 'first answer', 'second question', 'second answer'],
+    );
+    const firstUser = all.messages[0];
+    assert.equal(firstUser.role, 'user');
+    if (firstUser.role === 'user') assert.equal(firstUser.id, 'u-120');
+    const assistant = all.messages[1];
+    assert.equal(assistant.role, 'assistant');
+    if (assistant.role === 'assistant') {
+      assert.equal(assistant.id, 'u-122');
+      assert.equal(assistant.blocks.length, 1);
+      assert.equal(assistant.blocks[0].type, 'text');
+    }
+
+    // limit counts turns: the second turn keeps its user prompt + answer together.
+    const page1 = await manager.dialogueHistory('s-dialogue', undefined, { limit: 1 });
+    assert.equal(page1.messages.length, 2);
+    assert.equal(page1.hasMore, true);
+    assert.equal(page1.nextBefore, 'u-123');
+    assert.equal(page1.messages[0].role, 'user');
+    if (page1.messages[0].role === 'user') assert.equal(page1.messages[0].text, 'second question');
+
+    const page2 = await manager.dialogueHistory('s-dialogue', undefined, { before: page1.nextBefore!, limit: 1 });
+    assert.equal(page2.messages.length, 2);
+    assert.equal(page2.hasMore, false);
+    assert.equal(page2.nextBefore, null);
+    if (page2.messages[0].role === 'user') assert.equal(page2.messages[0].text, 'first question');
+
+    // A cursor whose message was compacted away returns no guessed page.
+    const missing = await manager.dialogueHistory('s-dialogue', undefined, { before: 'u-missing' });
+    assert.deepEqual(missing.messages, []);
+    assert.equal(missing.hasMore, false);
+  } finally {
+    manager.disposeAll();
+  }
+});
+
+test('ClaudeManager.open(fork:true) materializes parent transcript and history keeps latest 300 messages', async () => {
+  const cwd = tmpDir('cr-fork-');
+  const sourceId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const forkedId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  const store = new Map<string, { type: 'user' | 'assistant'; message: { content: string } }[]>();
+
+  // Build 320 messages in the source session so we also verify tail slicing (>300 keeps newest).
+  const sourceMsgs = Array.from({ length: 320 }, (_, i) => ({
+    type: (i % 2 === 0 ? 'user' : 'assistant') as 'user' | 'assistant',
+    message: { content: `msg-${i}` },
+  }));
+  store.set(sourceId, sourceMsgs);
+
+  const queryCalls: { resume?: string; forkSession?: boolean; sessionId?: string }[] = [];
+  const fakeQuery = ((args: { options?: { resume?: string; forkSession?: boolean; sessionId?: string } }) => {
+    queryCalls.push({
+      resume: args.options?.resume,
+      forkSession: args.options?.forkSession,
+      sessionId: args.options?.sessionId,
+    });
+    return {
+      async *[Symbol.asyncIterator]() {},
+      interrupt: async () => {},
+      setPermissionMode: async () => {},
+    };
+  }) as never;
+
+  const manager = new ClaudeManager({
+    forkSessionFn: (async (id: string) => {
+      assert.equal(id, sourceId);
+      store.set(forkedId, [...(store.get(sourceId) ?? [])]);
+      return { sessionId: forkedId };
+    }) as never,
+    getSessionMessagesFn: (async (id: string) => store.get(id) ?? []) as never,
+    queryFn: fakeQuery,
+  });
+
+  try {
+    const opened = await manager.open({ sessionId: sourceId, cwd, fork: true });
+    assert.deepEqual(opened, { sessionId: forkedId, forked: true, sourceSessionId: sourceId });
+    assert.equal(manager.forkedFrom(forkedId), sourceId);
+    assert.deepEqual(queryCalls[0], { resume: forkedId, forkSession: undefined, sessionId: undefined });
+
+    const history = await manager.history(forkedId, cwd);
+    assert.equal(history.length, 300);
+    // Tail slice keeps newest messages (msg-20 .. msg-319), not oldest (msg-0 .. msg-299).
+    const first = history[0];
+    const last = history[history.length - 1];
+    assert.equal(first.role === 'user' ? first.text : '', 'msg-20');
+    assert.equal(last.role === 'assistant' && last.blocks[0]?.type === 'text' ? last.blocks[0].text : '', 'msg-319');
+  } finally {
+    manager.disposeAll();
   }
 });

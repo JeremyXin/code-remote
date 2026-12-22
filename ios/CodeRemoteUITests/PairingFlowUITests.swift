@@ -184,6 +184,9 @@ final class PairingFlowUITests: XCTestCase {
         XCTAssertTrue(reply.waitForExistence(timeout: 90), "assistant reply should stream back")
         let sentPrompt = app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Reply with exactly'")).firstMatch
         XCTAssertTrue(sentPrompt.exists, "the initial user prompt should be visible in the chat")
+        XCTAssertFalse(app.buttons["jumpToLatestButton"].exists, "short conversations should not show jump-to-latest")
+        XCTAssertFalse(app.descendants(matching: .any)["resultMarker"].exists, "success result marker should stay hidden")
+        XCTAssertFalse(app.staticTexts["工具结果"].exists, "raw tool result rows should not appear in chat prose")
         attachScreenshot(app, name: "06-chat-reply")
     }
 
@@ -206,6 +209,12 @@ final class PairingFlowUITests: XCTestCase {
 
         let done = app.staticTexts["APPROVED-DONE"]
         XCTAssertTrue(done.waitForExistence(timeout: 90), "final reply after approval")
+        XCTAssertFalse(app.descendants(matching: .any)["toolUseCard"].exists, "raw tool cards should stay hidden")
+        XCTAssertFalse(app.descendants(matching: .any)["toolResultCard"].exists, "raw tool results should stay hidden")
+        XCTAssertFalse(app.descendants(matching: .any)["resultMarker"].exists, "success result marker should stay hidden")
+        XCTAssertFalse(app.staticTexts["工具结果"].exists, "raw tool result rows should stay hidden")
+        XCTAssertFalse(app.staticTexts["工具结果（失败）"].exists, "raw failed tool rows should stay hidden")
+        XCTAssertTrue(app.staticTexts["Claude"].exists, "assistant turn should still render its prose")
         attachScreenshot(app, name: "08-permission-approved")
     }
 

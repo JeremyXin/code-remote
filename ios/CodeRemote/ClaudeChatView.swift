@@ -841,7 +841,8 @@ struct ClaudeChatView: View {
             switch role {
             case "user":
                 if let text = message["text"] as? String,
-                   !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                   !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                   !SessionDialogueFilter.isHarnessMeta(text) {
                     result.append(ChatTurn(id: UUID(), userRemoteId: remoteId, userText: text, segments: [], errorText: nil))
                 }
             case "assistant":

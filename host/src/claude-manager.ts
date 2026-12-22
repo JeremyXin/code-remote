@@ -132,6 +132,29 @@ export function safeParseAgents(raw: string): ClaudeActiveSessionInfo[] {
   }
 }
 
+const HARNESS_META_TAGS = [
+  'task-notification',
+  'system-reminder',
+  'local-command-caveat',
+  'local-command-stdout',
+  'command-name',
+  'command-message',
+  'command-args',
+  'bash-input',
+  'bash-stdout',
+  'bash-stderr',
+];
+
+/** CLI/agent harness messages are stored with role "user" in transcripts; hide them from the reading view. */
+export function isHarnessMetaText(text: string): boolean {
+  const trimmed = text.trim();
+  if (trimmed.startsWith('This session is being continued from a previous conversation that ran out of context.')) {
+    return true;
+  }
+  if (!trimmed.startsWith('<')) return false;
+  return HARNESS_META_TAGS.some((tag) => trimmed.startsWith(`<${tag}>`) && trimmed.includes(`</${tag}>`));
+}
+
 function textFromToolResult(content: unknown): string {
   if (typeof content === 'string') return content;
   if (Array.isArray(content)) {
@@ -334,7 +357,7 @@ export class ClaudeManager extends EventEmitter {
       if (m.type === 'user') {
         const { tools, text } = normalizeContent(content);
         hiddenToolCount += tools.length;
-        if (text.trim()) {
+        if (text.trim() && !isHarnessMetaText(text)) {
           entries.push({ uuid: m.uuid, message: { role: 'user', text, id: m.uuid } });
         }
       } else if (m.type === 'assistant') {

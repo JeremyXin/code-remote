@@ -227,6 +227,21 @@ test('ClaudeManager.dialogueHistory filters tools, pages whole turns with uuid c
   });
   raw.push({ uuid: 'u-123', type: 'user', message: { content: 'second question' } });
   raw.push({ uuid: 'u-124', type: 'assistant', message: { content: [{ type: 'text', text: 'second answer' }] } });
+  raw.push({
+    uuid: 'u-125',
+    type: 'user',
+    message: { content: '<task-notification>\n<task-id>abc</task-id>\n<status>completed</status>\n</task-notification>' },
+  });
+  raw.push({
+    uuid: 'u-126',
+    type: 'user',
+    message: { content: '<system-reminder>\n<tools-used-before-summary>Read</tools-used-before-summary>\n</system-reminder>' },
+  });
+  raw.push({
+    uuid: 'u-127',
+    type: 'user',
+    message: { content: 'This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion.\n\n<system-reminder>Read</system-reminder>' },
+  });
 
   const manager = new ClaudeManager({
     getSessionMessagesFn: (async () => raw) as never,

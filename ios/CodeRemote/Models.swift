@@ -193,6 +193,36 @@ struct PairResponse: Decodable {
     let workspace: String
 }
 
+// MARK: - Session dialogue
+
+/// Claude Code stores harness-injected notes (task notifications, slash command output, system
+/// reminders) with role "user" in transcripts. They must not render as the user's chat bubbles.
+enum SessionDialogueFilter {
+    private static let metaTags = [
+        "task-notification",
+        "system-reminder",
+        "local-command-caveat",
+        "local-command-stdout",
+        "command-name",
+        "command-message",
+        "command-args",
+        "bash-input",
+        "bash-stdout",
+        "bash-stderr",
+    ]
+
+    static func isHarnessMeta(_ text: String) -> Bool {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.hasPrefix("This session is being continued from a previous conversation that ran out of context.") {
+            return true
+        }
+        guard trimmed.hasPrefix("<") else { return false }
+        return metaTags.contains { tag in
+            trimmed.hasPrefix("<\(tag)>") && trimmed.contains("</\(tag)>")
+        }
+    }
+}
+
 // MARK: - JSON helpers
 
 enum JSONHelper {

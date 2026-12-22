@@ -10,6 +10,7 @@
 
 | 编号 | 日期 | 标题 | 一句话结论 |
 | --- | --- | --- | --- |
+| [D-21](#d-21) | 2026-12-22 | 会话阅读过滤 harness 注入的伪用户消息 | Claude Code 把 task-notification、system-reminder、斜杠命令与上下文压缩摘要存为 role=user；阅读层按已知标签/前缀剔除 |
 | [D-20](#d-20) | 2026-12-22 | 会话正文阅读（原生 Markdown + 问答轮次） | 隐藏工具日志、按轮次渲染 Markdown、Host dialogueHistory 先过滤再按 uuid 轮次分页；保留权限审批与真实错误 |
 | [D-19](#d-19) | 2026-12-22 | Route B + Geist 定稿，会话阅读另行减法 | Route B + T2 取代 D-18 的 SF 字体/会话卡片方向；会话正文与工具事件分层的具体设计待确认，不改变模型上下文 |
 | [D-13](#d-13) | 2026-12-20 | 模拟器软键盘：关闭硬件键盘模拟并固化脚本 | 原生 UITextField 已聚焦但 DeviceHub 默认开启硬件键盘模拟会隐藏软键盘；用 CoreSimulator `setHardwareKeyboardEnabled:NO` 关闭，`scripts/sim-software-keyboard.m` 固化并接入 UI 测试脚本 |
@@ -161,3 +162,10 @@
 - Host 新增可选 `claude.history` `view:"dialogue"`：先过滤工具再分页（`before` 游标、`hasMore`/`nextBefore`/`hiddenToolCount`/`sourceMessageCount`）；不带 `view` 保持旧行为。实测 `cf-semantic-layer-43` 从 1276 条原始事件中过滤 1244 条工具记录，保留 31 条可读对话。
 - 滚动改为接近底部才跟随并显示「回到最新」；只读电脑会话显示「只读快照 · 加载于 HH:mm」与刷新按钮，不再假装实时。
 - 本条目取代 D-19 中「设计待确认 / 尚未实现」的状态说明。
+
+## D-21 会话阅读过滤 harness 注入的伪用户消息（2026-12-22）
+
+- **现象**：手机端用户气泡中出现整段 `<task-notification>...</task-notification>` XML 与 `<system-reminder>` 等标签。
+- **根因**：Claude Code 的 transcript 会把 harness 注入的任务通知、系统提醒、斜杠命令输出与上下文压缩续接摘要都记为 `type/role: user` 的文本消息，Host 按角色透传后 iOS 误当成用户输入。
+- **方案**：Host `dialogueHistory` 与 iOS `SessionDialogueFilter` 双向过滤：以已知标签（`task-notification` / `system-reminder` / `local-command-*` / `command-*` / `bash-*`）开头且含闭合标签的消息、以及 `This session is being continued from a previous conversation...` 压缩摘要不进入阅读正文；正常文本中提及这些标签不受影响。旧 Host 下由 iOS `makeTurns` 兜底过滤。
+- 验证：真实会话 `code-remote-fa` 过滤后残留 meta 0 条；Host 单测 26/26、iOS 单测 18/18。

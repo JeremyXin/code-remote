@@ -89,4 +89,5 @@
 - [x] 已构建、安装并启动真机 iPhone 17 Pro；ngrok Host 已用新代码重启。
 - [x] 代码审查（`code-remote-reviewer`）发现 4 个 Major：文本去重吞连续相同提问、历史失败静默、分页游标依赖数组下标、UI 负断言恒真；已修复为消息 id/uuid 去重、显式加载/刷新/翻页错误与重试、uuid 轮次游标、真实文案断言 + Host 分发测试，并补 OFL 许可声明。
 - [x] 复审后重测：Host 单测 26/26、iOS 单测 17/17、模拟器 UI 测试 5/5 均通过。
-- [x] 已提交（见提交记录）。
+- [x] 已提交（`8a8242f` 代码/测试、`a728f13` 文档/原型/截图）。
+- [x] 真机反馈修复：用户气泡混入 `<task-notification>` 等 harness 标签——Host `dialogueHistory` 与 iOS `SessionDialogueFilter` 过滤系统注入的伪用户消息（任务通知、system-reminder、斜杠命令、压缩摘要）；Host 26/26、iOS 18/18 通过，真实会话 `code-remote-fa` 残留 0 条。

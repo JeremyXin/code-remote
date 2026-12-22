@@ -39,6 +39,16 @@ final class ContinuityModelsTests: XCTestCase {
         XCTAssertFalse(old.isWorking)
     }
 
+    func testHarnessMetaMessagesAreFilteredFromDialogue() {
+        XCTAssertTrue(SessionDialogueFilter.isHarnessMeta("<task-notification>\n<task-id>abc</task-id>\n</task-notification>"))
+        XCTAssertTrue(SessionDialogueFilter.isHarnessMeta("<system-reminder>\nRead\n</system-reminder>"))
+        XCTAssertTrue(SessionDialogueFilter.isHarnessMeta("<local-command-caveat>The command below...</local-command-caveat>"))
+        XCTAssertTrue(SessionDialogueFilter.isHarnessMeta("This session is being continued from a previous conversation that ran out of context.\n\n<system-reminder>...</system-reminder>"))
+        XCTAssertFalse(SessionDialogueFilter.isHarnessMeta("帮我看一下 <task-notification> 这个标签是什么"))
+        XCTAssertFalse(SessionDialogueFilter.isHarnessMeta("继续"))
+        XCTAssertFalse(SessionDialogueFilter.isHarnessMeta("<task-notification> 未闭合的普通文字"))
+    }
+
     func testWorkspaceBrowseResponseDecodes() throws {
         let json = """
         {"path":"/Users/me/project","parent":"/Users/me","home":"/Users/me","entries":[{"name":"Sources","path":"/Users/me/project/Sources"},{"name":"Tests","path":"/Users/me/project/Tests"}]}

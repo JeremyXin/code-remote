@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="zh-CN" data-style="atelier" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Remote · Gemini UI & Interaction Studio</title>
+<link rel="stylesheet" href="prototype-gemini.css">
+</head>
+<body>
+<div class="studio">
+  <aside class="sidebar">
+    <div class="eyebrow">CODE REMOTE · DESIGN EXPLORATION R3</div>
+    <h1>三种克制的技术美学</h1>
+    <p class="lead">吸收你发来的 4 张参考图精髓（纯净浅底、克制单一强调、大字号留白、分体液态玻璃 Dock、等宽代码质感），并补强 4 项高频交互升级。</p>
+
+    <div class="mode-switch">
+      <button data-mode="light" class="active">☀︎ 浅色（默认推荐）</button>
+      <button data-mode="dark">☾ 深色模式</button>
+    </div>
+
+    <div class="style-cards">
+      <button class="style-card active" data-style="atelier">
+        <img src="assets/icon-atelier.png" alt="Atelier">
+        <div>
+          <div class="sc-title">A · ATELIER <span class="sc-tag">陶土工坊 · 推荐</span></div>
+          <div class="sc-desc">暖白瓷面 + 哑光黑主按钮 + 单一陶土橙；克制温润，像 Dieter Rams 精密掌上仪器。</div>
+        </div>
+      </button>
+      <button class="style-card" data-style="monolith">
+        <img src="assets/icon-monolith.png" alt="Monolith">
+        <div>
+          <div class="sc-title">B · MONOLITH <span class="sc-tag">瑞士极客</span></div>
+          <div class="sc-desc">纯白 + 锐利 1px 线 + 工程钴蓝点缀 + 精雕金属双箭头图标，极度冷静利落。</div>
+        </div>
+      </button>
+      <button class="style-card" data-style="mineral">
+        <img src="assets/icon-mineral.png" alt="Mineral">
+        <div>
+          <div class="sc-title">C · MINERAL <span class="sc-tag">钛灰液态玻璃</span></div>
+          <div class="sc-desc">冷雾钛灰 + iOS 26 液态玻璃层次 + 沉静矿青强调色，Apple Pro 硬件感。</div>
+        </div>
+      </button>
+    </div>
+
+    <div class="section-cap">SCREEN JUMP · 点击切换页面</div>
+    <div class="jump-grid">
+      <button data-screen="sessions" class="active">会话中枢</button>
+      <button data-screen="chat">Claude 对话</button>
+      <button data-screen="terminal">专业终端</button>
+      <button data-screen="pairing">连接向导</button>
+      <button data-screen="settings">设置</button>
+      <button data-screen="homescreen">桌面图标</button>
+    </div>
+
+    <div class="feature-notes" id="styleNotes">
+      <b>可体验的新交互（直接点右侧手机）：</b>
+      <ul>
+        <li><b>顶部主机胶囊</b>：点 <code>MacBook Pro ⌄</code> 切换电脑 / 看延迟</li>
+        <li><b>卡片就地审批</b>：点「等待确认」卡片里的「允许」直接放行</li>
+        <li><b>分体玻璃 Dock + 独立 + 键</b>：右下角 <code>+</code> 快速新建会话/终端与面包屑选路径</li>
+        <li><b>终端内切会话 + 硬件键帽</b>：点终端标题 <code>⌄</code> 跨会话跳转，试按 <code>Ctrl</code> / <code>⇧tab</code></li>
+      </ul>
+    </div>
+
+    <div class="swatches" id="swatchBar"></div>
+  </aside>
+
+  <main class="phone-stage">
+    <div class="iphone">
+      <div class="dynamic-island"></div>
+      <div class="screen">
+        <div class="statusbar" id="statusBar">
+          <span>9:41</span>
+          <div class="sb-right">
+            <svg width="16" height="11" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0.5" width="3" height="11.5" rx="1"/></svg>
+            <span>5G</span>
+            <span class="batt"><i></i></span>
+          </div>
+        </div>
+
+        <!-- ========== 1. SESSIONS ========== -->
+        <section class="view active" id="screen-sessions">
+          <div class="scroll">
+            <div class="home-header">
+              <button class="machine-pill" id="openMachineSheet">
+                <span class="live-dot pulse"></span>
+                <span class="m-name" id="activeMachineName">MacBook Pro</span>
+                <span class="m-lat">38ms</span>
+                <span class="m-chev">⌄</span>
+              </button>
+              <button class="icon-circle" data-screen="homescreen" title="查看桌面图标">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg>
+              </button>
+            </div>
+
+            <div class="hero-title-row">
+              <h2>会话</h2>
+              <span class="hero-meta">3 活跃 · 11 总计</span>
+            </div>
+
+            <div class="seg-bar" id="sessionFilter">
+              <button class="active" data-filter="active">活跃</button>
+              <button data-filter="history">历史</button>
+            </div>
+
+            <div id="activeGroup">
+              <div class="sect-hd"><b>待你处理</b><span id="pendingCount">1</span></div>
+              <div class="s-card" id="pendingCard">
+                <div class="s-card-top" data-screen="chat">
+                  <span class="status-dot wait" id="pendingDot"></span>
+                  <div class="s-main">
+                    <div class="s-title">bdinfra flink 日志排查</div>
+                    <div class="s-path">~/netease/code/cf-leads-dataflow</div>
+                    <div class="s-meta">
+                      <span class="s-pill warn" id="pendingBadge">等待确认</span>
+                      <span class="s-pill">后台</span>
+                      <span>Write · 刚刚</span>
+                    </div>
+                  </div>
+                  <button class="term-launch" data-open-term="bdinfra-flink" title="在终端继续">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l6 5-6 5"/><path d="M13 17h6"/></svg>
+                  </button>
+                </div>
+                <div class="inline-approve" id="inlineApproveStrip">
+                  <div class="ia-info">
+                    <div class="ia-label">请求写入文件</div>
+                    <div class="ia-code">Write scripts/fetch-jobmanager.sh</div>
+                  </div>
+                  <button class="ia-btn inspect" data-screen="chat">查看</button>
+                  <button class="ia-btn allow" id="quickAllowBtn">允许</button>
+                </div>
+              </div>
+
+              <div class="sect-hd"><b>正在运行</b><span>2</span></div>
+              <div class="s-card">
+                <div class="s-card-top" data-screen="chat">
+                  <span class="status-dot run"></span>
+                  <div class="s-main">
+                    <div class="s-title">code-remote-fa</div>
+                    <div class="s-path">~/code/code-remote · main</div>
+                    <div class="s-meta">
+                      <span class="s-pill accent">运行中</span>
+                      <span class="s-pill">终端</span>
+                      <span>2 分钟前</span>
+                    </div>
+                  </div>
+                  <button class="term-launch" data-open-term="code-remote-fa" title="在终端继续">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l6 5-6 5"/><path d="M13 17h6"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="s-card">
+                <div class="s-card-top" data-screen="chat">
+                  <span class="status-dot"></span>
+                  <div class="s-main">
+                    <div class="s-title">streampark-02</div>
+                    <div class="s-path">~/netease/code/streampark</div>
+                    <div class="s-meta">
+                      <span class="s-pill">空闲</span>
+                      <span class="s-pill">终端</span>
+                      <span>12 分钟前</span>
+                    </div>
+                  </div>
+                  <button class="term-launch" data-open-term="streampark-02" title="在终端继续">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l6 5-6 5"/><path d="M13 17h6"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="historyGroup">
+              <div class="sect-hd"><b>最近历史</b><span>24</span></div>
+              <div class="hist-list">
+                <div class="hist-item" data-screen="chat">
+                  <div><div class="ht">cf-leads-dataflow-c1</div><div class="hs">cf-leads-dataflow · 2 小时前</div></div>
+                  <span class="hc">›</span>
+                </div>
+                <div class="hist-item" data-screen="chat">
+                  <div><div class="ht">multica-5a</div><div class="hs">multica · 昨天</div></div>
+                  <span class="hc">›</span>
+                </div>
+                <div class="hist-item" data-screen="chat">
+                  <div><div class="ht">真机扫码黑屏排查</div><div class="hs">code-remote · 昨天</div></div>
+                  <span class="hc">›</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 2. CHAT ========== -->
+        <section class="view" id="screen-chat">
+          <div class="detail-bar">
+            <button class="icon-circle" data-screen="sessions">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button class="detail-title-btn" id="chatSwitcherBtn">
+              <span class="live-dot"></span>
+              <span>code-remote-fa</span>
+              <span class="sub-chev">⌄</span>
+            </button>
+            <button class="icon-circle" data-open-term="code-remote-fa" title="转到终端">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l6 5-6 5"/><path d="M13 17h6"/></svg>
+            </button>
+          </div>
+
+          <div class="scroll" style="padding-bottom: 14px;">
+            <div class="msg user"><div class="bubble">优化一下终端快捷键栏的视觉层次，并把常用目录改成面包屑浏览</div></div>
+            <div class="msg bot"><div class="prose">已将快捷键栏升级为硬件键帽质感，并在 <code>WorkspacePicker.swift</code> 中加入了路径面包屑。点击下方卡片可展开具体改动：</div></div>
+
+            <div class="diff-card open" id="diffCard">
+              <div class="diff-head" id="diffToggle">
+                <span>Edit · TerminalView.swift</span>
+                <span class="stat"><span class="add">+18</span><span class="del">-6</span></span>
+              </div>
+              <div class="diff-body">
+                <div class="ln-del">- .background(Color.white.opacity(0.12))</div>
+                <div class="ln-add">+ .background(Theme.keycapGradient)</div>
+                <div class="ln-add">+ .overlay(RoundedRectangle(cornerRadius: 8).stroke(Theme.keycapRim))</div>
+                <div class="ln-add">+ .sensoryFeedback(.impact(weight: .light), trigger: press)</div>
+              </div>
+            </div>
+
+            <div class="perm-box" id="chatPermBox">
+              <div class="pb-hd"><span class="status-dot wait"></span>权限请求 · Write</div>
+              <div class="pb-desc">Claude 想要写入 <code>ios/CodeRemote/Theme.swift</code>（新建 142 行设计 token），是否允许？</div>
+              <div class="perm-btns">
+                <button id="chatDenyBtn">拒绝</button>
+                <button class="primary" id="chatAllowBtn">允许写入</button>
+              </div>
+            </div>
+            <div class="msg bot" id="chatApprovedReply" style="display:none"><div class="prose">已写入 <code>Theme.swift</code>，模拟器与真机浅色/深色模式均编译通过。</div></div>
+          </div>
+
+          <div class="composer-wrap">
+            <div class="mode-pills" id="permModePills">
+              <button class="active">默认审批</button>
+              <button>自动接受编辑</button>
+              <button>仅规划</button>
+            </div>
+            <div class="composer">
+              <input type="text" id="chatInput" placeholder="继续向 Claude 提问…">
+              <button class="send-btn" id="chatSendBtn">↑</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 3. TERMINAL ========== -->
+        <section class="view" id="screen-terminal">
+          <div class="term-surface">
+            <div class="term-bar">
+              <button class="term-circle" data-screen="sessions">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <button class="term-switcher" id="termSwitcherBtn">
+                <span class="live-dot"></span>
+                <span id="termTitle">code-remote-fa</span>
+                <span style="opacity:.55">⌄</span>
+              </button>
+              <button class="term-circle" id="termRenameBtn" title="重命名">⋯</button>
+            </div>
+
+            <div class="term-body" id="termBody">
+              <div><span class="t-prompt">❯</span> <span class="t-muted">~/code/code-remote (main)</span></div>
+              <div><span class="t-prompt">$</span> git status --short</div>
+              <div class="t-muted"> M ios/CodeRemote/TerminalView.swift</div>
+              <div class="t-muted"> A ios/CodeRemote/Theme.swift</div>
+              <div class="t-muted"> A ios/CodeRemote/Assets.xcassets/AppIcon</div>
+              <div><span class="t-prompt">$</span> claude --resume <span class="t-accent">3aaf7fe5</span></div>
+              <div class="t-muted">● high · auto mode off (⇧tab to cycle)</div>
+              <div><span class="t-prompt">❯</span> <span id="termCmd"></span><span class="t-caret"></span></div>
+              <div class="t-muted" id="termEcho"></div>
+            </div>
+
+            <div class="ctrl-strip" id="ctrlStrip">
+              <span>⌃ Ctrl 已按下 · 再按一个字母发送组合键（C / D / L）</span>
+              <button id="ctrlCancel">取消</button>
+            </div>
+
+            <div class="extra-drawer" id="extraDrawer">
+              <div class="ed-hd">常用快捷键 · ⇧Tab 切换 Claude 模式</div>
+              <div class="extra-grid">
+                <button class="extra-chip" data-seq="^[[Z">⇧Tab<small>切换模式</small></button>
+                <button class="extra-chip" data-seq="^C">^C<small>中断</small></button>
+                <button class="extra-chip" data-seq="^D">^D<small>退出/EOF</small></button>
+                <button class="extra-chip" data-seq="^L">^L<small>清屏</small></button>
+                <button class="extra-chip" data-seq="^R">^R<small>搜历史</small></button>
+                <button class="extra-chip" data-seq="^U">^U<small>清行</small></button>
+              </div>
+            </div>
+
+            <div class="keycap-bar">
+              <button class="keycap ui" id="kbToggle">⌨</button>
+              <div class="keycap-scroll">
+                <button class="keycap" data-seq="^[[Z">⇧tab</button>
+                <button class="keycap" data-seq="^[">esc</button>
+                <button class="keycap" data-seq="⇥">tab</button>
+                <button class="keycap" data-seq="^C">^C</button>
+                <button class="keycap" data-seq="↑">↑</button>
+                <button class="keycap" data-seq="↓">↓</button>
+                <button class="keycap" data-seq="←">←</button>
+                <button class="keycap" data-seq="→">→</button>
+              </div>
+              <button class="keycap ui" id="ctrlBtn">Ctrl</button>
+              <button class="keycap ui" id="moreBtn">更多 ⌃</button>
+            </div>
+
+            <div class="ios-kb show" id="iosKb">
+              <div class="kb-row"><button class="kb-key" data-k="q">q</button><button class="kb-key" data-k="w">w</button><button class="kb-key" data-k="e">e</button><button class="kb-key" data-k="r">r</button><button class="kb-key" data-k="t">t</button><button class="kb-key" data-k="y">y</button><button class="kb-key" data-k="u">u</button><button class="kb-key" data-k="i">i</button><button class="kb-key" data-k="o">o</button><button class="kb-key" data-k="p">p</button></div>
+              <div class="kb-row"><button class="kb-key" data-k="a">a</button><button class="kb-key" data-k="s">s</button><button class="kb-key" data-k="d">d</button><button class="kb-key" data-k="f">f</button><button class="kb-key" data-k="g">g</button><button class="kb-key" data-k="h">h</button><button class="kb-key" data-k="j">j</button><button class="kb-key" data-k="k">k</button><button class="kb-key" data-k="l">l</button></div>
+              <div class="kb-row"><button class="kb-key fn">123</button><button class="kb-key" data-k="z">z</button><button class="kb-key" data-k="x">x</button><button class="kb-key" data-k="c">c</button><button class="kb-key" data-k="v">v</button><button class="kb-key" data-k="b">b</button><button class="kb-key" data-k="n">n</button><button class="kb-key" data-k="m">m</button><button class="kb-key fn" data-k="bs">⌫</button></div>
+              <div class="kb-row"><button class="kb-key fn">ABC</button><button class="kb-key space" data-k=" ">空格</button><button class="kb-key fn" data-k="enter">换行</button></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 4. PAIRING ========== -->
+        <section class="view" id="screen-pairing">
+          <div class="pair-scroll">
+            <div class="pair-top">
+              <span class="pair-badge">LOCAL HOST · ZERO CLOUD</span>
+              <img class="brand-icon-img" src="assets/icon-atelier.png" alt="Code Remote">
+            </div>
+            <h2>连接你的电脑</h2>
+            <p class="p-sub">代码、会话与终端全部留在你的 Mac 上，手机只做加密控制端。两步完成配对。</p>
+
+            <div class="step-card">
+              <div class="st-hd"><span class="step-num">1</span>在电脑启动 Host</div>
+              <p>在任意项目目录下运行，自动建立隧道并打印一次性二维码：</p>
+              <div class="cmd-box">
+                <span>npm start -- . --tunnel ngrok</span>
+                <button class="cmd-copy" id="copyCmdBtn">复制</button>
+              </div>
+            </div>
+
+            <div class="step-card">
+              <div class="st-hd"><span class="step-num">2</span>扫码或粘贴配对串</div>
+              <p>配对码 10 分钟有效且仅使用一次；设备 token 在本机仅保存 SHA-256 哈希。</p>
+            </div>
+
+            <button class="cta-primary" id="pairScanBtn">扫描二维码</button>
+            <button class="cta-secondary" data-screen="sessions">手动粘贴配对码</button>
+          </div>
+        </section>
+
+        <!-- ========== 5. SETTINGS ========== -->
+        <section class="view" id="screen-settings">
+          <div class="scroll">
+            <div class="hero-title-row" style="padding-top: 6px;">
+              <h2>设置</h2>
+              <span class="hero-meta">v0.1.0</span>
+            </div>
+
+            <div class="sect-hd"><b>连接与电脑</b></div>
+            <div class="set-group">
+              <div class="set-row" id="settingsMachineRow">
+                <div class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8M12 17v4"/></svg></div>
+                <div class="set-tx"><b>songjiayin 的 MacBook Pro</b><span>已连接 · ngrok · ~/code/code-remote</span></div>
+                <span class="set-val">›</span>
+              </div>
+              <div class="set-row" data-screen="pairing">
+                <div class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+                <div class="set-tx"><b>添加新电脑</b><span>扫码或粘贴配对链接</span></div>
+                <span class="set-val">›</span>
+              </div>
+            </div>
+
+            <div class="sect-hd"><b>终端与会话</b></div>
+            <div class="set-group">
+              <div class="set-row" data-open-term="code-remote-fa">
+                <div class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7 9.5l2.5 2.5L7 14.5M12.5 14.5H17"/></svg></div>
+                <div class="set-tx"><b>历史终端</b><span>12 条记录 · 可重命名或重开</span></div>
+                <span class="set-val">›</span>
+              </div>
+              <div class="set-row">
+                <div class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div>
+                <div class="set-tx"><b>默认权限模式</b><span>需要授权时推送到手机</span></div>
+                <span class="set-val">默认 ›</span>
+              </div>
+            </div>
+
+            <div class="sect-hd"><b>外观与图标</b></div>
+            <div class="set-group">
+              <div class="set-row" data-screen="homescreen">
+                <img class="brand-icon-img" src="assets/icon-atelier.png" style="width:44px;height:44px;border-radius:11px;box-shadow:0 3px 10px rgba(0,0,0,.18)" alt="">
+                <div class="set-tx"><b>App 桌面图标实景</b><span>点此预览在 iPhone 桌面上的效果</span></div>
+                <span class="set-val">预览 ›</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 6. IPHONE HOME SCREEN ICON SHOWCASE ========== -->
+        <section class="view" id="screen-homescreen">
+          <div class="homescreen">
+            <div class="hs-widget">
+              <div class="w-top"><span>CODE REMOTE · LIVE</span><span>MacBook Pro</span></div>
+              <div class="w-big">1 待审批 · 2 运行中</div>
+              <div class="w-sub">bdinfra flink 请求写入 scripts/fetch-jobmanager.sh</div>
+            </div>
+
+            <div class="hs-grid">
+              <div class="hs-app ours" data-screen="sessions">
+                <div class="tile"><img class="brand-icon-img" src="assets/icon-atelier.png" alt="Code Remote"></div>
+                <span>Code Remote</span>
+              </div>
+              <div class="hs-app">
+                <div class="tile" style="background:#FFFFFF;color:#18181B;font-weight:800;font-size:22px;flex-direction:column;line-height:1"><span style="font-size:9px;color:#EF4444;font-weight:700">周一</span>22</div>
+                <span>日历</span>
+              </div>
+              <div class="hs-app">
+                <div class="tile" style="background:linear-gradient(180deg,#F5F5F7,#E5E5EA);color:#1C1C1E;font-size:24px">⚙</div>
+                <span>设置</span>
+              </div>
+              <div class="hs-app">
+                <div class="tile" style="background:linear-gradient(180deg,#FDE68A,#F59E0B);color:#FFF;font-size:24px">✎</div>
+                <span>备忘录</span>
+              </div>
+              <div class="hs-app">
+                <div class="tile" style="background:#18181B;color:#FAFAFA;font-family:var(--mono);font-size:18px;font-weight:700">Git</div>
+                <span>GitHub</span>
+              </div>
+              <div class="hs-app">
+                <div class="tile" style="background:linear-gradient(180deg,#38BDF8,#2563EB);color:#FFF;font-size:24px">✉</div>
+                <span>邮件</span>
+              </div>
+              <div class="hs-app">
+                <div class="tile" style="background:linear-gradient(180deg,#34D399,#059669);color:#FFF;font-size:22px">💬</div>
+                <span>信息</span>
+              </div>
+              <div class="hs-app">
+                <div class="tile" style="background:#FFFFFF;color:#2563EB;font-size:24px">◎</div>
+                <span>Safari</span>
+              </div>
+            </div>
+
+            <div class="hs-dock">
+              <div class="tile" style="background:#22C55E;color:#fff;font-size:22px">☎</div>
+              <div class="tile" style="background:#FFFFFF;color:#2563EB;font-size:22px">◎</div>
+              <div class="tile" style="background:#111;overflow:hidden;cursor:pointer" data-screen="sessions"><img class="brand-icon-img" src="assets/icon-atelier.png" style="width:100%;height:100%" alt=""></div>
+              <div class="tile" style="background:#18181B;color:#fff;font-size:20px">♫</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== SPLIT LIQUID GLASS DOCK ========== -->
+        <div class="dock-wrap" id="dockWrap">
+          <nav class="dock-pill">
+            <button class="active" data-screen="sessions">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 5.5h16v11H8.5L4 19.5z"/></svg>
+              会话
+            </button>
+            <button data-open-term="code-remote-fa">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7 9.5l2.5 2.5L7 14.5M12.5 14.5H17"/></svg>
+              终端
+            </button>
+            <button data-screen="settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>
+              设置
+            </button>
+          </nav>
+          <button class="dock-fab" id="openQuickCreate" aria-label="新建">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+
+        <!-- ========== SHEETS ========== -->
+        <div class="sheet-scrim" id="sheetScrim"></div>
+
+        <!-- Sheet 1: Machine Switcher -->
+        <div class="sheet" id="machineSheet">
+          <div class="sheet-handle"></div>
+          <h3>切换电脑</h3>
+          <div class="sheet-opt selected" data-machine="MacBook Pro">
+            <span class="live-dot"></span>
+            <div style="flex:1"><div style="font-weight:700;font-size:14px">MacBook Pro 1306</div><div style="font-family:var(--mono);font-size:10.5px;color:var(--ink-2)">ngrok · 38ms · ~/code/code-remote</div></div>
+            <span style="color:var(--accent);font-weight:700">✓</span>
+          </div>
+          <div class="sheet-opt" data-machine="Mac Studio">
+            <span class="status-dot"></span>
+            <div style="flex:1"><div style="font-weight:700;font-size:14px">Mac Studio 办公室</div><div style="font-family:var(--mono);font-size:10.5px;color:var(--ink-2)">cloudflare · 离线</div></div>
+          </div>
+          <button class="cta-primary" id="sheetAddMachine">配对新电脑…</button>
+        </div>
+
+        <!-- Sheet 2: Quick Create (Session or Terminal + Directory Breadcrumbs) -->
+        <div class="sheet" id="quickCreateSheet">
+          <div class="sheet-handle"></div>
+          <h3>快速启动</h3>
+          <div class="sect-hd" style="margin-top:0"><b>工作目录（点击切换）</b></div>
+          <div class="crumbs" id="dirCrumbs">
+            <button class="crumb" data-dir="~">~</button>
+            <button class="crumb" data-dir="~/code">code</button>
+            <button class="crumb active" data-dir="~/code/code-remote">code-remote</button>
+            <button class="crumb" data-dir="~/netease/code/cf-leads-dataflow">cf-leads-dataflow</button>
+            <button class="crumb" data-dir="~/code/streampark">streampark</button>
+          </div>
+          <div class="sheet-opt" id="createClaudeOpt">
+            <div class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 5.5h16v11H8.5L4 19.5z"/></svg></div>
+            <div style="flex:1"><div style="font-weight:700;font-size:14px">新建 Claude 会话</div><div style="font-size:11.5px;color:var(--ink-2)">在所选目录下开始新对话</div></div>
+            <span style="color:var(--ink-3)">›</span>
+          </div>
+          <div class="sheet-opt" id="createTermOpt">
+            <div class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 7l6 5-6 5M13 17h6"/></svg></div>
+            <div style="flex:1"><div style="font-weight:700;font-size:14px">新建真实终端 (PTY)</div><div style="font-size:11.5px;color:var(--ink-2)">启动本机 login shell，断线不丢失</div></div>
+            <span style="color:var(--ink-3)">›</span>
+          </div>
+        </div>
+
+        <!-- Sheet 3: In-Terminal / Chat Session Switcher -->
+        <div class="sheet" id="sessionSwitchSheet">
+          <div class="sheet-handle"></div>
+          <h3>快速切换活跃会话</h3>
+          <div class="sheet-opt selected" data-switch="code-remote-fa">
+            <span class="status-dot run"></span>
+            <div style="flex:1"><div style="font-weight:700;font-size:14px">code-remote-fa</div><div style="font-family:var(--mono);font-size:10.5px;color:var(--ink-2)">~/code/code-remote · 终端</div></div>
+          </div>
+          <div class="sheet-opt" data-switch="bdinfra-flink">
+            <span class="status-dot wait"></span>
+            <div style="flex:1"><div style="font-weight:700;font-size:14px">bdinfra-flink</div><div style="font-family:var(--mono);font-size:10.5px;color:var(--ink-2)">~/cf-leads-dataflow · 后台</div></div>
+          </div>
+          <div class="sheet-opt" data-switch="streampark-02">
+            <span class="status-dot"></span>
+            <div style="flex:1"><div style="font-weight:700;font-size:14px">streampark-02</div><div style="font-family:var(--mono);font-size:10.5px;color:var(--ink-2)">~/code/streampark · 空闲</div></div>
+          </div>
+        </div>
+
+        <div class="toast" id="toast"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const root = document.documentElement;
+const styleMeta = {
+  atelier: {
+    icon: 'assets/icon-atelier.png',
+    light: [['#F6F4EF','#191816'],['#FFFFFF','#191816'],['#1B1A18','#FAF8F4'],['#C45934','#FFF'],['#2D7A53','#FFF']],
+    dark:  [['#121110','#F3F0EA'],['#1B1A18','#F3F0EA'],['#F3F0EA','#151412'],['#DF744C','#161311'],['#58B783','#161311']]
+  },
+  monolith: {
+    icon: 'assets/icon-monolith.png',
+    light: [['#FAFAFA','#09090B'],['#FFFFFF','#09090B'],['#09090B','#FFF'],['#1A56DB','#FFF'],['#15803D','#FFF']],
+    dark:  [['#09090B','#FAFAFA'],['#121215','#FAFAFA'],['#FAFAFA','#09090B'],['#3B82F6','#FFF'],['#22C55E','#09090B']]
+  },
+  mineral: {
+    icon: 'assets/icon-mineral.png',
+    light: [['#F1F4F7','#10161D'],['#FFFFFF','#10161D'],['#15202B','#FFF'],['#1E6E6A','#FFF'],['#B57019','#FFF']],
+    dark:  [['#0C1014','#EDF3F8'],['#161C22','#EDF3F8'],['#EDF3F8','#0C1014'],['#56BCB2','#081515'],['#E2A24B','#081515']]
+  }
+};
+
+function renderSwatches() {
+  const style = root.dataset.style || 'atelier';
+  const mode = root.dataset.mode || 'light';
+  const bar = document.getElementById('swatchBar');
+  bar.innerHTML = styleMeta[style][mode]
+    .map(([bg, fg]) => `<div class="swatch" style="background:${bg};color:${fg}">${bg}</div>`).join('');
+}
+
+function setStyle(style) {
+  root.dataset.style = style;
+  document.querySelectorAll('.style-card').forEach(b => b.classList.toggle('active', b.dataset.style === style));
+  document.querySelectorAll('.brand-icon-img').forEach(img => img.src = styleMeta[style].icon);
+  renderSwatches();
+}
+
+function setMode(mode) {
+  root.dataset.mode = mode;
+  document.querySelectorAll('.mode-switch button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  renderSwatches();
+}
+
+function showScreen(name) {
+  closeSheets();
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'screen-' + name));
+  document.querySelectorAll('.jump-grid button').forEach(b => b.classList.toggle('active', b.dataset.screen === name));
+  const dock = document.getElementById('dockWrap');
+  dock.style.display = (name === 'sessions' || name === 'settings') ? 'flex' : 'none';
+  document.querySelectorAll('.dock-pill button').forEach(b => b.classList.toggle('active', b.dataset.screen === name));
+  document.getElementById('statusBar').classList.toggle('light-text', name === 'terminal');
+  document.querySelector('.screen').classList.toggle('term-dark', name === 'terminal');
+}
+
+let toastT;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+function openSheet(id) {
+  closeSheets();
+  document.getElementById('sheetScrim').classList.add('open');
+  document.getElementById(id).classList.add('open');
+}
+function closeSheets() {
+  document.getElementById('sheetScrim').classList.remove('open');
+  document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open'));
+}
+document.getElementById('sheetScrim').addEventListener('click', closeSheets);
+
+// Style & mode controls
+document.querySelectorAll('.style-card').forEach(b => b.addEventListener('click', () => setStyle(b.dataset.style)));
+document.querySelectorAll('.mode-switch button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.querySelectorAll('[data-screen]').forEach(el => el.addEventListener('click', e => {
+  e.stopPropagation();
+  showScreen(el.dataset.screen);
+}));
+document.querySelectorAll('[data-open-term]').forEach(el => el.addEventListener('click', e => {
+  e.stopPropagation();
+  document.getElementById('termTitle').textContent = el.dataset.openTerm;
+  showScreen('terminal');
+}));
+
+// Session filter
+document.querySelectorAll('#sessionFilter button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#sessionFilter button').forEach(x => x.classList.toggle('active', x === b));
+  document.getElementById('activeGroup').style.display = b.dataset.filter === 'active' ? 'block' : 'none';
+}));
+
+// Inline approve on session card
+document.getElementById('quickAllowBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  document.getElementById('inlineApproveStrip').style.display = 'none';
+  document.getElementById('pendingDot').className = 'status-dot run';
+  const badge = document.getElementById('pendingBadge');
+  badge.className = 's-pill accent';
+  badge.textContent = '运行中';
+  document.getElementById('pendingCount').textContent = '0';
+  toast('已允许 Write · 会话继续执行');
+});
+
+// Sheets
+document.getElementById('openMachineSheet').addEventListener('click', () => openSheet('machineSheet'));
+document.getElementById('settingsMachineRow').addEventListener('click', () => openSheet('machineSheet'));
+document.getElementById('openQuickCreate').addEventListener('click', () => openSheet('quickCreateSheet'));
+document.getElementById('termSwitcherBtn').addEventListener('click', () => openSheet('sessionSwitchSheet'));
+document.getElementById('chatSwitcherBtn').addEventListener('click', () => openSheet('sessionSwitchSheet'));
+document.getElementById('sheetAddMachine').addEventListener('click', () => showScreen('pairing'));
+
+document.querySelectorAll('#machineSheet .sheet-opt').forEach(opt => opt.addEventListener('click', () => {
+  document.querySelectorAll('#machineSheet .sheet-opt').forEach(o => o.classList.remove('selected'));
+  opt.classList.add('selected');
+  document.getElementById('activeMachineName').textContent = opt.dataset.machine;
+  closeSheets();
+  toast('已切换到 ' + opt.dataset.machine);
+}));
+
+let selectedDir = '~/code/code-remote';
+document.querySelectorAll('#dirCrumbs .crumb').forEach(c => c.addEventListener('click', () => {
+  document.querySelectorAll('#dirCrumbs .crumb').forEach(x => x.classList.toggle('active', x === c));
+  selectedDir = c.dataset.dir;
+}));
+document.getElementById('createClaudeOpt').addEventListener('click', () => { closeSheets(); showScreen('chat'); toast('新建会话 · ' + selectedDir); });
+document.getElementById('createTermOpt').addEventListener('click', () => {
+  closeSheets();
+  document.getElementById('termTitle').textContent = selectedDir.split('/').pop() || 'home';
+  showScreen('terminal');
+  toast('新建终端 · ' + selectedDir);
+});
+document.querySelectorAll('#sessionSwitchSheet .sheet-opt').forEach(opt => opt.addEventListener('click', () => {
+  document.querySelectorAll('#sessionSwitchSheet .sheet-opt').forEach(o => o.classList.remove('selected'));
+  opt.classList.add('selected');
+  document.getElementById('termTitle').textContent = opt.dataset.switch;
+  closeSheets();
+  toast('已切换到 ' + opt.dataset.switch);
+}));
+
+// Chat interactions
+document.getElementById('diffToggle').addEventListener('click', () => document.getElementById('diffCard').classList.toggle('open'));
+document.getElementById('chatAllowBtn').addEventListener('click', () => {
+  document.getElementById('chatPermBox').style.display = 'none';
+  document.getElementById('chatApprovedReply').style.display = 'flex';
+  toast('已允许写入 Theme.swift');
+});
+document.getElementById('chatDenyBtn').addEventListener('click', () => toast('已拒绝本次写入'));
+document.querySelectorAll('#permModePills button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#permModePills button').forEach(x => x.classList.toggle('active', x === b));
+  toast('权限模式：' + b.textContent);
+}));
+document.getElementById('chatSendBtn').addEventListener('click', () => {
+  const inp = document.getElementById('chatInput');
+  if (!inp.value.trim()) return;
+  toast('已发送：' + inp.value.trim());
+  inp.value = '';
+});
+
+// Terminal interactions
+const termCmd = document.getElementById('termCmd');
+const termEcho = document.getElementById('termEcho');
+let ctrlArmed = false, extraOpen = false;
+function setCtrl(on) {
+  ctrlArmed = on;
+  document.getElementById('ctrlBtn').classList.toggle('armed', on);
+  document.getElementById('ctrlStrip').classList.toggle('show', on);
+}
+document.getElementById('ctrlBtn').addEventListener('click', () => setCtrl(!ctrlArmed));
+document.getElementById('ctrlCancel').addEventListener('click', () => setCtrl(false));
+document.getElementById('moreBtn').addEventListener('click', () => {
+  extraOpen = !extraOpen;
+  document.getElementById('extraDrawer').classList.toggle('show', extraOpen);
+  document.getElementById('moreBtn').textContent = extraOpen ? '收起 ⌄' : '更多 ⌃';
+});
+document.getElementById('kbToggle').addEventListener('click', () => document.getElementById('iosKb').classList.toggle('show'));
+document.getElementById('termRenameBtn').addEventListener('click', () => toast('重命名终端 / 终端信息 / 结束会话'));
+function sendTerm(seq) {
+  if (ctrlArmed && seq.length === 1 && /[a-z]/i.test(seq)) {
+    setCtrl(false);
+    const code = '^' + seq.toUpperCase();
+    termEcho.textContent = '→ 已发送控制字符 ' + code;
+    toast('发送 ' + code);
+    return;
+  }
+  if (seq === 'bs') { termCmd.textContent = termCmd.textContent.slice(0, -1); return; }
+  if (seq === 'enter') { termEcho.textContent = termCmd.textContent ? '→ 执行: ' + termCmd.textContent : ''; termCmd.textContent = ''; return; }
+  if (seq === '^[[Z') { termEcho.textContent = '→ ⇧Tab (ESC[Z) · 已切换 Claude 权限模式'; toast('发送 ⇧Tab'); return; }
+  termCmd.textContent += seq;
+}
+document.querySelectorAll('.keycap[data-seq], .extra-chip[data-seq]').forEach(b => b.addEventListener('click', () => sendTerm(b.dataset.seq)));
+document.querySelectorAll('.kb-key[data-k]').forEach(b => b.addEventListener('click', () => sendTerm(b.dataset.k)));
+
+// Pairing interactions
+document.getElementById('copyCmdBtn').addEventListener('click', e => {
+  e.target.textContent = '已复制 ✓';
+  toast('已复制启动命令');
+  setTimeout(() => e.target.textContent = '复制', 1500);
+});
+document.getElementById('pairScanBtn').addEventListener('click', () => toast('打开扫码相机 → 扫描电脑二维码'));
+
+// Init from URL params
+const q = new URLSearchParams(location.search);
+setStyle(['atelier','monolith','mineral'].includes(q.get('style')) ? q.get('style') : 'atelier');
+setMode(q.get('mode') === 'dark' ? 'dark' : 'light');
+if (q.get('screen')) showScreen(q.get('screen'));
+</script>
+</body>
+</html>

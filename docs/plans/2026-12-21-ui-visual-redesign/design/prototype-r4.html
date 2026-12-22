@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="zh-CN" data-style="chassis" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Remote · R4 Original Concept Studio</title>
+<link rel="stylesheet" href="prototype-r4.css">
+</head>
+<body>
+<div class="studio">
+  <aside class="sidebar">
+    <div class="kicker">CODE REMOTE · ORIGINAL DESIGN R4</div>
+    <h1>从 Monolith 出发的三种原创表达</h1>
+    <p class="sub">以你偏爱的方案 B（冷白精密黑白 + 克制单强调）为根基，跳出那 4 张参考图的常规框架，融合航电状态板、点阵仪器与掌上铝合金终端三种独有视觉与交互语言。</p>
+
+    <div class="mode-bar">
+      <button data-mode="light" class="active">☀︎ 浅色模式</button>
+      <button data-mode="dark">☾ 深色模式</button>
+    </div>
+
+    <div class="style-list">
+      <button class="style-opt active" data-style="chassis">
+        <img src="assets/icon-chassis.png" alt="Chassis">
+        <div>
+          <div class="st-head">B1 · CHASSIS <span class="st-chip">航电控制台 · 推荐</span></div>
+          <div class="st-body">方案 B 正统进化：零阴影 1px 瑞士网格 + 4 格钴蓝信号条 + 卡片实时输出预览 + ⌘ 快捷跳转面板。</div>
+        </div>
+      </button>
+      <button class="style-opt" data-style="matrix">
+        <img src="assets/icon-matrix.png" alt="Matrix">
+        <div>
+          <div class="st-head">B2 · MATRIX <span class="st-chip">点阵极简仪器</span></div>
+          <div class="st-body">纯黑白反色 + 稀疏点阵底纹 + 几何圆点阵数字读数 + 极克制单点警示红；平直建筑感底栏。</div>
+        </div>
+      </button>
+      <button class="style-opt" data-style="deck">
+        <img src="assets/icon-deck.png" alt="Deck">
+        <div>
+          <div class="st-head">B3 · DECK <span class="st-chip">铝合金掌上终端</span></div>
+          <div class="st-body">阳极氧化银灰机身 + 顶部内嵌纯黑 Mini-LCD 实时遥测屏 + 右下角实体信号橙圆形物理按键。</div>
+        </div>
+      </button>
+    </div>
+
+    <div class="cap">SCREENS · 切换体验</div>
+    <div class="jump-grid">
+      <button data-screen="sessions" class="active">控制台</button>
+      <button data-screen="terminal">精控终端</button>
+      <button data-screen="chat">对话/Diff</button>
+      <button data-screen="pairing">连接向导</button>
+      <button data-screen="settings">设置</button>
+      <button data-screen="homescreen">桌面图标</button>
+    </div>
+
+    <div class="guide-box">
+      <b>本轮新增 4 个原创交互（直接点右侧手机试玩）：</b>
+      <ul>
+        <li><b>卡片实时微输出</b>：点 <code>code-remote-fa</code> 底部灰色代码条，不进页面直接展开 3 行实时终端输出</li>
+        <li><b>通用 <code>⌘</code> 命令面板</b>：点底部右侧 <code>⌘</code> / 橙键，输入关键词秒跳任意会话、目录或新建终端</li>
+        <li><b>终端光标滑动触控条</b>：切到「精控终端」，按住键盘上方 <code>◀ ─── ▶</code> 轨道左右拖动光标</li>
+        <li><b>待审批 Gate 就地放行</b>：在首页顶部直接点「允许」，状态实时翻转</li>
+      </ul>
+    </div>
+
+    <div class="palette-row" id="palRow"></div>
+  </aside>
+
+  <main class="phone-col">
+    <div class="iphone">
+      <div class="island"></div>
+      <div class="screen" id="phoneScreen">
+        <div class="statusbar" id="statusBar">
+          <span>9:41</span>
+          <div class="sb-r">
+            <svg width="15" height="11" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0.5" width="3" height="11.5" rx="1"/></svg>
+            <span>5G</span>
+            <span class="batt"><i></i></span>
+          </div>
+        </div>
+
+        <!-- ========== 1. SESSIONS HUB ========== -->
+        <section class="view active" id="view-sessions">
+          <div class="scroll">
+            <div class="top-title-row">
+              <h2>控制台</h2>
+              <div class="top-actions">
+                <button class="mini-btn" id="openNewQuick">＋ 新建</button>
+                <button class="mini-btn" data-screen="homescreen">图标</button>
+              </div>
+            </div>
+
+            <!-- SIGNATURE HEADER 1: CHASSIS (Flighty Departure Board) -->
+            <div class="sig-chassis">
+              <div class="board-strip" id="chassisBoard">
+                <div class="board-top">
+                  <div class="board-host"><span class="sdot run"></span><span>MBP-1306 · NGROK</span></div>
+                  <div class="sig-bars" title="信号强度"><i></i><i></i><i></i><i class="off"></i></div>
+                </div>
+                <div class="board-nums">
+                  <div class="bn"><small>RUNNING</small><strong class="hi">02</strong></div>
+                  <div class="bn"><small>PENDING GATE</small><strong class="warn" id="chPendingNum">01</strong></div>
+                  <div class="bn"><small>RTT LATENCY</small><strong>38ms</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SIGNATURE HEADER 2: MATRIX (Geometric Dot-Matrix Numbers) -->
+            <div class="sig-matrix">
+              <div class="matrix-hd" id="matrixBoard">
+                <div class="matrix-row">
+                  <span class="matrix-meta">HOST / MBP-1306 · NGROK</span>
+                  <span class="red-led"><i></i>LIVE · 38MS</span>
+                </div>
+                <div class="dot-digits-row">
+                  <div class="dot-stat"><div id="dotRun"></div><small>RUNNING</small></div>
+                  <div class="dot-stat"><div id="dotGate"></div><small>GATE</small></div>
+                  <div class="dot-stat"><div id="dotTotal"></div><small>TOTAL</small></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SIGNATURE HEADER 3: DECK (Embedded Recessed Black Mini-LCD) -->
+            <div class="sig-deck">
+              <div class="deck-enclosure" id="deckLcd">
+                <div class="deck-lcd-top">
+                  <span>CH-01 · MBP-1306 · 38MS</span>
+                  <span class="led-on"><i></i>ONLINE</span>
+                </div>
+                <div class="deck-lcd-main">
+                  <span>02 RUN · 01 GATE · 11 ACT</span>
+                  <span style="font-size:10px;opacity:.6">NGROK ⌄</span>
+                </div>
+                <div class="deck-lcd-ticker" id="deckTicker">▸ code-remote-fa: xcodebuild compiling TerminalView.swift (2.4s)</div>
+              </div>
+            </div>
+
+            <!-- Pending Gate Section -->
+            <div class="sect-row"><b>待审批 · GATE</b><span id="gateCountText">01</span></div>
+            <div class="scard urgent" id="gateCard">
+              <div class="scard-main" data-screen="chat">
+                <span class="ch-tag">BG</span>
+                <div class="scard-body">
+                  <div class="scard-title-line"><span class="sdot wait" id="gateDot"></span><span class="scard-title">bdinfra flink 日志排查</span></div>
+                  <div class="scard-path">~/netease/code/cf-leads-dataflow</div>
+                  <div class="scard-foot">
+                    <span class="tag-chip warn" id="gateChip">等待确认</span>
+                    <span>Write · 刚刚</span>
+                    <span class="seg-meter"><i class="sig"></i><i class="sig"></i><i class="sig"></i><i class="sig"></i><i class="sig"></i><i></i><i></i><i></i></span>
+                  </div>
+                </div>
+                <button class="term-go" data-open-term="bdinfra-flink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l6 5-6 5M13 17h6"/></svg></button>
+              </div>
+              <div class="gate-bar" id="gateActionBar">
+                <div class="gate-info">
+                  <b>请求写入脚本文件</b>
+                  <code>Write scripts/fetch-jobmanager.sh (+42)</code>
+                </div>
+                <button class="g-btn" data-screen="chat">Diff</button>
+                <button class="g-btn allow" id="gateAllowBtn">允许</button>
+              </div>
+            </div>
+
+            <!-- Active Sessions with Live Output Peek -->
+            <div class="sect-row"><b>活跃会话 · ACTIVE</b><span>02</span></div>
+            <div class="scard">
+              <div class="scard-main" data-screen="chat">
+                <span class="ch-tag">01</span>
+                <div class="scard-body">
+                  <div class="scard-title-line"><span class="sdot run"></span><span class="scard-title">code-remote-fa</span></div>
+                  <div class="scard-path">~/code/code-remote · main</div>
+                  <div class="scard-foot">
+                    <span class="tag-chip accent">运行中</span>
+                    <span class="tag-chip">终端</span>
+                    <span>49% ctx</span>
+                    <span class="seg-meter"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span>
+                  </div>
+                </div>
+                <button class="term-go" data-open-term="code-remote-fa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l6 5-6 5M13 17h6"/></svg></button>
+              </div>
+              <!-- Original Signature: Live Output Peek -->
+              <div class="live-peek" id="livePeekToggle">
+                <span class="lp-mark">▸</span>
+                <span class="lp-txt" id="livePeekText">xcodebuild: Compiling TerminalView.swift (2.4s)</span>
+                <span class="lp-exp" id="livePeekArrow">展开 ⌄</span>
+              </div>
+              <div class="live-peek-logs" id="livePeekLogs">
+                <div class="dim">[11:02:14] $ cd ios &amp;&amp; xcodegen generate</div>
+                <div class="dim">[11:02:15] Generated CodeRemote.xcodeproj</div>
+                <div class="ok">[11:02:18] ▸ Compiling TerminalView.swift — 0 errors</div>
+              </div>
+            </div>
+
+            <div class="scard">
+              <div class="scard-main" data-screen="chat">
+                <span class="ch-tag">02</span>
+                <div class="scard-body">
+                  <div class="scard-title-line"><span class="sdot"></span><span class="scard-title">streampark-02</span></div>
+                  <div class="scard-path">~/netease/code/streampark · mail-dev</div>
+                  <div class="scard-foot">
+                    <span class="tag-chip">空闲</span>
+                    <span class="tag-chip">终端</span>
+                    <span>12m ago</span>
+                    <span class="seg-meter"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                  </div>
+                </div>
+                <button class="term-go" data-open-term="streampark-02"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l6 5-6 5M13 17h6"/></svg></button>
+              </div>
+            </div>
+
+            <div class="sect-row"><b>历史记录 · HISTORY</b><span>24</span></div>
+            <div class="scard" style="padding:2px 0">
+              <div class="scard-main" style="padding:10px 13px;border-bottom:1px solid var(--border)" data-screen="chat">
+                <div class="scard-body"><div class="scard-title" style="font-size:13.5px">cf-leads-dataflow-c1</div><div class="scard-path">cf-leads-dataflow · 2h ago</div></div>
+                <span style="color:var(--ink-3)">›</span>
+              </div>
+              <div class="scard-main" style="padding:10px 13px" data-screen="chat">
+                <div class="scard-body"><div class="scard-title" style="font-size:13.5px">真机扫码黑屏与 Device Hub 冲突</div><div class="scard-path">code-remote · 昨天</div></div>
+                <span style="color:var(--ink-3)">›</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 2. TERMINAL WITH PRECISION CURSOR SCRUBBER ========== -->
+        <section class="view" id="view-terminal">
+          <div class="term-root">
+            <div class="term-hd">
+              <button class="t-icon-btn" data-screen="sessions">‹</button>
+              <button class="t-pill" id="termCmdBtn"><span class="sdot run"></span><span id="termTitle">code-remote-fa</span><span style="opacity:.5">⌘</span></button>
+              <button class="t-icon-btn" id="termMoreBtn">⋯</button>
+            </div>
+            <div class="term-out" id="termOut">
+              <div><span class="t-ok">❯</span> <span class="t-dim">~/code/code-remote (main)</span></div>
+              <div><span class="t-ok">$</span> npm run test:unit</div>
+              <div class="t-ok">✔ 24 passed · 0 failed (3.4s)</div>
+              <div class="t-dim">● 拖下方光标轨道可精确定位输入字符，无需盲戳屏幕</div>
+              <div style="margin-top:6px"><span class="t-ok">❯</span> <span id="termLineRender"></span></div>
+              <div class="t-dim" id="termFeedback" style="margin-top:4px"></div>
+            </div>
+
+            <div class="ctrl-banner" id="ctrlBanner">
+              <span>CTRL ARMED · 按任意字母发送组合键 (C/D/L)</span>
+              <button id="ctrlCancel">ESC</button>
+            </div>
+
+            <!-- ORIGINAL SIGNATURE 4: Tactile Cursor Trackpad Scrubber -->
+            <div class="scrubber-row">
+              <button class="step-arrow" id="curLeft">←</button>
+              <div class="scrubber" id="cursorScrubber">
+                <div class="scrubber-ticks"></div>
+                <span style="position:relative;z-index:1">◀ 光标滑动</span>
+                <div class="thumb" id="scrubberThumb"></div>
+                <span style="position:relative;z-index:1" id="cursorPosLabel">POS 15</span>
+              </div>
+              <button class="step-arrow" id="curRight">→</button>
+            </div>
+
+            <div class="keybar">
+              <button class="kcap" id="kbToggle">⌨</button>
+              <div class="keys-scroll">
+                <button class="kcap" data-seq="SHIFTTAB">⇧tab</button>
+                <button class="kcap" data-seq="ESC">esc</button>
+                <button class="kcap" data-seq="TAB">tab</button>
+                <button class="kcap" data-seq="^C">^C</button>
+                <button class="kcap" data-seq="^D">^D</button>
+                <button class="kcap" data-seq="UP">↑</button>
+                <button class="kcap" data-seq="DOWN">↓</button>
+              </div>
+              <button class="kcap" id="ctrlKey">Ctrl</button>
+            </div>
+
+            <div class="ios-kb" id="iosKb">
+              <div class="krow"><button class="kk" data-k="q">q</button><button class="kk" data-k="w">w</button><button class="kk" data-k="e">e</button><button class="kk" data-k="r">r</button><button class="kk" data-k="t">t</button><button class="kk" data-k="y">y</button><button class="kk" data-k="u">u</button><button class="kk" data-k="i">i</button><button class="kk" data-k="o">o</button><button class="kk" data-k="p">p</button></div>
+              <div class="krow"><button class="kk" data-k="a">a</button><button class="kk" data-k="s">s</button><button class="kk" data-k="d">d</button><button class="kk" data-k="f">f</button><button class="kk" data-k="g">g</button><button class="kk" data-k="h">h</button><button class="kk" data-k="j">j</button><button class="kk" data-k="k">k</button><button class="kk" data-k="l">l</button></div>
+              <div class="krow"><button class="kk fn">123</button><button class="kk" data-k="z">z</button><button class="kk" data-k="x">x</button><button class="kk" data-k="c">c</button><button class="kk" data-k="v">v</button><button class="kk" data-k="b">b</button><button class="kk" data-k="n">n</button><button class="kk" data-k="m">m</button><button class="kk fn" data-k="BS">⌫</button></div>
+              <div class="krow"><button class="kk fn">ABC</button><button class="kk sp" data-k=" ">空格</button><button class="kk fn" data-k="RET">return</button></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 3. CHAT ========== -->
+        <section class="view" id="view-chat">
+          <div class="detail-hd">
+            <button class="mini-btn" data-screen="sessions">‹ 返回</button>
+            <button class="mini-btn" id="chatCmdBtn"><span class="sdot run"></span>code-remote-fa ⌘</button>
+            <button class="mini-btn" data-open-term="code-remote-fa">&gt;_</button>
+          </div>
+          <div class="scroll" style="padding-bottom:12px">
+            <div class="msg u"><div class="b">把新建终端的路径选择器加上面包屑，并让终端支持拖动定位光标</div></div>
+            <div class="msg a"><div class="p">已更新 <code>WorkspacePicker.swift</code> 与 <code>TerminalView.swift</code>，新增触控光标轨道与 <code>⌘</code> 全局跳转面板：</div></div>
+            <div class="diff-box">
+              <div class="diff-hd"><span>TerminalView.swift</span><span class="st"><span style="color:var(--live)">+42</span><span style="color:var(--accent)">-9</span></span></div>
+              <div class="diff-bd">
+                <div style="color:var(--accent)">- HStack { keyButton("←"); keyButton("→") }</div>
+                <div style="color:var(--live)">+ CursorScrubberTrack(onStep: sendArrow)</div>
+                <div style="color:var(--live)">+ .sensoryFeedback(.selection, trigger: tick)</div>
+              </div>
+            </div>
+            <div class="scard urgent" id="chatGateCard">
+              <div style="padding:12px 13px">
+                <div style="font-size:13px;font-weight:750;display:flex;align-items:center;gap:6px"><span class="sdot wait"></span>权限门禁 · Write</div>
+                <div style="font-size:11.5px;color:var(--ink-2);margin-top:4px;line-height:1.5">允许写入 <code style="font-family:var(--mono);color:var(--ink)">scripts/fetch-jobmanager.sh</code> 吗？</div>
+                <div style="display:flex;gap:8px;margin-top:10px">
+                  <button class="g-btn" style="flex:1;padding:8px" id="chatDeny">拒绝</button>
+                  <button class="g-btn allow" style="flex:1;padding:8px" id="chatAllow">允许写入</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="chat-bar">
+            <div class="chat-inp"><input placeholder="输入指令或继续对话…"><button>↑</button></div>
+          </div>
+        </section>
+
+        <!-- ========== 4. PAIRING ========== -->
+        <section class="view" id="view-pairing">
+          <div class="scroll" style="padding-top:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+              <span class="tag-chip">LOCAL HOST · E2E AUTH</span>
+              <img class="brand-icon" src="assets/icon-chassis.png" style="width:48px;height:48px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.22)" alt="">
+            </div>
+            <h2 style="font-size:29px;letter-spacing:-0.03em;margin:0 0 8px">连接你的电脑</h2>
+            <p style="font-size:13px;color:var(--ink-2);line-height:1.55;margin:0 0 18px">所有代码与 PTY 会话留在你的本机电脑。运行 Host 后扫码即可秒连。</p>
+            <div class="scard" style="padding:13px">
+              <div style="font-family:var(--mono);font-size:10.5px;color:var(--ink-2);margin-bottom:6px">STEP 01 · START HOST</div>
+              <div style="font-family:var(--mono);font-size:11px;padding:10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);color:var(--code-fg);display:flex;justify-content:space-between;align-items:center">
+                <span>npm start -- . --tunnel ngrok</span>
+                <button class="mini-btn" id="copyHostCmd" style="height:26px">复制</button>
+              </div>
+            </div>
+            <div class="scard" style="padding:13px">
+              <div style="font-family:var(--mono);font-size:10.5px;color:var(--ink-2);margin-bottom:4px">STEP 02 · PAIR DEVICE</div>
+              <div style="font-size:12px;color:var(--ink-2);line-height:1.5">单次配对码 10 分钟失效，设备 Token 在电脑仅保存 SHA-256 哈希。</div>
+            </div>
+            <button class="g-btn allow" style="width:100%;padding:13px;font-size:14px;margin-top:6px" id="scanAction">扫描二维码</button>
+            <button class="g-btn" style="width:100%;padding:12px;font-size:13px;margin-top:8px" data-screen="sessions">粘贴配对码</button>
+          </div>
+        </section>
+
+        <!-- ========== 5. SETTINGS ========== -->
+        <section class="view" id="view-settings">
+          <div class="scroll">
+            <div class="top-title-row"><h2>设置</h2><span class="tag-chip">v0.1.0</span></div>
+            <div class="sect-row"><b>HOST &amp; MACHINES</b></div>
+            <div class="scard">
+              <div class="scard-main" style="border-bottom:1px solid var(--border)" id="setHostRow">
+                <div class="scard-body"><div class="scard-title">MacBook Pro 1306</div><div class="scard-path">ngrok · 38ms · ~/code/code-remote</div></div>
+                <span class="tag-chip accent">在线</span>
+              </div>
+              <div class="scard-main" data-screen="pairing">
+                <div class="scard-body"><div class="scard-title">配对新电脑</div><div class="scard-path">扫码或粘贴 coderemote://pair</div></div>
+                <span style="color:var(--ink-3)">›</span>
+              </div>
+            </div>
+            <div class="sect-row"><b>ICON &amp; APPEARANCE</b></div>
+            <div class="scard">
+              <div class="scard-main" data-screen="homescreen">
+                <img class="brand-icon" src="assets/icon-chassis.png" style="width:42px;height:42px;border-radius:10px" alt="">
+                <div class="scard-body"><div class="scard-title">桌面图标实景</div><div class="scard-path">查看当前方案在 iPhone 桌面上的辨识度</div></div>
+                <span style="color:var(--ink-3)">›</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 6. HOMESCREEN ICON SHOWCASE ========== -->
+        <section class="view" id="view-homescreen">
+          <div class="hs">
+            <div class="hs-widget">
+              <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--ink-2)"><span>CODE REMOTE · LIVE</span><span>MBP-1306</span></div>
+              <div style="font-size:20px;font-weight:800;margin-top:5px">1 GATE · 2 RUN</div>
+              <div style="font-family:var(--mono);font-size:10.5px;color:var(--ink-2);margin-top:3px">▸ bdinfra-flink 等待 Write 审批</div>
+            </div>
+            <div class="hs-grid">
+              <div class="hs-cell focus" data-screen="sessions">
+                <div class="hs-tile"><img class="brand-icon" src="assets/icon-chassis.png" alt="Code Remote"></div>
+                <span>Code Remote</span>
+              </div>
+              <div class="hs-cell"><div class="hs-tile" style="background:#FFF;color:#111;font-weight:800;font-size:20px;flex-direction:column;line-height:1"><span style="font-size:8.5px;color:#DC2626">MON</span>22</div><span>日历</span></div>
+              <div class="hs-cell"><div class="hs-tile" style="background:#141518;color:#FFF;font-family:var(--mono);font-weight:800;font-size:17px">Git</div><span>GitHub</span></div>
+              <div class="hs-cell"><div class="hs-tile" style="background:#EAECEF;color:#181A1F;font-size:23px">⚙</div><span>设置</span></div>
+              <div class="hs-cell"><div class="hs-tile" style="background:#2563EB;color:#FFF;font-size:22px">✉</div><span>邮件</span></div>
+              <div class="hs-cell"><div class="hs-tile" style="background:#F59E0B;color:#FFF;font-size:22px">✎</div><span>备忘录</span></div>
+              <div class="hs-cell"><div class="hs-tile" style="background:#10B981;color:#FFF;font-size:20px">💬</div><span>信息</span></div>
+              <div class="hs-cell"><div class="hs-tile" style="background:#FFF;color:#2563EB;font-size:22px">◎</div><span>Safari</span></div>
+            </div>
+            <div class="hs-dock">
+              <div class="hs-tile" style="background:#16A34A;color:#fff;font-size:20px">☎</div>
+              <div class="hs-tile" style="background:#FFF;color:#2563EB;font-size:20px">◎</div>
+              <div class="hs-tile" data-screen="sessions" style="cursor:pointer"><img class="brand-icon" src="assets/icon-chassis.png" alt=""></div>
+              <div class="hs-tile" style="background:#18181B;color:#fff;font-size:19px">♫</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== STYLE-ADAPTIVE BOTTOM BAR + ⌘ COMMAND TRIGGER ========== -->
+        <div class="bottom-nav" id="bottomNav">
+          <div class="nav-tabs">
+            <button class="active" data-screen="sessions">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M8 9.5h8M8 14h5"/></svg>
+              控制台
+            </button>
+            <button data-open-term="code-remote-fa">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7l6 5-6 5M13 17h6"/></svg>
+              终端
+            </button>
+            <button data-screen="settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg>
+              设置
+            </button>
+          </div>
+          <button class="cmd-fab" id="openCmdDock" title="命令面板 / 快速新建">
+            <span id="cmdFabLabel">⌘</span>
+          </button>
+        </div>
+
+        <!-- ========== UNIVERSAL COMMAND PALETTE OVERLAY ========== -->
+        <div class="overlay-scrim" id="scrim"></div>
+        <div class="cmd-palette" id="cmdPalette">
+          <div class="cp-search">
+            <span style="font-family:var(--mono);color:var(--accent);font-weight:800">⌘</span>
+            <input id="cpInput" placeholder="搜索会话、目录或动作…">
+            <button class="mini-btn" id="closeCmd" style="height:24px;padding:0 7px;font-size:10px">ESC</button>
+          </div>
+          <div id="cpList">
+            <div class="cp-group">ACTIVE SESSIONS</div>
+            <div class="cp-item" data-cp-filter="code-remote-fa 终端" data-open-term="code-remote-fa"><span class="sdot run"></span><span>code-remote-fa</span><span class="cp-sub">终端 · 38ms</span></div>
+            <div class="cp-item" data-cp-filter="bdinfra flink 后台 审批" data-screen="chat"><span class="sdot wait"></span><span>bdinfra flink 日志排查</span><span class="cp-sub">待审批</span></div>
+            <div class="cp-item" data-cp-filter="streampark 空闲" data-open-term="streampark-02"><span class="sdot"></span><span>streampark-02</span><span class="cp-sub">恢复终端</span></div>
+            <div class="cp-group">QUICK ACTIONS</div>
+            <div class="cp-item" data-cp-filter="新建 终端 pty" data-action="new-term"><span style="font-family:var(--mono)">&gt;_</span><span>新建终端 (PTY)</span><span class="cp-sub">~/code/code-remote</span></div>
+            <div class="cp-item" data-cp-filter="新建 claude 会话 对话" data-action="new-chat"><span style="font-family:var(--mono)">＋</span><span>新建 Claude 会话</span><span class="cp-sub">选目录…</span></div>
+            <div class="cp-item" data-cp-filter="切换 电脑 配对 host" data-screen="pairing"><span style="font-family:var(--mono)">◉</span><span>配对 / 切换电脑</span><span class="cp-sub">MBP-1306</span></div>
+          </div>
+        </div>
+
+        <div class="toast" id="toast"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const root = document.documentElement;
+const meta = {
+  chassis: {
+    icon: 'assets/icon-chassis.png',
+    fab: '⌘ 跳转',
+    light: [['#F8F9FB','#0B0D12'],['#FFFFFF','#0B0D12'],['#0B0D12','#FFF'],['#1D4ED8','#FFF'],['#16A34A','#FFF']],
+    dark:  [['#090A0D','#F4F6FA'],['#111318','#F4F6FA'],['#F4F6FA','#090A0D'],['#3B82F6','#FFF'],['#22C55E','#090A0D']]
+  },
+  matrix: {
+    icon: 'assets/icon-matrix.png',
+    fab: '⌘',
+    light: [['#F3F3F0','#0E0E0E'],['#FFFFFF','#0E0E0E'],['#0E0E0E','#FFF'],['#DC2626','#FFF'],['#666662','#FFF']],
+    dark:  [['#0A0A0B','#F5F5F3'],['#131315','#F5F5F3'],['#F5F5F3','#0A0A0B'],['#EF4444','#FFF'],['#8E8E93','#0A0A0B']]
+  },
+  deck: {
+    icon: 'assets/icon-deck.png',
+    fab: '＋',
+    light: [['#E6E9EE','#14161A'],['#F6F7F9','#14161A'],['#121417','#FFF'],['#E84C1E','#FFF'],['#1E8A56','#FFF']],
+    dark:  [['#121418','#F0F2F5'],['#1B1E24','#F0F2F5'],['#090A0C','#FFF'],['#F45B2A','#FFF'],['#3ECF8E','#090A0C']]
+  }
+};
+
+// Geometric 5x7 dot-matrix digit renderer for MATRIX direction
+const DIGITS = {
+  '0': ['01110','10001','10011','10101','11001','10001','01110'],
+  '1': ['00100','01100','00100','00100','00100','00100','01110'],
+  '2': ['01110','10001','00001','00110','01000','10000','11111'],
+  '3': ['01110','10001','00001','00110','00001','10001','01110'],
+  '4': ['00010','00110','01010','10010','11111','00010','00010'],
+};
+function renderDotNum(elId, str, color) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const pitch = 5, r = 1.9, gap = 6;
+  const w = str.length * (5 * pitch + gap) - gap;
+  const h = 7 * pitch;
+  let circles = '';
+  for (let i = 0; i < str.length; i++) {
+    const bmp = DIGITS[str[i]] || DIGITS['0'];
+    const ox = i * (5 * pitch + gap);
+    for (let y = 0; y < 7; y++) {
+      for (let x = 0; x < 5; x++) {
+        const on = bmp[y][x] === '1';
+        circles += `<circle cx="${ox + x*pitch + 2.5}" cy="${y*pitch + 2.5}" r="${on ? r : 0.9}" fill="${on ? color : 'currentColor'}" opacity="${on ? 1 : 0.14}"/>`;
+      }
+    }
+  }
+  el.innerHTML = `<svg class="dot-num-svg" viewBox="0 0 ${w} ${h}" width="${w*0.85}" height="${h*0.85}">${circles}</svg>`;
+}
+let pendingGateCount = 1;
+function refreshDotNumbers() {
+  const dark = root.dataset.mode === 'dark';
+  const ink = dark ? '#F5F5F3' : '#0E0E0E';
+  const red = dark ? '#EF4444' : '#DC2626';
+  renderDotNum('dotRun', '02', ink);
+  renderDotNum('dotGate', pendingGateCount ? '01' : '00', pendingGateCount ? red : ink);
+  renderDotNum('dotTotal', '11', ink);
+}
+
+function renderPalette() {
+  const st = root.dataset.style, md = root.dataset.mode;
+  document.getElementById('palRow').innerHTML = meta[st][md]
+    .map(([bg,fg]) => `<div class="pal" style="background:${bg};color:${fg}">${bg}</div>`).join('');
+}
+
+function setStyle(s) {
+  root.dataset.style = s;
+  document.querySelectorAll('.style-opt').forEach(b => b.classList.toggle('active', b.dataset.style === s));
+  document.querySelectorAll('.brand-icon').forEach(i => i.src = meta[s].icon);
+  document.getElementById('cmdFabLabel').textContent = meta[s].fab;
+  renderPalette();
+  refreshDotNumbers();
+}
+function setMode(m) {
+  root.dataset.mode = m;
+  document.querySelectorAll('.mode-bar button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+  renderPalette();
+  refreshDotNumbers();
+}
+
+function showScreen(name) {
+  closeCmd();
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  document.querySelectorAll('.jump-grid button').forEach(b => b.classList.toggle('active', b.dataset.screen === name));
+  document.getElementById('bottomNav').style.display = (name === 'sessions' || name === 'settings') ? 'flex' : 'none';
+  document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.toggle('active', b.dataset.screen === name));
+  document.getElementById('statusBar').classList.toggle('inv', name === 'terminal');
+  document.getElementById('phoneScreen').classList.toggle('term-dark', name === 'terminal');
+}
+
+let tt;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(tt);
+  tt = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+// Command Palette
+function openCmd() {
+  document.getElementById('scrim').classList.add('open');
+  document.getElementById('cmdPalette').classList.add('open');
+  const inp = document.getElementById('cpInput');
+  inp.value = '';
+  filterCmd('');
+  setTimeout(() => inp.focus(), 60);
+}
+function closeCmd() {
+  document.getElementById('scrim').classList.remove('open');
+  document.getElementById('cmdPalette').classList.remove('open');
+}
+function filterCmd(q) {
+  const kw = q.trim().toLowerCase();
+  document.querySelectorAll('.cp-item').forEach(it => {
+    it.style.display = (!kw || (it.dataset.cpFilter + ' ' + it.textContent).toLowerCase().includes(kw)) ? 'flex' : 'none';
+  });
+}
+['openNewQuick','openCmdDock','termCmdBtn','chatCmdBtn','chassisBoard','matrixBoard','deckLcd'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('click', openCmd);
+});
+document.getElementById('scrim').addEventListener('click', closeCmd);
+document.getElementById('closeCmd').addEventListener('click', closeCmd);
+document.getElementById('cpInput').addEventListener('input', e => filterCmd(e.target.value));
+document.querySelectorAll('.cp-item[data-action]').forEach(el => el.addEventListener('click', () => {
+  closeCmd();
+  if (el.dataset.action === 'new-term') { document.getElementById('termTitle').textContent = 'code-remote'; showScreen('terminal'); toast('PTY 已创建 · ~/code/code-remote'); }
+  if (el.dataset.action === 'new-chat') { showScreen('chat'); toast('新建 Claude 会话'); }
+}));
+
+// Style / Mode / Navigation
+document.querySelectorAll('.style-opt').forEach(b => b.addEventListener('click', () => setStyle(b.dataset.style)));
+document.querySelectorAll('.mode-bar button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.querySelectorAll('[data-screen]').forEach(el => el.addEventListener('click', e => { e.stopPropagation(); showScreen(el.dataset.screen); }));
+document.querySelectorAll('[data-open-term]').forEach(el => el.addEventListener('click', e => {
+  e.stopPropagation();
+  document.getElementById('termTitle').textContent = el.dataset.openTerm;
+  showScreen('terminal');
+}));
+
+// Live Output Peek expand
+document.getElementById('livePeekToggle').addEventListener('click', () => {
+  const logs = document.getElementById('livePeekLogs');
+  const open = logs.classList.toggle('open');
+  document.getElementById('livePeekArrow').textContent = open ? '收起 ⌃' : '展开 ⌄';
+});
+
+// Inline Gate Approve
+function approveGate() {
+  pendingGateCount = 0;
+  document.getElementById('gateActionBar').style.display = 'none';
+  document.getElementById('gateCard').classList.remove('urgent');
+  document.getElementById('gateDot').className = 'sdot run';
+  const chip = document.getElementById('gateChip');
+  chip.className = 'tag-chip accent';
+  chip.textContent = '运行中';
+  document.getElementById('gateCountText').textContent = '00';
+  document.getElementById('chPendingNum').textContent = '00';
+  document.getElementById('chatGateCard').style.display = 'none';
+  refreshDotNumbers();
+  toast('GATE ALLOWED · 已放行写入');
+}
+document.getElementById('gateAllowBtn').addEventListener('click', e => { e.stopPropagation(); approveGate(); });
+document.getElementById('chatAllow').addEventListener('click', approveGate);
+document.getElementById('chatDeny').addEventListener('click', () => toast('已拒绝本次工具调用'));
+
+// Terminal & Precision Cursor Scrubber
+let lineText = 'claude --resume 3aaf7fe5';
+let cursorIdx = 15;
+let ctrlArmed = false;
+
+function renderTermLine() {
+  const before = lineText.slice(0, cursorIdx);
+  const ch = lineText[cursorIdx] || ' ';
+  const after = lineText.slice(cursorIdx + 1);
+  document.getElementById('termLineRender').innerHTML =
+    `${before.replace(/</g,'&lt;')}<span class="cursor-block">${ch === ' ' ? '&nbsp;' : ch.replace(/</g,'&lt;')}</span>${after.replace(/</g,'&lt;')}`;
+  document.getElementById('cursorPosLabel').textContent = `POS ${String(cursorIdx).padStart(2,'0')}`;
+  const ratio = lineText.length ? (cursorIdx / lineText.length) - 0.5 : 0;
+  document.getElementById('scrubberThumb').style.transform = `translateX(${Math.round(ratio * 90)}px)`;
+}
+function moveCursor(delta) {
+  cursorIdx = Math.max(0, Math.min(lineText.length, cursorIdx + delta));
+  renderTermLine();
+}
+document.getElementById('curLeft').addEventListener('click', () => moveCursor(-1));
+document.getElementById('curRight').addEventListener('click', () => moveCursor(1));
+
+// Pointer drag on scrubber
+const scrubber = document.getElementById('cursorScrubber');
+let scrubbing = false, startX = 0, startIdx = 0;
+scrubber.addEventListener('pointerdown', e => {
+  scrubbing = true; startX = e.clientX; startIdx = cursorIdx;
+  scrubber.setPointerCapture(e.pointerId);
+});
+scrubber.addEventListener('pointermove', e => {
+  if (!scrubbing) return;
+  const steps = Math.round((e.clientX - startX) / 8);
+  cursorIdx = Math.max(0, Math.min(lineText.length, startIdx + steps));
+  renderTermLine();
+});
+scrubber.addEventListener('pointerup', () => scrubbing = false);
+scrubber.addEventListener('pointercancel', () => scrubbing = false);
+
+function setCtrl(on) {
+  ctrlArmed = on;
+  document.getElementById('ctrlKey').classList.toggle('armed', on);
+  document.getElementById('ctrlBanner').classList.toggle('show', on);
+}
+document.getElementById('ctrlKey').addEventListener('click', () => setCtrl(!ctrlArmed));
+document.getElementById('ctrlCancel').addEventListener('click', () => setCtrl(false));
+document.getElementById('kbToggle').addEventListener('click', () => document.getElementById('iosKb').classList.toggle('hide'));
+document.getElementById('termMoreBtn').addEventListener('click', () => toast('重命名终端 / 终端信息 / 结束会话'));
+document.getElementById('copyHostCmd').addEventListener('click', () => toast('已复制 Host 启动命令'));
+document.getElementById('scanAction').addEventListener('click', () => toast('打开扫码页'));
+
+function handleKey(k) {
+  const fb = document.getElementById('termFeedback');
+  if (ctrlArmed && k.length === 1 && /[a-z]/i.test(k)) {
+    setCtrl(false);
+    const sig = '^' + k.toUpperCase();
+    fb.textContent = `→ PTY 收到控制码 ${sig}`;
+    toast(`SENT ${sig}`);
+    return;
+  }
+  if (k === 'SHIFTTAB') { fb.textContent = '→ ESC[Z · Claude 权限模式已切换为 auto'; toast('SENT ⇧TAB'); return; }
+  if (k === 'BS') {
+    if (cursorIdx > 0) { lineText = lineText.slice(0, cursorIdx - 1) + lineText.slice(cursorIdx); cursorIdx--; renderTermLine(); }
+    return;
+  }
+  if (k === 'RET') { fb.textContent = `→ 执行: ${lineText}`; lineText = ''; cursorIdx = 0; renderTermLine(); return; }
+  if (k.length === 1) {
+    lineText = lineText.slice(0, cursorIdx) + k + lineText.slice(cursorIdx);
+    cursorIdx++;
+    renderTermLine();
+  } else {
+    fb.textContent = `→ SENT ${k}`;
+    toast(`SENT ${k}`);
+  }
+}
+document.querySelectorAll('.kcap[data-seq]').forEach(b => b.addEventListener('click', () => handleKey(b.dataset.seq)));
+document.querySelectorAll('.kk[data-k]').forEach(b => b.addEventListener('click', () => handleKey(b.dataset.k)));
+
+// Init
+const params = new URLSearchParams(location.search);
+setStyle(['chassis','matrix','deck'].includes(params.get('style')) ? params.get('style') : 'chassis');
+setMode(params.get('mode') === 'dark' ? 'dark' : 'light');
+if (params.get('screen')) showScreen(params.get('screen'));
+renderTermLine();
+</script>
+</body>
+</html>

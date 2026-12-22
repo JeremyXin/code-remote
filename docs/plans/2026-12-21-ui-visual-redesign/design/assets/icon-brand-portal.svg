@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#1E2028"/>
+      <stop offset="0.5" stop-color="#101218"/>
+      <stop offset="1" stop-color="#07080C"/>
+    </linearGradient>
+    <radialGradient id="coreGlow" cx="0.5" cy="0.5" r="0.46">
+      <stop offset="0" stop-color="#3B82F6" stop-opacity="0.42"/>
+      <stop offset="0.55" stop-color="#1D4ED8" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#07080C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ring1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="0.5" stop-color="#94A3B8" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#60A5FA" stop-opacity="0.28"/>
+    </linearGradient>
+    <linearGradient id="ring2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#CBD5E1" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#3B82F6" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="ring3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.92"/>
+      <stop offset="1" stop-color="#93C5FD" stop-opacity="0.82"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0" stop-color="#60A5FA" stop-opacity="0"/>
+      <stop offset="0.35" stop-color="#3B82F6" stop-opacity="0.9"/>
+      <stop offset="0.65" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="1" stop-color="#60A5FA" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="pane" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.09"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.35"/>
+    </linearGradient>
+    <filter id="sh" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#coreGlow)"/>
+  <!-- Nested architectural tunnel portals creating real perspective depth -->
+  <rect x="116" y="116" width="792" height="792" rx="196" fill="url(#pane)" stroke="url(#ring1)" stroke-width="5"/>
+  <rect x="218" y="218" width="588" height="588" rx="146" fill="url(#pane)" stroke="url(#ring2)" stroke-width="6"/>
+  <g filter="url(#sh)">
+    <rect x="322" y="322" width="380" height="380" rx="96" fill="#0B0E15" stroke="url(#ring3)" stroke-width="7"/>
+  </g>
+  <!-- Horizontal encrypted tunnel light beam passing through the portal -->
+  <rect x="160" y="505" width="704" height="14" rx="7" fill="url(#beam)" opacity="0.65"/>
+  <!-- Crisp central code-relay core symbol -->
+  <g filter="url(#sh)">
+    <path d="M448 424 L544 512 L448 600" fill="none" stroke="#FFFFFF" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="596" cy="512" r="24" fill="#3B82F6"/>
+  </g>
+</svg>

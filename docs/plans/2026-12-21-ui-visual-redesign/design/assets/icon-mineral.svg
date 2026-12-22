@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="titanium" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#222A32"/>
+      <stop offset="0.5" stop-color="#141A20"/>
+      <stop offset="1" stop-color="#0B0F13"/>
+    </linearGradient>
+    <linearGradient id="glassPane" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="0.45" stop-color="#C8DCE6" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="glassBorder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="0.5" stop-color="#A8C4CF" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.16"/>
+    </linearGradient>
+    <linearGradient id="tealCursor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6DD3C9"/>
+      <stop offset="1" stop-color="#35958E"/>
+    </linearGradient>
+    <radialGradient id="ambient" cx="0.68" cy="0.68" r="0.52">
+      <stop offset="0" stop-color="#5AC2B8" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#5AC2B8" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="lift" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#03070B" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#titanium)"/>
+  <rect width="1024" height="1024" fill="url(#ambient)"/>
+  <!-- Layered Liquid Glass terminal window tile -->
+  <g filter="url(#lift)">
+    <rect x="136" y="168" width="752" height="688" rx="140" fill="url(#glassPane)" stroke="url(#glassBorder)" stroke-width="5"/>
+    <!-- Subtle window header dots -->
+    <circle cx="242" cy="256" r="14" fill="#E2EBF0" opacity="0.35"/>
+    <circle cx="290" cy="256" r="14" fill="#E2EBF0" opacity="0.22"/>
+    <circle cx="338" cy="256" r="14" fill="#E2EBF0" opacity="0.14"/>
+    <!-- Crisp prompt inside glass -->
+    <path d="M298 424 L474 560 L298 696" fill="none" stroke="#F1F6F9" stroke-width="82" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="546" y="630" width="180" height="78" rx="22" fill="url(#tealCursor)"/>
+    <rect x="548" y="632" width="176" height="74" rx="20" fill="none" stroke="#C8F7F2" stroke-opacity="0.38" stroke-width="3"/>
+  </g>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#121214"/>
+  <!-- Left interlocking rounded ring (Phone) rotated -45 deg -->
+  <g transform="rotate(-45 512 512)">
+    <!-- Back half of ring 1 -->
+    <rect x="218" y="378" width="380" height="268" rx="134" fill="none" stroke="#FFFFFF" stroke-width="88"/>
+    <!-- Clean negative-space knockout where ring 2 crosses over -->
+    <rect x="426" y="378" width="380" height="268" rx="134" fill="none" stroke="#121214" stroke-width="148"/>
+    <!-- Ring 2 (Computer) -->
+    <rect x="426" y="378" width="380" height="268" rx="134" fill="none" stroke="#FFFFFF" stroke-width="88"/>
+    <!-- Restore ring 1 upper crossover to create true woven interlock -->
+    <path d="M 464 378 A 134 134 0 0 1 598 512" fill="none" stroke="#121214" stroke-width="148" stroke-linecap="butt"/>
+    <path d="M 454 378 A 134 134 0 0 1 598 512" fill="none" stroke="#FFFFFF" stroke-width="88" stroke-linecap="round"/>
+  </g>
+</svg>

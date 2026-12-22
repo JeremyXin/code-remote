@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Remote · MONOLITH Brand Icon &amp; Widget Studio</title>
+<style>
+  :root {
+    --ui: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --page: #F2F3F5;
+    --canvas: #FAFAFA;
+    --surface: #FFFFFF;
+    --surface-2: #F4F4F5;
+    --glass: rgba(255, 255, 255, 0.78);
+    --glass-rim: rgba(255, 255, 255, 0.94);
+    --border: #E4E4E7;
+    --border-2: #D4D4D8;
+    --ink: #09090B;
+    --ink-2: #62626B;
+    --ink-3: #A1A1AA;
+    --accent: #1A56DB;
+    --accent-soft: #EBF2FE;
+    --live: #15803D;
+    --live-soft: #E8F6EE;
+    --warn: #B45309;
+    --warn-soft: #FEF6E7;
+    --cta: #09090B;
+    --cta-ink: #FFFFFF;
+    --shadow: 0 2px 6px rgba(9, 9, 11, 0.04), 0 12px 30px rgba(9, 9, 11, 0.07);
+  }
+  html[data-mode="dark"] {
+    --page: #060608;
+    --canvas: #09090B;
+    --surface: #131316;
+    --surface-2: #1C1C21;
+    --glass: rgba(22, 22, 27, 0.78);
+    --glass-rim: rgba(255, 255, 255, 0.14);
+    --border: #25252B;
+    --border-2: #363640;
+    --ink: #FAFAFA;
+    --ink-2: #9898A3;
+    --ink-3: #5B5B66;
+    --accent: #3B82F6;
+    --accent-soft: #162442;
+    --live: #22C55E;
+    --live-soft: #12291C;
+    --warn: #F59E0B;
+    --warn-soft: #2A2110;
+    --cta: #FAFAFA;
+    --cta-ink: #09090B;
+    --shadow: 0 14px 36px rgba(0, 0, 0, 0.52);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--ui);
+    background: var(--page);
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.25s var(--spring), color 0.2s;
+  }
+
+  .wrap {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 28px 24px 52px;
+    display: flex;
+    gap: 48px;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .panel { width: 416px; flex-shrink: 0; }
+  .eyebrow { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; color: var(--ink-2); font-weight: 650; }
+  .panel h1 { font-size: 27px; letter-spacing: -0.03em; margin: 8px 0 8px; line-height: 1.16; font-weight: 800; }
+  .panel .sub { font-size: 13px; color: var(--ink-2); line-height: 1.56; margin: 0 0 16px; }
+
+  .seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 16px; }
+  .seg button { flex: 1; border: none; background: transparent; color: var(--ink-2); font-family: var(--ui); font-size: 12.5px; font-weight: 650; padding: 8px; border-radius: 8px; cursor: pointer; }
+  .seg button.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+  .sec-cap { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; color: var(--ink-2); font-weight: 700; margin: 16px 2px 8px; }
+
+  /* 4 Brand Icon Picker Grid */
+  .icon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ic-card {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 12px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.12s var(--spring), border-color 0.18s, box-shadow 0.18s;
+  }
+  .ic-card:active { transform: scale(0.975); }
+  .ic-card.active { border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent), var(--shadow); }
+  .ic-top { display: flex; align-items: center; gap: 10px; }
+  .ic-top img.lg { width: 58px; height: 58px; border-radius: 14px; box-shadow: 0 5px 14px rgba(0,0,0,0.2); }
+  .ic-top img.sm { width: 30px; height: 30px; border-radius: 7.5px; box-shadow: 0 2px 6px rgba(0,0,0,0.16); }
+  .ic-sizes { display: flex; flex-direction: column; gap: 5px; align-items: flex-start; }
+  .ic-sizes span { font-family: var(--mono); font-size: 9px; color: var(--ink-3); }
+  .ic-name { font-size: 13px; font-weight: 750; display: flex; align-items: center; gap: 6px; }
+  .ic-badge { font-family: var(--mono); font-size: 9px; padding: 2px 5px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); }
+  .ic-desc { font-size: 11px; color: var(--ink-2); line-height: 1.42; }
+
+  .widget-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-family: var(--ui);
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.16s;
+  }
+  .pill-btn:active { transform: scale(0.95); }
+  .pill-btn.active { background: var(--cta); color: var(--cta-ink); border-color: var(--cta); }
+
+  .note-box {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    line-height: 1.56;
+    color: var(--ink-2);
+  }
+  .note-box b { color: var(--ink); }
+
+  /* ================= IPHONE 17 PRO PREVIEW ================= */
+  .phone-col { flex: 1; display: flex; justify-content: center; }
+  .iphone {
+    width: 398px;
+    height: 856px;
+    border-radius: 58px;
+    background: linear-gradient(145deg, #282B30, #0F1013 42%, #1C1E22);
+    padding: 10px;
+    box-shadow: 0 36px 86px rgba(0, 0, 0, 0.24), inset 0 0 0 1.5px rgba(255,255,255,0.16);
+    position: relative;
+    flex-shrink: 0;
+  }
+  html[data-mode="dark"] .iphone { box-shadow: 0 36px 90px rgba(0, 0, 0, 0.72), inset 0 0 0 1.5px rgba(255,255,255,0.14); }
+  .screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 48px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--canvas);
+  }
+  .island {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 118px;
+    height: 33px;
+    border-radius: 20px;
+    background: #000;
+    z-index: 50;
+  }
+  .statusbar {
+    height: 54px;
+    padding: 17px 26px 0 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    z-index: 40;
+    flex-shrink: 0;
+  }
+  .sb-r { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .batt { width: 25px; height: 12px; border: 1.5px solid currentColor; border-radius: 3.5px; padding: 1.5px; position: relative; }
+  .batt::after { content:""; position: absolute; right: -3.5px; top: 3px; width: 2px; height: 4px; background: currentColor; border-radius: 0 1px 1px 0; }
+  .batt i { display: block; width: 80%; height: 100%; background: currentColor; border-radius: 1.5px; }
+
+  /* ================= HOME SCREEN WALLPAPER & REDESIGNED WIDGET ================= */
+  .view { display: none; flex: 1; flex-direction: column; min-height: 0; }
+  .view.active { display: flex; }
+
+  .homescreen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 20px 20px;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(255,255,255,0.85), transparent 46%),
+      radial-gradient(circle at 86% 82%, rgba(191,210,235,0.55), transparent 50%),
+      linear-gradient(165deg, #E2E7EE 0%, #EEF0F4 48%, #DCE2EB 100%);
+  }
+  html[data-mode="dark"] .homescreen {
+    background:
+      radial-gradient(circle at 20% 15%, rgba(59,130,246,0.16), transparent 48%),
+      radial-gradient(circle at 85% 80%, rgba(30,41,59,0.55), transparent 50%),
+      linear-gradient(165deg, #0D1017 0%, #090A0E 55%, #12151E 100%);
+  }
+
+  /* ====== REDESIGNED MEDIUM WIDGET (iOS 26 Liquid Glass / Precision Craft) ====== */
+  .cr-widget {
+    border-radius: 26px;
+    padding: 14px 15px 13px;
+    background: var(--glass);
+    border: 1px solid var(--glass-rim);
+    box-shadow: 0 12px 32px rgba(9, 12, 20, 0.11), inset 0 1px 0 rgba(255,255,255,0.85);
+    backdrop-filter: blur(26px) saturate(185%);
+    -webkit-backdrop-filter: blur(26px) saturate(185%);
+    margin-bottom: 20px;
+    transition: background 0.25s, border-color 0.25s;
+  }
+  html[data-mode="dark"] .cr-widget {
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+  .cr-widget.dark-card {
+    background: rgba(15, 16, 20, 0.88);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #FAFAFA;
+    --w-ink: #FAFAFA;
+    --w-ink2: #9A9CA8;
+    --w-sub-bg: rgba(255, 255, 255, 0.07);
+    --w-sub-bd: rgba(255, 255, 255, 0.10);
+    --w-btn-bg: #FAFAFA;
+    --w-btn-ink: #09090B;
+  }
+  .cr-widget:not(.dark-card) {
+    --w-ink: var(--ink);
+    --w-ink2: var(--ink-2);
+    --w-sub-bg: var(--surface);
+    --w-sub-bd: var(--border);
+    --w-btn-bg: var(--cta);
+    --w-btn-ink: var(--cta-ink);
+  }
+
+  .w-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 11px;
+  }
+  .w-brand { display: flex; align-items: center; gap: 7px; }
+  .w-brand img { width: 20px; height: 20px; border-radius: 5.5px; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+  .w-brand .w-host { font-size: 13px; font-weight: 700; color: var(--w-ink); letter-spacing: -0.01em; }
+  .w-live-dot { width: 6.5px; height: 6.5px; border-radius: 50%; background: #22C55E; box-shadow: 0 0 0 2.5px rgba(34,197,94,0.22); }
+  .w-stat-pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 650;
+    color: var(--w-ink2);
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--w-sub-bg);
+    border: 1px solid var(--w-sub-bd);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Interactive Approval Row inside Widget */
+  .w-action-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 10px 10px 11px;
+    border-radius: 16px;
+    background: var(--w-sub-bg);
+    border: 1px solid var(--w-sub-bd);
+    margin-bottom: 10px;
+  }
+  .w-warn-ic {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--warn-soft);
+    color: var(--warn);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .w-warn-ic svg { width: 16px; height: 16px; }
+  .w-act-info { flex: 1; min-width: 0; }
+  .w-act-title { font-size: 13px; font-weight: 700; color: var(--w-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .w-act-sub { font-family: var(--mono); font-size: 10px; color: var(--w-ink2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .w-act-btns { display: flex; gap: 5px; flex-shrink: 0; }
+  .w-deny {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    border: 1px solid var(--w-sub-bd);
+    background: transparent;
+    color: var(--w-ink2);
+    font-size: 13px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .w-allow {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: none;
+    background: var(--w-btn-bg);
+    color: var(--w-btn-ink);
+    font-family: var(--ui);
+    font-size: 11.5px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .w-allow:active, .w-deny:active { transform: scale(0.92); }
+
+  /* Active Sessions Compact View inside Widget (when no pending approval) */
+  .w-sessions {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .w-sessions.show { display: flex; }
+  .w-srow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 12px;
+    background: var(--w-sub-bg);
+    border: 1px solid var(--w-sub-bd);
+    cursor: pointer;
+  }
+  .w-srow .d { width: 6.5px; height: 6.5px; border-radius: 50%; background: #22C55E; flex-shrink: 0; }
+  .w-srow .d.idle { background: var(--ink-3); }
+  .w-srow b { font-size: 12px; color: var(--w-ink); font-weight: 650; }
+  .w-srow span { margin-left: auto; font-family: var(--mono); font-size: 10px; color: var(--w-ink2); }
+
+  /* Widget Footer: Live Summary + Quick New Terminal */
+  .w-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px;
+  }
+  .w-chips { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--w-ink2); font-weight: 550; }
+  .w-chips .dot-lbl { display: inline-flex; align-items: center; gap: 5px; }
+  .w-chips i { width: 5.5px; height: 5.5px; border-radius: 50%; display: block; }
+  .w-quick-pty {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--w-sub-bd);
+    background: var(--w-sub-bg);
+    color: var(--w-ink);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .w-quick-pty:active { transform: scale(0.94); }
+
+  /* App Icon Grid on Home Screen */
+  .hs-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px 12px;
+    padding: 0 4px;
+  }
+  .hs-app { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+  .hs-tile {
+    width: 62px;
+    height: 62px;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+    transition: transform 0.14s var(--spring);
+  }
+  .hs-app:active .hs-tile { transform: scale(0.9); }
+  .hs-tile img { width: 100%; height: 100%; object-fit: cover; }
+  .hs-app span { font-size: 11px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .hs-app.ours .hs-tile { box-shadow: 0 0 0 2.5px var(--accent), 0 10px 24px rgba(0,0,0,0.28); }
+
+  .hs-dock {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-around;
+    padding: 12px 14px;
+    border-radius: 30px;
+    background: var(--glass);
+    border: 1px solid var(--glass-rim);
+    backdrop-filter: blur(24px);
+  }
+  .hs-dock .hs-tile { width: 54px; height: 54px; border-radius: 13.5px; }
+
+  /* ================= IN-APP MONOLITH PREVIEW (CLICK ICON TO LAUNCH) ================= */
+  .app-scroll { flex: 1; overflow-y: auto; padding: 2px 18px 104px; scrollbar-width: none; }
+  .app-scroll::-webkit-scrollbar { display: none; }
+  .m-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .m-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 12px 6px 9px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer;
+  }
+  .m-pill img { width: 18px; height: 18px; border-radius: 5px; }
+  .m-title { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+  .m-title h2 { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -0.03em; }
+  .m-title span { font-family: var(--mono); font-size: 11px; color: var(--ink-2); }
+  .m-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 15px;
+    margin-bottom: 10px; overflow: hidden;
+  }
+  .m-card-row { display: flex; align-items: center; gap: 10px; padding: 13px 13px; }
+  .m-card-row b { display: block; font-size: 14.5px; color: var(--ink); }
+  .m-card-row small { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--ink-2); margin-top: 2px; }
+  .dock-wrap {
+    position: absolute; left: 18px; right: 18px; bottom: 16px;
+    display: flex; gap: 12px; align-items: center;
+  }
+  .dock-pill {
+    flex: 1; height: 58px; padding: 5px; border-radius: 999px;
+    background: var(--glass); border: 1px solid var(--glass-rim);
+    backdrop-filter: blur(22px); display: flex; gap: 4px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.11);
+  }
+  .dock-pill button {
+    flex: 1; border: none; background: transparent; color: var(--ink-2);
+    border-radius: 999px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+  }
+  .dock-pill button.active { background: var(--surface-2); color: var(--ink); }
+  .dock-fab {
+    width: 58px; height: 58px; border-radius: 50%;
+    background: var(--glass); border: 1px solid var(--glass-rim);
+    backdrop-filter: blur(22px); color: var(--ink); font-size: 22px;
+    display: grid; place-items: center; cursor: pointer;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.11);
+  }
+
+  .toast {
+    position: absolute; left: 50%; bottom: 88px; transform: translateX(-50%) translateY(8px);
+    background: var(--cta); color: var(--cta-ink); padding: 8px 14px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; opacity: 0; pointer-events: none; transition: 0.2s; z-index: 60; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 920px) {
+    .wrap { flex-direction: column; align-items: center; gap: 22px; padding: 14px 12px 36px; }
+    .panel { width: 100%; max-width: 420px; }
+    .iphone { width: min(398px, 95vw); height: min(856px, 196vw); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="panel">
+    <div class="eyebrow">CODE REMOTE · MONOLITH FINAL POLISH</div>
+    <h1>品牌图标 &amp; 桌面卡片精修</h1>
+    <p class="sub">基于已确认的 <b>MONOLITH</b> 极简工程风格，围绕你提出的 2 个点重新打磨：① 4 套体现「手机 ↔ 加密隧道 ↔ 本机代码」原理的原创品牌图标；② 重新设计可交互的现代 iOS 桌面实时卡片（Widget）。</p>
+
+    <div class="seg">
+      <button data-mode="light" class="active">☀︎ 浅色桌面</button>
+      <button data-mode="dark">☾ 深色桌面</button>
+    </div>
+
+    <div class="sec-cap">APP ICON · 告别蓝黑风，4 套极简旗舰品牌图标（实时同步到右侧 iPhone）</div>
+    <div class="icon-grid">
+      <button class="ic-card active" data-icon="signal-dark">
+        <div class="ic-top">
+          <img class="lg" src="assets/icon-v5-signal-dark.png" alt="Signal C Dark">
+          <div class="ic-sizes"><img class="sm" src="assets/icon-v5-signal-dark.png" alt=""><span>30pt 小尺寸</span></div>
+        </div>
+        <div class="ic-name">1 · SIGNAL C 夜幕 <span class="ic-badge">推荐</span></div>
+        <div class="ic-desc">纯黑哑光底 + 等宽纯白 <code>C</code> + 暖陶信号横杠 <code>—•</code>（摩斯电码式远程传输），与 Claude / Paseo 气质高度契合。</div>
+      </button>
+
+      <button class="ic-card" data-icon="signal-light">
+        <div class="ic-top">
+          <img class="lg" src="assets/icon-v5-signal-light.png" alt="Signal C Light">
+          <div class="ic-sizes"><img class="sm" src="assets/icon-v5-signal-light.png" alt=""><span>可浅/深配对</span></div>
+        </div>
+        <div class="ic-name">2 · SIGNAL C 暖瓷</div>
+        <div class="ic-desc">暖白纸底 + 墨黑 <code>C</code> + 陶土信号胶囊；可与 1 号组成 iOS 18+ 浅/深桌面自适应双图标！</div>
+      </button>
+
+      <button class="ic-card" data-icon="relay">
+        <div class="ic-top">
+          <img class="lg" src="assets/icon-v5-relay.png" alt="Relay">
+          <div class="ic-sizes"><img class="sm" src="assets/icon-v5-relay.png" alt=""><span>纯粹黑白</span></div>
+        </div>
+        <div class="ic-name">3 · RELAY 双向折环</div>
+        <div class="ic-desc">180° 中心对称的纯白双向回传符号（手机 ⇄ 本机电脑），零多余配色，像 Threads / Paseo 一样耐看。</div>
+      </button>
+
+      <button class="ic-card" data-icon="pulse">
+        <div class="ic-top">
+          <img class="lg" src="assets/icon-v5-pulse.png" alt="Pulse">
+          <div class="ic-sizes"><img class="sm" src="assets/icon-v5-pulse.png" alt=""><span>直觉符号</span></div>
+        </div>
+        <div class="ic-name">4 · PULSE 终端火花</div>
+        <div class="ic-desc">等宽粗体 <code>&gt;!</code>（终端提示 + 实时响应），深炭底 + 纯白主形 + 单颗暖陶点，极高桌面识别度。</div>
+      </button>
+    </div>
+
+    <div class="sec-cap">WIDGET 状态与材质体验（右侧直接可点「允许 / 拒绝」）</div>
+    <div class="widget-controls">
+      <button class="pill-btn active" id="wStatePending">有待审批状态</button>
+      <button class="pill-btn" id="wStateClean">全部运行中状态</button>
+      <button class="pill-btn" id="wStyleToggle">卡片切深色玻璃</button>
+      <button class="pill-btn" id="viewSwitchBtn">切到 App 首页</button>
+    </div>
+
+    <div class="note-box">
+      <b>这次桌面实时卡片改掉了哪些「旧感」：</b><br>
+      去掉了原先呆板的 3 行纯文字堆叠和全大写英文头；改为 <b>Brand 小图标 + 主机在线点 + 延迟胶囊</b>，中间是带<b>直接可点「允许 / ✕」按钮</b>的交互子卡，底部带运行状态摘要与一键 <code>&gt;_ 终端</code> 快捷入口。点右侧卡片上的「允许」即可体验平滑切换。
+    </div>
+  </aside>
+
+  <main class="phone-col">
+    <div class="iphone">
+      <div class="island"></div>
+      <div class="screen">
+        <div class="statusbar">
+          <span>9:41</span>
+          <div class="sb-r">
+            <svg width="16" height="11" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/><rect x="9" y="3" width="3" height="9" rx="1"/><rect x="13.5" y="0.5" width="3" height="11.5" rx="1"/></svg>
+            <span>5G</span>
+            <span class="batt"><i></i></span>
+          </div>
+        </div>
+
+        <!-- ========== HOME SCREEN + REDESIGNED WIDGET ========== -->
+        <section class="view active" id="view-home">
+          <div class="homescreen">
+            <!-- Redesigned iOS 26 Interactive Medium Widget -->
+            <div class="cr-widget" id="crWidget">
+              <div class="w-head">
+                <div class="w-brand">
+                  <img class="brand-img" src="assets/icon-v5-signal-dark.png" alt="">
+                  <span class="w-host">MacBook Pro</span>
+                  <span class="w-live-dot"></span>
+                </div>
+                <span class="w-stat-pill" id="wStatPill">3 活跃 · 38ms</span>
+              </div>
+
+              <!-- State 1: Actionable Pending Approval Card -->
+              <div class="w-action-box" id="wActionBox">
+                <div class="w-warn-ic">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </div>
+                <div class="w-act-info">
+                  <div class="w-act-title">bdinfra flink · 请求写入</div>
+                  <div class="w-act-sub">scripts/fetch-jobmanager.sh</div>
+                </div>
+                <div class="w-act-btns">
+                  <button class="w-deny" id="wDenyBtn" title="拒绝">✕</button>
+                  <button class="w-allow" id="wAllowBtn">允许</button>
+                </div>
+              </div>
+
+              <!-- State 2: Clean Multi-Session Running View -->
+              <div class="w-sessions" id="wSessionsBox">
+                <div class="w-srow" id="wRow1"><span class="d"></span><b>code-remote-fa</b><span>运行中 · 刚刚</span></div>
+                <div class="w-srow" id="wRow2"><span class="d"></span><b>bdinfra flink</b><span>已放行 · 执行中</span></div>
+              </div>
+
+              <div class="w-foot">
+                <div class="w-chips">
+                  <span class="dot-lbl"><i style="background:#22C55E"></i><span id="wRunLabel">2 运行中</span></span>
+                  <span class="dot-lbl"><i style="background:#F59E0B" id="wWaitDot"></i><span id="wWaitLabel">1 待审批</span></span>
+                </div>
+                <button class="w-quick-pty" id="wQuickPty">&gt;_ 终端</button>
+              </div>
+            </div>
+
+            <!-- iOS Home Screen Icons (placed next to Claude / GitHub / T3 / Happier style neighbors!) -->
+            <div class="hs-grid">
+              <div class="hs-app ours" id="launchAppIcon">
+                <div class="hs-tile"><img class="brand-img" src="assets/icon-v5-signal-dark.png" alt="Code Remote"></div>
+                <span>Code Remote</span>
+              </div>
+              <div class="hs-app">
+                <div class="hs-tile" style="background:#D97757;color:#FFF;font-size:32px;font-weight:900">✳</div>
+                <span>Claude</span>
+              </div>
+              <div class="hs-app">
+                <div class="hs-tile" style="background:#111113;color:#FAFAFA;font-family:var(--ui);font-size:25px;font-weight:900;letter-spacing:-0.04em">T3</div>
+                <span>T3 Code</span>
+              </div>
+              <div class="hs-app">
+                <div class="hs-tile" style="background:#232428;color:#FFF;font-size:24px;font-weight:700">◡</div>
+                <span>Happier</span>
+              </div>
+              <div class="hs-app">
+                <div class="hs-tile" style="background:#FFFFFF;color:#111;font-weight:800;font-size:20px;flex-direction:column;line-height:1"><span style="font-size:8.5px;color:#EF4444;font-weight:700">周一</span>22</div>
+                <span>日历</span>
+              </div>
+              <div class="hs-app">
+                <div class="hs-tile" style="background:#FFFFFF;color:#141518;font-family:var(--mono);font-size:17px;font-weight:900">Git</div>
+                <span>GitHub</span>
+              </div>
+              <div class="hs-app">
+                <div class="hs-tile" style="background:#0A0A0C;color:#FFF;font-size:28px;font-weight:600">@</div>
+                <span>Threads</span>
+              </div>
+              <div class="hs-app">
+                <div class="hs-tile" style="background:linear-gradient(180deg,#F3F4F6,#E5E7EB);color:#1F2937;font-size:24px">⚙</div>
+                <span>设置</span>
+              </div>
+            </div>
+
+            <div class="hs-dock">
+              <div class="hs-tile" style="background:#22C55E;color:#fff;font-size:21px">☎</div>
+              <div class="hs-tile" style="background:#FFFFFF;color:#2563EB;font-size:21px">◎</div>
+              <div class="hs-tile" id="launchDockIcon" style="cursor:pointer"><img class="brand-img" src="assets/icon-v5-signal-dark.png" alt=""></div>
+              <div class="hs-tile" style="background:#18181B;color:#fff;font-size:19px">♫</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== IN-APP MONOLITH HOME PREVIEW ========== -->
+        <section class="view" id="view-app">
+          <div class="app-scroll">
+            <div class="m-head">
+              <button class="m-pill"><img class="brand-img" src="assets/icon-v5-signal-dark.png" alt=""><span>MacBook Pro</span><span style="font-family:var(--mono);font-size:10.5px;color:var(--ink-2)">38ms ⌄</span></button>
+              <button class="pill-btn" id="backToHome">回桌面</button>
+            </div>
+            <div class="m-title"><h2>会话</h2><span>3 活跃 · 11 总计</span></div>
+            <div class="m-card">
+              <div class="m-card-row">
+                <div style="width:8px;height:8px;border-radius:50%;background:#16A34A;flex-shrink:0"></div>
+                <div style="flex:1;min-width:0"><b>code-remote-fa</b><small>~/code/code-remote · main</small></div>
+                <span style="font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:700">运行中</span>
+              </div>
+            </div>
+            <div class="m-card">
+              <div class="m-card-row">
+                <div style="width:8px;height:8px;border-radius:50%;background:#F59E0B;flex-shrink:0"></div>
+                <div style="flex:1;min-width:0"><b>bdinfra flink 日志排查</b><small>~/netease/code/cf-leads-dataflow</small></div>
+                <span style="font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:999px;background:var(--warn-soft);color:var(--warn);font-weight:700">等待确认</span>
+              </div>
+            </div>
+            <div class="m-card">
+              <div class="m-card-row">
+                <div style="width:8px;height:8px;border-radius:50%;background:var(--ink-3);flex-shrink:0"></div>
+                <div style="flex:1;min-width:0"><b>streampark-02</b><small>~/netease/code/streampark</small></div>
+                <span style="font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);font-weight:700">空闲</span>
+              </div>
+            </div>
+          </div>
+          <div class="dock-wrap">
+            <div class="dock-pill">
+              <button class="active">会话</button>
+              <button>终端</button>
+              <button>设置</button>
+            </div>
+            <button class="dock-fab">+</button>
+          </div>
+        </section>
+
+        <div class="toast" id="toast"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const root = document.documentElement;
+const iconMap = {
+  'signal-dark': 'assets/icon-v5-signal-dark.png',
+  'signal-light': 'assets/icon-v5-signal-light.png',
+  'relay': 'assets/icon-v5-relay.png',
+  'pulse': 'assets/icon-v5-pulse.png'
+};
+
+let toastT;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+function setIcon(id) {
+  document.querySelectorAll('.ic-card').forEach(c => c.classList.toggle('active', c.dataset.icon === id));
+  document.querySelectorAll('.brand-img').forEach(img => img.src = iconMap[id]);
+}
+
+function setMode(m) {
+  root.dataset.mode = m;
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+}
+
+function setWidgetState(pending) {
+  document.getElementById('wStatePending').classList.toggle('active', pending);
+  document.getElementById('wStateClean').classList.toggle('active', !pending);
+  document.getElementById('wActionBox').style.display = pending ? 'flex' : 'none';
+  document.getElementById('wSessionsBox').classList.toggle('show', !pending);
+  document.getElementById('wRunLabel').textContent = pending ? '2 运行中' : '3 运行中';
+  document.getElementById('wWaitLabel').textContent = pending ? '1 待审批' : '全部正常';
+  document.getElementById('wWaitDot').style.background = pending ? '#F59E0B' : '#22C55E';
+}
+
+function showView(v) {
+  document.getElementById('view-home').classList.toggle('active', v === 'home');
+  document.getElementById('view-app').classList.toggle('active', v === 'app');
+  document.getElementById('viewSwitchBtn').textContent = v === 'home' ? '切到 App 首页' : '回桌面预览';
+}
+
+document.querySelectorAll('.ic-card').forEach(c => c.addEventListener('click', () => setIcon(c.dataset.icon)));
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.getElementById('wStatePending').addEventListener('click', () => setWidgetState(true));
+document.getElementById('wStateClean').addEventListener('click', () => setWidgetState(false));
+document.getElementById('wStyleToggle').addEventListener('click', e => {
+  const dark = document.getElementById('crWidget').classList.toggle('dark-card');
+  e.target.classList.toggle('active', dark);
+  e.target.textContent = dark ? '卡片切浅色玻璃' : '卡片切深色玻璃';
+});
+document.getElementById('wAllowBtn').addEventListener('click', () => { setWidgetState(false); toast('已放行 Write · 会话继续运行'); });
+document.getElementById('wDenyBtn').addEventListener('click', () => { setWidgetState(false); toast('已拒绝本次写入'); });
+document.getElementById('wQuickPty').addEventListener('click', () => { showView('app'); toast('快速打开终端'); });
+document.getElementById('launchAppIcon').addEventListener('click', () => showView('app'));
+document.getElementById('launchDockIcon').addEventListener('click', () => showView('app'));
+document.getElementById('backToHome').addEventListener('click', () => showView('home'));
+document.getElementById('viewSwitchBtn').addEventListener('click', () => {
+  showView(document.getElementById('view-home').classList.contains('active') ? 'app' : 'home');
+});
+
+const q = new URLSearchParams(location.search);
+if (q.get('icon') && iconMap[q.get('icon')]) setIcon(q.get('icon'));
+if (q.get('mode') === 'dark') setMode('dark');
+if (q.get('clean') === '1') setWidgetState(false);
+</script>
+</body>
+</html>

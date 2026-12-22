@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#0B0B0D"/>
+  <!-- Bold continuous minimalist relay loop (two paired terminal capsules bridged in fluid symmetry) -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="84" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left rounded loop flowing into center cross -->
+    <path d="M 358 326
+             C 246 326, 186 410, 186 512
+             C 186 614, 246 698, 358 698
+             C 452 698, 502 622, 548 512
+             C 594 402, 644 326, 738 326
+             C 800 326, 838 372, 838 432"/>
+    <!-- Right lower return curve with clean negative-space gap at the crossing -->
+    <path d="M 838 592
+             C 838 652, 800 698, 738 698
+             C 666 698, 624 654, 592 594"/>
+    <!-- Crisp forward terminal tip completing the right side -->
+    <path d="M 390 430 C 422 370, 462 326, 526 326" opacity="0.28"/>
+  </g>
+  <!-- Pure solid focal node at the remote endpoint -->
+  <circle cx="814" cy="512" r="46" fill="#FFFFFF"/>
+</svg>

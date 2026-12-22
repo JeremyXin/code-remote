@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#212224"/>
+      <stop offset="0.55" stop-color="#161718"/>
+      <stop offset="1" stop-color="#0D0E0F"/>
+    </linearGradient>
+    <radialGradient id="light" cx="0.3" cy="0.18" r="0.75">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="40" height="40" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.6" fill="#ffffff" opacity="0.06"/>
+    </pattern>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#dots)"/>
+  <rect width="1024" height="1024" fill="url(#light)"/>
+  <g>
+    <path d="M318 334 L514 512 L318 690" fill="none" stroke="#F5F4EF" stroke-width="96" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="594" y="598" width="168" height="94" rx="24" fill="#C05F3A"/>
+  </g>
+  <circle cx="770" cy="266" r="17" fill="#6FA784"/>
+</svg>

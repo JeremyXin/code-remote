@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#0C0C0E"/>
+  <!-- Upper forward stream (Phone -> Mac): shifted slightly right/up for a crisp parallel diagonal channel -->
+  <path d="M 256 292 L 620 292 C 692 292, 728 380, 676 432 L 560 548"
+        fill="none" stroke="#FFFFFF" stroke-width="102" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Lower return stream (Mac -> Phone): exact 180-deg rotational symmetry with clean 56px visual channel -->
+  <path d="M 768 732 L 404 732 C 332 732, 296 644, 348 592 L 464 476"
+        fill="none" stroke="#FFFFFF" stroke-width="102" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

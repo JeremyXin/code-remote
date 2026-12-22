@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#191A1F"/>
+      <stop offset="1" stop-color="#09090C"/>
+    </linearGradient>
+    <radialGradient id="topLight" cx="0.5" cy="0.05" r="0.65">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Upper-left silver wing (outbound command: Phone -> Host) -->
+    <linearGradient id="wingTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.65" stop-color="#E4E7EE"/>
+      <stop offset="1" stop-color="#A8B0BE"/>
+    </linearGradient>
+    <!-- Lower-right brushed graphite wing (return stream: Host -> Phone) -->
+    <linearGradient id="wingBot" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6A7282"/>
+      <stop offset="1" stop-color="#363B46"/>
+    </linearGradient>
+    <!-- Engineering Cobalt core link facet -->
+    <linearGradient id="cobaltFacet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#60A5FA"/>
+      <stop offset="0.5" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <filter id="drop" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#000" flood-opacity="0.65"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#topLight)"/>
+  <rect x="48" y="48" width="928" height="928" rx="206" fill="none" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="4"/>
+
+  <!-- Interlocking architectural <> / relay fold mark -->
+  <g filter="url(#drop)">
+    <!-- Back return facet (lower-left to mid-right, pointing back) -->
+    <path d="M556 540 L762 344 C788 319 828 338 828 374 L828 492 C828 514 819 535 803 550 L578 764 C554 787 516 787 492 764 L446 720 Z" fill="url(#wingBot)"/>
+    <!-- Cobalt precision bridge spine linking the two halves -->
+    <path d="M402 454 L622 454 C644 454 662 472 662 494 L662 530 C662 552 644 570 622 570 L402 570 C380 570 362 552 362 530 L362 494 C362 472 380 454 402 454 Z" fill="url(#cobaltFacet)"/>
+    <!-- Front primary silver chevron facet (Code + Forward Remote Control) -->
+    <path d="M222 284 C222 248 264 228 291 253 L586 520 C606 538 606 570 586 588 L291 771 C264 788 222 768 222 732 L222 630 C222 612 232 595 248 586 L432 482 L248 394 C232 386 222 369 222 350 Z" fill="url(#wingTop)"/>
+  </g>
+</svg>

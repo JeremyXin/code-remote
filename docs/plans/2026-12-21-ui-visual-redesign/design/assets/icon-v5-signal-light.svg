@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#F6F3EC"/>
+  <!-- Pure optically balanced C (r=288, stroke=116) -->
+  <path d="M 690 302 A 288 288 0 1 0 690 722"
+        fill="none" stroke="#151413" stroke-width="116" stroke-linecap="round"/>
+  <!-- Harmonized remote signal beam (height=116) + endpoint node (d=116) -->
+  <rect x="444" y="454" width="212" height="116" rx="58" fill="#D4643E"/>
+  <circle cx="764" cy="512" r="58" fill="#151413"/>
+</svg>

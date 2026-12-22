@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#141416"/>
+  <!-- Perfectly uniform 116px stroke chevron -->
+  <path d="M 262 302 L 486 512 L 262 722"
+        fill="none" stroke="#FFFFFF" stroke-width="116" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Harmonized 116px vertical stem + 116px warm terracotta signal dot -->
+  <line x1="704" y1="302" x2="704" y2="508" stroke="#FFFFFF" stroke-width="116" stroke-linecap="round"/>
+  <circle cx="704" cy="706" r="64" fill="#DF6B45"/>
+</svg>

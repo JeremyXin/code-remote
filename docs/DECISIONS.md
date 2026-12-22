@@ -137,3 +137,10 @@
 - **根因**：Mac 上的 Device Hub 仍与 iPhone 配对/连接并占用相机，导致第三方 App 拿到的相机帧异常/预览不渲染；断开/退出 Device Hub 后相机恢复正常。
 - **实现**：`QRScannerView` 改用 `AVCaptureVideoDataOutput`（BGRA）+ `AVSampleBufferDisplayLayer` 直接渲染帧（`DisplayImmediately`，竖屏旋转 90°），提示文字与取景框盖在预览之上；权限/中断/运行时错误有可读提示。真机验证：断开 Device Hub 后扫码页可正常显示相机画面。
 - **记录**：真机调试相机相关功能前先断开 Device Hub / 关闭其设备连接。
+
+## D-18 MONOLITH 视觉系统与 PULSE 品牌图标（2026-12-22）
+
+- **背景**：初版 App 使用系统默认浅色分组列表、蓝紫渐变图标与彩虹设置行图标，辨识度弱；探索高饱和赛博/暗色方案（r1）与复古硬件风（r4）后，均被判定偏炫彩或偏老土；对比用户手机上的旗舰应用（Claude / Paseo / Happier / Threads / T3 Code / GitHub），收敛为极简克制的 **MONOLITH** 体系与 **PULSE（`>!`）** 图标。
+- **视觉规范**：详见根 `DESIGN.md` 与 `ios/CodeRemote/Theme.swift`——95% 纯净黑白中性灰（`#FAFAFA`/`#FFFFFF`/`#E4E4E7` 浅色，`#09090B`/`#131316`/`#26262C` 深色）、黑↔白反转主按钮，去除通用蓝色，全局唯一品牌强调色为暖陶色 `#C85934`（深色 `#E06D46`，写入 `Assets.xcassets/AccentColor`）；绿/琥珀/红仅用于真实状态信号。
+- **品牌图标**：`PULSE`（深炭 `#141416` 底 + 等宽粗体纯白 `>` 与竖条 + 单颗暖陶点 `#DF6B45`），无细边框、无蓝黑渐变，落入 `Assets.xcassets/AppIcon`、`BrandIcon` 并同步 `docs/assets/logo.svg`。
+- **交互升级**：分体式 Liquid Glass 底部栏（3-Tab 胶囊 + 独立 `+` 玻璃圆键）、会话页实时状态卡 + 快捷电脑切换弹窗、对话页可折叠工具卡 + 权限模式胶囊 + 哑光黑用户气泡、终端物理微高光键帽与暖陶 Ctrl 武装提示。全部既有无障碍标识保持稳定，5/5 UI 测试与 12/12 iOS 单测通过。

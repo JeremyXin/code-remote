@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#F6F2EA"/>
+  <!-- Bold modern geometric 'C' terminal shell enclosing a remote signal beam -->
+  <!-- Outer bold obsidian sculptural C-form with crisp rounded geometry -->
+  <path d="M 702 318
+           C 652 254, 574 214, 486 214
+           C 332 214, 212 344, 212 512
+           C 212 680, 332 810, 486 810
+           C 574 810, 652 770, 702 706"
+        fill="none" stroke="#161513" stroke-width="118" stroke-linecap="round"/>
+  <!-- Clean sculptural terracotta signal capsule & pulse dot nested in the opening -->
+  <rect x="462" y="458" width="210" height="108" rx="54" fill="#D4653F"/>
+  <circle cx="764" cy="512" r="54" fill="#161513"/>
+</svg>

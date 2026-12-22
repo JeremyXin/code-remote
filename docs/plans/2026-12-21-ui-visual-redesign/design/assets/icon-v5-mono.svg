@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#0A0A0C"/>
+  <!-- Sculptural geometric pair: bold angular code slash + remote arc (reads as minimalist >_ / CR abstract brand mark) -->
+  <!-- Clean solid geometric shapes — zero thin strokes, zero gradients, maximum Swiss power -->
+  <g fill="#FFFFFF">
+    <!-- Left bold pill-angled chevron bar -->
+    <path d="M 224 276
+             C 224 238, 268 218, 298 242
+             L 578 468
+             C 604 489, 604 535, 578 556
+             L 298 782
+             C 268 806, 224 786, 224 748
+             L 224 662
+             C 224 641, 234 622, 250 609
+             L 408 512
+             L 250 415
+             C 234 402, 224 383, 224 362 Z"/>
+    <!-- Right bold vertical-cut remote relay bar + floating dot (forms a crisp abstract R / remote pulse!) -->
+    <rect x="652" y="246" width="144" height="340" rx="72"/>
+    <circle cx="724" cy="724" r="74" fill="#E06642"/>
+  </g>
+</svg>

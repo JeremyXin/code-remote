@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="porcelain" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.55" stop-color="#F6F7F9"/>
+      <stop offset="1" stop-color="#E9ECF1"/>
+    </linearGradient>
+    <linearGradient id="inkGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1E2026"/>
+      <stop offset="1" stop-color="#090A0D"/>
+    </linearGradient>
+    <linearGradient id="bridgeBlue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1D4ED8"/>
+      <stop offset="1" stop-color="#3B82F6"/>
+    </linearGradient>
+    <filter id="softSh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#090A0D" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#porcelain)"/>
+  <!-- Subtle architectural crosshair grid -->
+  <g stroke="#090A0D" stroke-opacity="0.045" stroke-width="2">
+    <line x1="256" y1="0" x2="256" y2="1024"/>
+    <line x1="512" y1="0" x2="512" y2="1024"/>
+    <line x1="768" y1="0" x2="768" y2="1024"/>
+    <line x1="0" y1="256" x2="1024" y2="256"/>
+    <line x1="0" y1="512" x2="1024" y2="512"/>
+    <line x1="0" y1="768" x2="1024" y2="768"/>
+  </g>
+  <!-- Phone node (left tall pill) <-> Encrypted Tunnel Bridge <-> Host node (right square window) -->
+  <g filter="url(#softSh)">
+    <!-- Left: iPhone silhouette node -->
+    <rect x="170" y="294" width="196" height="436" rx="56" fill="url(#inkGrad)"/>
+    <rect x="234" y="346" width="68" height="14" rx="7" fill="#FFFFFF" opacity="0.28"/>
+    <circle cx="268" cy="512" r="24" fill="#3B82F6"/>
+    <!-- Right: Local Computer / Terminal node -->
+    <rect x="520" y="264" width="334" height="496" rx="68" fill="url(#inkGrad)"/>
+    <path d="M608 426 L696 512 L608 598" fill="none" stroke="#FFFFFF" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="722" y="564" width="64" height="36" rx="10" fill="#60A5FA"/>
+    <!-- Connecting Cobalt Tunnel Bridge across the two nodes -->
+    <rect x="318" y="486" width="244" height="52" rx="26" fill="url(#bridgeBlue)"/>
+    <circle cx="348" cy="512" r="12" fill="#FFFFFF"/>
+    <circle cx="532" cy="512" r="12" fill="#FFFFFF"/>
+  </g>
+</svg>

@@ -4,7 +4,7 @@
 
 ## 当前分支
 
-`main`（最新已推送：终端软键盘修复 / 显式键盘入口与快捷键 / 提交规范与验收证据；本轮：终端会话连续性 + UI 设计 Agent，待提交）
+`main`（已提交至 `0b62538`：终端会话连续性 / UI 设计 Agent / 真机扫码修复；本轮：MONOLITH 视觉系统 + PULSE App 图标 + 交互升级，待提交）
 
 ## 当前已交付能力
 
@@ -41,7 +41,14 @@
 - 代码审查 subagent 首次实跑已完成（harness 分支文档改动，0 Critical/0 Major；修复 1 Major + 3 Minor）。
 - 验收测试 harness 已在本主题实跑（5 执行用例 + 3 复用用例，8/8 PASS，报告 `docs/plans/2026-12-20-ui-keyboard-history-settings/test/acceptance/code-remote-ui-keyboard-history-settings-test-report.html`）；真机/公网隧道（L5）为 `notCovered` 人工项，待真机验收后补。
 
-## 本轮工作（2026-12-20 终端会话连续性 + UI 设计 Agent，待提交）
+## 本轮工作（2026-12-22 MONOLITH 视觉改版 + PULSE 图标，待提交）
+
+- [x] 设计探索与定稿：`DESIGN.md`、`docs/plans/2026-12-21-ui-visual-redesign/design.md`（r1–r4 多轮交互原型迭代后定稿 MONOLITH 去蓝极简黑白 + 暖陶单强调 + PULSE `>!` 图标）
+- [x] 图标与主题层：`ios/CodeRemote/Assets.xcassets`（`AppIcon` / `BrandIcon` / `AccentColor`）、`docs/assets/logo.svg`、`ios/CodeRemote/Theme.swift`（自适应浅/深色语义 Token + `BrandMarkView` + `MonolithPrimaryButtonStyle` + `MonochromeIconBadge`）
+- [x] 全套页面改版：`MainTabView`（分体 Liquid Glass Dock + 独立 `+` 玻璃键）、`SessionListView`（实时状态卡 + 快捷切电脑 Sheet）、`ClaudeChatView`（哑光黑气泡 + 可折叠工具卡 + 权限模式胶囊）、`TerminalView`（硬件微高光键帽 + 暖陶 Ctrl 武装）、`TerminalManagerView` / `PairingView` / `SettingsView` / `WorkspacePicker` / `NewSessionViews`
+- [x] 验证：`npm run typecheck` + `npm run test:unit`（24/24）、`CodeRemoteTests`（12/12）、`./e2e/run-ios-ui-tests.sh`（5/5，17 张新版截图刷新，浅色/深色与桌面图标目视核验通过）
+
+## 本轮工作（2026-12-20 终端会话连续性 + UI 设计 Agent，已提交）
 
 - [x] UI 设计 Agent：`.claude/agents/code-remote-ui-designer.md` + `CLAUDE.md` UI design gate + `docs/plans/README.md` + `REVIEW.md` #10
 - [x] 主题 `docs/plans/2026-12-20-terminal-session-continuity/`（README / design.md / plan.md）

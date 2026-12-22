@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <pattern id="rules" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 0H0V64" fill="none" stroke="#151515" stroke-width="1.5" opacity="0.08"/>
+    </pattern>
+  </defs>
+  <rect width="1024" height="1024" fill="#F2EEE2"/>
+  <rect width="1024" height="1024" fill="url(#rules)"/>
+  <g stroke="#151515" stroke-width="10" stroke-linecap="square">
+    <path d="M88 88 H176"/><path d="M88 88 V176"/>
+    <path d="M936 88 H848"/><path d="M936 88 V176"/>
+    <path d="M88 936 H176"/><path d="M88 936 V848"/>
+    <path d="M936 936 H848"/><path d="M936 936 V848"/>
+  </g>
+  <path d="M332 348 L524 512 L332 676" fill="none" stroke="#151515" stroke-width="100" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="590" y="584" width="176" height="96" rx="10" fill="#FF5A1F"/>
+  <rect x="524" y="668" width="290" height="14" rx="2" fill="#151515" opacity="0.9"/>
+</svg>

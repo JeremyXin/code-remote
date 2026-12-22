@@ -28,7 +28,7 @@
 7. **[Major] iOS 持久化与重连**：Keychain machines 读写、首启清理（`hasLaunched`）、配对去重（URL + deviceId）不被破坏；`HostClient` 请求 id 关联、pending 清理、401 判定、重连退避与事件订阅正常；`terminal.attach(afterSeq)` 重连回放不重复/不丢。
 8. **[Major] 隧道与外部进程**：provider 子进程在 stop/error/exit 必清理；错误包含可操作指引；cloudflared/ngrok 缓存路径与回退逻辑不被破坏；e2e 测试隔离临时 home 且复用真实二进制（`~/.code-remote/bin` 软链）；Cloudflare 429 诊断路径保留。
 9. **[Major] SwiftUI 无障碍标识与 E2E 真实性**：`accessibilityIdentifier` 只加在叶子控件（容器会覆盖子标识）；测试断言是精确匹配（避免用户气泡自己命中助手回复断言）；截图/取证与断言对应；UI 测试新增/修改后跑 `./e2e/run-ios-ui-tests.sh`。
-10. **[Major] UI 与 Apple 设计规范**：UI 改动参考 `apple-design` skill（分组卡片、毛玻璃悬浮栏、matchedGeometry 选中、系统标准键盘、即时按压反馈、Dynamic Type/无障碍）；新界面/控件/交互或视觉改版是否先由 `code-remote-ui-designer` 产出经用户确认的设计稿（`docs/plans/<topic>/design.md` / `design/r*.md`），实现是否与设计稿一致（文案、状态、无障碍标识、截图/断言）；中文文案；新增/改动的交互有对应截图或 UI 断言；不引入无依据的第三方依赖。
+10. **[Major] UI 与 Apple 设计规范**：UI 改动参考 `impeccable` + `frontend-design` + `apple-design` skills（明确视觉方向/tokens、非模板化、分组卡片、毛玻璃悬浮栏、matchedGeometry 选中、系统标准键盘、即时按压反馈、Dynamic Type/无障碍）；新界面/控件/交互或视觉改版是否先由 `code-remote-ui-designer` 产出经用户确认的设计稿（`docs/plans/<topic>/design.md` / `design/r*.md`），实现是否与设计稿一致（文案、状态、无障碍标识、截图/断言）；中文文案；新增/改动的交互有对应截图或 UI 断言；不引入无依据的第三方依赖。
 
 ## 按改动面补充检查
 

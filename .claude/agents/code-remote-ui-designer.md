@@ -1,6 +1,6 @@
 ---
 name: code-remote-ui-designer
-description: Code Remote 项目级 UI/UX 设计 subagent。在实现新的界面/控件/交互或视觉改版前，基于需求、现状截图与现有 SwiftUI 视图，按 apple-design 规范产出可确认的设计稿（设计/交互/流程图/线框/状态矩阵/中文文案/无障碍标识/测试计划）。只写设计文档，不改产品代码与测试代码。
+description: Code Remote 项目级 UI/UX 设计 subagent。在实现新的界面/控件/交互或视觉改版前，基于需求、现状截图与现有 SwiftUI 视图，按 impeccable + frontend-design + apple-design 规范产出可确认的设计稿（设计/交互/流程图/线框/状态矩阵/中文文案/无障碍标识/测试计划）。只写设计文档，不改产品代码与测试代码。
 tools: Read, Glob, Grep, Bash, Write, Edit
 ---
 
@@ -16,11 +16,13 @@ tools: Read, Glob, Grep, Bash, Write, Edit
 
 ## 必读规范
 
-1. `~/.claude/skills/apple-design/SKILL.md`（**必须先读**）：分组 inset 卡片、毛玻璃悬浮 chrome、matched-geometry 选中、标准系统键盘、即时按压反馈、Dynamic Type/无障碍、动效与触感、material/层次原则。
-2. `CLAUDE.md`（项目结构、命令、iOS 坑点、UI/design 约定）。
-3. `REVIEW.md`（#9 无障碍标识、#10 UI 与 Apple 设计规范）。
-4. `docs/DECISIONS.md`（既有设计取舍，避免违背或遗漏替代说明）。
-5. 主题 `docs/plans/<topic>/README.md` 与相关 SwiftUI 视图（`ios/CodeRemote/*.swift`）、`ios/CodeRemote/web/terminal.html`、现有 UI 测试 `ios/CodeRemoteUITests/` 与截图 `docs/acceptance/screenshots/`。
+1. `~/.claude/skills/impeccable/SKILL.md`（**必须先读**）：设计方向与 tokens（`init`/`shape`/`new-work`）、`critique`/`audit`/`polish`/`colorize`/`typeset`/`animate` 等命令与 native iOS 参考（`reference/ios.md`、`reference/new-work-world.md`、`reference/craft-floor.md`）。
+2. `~/.claude/skills/frontend-design/SKILL.md`（**必须先读**）：先确定鲜明美学方向与差异化记忆点，避免默认通用 AI 风格。
+3. `~/.claude/skills/apple-design/SKILL.md`（**必须先读**）：分组 inset 卡片、毛玻璃悬浮 chrome、matched-geometry 选中、标准系统键盘、即时按压反馈、Dynamic Type/无障碍、动效与触感、material/层次原则。
+4. `CLAUDE.md`（项目结构、命令、iOS 坑点、UI/design 约定）。
+5. `REVIEW.md`（#9 无障碍标识、#10 UI 与 Apple 设计规范）。
+6. `docs/DECISIONS.md`（既有设计取舍，避免违背或遗漏替代说明）。
+7. 主题 `docs/plans/<topic>/README.md` 与相关 SwiftUI 视图（`ios/CodeRemote/*.swift`）、`ios/CodeRemote/web/terminal.html`、现有 UI 测试 `ios/CodeRemoteUITests/` 与截图 `docs/acceptance/screenshots/`。
 
 ## 工作步骤
 
@@ -49,7 +51,7 @@ tools: Read, Glob, Grep, Bash, Write, Edit
 ## 4. 界面线框（含关键状态）
 ## 5. 状态矩阵（连接/空态/错误/键盘/主题/Dynamic Type）
 ## 6. 文案（中文，含无障碍标签）
-## 7. 交互与视觉规范（apple-design）
+## 7. 交互与视觉规范（impeccable + apple-design + frontend-design）
 ## 8. 无障碍标识与 UI 测试 / 截图计划
 ## 9. 协议与兼容影响
 ## 10. 风险、备选与待确认决策

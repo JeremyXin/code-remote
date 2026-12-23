@@ -10,6 +10,7 @@
 
 | 编号 | 日期 | 标题 | 一句话结论 |
 | --- | --- | --- | --- |
+| [D-22](#d-22) | 2026-12-23 | 交互式终端接管改为分叉进入，避免历史分叉 | 电脑端交互进程仍在运行时并发 `claude --resume` 会让两端从同一父节点写出并行分支，`/resume` 只恢复其中一支；终端接管统一改用 `--fork-session`（后台会话仍 `attach`） |
 | [D-21](#d-21) | 2026-12-22 | 会话阅读过滤 harness 注入的伪用户消息 | Claude Code 把 task-notification、system-reminder、斜杠命令与上下文压缩摘要存为 role=user；阅读层按已知标签/前缀剔除 |
 | [D-20](#d-20) | 2026-12-22 | 会话正文阅读（原生 Markdown + 问答轮次） | 隐藏工具日志、按轮次渲染 Markdown、Host dialogueHistory 先过滤再按 uuid 轮次分页；保留权限审批与真实错误 |
 | [D-19](#d-19) | 2026-12-22 | Route B + Geist 定稿，会话阅读另行减法 | Route B + T2 取代 D-18 的 SF 字体/会话卡片方向；会话正文与工具事件分层的具体设计待确认，不改变模型上下文 |
@@ -169,3 +170,10 @@
 - **根因**：Claude Code 的 transcript 会把 harness 注入的任务通知、系统提醒、斜杠命令输出与上下文压缩续接摘要都记为 `type/role: user` 的文本消息，Host 按角色透传后 iOS 误当成用户输入。
 - **方案**：Host `dialogueHistory` 与 iOS `SessionDialogueFilter` 双向过滤：以已知标签（`task-notification` / `system-reminder` / `local-command-*` / `command-*` / `bash-*`）开头且含闭合标签的消息、以及 `This session is being continued from a previous conversation...` 压缩摘要不进入阅读正文；正常文本中提及这些标签不受影响。旧 Host 下由 iOS `makeTurns` 兜底过滤。
 - 验证：真实会话 `code-remote-fa` 过滤后残留 meta 0 条；Host 单测 26/26、iOS 单测 18/18。
+
+## D-22 交互式终端接管改为分叉进入，避免历史分叉（2026-12-23）
+
+- **现象**：手机通过「终端接管」与电脑活跃会话对话后，回到电脑对同一会话执行 `/resume`，看不到手机端消息。
+- **根因**：终端接管通过 `claude --resume <sessionId>` 在 Host 新 PTY 启动第二个 Claude 进程，而电脑原进程仍存活在旧叶子上。实测同一 `.jsonl` 出现两条 `parentUuid` 分支：手机分支（09:31 提问→回答）与电脑分支（09:46 起从更早父节点继续）；`/resume` 只恢复最新叶子所在的电脑分支，手机分支被留在未选中分支里。
+- **方案**：交互式（非后台）活跃会话点击终端接管时统一提示并改用 `claude --resume <id> --fork-session`（独立新分支，可再用 `claude --resume <新 id>` 接续），不再引导并发恢复同一 sessionId；后台 agent 仍用 `claude attach`。会话列表、聊天页只读底栏与终端管理页三处入口一致。
+- **提示**：若想在原会话继续，先在电脑端退出原窗口，再从会话历史进入聊天页（由 Host 单写者 SDK resume），或通过电脑端 tmux 共享 PTY。

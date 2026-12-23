@@ -124,8 +124,12 @@ final class AppModel: ObservableObject {
     }
 
     /// Open an active PC Claude session in a fresh terminal on the host.
-    func openClaudeSessionInTerminal(sessionId: String) async throws -> (sessionId: String, title: String) {
-        let response = try await request("terminal.openClaudeSession", ["sessionId": sessionId], timeout: 20)
+    /// For interactive sessions `fork: true` passes `--fork-session` so the phone never races
+    /// with the still-running PC process on the same transcript branch.
+    func openClaudeSessionInTerminal(sessionId: String, fork: Bool = false) async throws -> (sessionId: String, title: String) {
+        var params: [String: Any] = ["sessionId": sessionId]
+        if fork { params["fork"] = true }
+        let response = try await request("terminal.openClaudeSession", params, timeout: 20)
         guard let terminalId = response["sessionId"] as? String, !terminalId.isEmpty else {
             throw HostError.invalidResponse
         }

@@ -270,13 +270,13 @@ struct ClaudeChatView: View {
                 subscriptionId = nil
             }
         }
-        .alert("会话仍在电脑上运行", isPresented: $showBusyTerminalAlert) {
-            Button("继续进入终端") {
-                openInTerminal()
+        .alert("该会话仍在电脑端打开", isPresented: $showBusyTerminalAlert) {
+            Button("分叉进入终端") {
+                openInTerminal(fork: true)
             }
             Button("取消", role: .cancel) {}
         } message: {
-            Text("继续操作可能在两端并发写入同一会话。建议先在电脑端退出该会话，或改为点击「分叉继续」开启独立分支。")
+            Text("直接在手机终端接管同一会话会启动第二个 Claude 进程；两端同时对话会让历史分叉，之后 /resume 可能看不到另一端的内容。分叉进入会在独立分支继续；若想在原会话继续，请先在电脑端退出该窗口，或使用「分叉继续」在聊天页开启独立分支。")
         }
     }
 
@@ -993,21 +993,22 @@ struct ClaudeChatView: View {
     }
 
     private func requestTerminalTakeover() {
-        if !isExternalBackground && ["running", "busy", "starting"].contains(status) {
-            showBusyTerminalAlert = true
+        if isExternalBackground {
+            // Background agents support real `claude attach <id>`; interactive PC windows do not.
+            openInTerminal(fork: false)
         } else {
-            openInTerminal()
+            showBusyTerminalAlert = true
         }
     }
 
-    private func openInTerminal() {
+    private func openInTerminal(fork: Bool = false) {
         guard !isOpeningTerminal else { return }
         isOpeningTerminal = true
         errorMessage = nil
         Task {
             defer { isOpeningTerminal = false }
             do {
-                let opened = try await model.openClaudeSessionInTerminal(sessionId: sourceSessionId)
+                let opened = try await model.openClaudeSessionInTerminal(sessionId: sourceSessionId, fork: fork)
                 onOpenTerminal?(opened.sessionId, opened.title)
                 await model.refreshSessions()
             } catch {

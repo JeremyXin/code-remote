@@ -91,3 +91,4 @@
 - [x] 复审后重测：Host 单测 26/26、iOS 单测 17/17、模拟器 UI 测试 5/5 均通过。
 - [x] 已提交（`8a8242f` 代码/测试、`a728f13` 文档/原型/截图）。
 - [x] 真机反馈修复：用户气泡混入 `<task-notification>` 等 harness 标签——Host `dialogueHistory` 与 iOS `SessionDialogueFilter` 过滤系统注入的伪用户消息（任务通知、system-reminder、斜杠命令、压缩摘要）；Host 26/26、iOS 18/18 通过，真实会话 `code-remote-fa` 残留 0 条。
+- [x] 终端接管历史分叉修复：活跃交互式会话不再并发 `--resume` 同一 sessionId，三处入口统一提示并改用 `--fork-session`（后台会话仍 `attach`）；iOS 18/18 通过。

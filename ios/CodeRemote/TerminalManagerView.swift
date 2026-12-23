@@ -256,19 +256,19 @@ struct TerminalManagerView: View {
             Button("保存") { commitRename() }
         }
         .confirmationDialog(
-            "会话仍在电脑上运行",
+            "该会话仍在电脑端打开",
             isPresented: $showBusyConfirm,
             titleVisibility: .visible
         ) {
-            Button("继续进入终端") {
+            Button("分叉进入终端") {
                 if let session = pendingOpenSession {
                     pendingOpenSession = nil
-                    openClaudeTerminal(session)
+                    openClaudeTerminal(session, fork: true)
                 }
             }
             Button("取消", role: .cancel) { pendingOpenSession = nil }
         } message: {
-            Text("继续操作可能在两端并发写入同一会话。建议先在电脑端退出该会话，或将手机端作为唯一输入端。")
+            Text("直接在手机终端接管同一会话会启动第二个 Claude 进程；两端同时对话会让历史分叉，之后 /resume 可能看不到另一端的内容。分叉进入会在独立分支继续；若想在原会话继续，请先在电脑端退出该窗口，再从会话列表进入聊天。")
         }
         .confirmationDialog(
             "清除全部历史终端记录？",
@@ -530,21 +530,21 @@ struct TerminalManagerView: View {
     }
 
     private func requestClaudeTerminal(_ session: ClaudeActiveSession) {
-        if !session.isBackground && ["running", "busy", "starting"].contains(session.status) {
+        if session.isBackground {
+            openClaudeTerminal(session, fork: false)
+        } else {
             pendingOpenSession = session
             showBusyConfirm = true
-        } else {
-            openClaudeTerminal(session)
         }
     }
 
-    private func openClaudeTerminal(_ session: ClaudeActiveSession) {
+    private func openClaudeTerminal(_ session: ClaudeActiveSession, fork: Bool = false) {
         guard openingSessionId == nil else { return }
         openingSessionId = session.sessionId
         Task {
             defer { openingSessionId = nil }
             do {
-                let opened = try await model.openClaudeSessionInTerminal(sessionId: session.sessionId)
+                let opened = try await model.openClaudeSessionInTerminal(sessionId: session.sessionId, fork: fork)
                 openedTerminal = TerminalRouteRef(id: opened.sessionId, title: opened.title)
                 await model.refreshSessions()
             } catch {

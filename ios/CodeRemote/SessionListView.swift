@@ -338,9 +338,9 @@ struct SessionListView: View {
                 switch item {
                 case .busy(let session):
                     return Alert(
-                        title: Text("会话仍在电脑上运行"),
-                        message: Text("继续操作可能在两端并发写入同一会话。建议先在电脑端退出该会话，或将手机端作为唯一输入端。"),
-                        primaryButton: .default(Text("继续进入终端")) { openTerminal(session) },
+                        title: Text("该会话仍在电脑端打开"),
+                        message: Text("直接在手机终端接管同一会话会启动第二个 Claude 进程；两端同时对话会让历史分叉，之后 /resume 可能看不到另一端的内容。分叉进入会在独立分支继续；若想在原会话继续，请先在电脑端退出该窗口，再从历史会话进入。"),
+                        primaryButton: .default(Text("分叉进入终端")) { openTerminal(session, fork: true) },
                         secondaryButton: .cancel(Text("取消"))
                     )
                 case .error(let message):
@@ -695,20 +695,21 @@ struct SessionListView: View {
     }
 
     private func requestTerminal(_ session: ClaudeActiveSession) {
-        if !session.isBackground && ["running", "busy", "starting"].contains(session.status) {
-            alert = .busy(session)
+        if session.isBackground {
+            // Background agents support real `claude attach <id>`; interactive PC processes do not.
+            openTerminal(session, fork: false)
         } else {
-            openTerminal(session)
+            alert = .busy(session)
         }
     }
 
-    private func openTerminal(_ session: ClaudeActiveSession) {
+    private func openTerminal(_ session: ClaudeActiveSession, fork: Bool = false) {
         guard openingSessionId == nil else { return }
         openingSessionId = session.sessionId
         Task {
             defer { openingSessionId = nil }
             do {
-                let opened = try await model.openClaudeSessionInTerminal(sessionId: session.sessionId)
+                let opened = try await model.openClaudeSessionInTerminal(sessionId: session.sessionId, fork: fork)
                 path.append(.terminal(sessionId: opened.sessionId, title: opened.title))
                 await model.refreshSessions()
             } catch {

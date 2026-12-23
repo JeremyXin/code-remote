@@ -1,0 +1,57 @@
+{
+  "status": "WARN",
+  "code": "WARN",
+  "checkedAt": "2026-12-23T15:37:32.527Z",
+  "projectRoot": ".",
+  "env": "local",
+  "configPath": ".claude/test-evidence.config.json",
+  "configSha256": "01d13c8e3bf39a10489f282268fdb3a667d909c74605ca1e4b12b0be42ce3487",
+  "planFile": "docs/plans/2026-12-23-terminal-swipe-scroll/test/acceptance/testcases.yaml",
+  "adapters": [],
+  "checks": [
+    {
+      "id": "config_schema",
+      "status": "OK",
+      "required": true,
+      "detail": "配置校验通过: .claude/test-evidence.config.json"
+    },
+    {
+      "id": "environment",
+      "status": "OK",
+      "required": true,
+      "detail": "env=local"
+    },
+    {
+      "id": "env_boundary",
+      "status": "OK",
+      "required": true,
+      "detail": "baseUrl=http://127.0.0.1 host=127.0.0.1"
+    },
+    {
+      "id": "http_health",
+      "status": "FAIL",
+      "required": false,
+      "code": "HEALTH_CHECK_FAILED",
+      "detail": "GET http://127.0.0.1/health 失败: fetch failed"
+    },
+    {
+      "id": "qingzhou",
+      "status": "SKIP",
+      "required": false,
+      "detail": "配置未声明 qingzhou"
+    },
+    {
+      "id": "sql",
+      "status": "SKIP",
+      "required": false,
+      "detail": "配置未声明 datasources"
+    },
+    {
+      "id": "playwright",
+      "status": "SKIP",
+      "required": false,
+      "detail": "本次未使用 playwright adapter"
+    }
+  ],
+  "blockedAdapters": []
+}

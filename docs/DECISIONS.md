@@ -193,3 +193,12 @@
 - 类型徽标：`ClaudeActiveSession.kind` 区分 `background / interactive / managed / unknown`，列表与终端管理页显示 `后台会话 / 终端交互 / 应用托管`（旧 Host 未知类型不显示）。
 - 行为：`background` 行点击 `>_` 直接 `claude attach <agentId>` 进终端；`interactive` 行弹出 `BackgroundConvertSheet`（复制命令、2 秒反馈、刷新并接管、未命中提示）；Host `terminal.openClaudeSession` 对 interactive 非 fork 返回 `background_required`，后台缺 `agentId` 返回 `bad_request`，`fork: true` 仅兼容旧 App。
 - 客户端错误映射 `HostError.userFacingMessage` 去除协议 code，三处入口共用 `BackgroundConvertSheet` 与 `ClaudeTerminalGuidance` 命令构造（单引号转义）。
+
+
+## D-25 终端手指滑动翻看历史（2026-12-23）
+
+- **背景**：Claude Code 交互式 TUI 进入备用屏幕（`ESC[?1049h`）并开启 SGR 鼠标上报，xterm.js 本地 scrollback 在 Claude 会话下为空，只有「更多」面板里的 PgUp/PgDn 按钮可翻历史；手指滑动需自定义手势并按缓冲模式分流。
+- **方案**：不新增 Host 协议/RPC；`terminal.html` 触摸状态机（轻点 <350ms/<8pt 聚焦原生键盘、纵向 ≥8pt 且 1.2× 斜率锁定、左边缘 24pt 与横向放行），normal 缓冲调用 `term.scrollLines`，Claude TUI 经 `terminal.input` 节流发送 SGR 滚轮（`ESC[<64/65;col;rowM`，32ms 合并、单帧 6 格），备用屏幕无鼠标回退方向键；惯性、顶部橡皮筋遵守 Reduce Motion。
+- **反馈**：SwiftUI 原生 overlay 顶部 HUD（`terminalHistoryHUD`，1.4s 淡出）与右下角「回到最新」（`terminalBackToLatestButton`，44pt，触觉+VoiceOver）；TUI 边界用屏幕中部 60% 文本指纹 260ms+320ms 两轮确认，`altConfirmed` 每次 reset 复位、新输出清除边界锁存以容忍弱网；点击回底 TUI 分 3 帧发送 24–72 格下滚。
+- **取舍**：拖动不自动收起键盘（避免 resize/SIGWINCH 触发 Claude TUI 重绘跳位）；HUD/胶囊为原生 overlay 不改变 WebView 尺寸；不实现终端内鼠标点击上报（Claude 内置 `Jump to bottom (click)` 暂不可点）；自然滚动方向与聊天页一致（手指下拖看更早、上推回最新）。
+- **验证**：iOS 单测 28/28；模拟器 UI 6/6 + 21 张截图；主题证据门禁验收 4/4 PASS、`publishable=true`（`docs/plans/2026-12-23-terminal-swipe-scroll/test/acceptance/`）；审查 Critical 0 / Major 3 已修复。

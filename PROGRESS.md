@@ -102,3 +102,14 @@
 - [x] 代码审查（`code-remote-reviewer`）Critical 0 / Major 3：已修复（引导面板刷新 Task 可取消、连接/刷新中校验、移除 cwd+title 模糊匹配、应用托管徽标文字改用 `inkSecondary` 满足对比度），Host 测试补充 error code 与未创建终端断言。
 - [x] ngrok Host 已用最新代码重启；真机 iPhone 17 Pro 当前 `unavailable`（未连接），待连接后重新安装最新版本。
 - [x] 已提交：`310024d`（代码/测试）、`fbf6256`（文档/原型/截图，含本次进度更新）。
+
+
+## 本轮工作（2026-12-23 终端手指滑动翻看历史）
+
+- [x] 设计门禁：`code-remote-ui-designer` 产出 `docs/plans/2026-12-23-terminal-swipe-scroll/design/r1.md` + Route B 三列可点击原型 `design/prototype.html`（368×790、拖拽/回到最新/键盘/浅深色），用户确认「都按推荐来」后实现；定稿 `design.md`。
+- [x] 可行性：真实 Claude CLI v2.1.357 交互式 TUI 进入备用屏幕（`ESC[?1049h`）并开启 SGR 鼠标上报（`1000/1002/1003/1006`）；PTY 实测 SGR 滚轮 `ESC[<64;col;rowM` / `ESC[<65;col;rowM` 可滚动历史；普通 shell 走 xterm 本地 scrollback。
+- [x] 实现：`terminal.html` 触摸状态机（左边缘 24pt/横向放行、8pt+1.2× 纵向锁定、轻点<350ms 聚焦原生键盘、惯性/顶部橡皮筋/Reduce Motion）、normal/TUI/alt-keys 三模式、32ms 合并/单帧 6 格 SGR 滚轮、屏幕中部 60% 指纹边界、`scrollToBottom`/`notifyKeySent`/环境同步；`TerminalView.swift` 原生顶部 HUD（`terminalHistoryHUD`）与右下角「回到最新」胶囊（`terminalBackToLatestButton`）、`TerminalHistoryState`、触觉/VoiceOver/Reduce Motion、更多面板提示语；Host 零改动。
+- [x] 测试：`CodeRemoteTests` 28/28（新增 `TerminalScrollTests` 9 条）；新增 `test06_TerminalSwipeScroll`（无历史边界、轻点聚焦、seq 历史滑动+HUD/回到最新、PgUp/PgDn 与提示、键盘展开拖动、TUI 夹具 SGR 64/65 往返）；模拟器 UI 6/6 通过，21 张截图刷新（新增 18–21）。
+- [x] 代码审查（`code-remote-reviewer`）Critical 0 / Major 3 / Minor 4 → 已修复 TUI 指纹 `altConfirmed` 复位与弱网锁存重试、test06 唯一输出标记与自匹配断言、夹具唯一路径/退出清理、HUD 退出文案与时长/`cellHeight`/文档差异；单测与 `test06` 复测通过（`review/r1.md` → `review/final.md`）。
+- [x] 证据门禁验收（`code-remote-acceptance-tester`）：`docs/plans/2026-12-23-terminal-swipe-scroll/test/acceptance/` 4/4 PASS，`verdict.publishable=true`，断言强度 1，审计 PASS，21 张截图齐全。
+- [x] 按逻辑拆分提交到分支 `worktree-terminal-swipe-scroll` 并推送；真机 L5 手感校准待真机连接后人工确认。

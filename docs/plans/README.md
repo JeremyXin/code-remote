@@ -24,7 +24,7 @@ docs/plans/<YYYY-MM-DD>-<slug>/
 - 小改动（单文件修复、文案/样式微调）可只保留 `README.md` 一节说明，不必强行建齐所有子目录。
 - 新增文件优先放对应子目录，不在主题根目录堆积草稿。
 - 涉及 UI 改动时，在 `README.md` 记录使用的设计规范（`apple-design`）与截图路径。
-- UI 设计稿由项目 subagent `code-remote-ui-designer` 产出：先写 `design/r1.md`（交互流程、线框、状态矩阵、中文文案、无障碍标识与测试计划），用户确认后在 `design.md` 收敛定稿并标注确认日期；实现需对照已确认设计稿，偏离时先更新设计稿。
+- UI 设计稿由项目 subagent `code-remote-ui-designer` 产出：先写 `design/r1.md`（交互流程、线框、状态矩阵、中文文案、无障碍标识与测试计划）**并同时产出可点击 HTML 原型 `design/prototype.html`**；原型统一遵循 `docs/plans/2026-12-21-ui-visual-redesign/design/PROTOTYPE_STYLE.md`（Route B Prototype 风格，参考 `prototype-route-b-type.html`、`prototype-bg-attach.html`）。用户确认后在 `design.md` 收敛定稿并标注确认日期；实现需对照已确认设计稿，偏离时先更新设计稿。
 
 ## 示例
 

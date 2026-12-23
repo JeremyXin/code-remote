@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Remote · 后台会话接管 · Route B 交互预览</title>
+<style>
+  @font-face { font-family: Geist; src: url('assets/chat-reading-fonts/Geist-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: Geist; src: url('assets/chat-reading-fonts/Geist-Medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
+  @font-face { font-family: Geist; src: url('assets/chat-reading-fonts/Geist-SemiBold.ttf') format('truetype'); font-weight: 600 800; font-display: swap; }
+  @font-face { font-family: GeistMono; src: url('assets/chat-reading-fonts/GeistMono-Regular.ttf') format('truetype'); font-weight: 400 600; font-display: swap; }
+
+  :root {
+    --geist: "Geist", -apple-system, "PingFang SC", sans-serif;
+    --geist-mono: "GeistMono", ui-monospace, "SF Mono", monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --page-bg: #EFEFF1;
+    --page-ink: #111113;
+    --page-muted: #6C6C75;
+    --ctrl-bg: #FFFFFF;
+    --ctrl-bd: rgba(0, 0, 0, 0.08);
+  }
+  html[data-mode="dark"] {
+    --page-bg: #070709;
+    --page-ink: #F5F5F7;
+    --page-muted: #8E8E98;
+    --ctrl-bg: #151518;
+    --ctrl-bd: rgba(255, 255, 255, 0.10);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--geist);
+    background: var(--page-bg);
+    color: var(--page-ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition: background 0.25s var(--ease), color 0.2s;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: transparent; touch-action: manipulation; }
+  button:disabled { opacity: .45; cursor: default; }
+  button:active:not(:disabled) { transform: scale(.97); }
+  button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--page-ink); outline-offset: 3px; }
+  svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  button svg { pointer-events: none; }
+  [hidden] { display: none !important; }
+
+  /* TOP CONTROL BAR */
+  .top-bar {
+    max-width: 1320px; margin: 0 auto; padding: 20px 24px 12px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .top-bar h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.025em; margin: 0; }
+  .top-bar p { font-size: 12.5px; color: var(--page-muted); margin: 4px 0 0; }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill-group {
+    display: inline-flex; padding: 3px; border-radius: 999px; background: var(--ctrl-bg);
+    border: 1px solid var(--ctrl-bd); gap: 2px;
+  }
+  .pill-group button {
+    font-family: inherit; font-size: 12px; font-weight: 500; color: var(--page-muted);
+    padding: 5.5px 12px; border-radius: 999px; transition: background 0.16s, color 0.16s;
+  }
+  .pill-group button.active { background: var(--page-ink); color: var(--page-bg); font-weight: 600; }
+
+  /* 3-COLUMN STAGE */
+  .compare {
+    max-width: 1320px; margin: 0 auto; padding: 6px 24px 48px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; justify-items: center;
+  }
+  .col { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 396px; }
+  .col-head { width: 100%; max-width: 368px; margin-bottom: 12px; padding: 0 2px; }
+  .col-head .tag {
+    display: inline-block; font-family: var(--geist-mono); font-size: 10px; font-weight: 500;
+    letter-spacing: 0.04em; padding: 3px 8px; border-radius: 6px; margin-bottom: 6px;
+    background: var(--ctrl-bg); border: 1px solid var(--ctrl-bd); color: var(--page-ink);
+  }
+  .col-head .tag.rec { background: #111113; color: #FFFFFF; border-color: transparent; }
+  html[data-mode="dark"] .col-head .tag.rec { background: #F5F5F7; color: #0B0B0D; }
+  .col-head h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+  .col-head p { margin: 3px 0 0; font-size: 12px; color: var(--page-muted); line-height: 1.5; }
+
+  /* IPHONE SHELL */
+  .phone {
+    width: 368px; height: 790px; border-radius: 52px;
+    background: linear-gradient(145deg, #2B2C30, #111214 45%, #1D1E22);
+    padding: 9px;
+    box-shadow: 0 26px 64px rgba(0, 0, 0, 0.16), inset 0 0 0 1.5px rgba(255,255,255,0.16);
+    position: relative;
+  }
+  html[data-mode="dark"] .phone {
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72), inset 0 0 0 1.5px rgba(255,255,255,0.14);
+  }
+  .screen {
+    width: 100%; height: 100%; border-radius: 43px; overflow: hidden;
+    background: var(--bg); color: var(--ink); position: relative; display: flex; flex-direction: column;
+    transition: background 0.25s var(--ease), color 0.2s;
+    --bg: #FFFFFF; --bg-grouped: #F2F2F7; --surface: #FFFFFF; --subtle: #F4F4F6; --line: #EFEFF2;
+    --ink: #111113; --ink-2: #6E6E77; --ink-3: #A8A8B2;
+    --cta: #111113; --cta-ink: #FFFFFF;
+    --live: #16A34A; --warn: #C27803; --warn-bg: #FDF6E7;
+  }
+  html[data-mode="dark"] .screen {
+    --bg: #0B0B0D; --bg-grouped: #000000; --surface: #16161A; --subtle: #1D1D22; --line: #232329;
+    --ink: #F3F3F6; --ink-2: #8E8E98; --ink-3: #575761;
+    --cta: #F5F5F7; --cta-ink: #0B0B0D;
+    --live: #22C55E; --warn: #F59E0B; --warn-bg: rgba(245, 158, 11, 0.14);
+  }
+  .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 106px; height: 29px; border-radius: 17px; background: #000; z-index: 40; }
+  .sb { height: 48px; padding: 15px 24px 0 26px; display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); flex-shrink: 0; }
+  .sb-r { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+  .batt { width: 22px; height: 11px; border: 1.4px solid currentColor; border-radius: 3px; padding: 1.4px; position: relative; }
+  .batt::after { content: ""; position: absolute; right: -3.2px; top: 2.3px; width: 2px; height: 4px; background: currentColor; border-radius: 0 1px 1px 0; }
+  .batt i { display: block; width: 82%; height: 100%; background: currentColor; border-radius: 1px; }
+
+  /* APP CONTENT */
+  .app { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+  .scroll { flex: 1; overflow-y: auto; scrollbar-width: none; padding-bottom: 24px; }
+  .scroll::-webkit-scrollbar { display: none; }
+  .hd { padding: 8px 20px 11px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .hd h2 { font-family: var(--geist); font-size: 25px; font-weight: 600; letter-spacing: -0.038em; line-height: 1.08; margin: 0; }
+  .hd .host { display: inline-flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 12px; color: var(--ink-2); }
+  .hd .host .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--live); }
+  .hd-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: grid; place-items: center; flex-shrink: 0; }
+  .hd-btn svg { width: 15px; height: 15px; }
+  .sect-cap { padding: 13px 20px 5px; display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; font-weight: 500; letter-spacing: 0.02em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .list-row { display: flex; align-items: center; gap: 8px; padding: 12px 16px 12px 20px; position: relative; }
+  .list-row + .list-row::before { content: ""; position: absolute; top: 0; left: 37px; right: 20px; height: 0.75px; background: var(--line); }
+  .row-main { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 11px; text-align: left; padding: 0; }
+  .row-main .sdot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--ink-3); opacity: 0.45; margin-top: 6px; }
+  .row-main .sdot.run { background: var(--live); opacity: 1; }
+  .row-main .sdot.wait { background: var(--warn); opacity: 1; }
+  .r-title { font-size: 15px; font-weight: 500; letter-spacing: -0.012em; color: var(--ink); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .r-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 6px; margin-top: 4px; font-size: 12px; color: var(--ink-2); line-height: 1.4; }
+  .r-meta .dir { font-family: var(--geist-mono); font-size: 11.5px; }
+  .r-meta .state-warn { color: var(--warn); font-weight: 500; }
+  .r-meta .state-run { color: var(--ink); font-weight: 500; }
+  .kind { display: inline-flex; align-items: center; border-radius: 5px; padding: 2px 6px; font-size: 10.5px; font-weight: 500; letter-spacing: 0.2px; line-height: 1.3; flex-shrink: 0; white-space: nowrap; }
+  .kind.background { background: var(--subtle); color: var(--ink-2); border: 1px solid transparent; }
+  .kind.interactive { color: var(--ink-2); border: 0.8px solid var(--line); background: transparent; }
+  .kind.managed { color: var(--ink-3); border: 0.8px solid var(--line); background: transparent; }
+  .term-btn { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; color: var(--ink-3); flex-shrink: 0; }
+  .term-btn:hover, .term-btn:active { background: var(--subtle); color: var(--ink); }
+  .term-btn svg { width: 16px; height: 16px; }
+  .footnote { padding: 10px 20px 0; font-size: 11px; line-height: 1.65; color: var(--ink-3); }
+
+  .navbar { height: 56px; padding: 6px 12px 8px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); flex-shrink: 0; }
+  .navbar .title { font-size: 14px; font-weight: 600; letter-spacing: -0.025em; text-align: center; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .back-btn { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); }
+  .navbar .side { width: 42px; display: flex; justify-content: flex-end; color: var(--ink-2); font-size: 11px; }
+  .chat-row { padding: 16px 18px 0; display: flex; justify-content: flex-end; }
+  .chat-row span { max-width: 86%; background: var(--cta); color: var(--cta-ink); border-radius: 18px 18px 4px 18px; padding: 10px 14px; font-size: 14px; line-height: 1.55; }
+  .prose { padding: 14px 18px 0; font-size: 15px; line-height: 1.78; }
+  .prose .role { font-size: 11px; color: var(--ink-2); margin-bottom: 8px; }
+  .prose p { margin: 0; }
+  .bottom-bar { flex-shrink: 0; border-top: 1px solid var(--line); padding: 6px 16px 20px; background: var(--bg); }
+  .snapshot-row { display: flex; align-items: center; justify-content: space-between; color: var(--ink-2); font-size: 11px; min-height: 32px; }
+  .snapshot-row .left { display: inline-flex; align-items: center; gap: 6px; }
+  .snapshot-row .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); }
+  .refresh-btn { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); font-size: 11px; min-height: 34px; padding: 0 4px; }
+  .refresh-btn svg { width: 12px; height: 12px; }
+  .action-row { display: flex; gap: 8px; margin-top: 4px; }
+  .action { flex: 1; min-height: 42px; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px; font-weight: 500; padding: 8px 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  .action svg { width: 14px; height: 14px; }
+  .action.primary { background: var(--cta); color: var(--cta-ink); border-color: transparent; }
+  .action.copied { background: var(--subtle); color: var(--ink); border-color: var(--line); }
+
+  .terminal { flex: 1; min-height: 0; background: #0c0d10; color: #d3d7df; display: flex; flex-direction: column; }
+  .terminal .navbar { border-color: #25272c; color: #e8e8ee; }
+  .terminal .back-btn { border-color: #30333b; }
+  .terminal .title { color: #eef0f4; }
+  .terminal-body { padding: 20px 16px; font: 11.5px/1.85 var(--geist-mono); white-space: pre-wrap; word-break: break-word; overflow-y: auto; flex: 1; }
+  .terminal-body .dim { color: #8f96a3; }
+  .terminal-body .ok { color: #6dd28d; }
+  .terminal-foot { border-top: 1px solid #25272c; padding: 13px 16px 20px; font-size: 11px; line-height: 1.7; color: #9aa2b0; }
+
+  /* BOTTOM SHEET */
+  .scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.34); z-index: 30; animation: fade 0.18s ease-out; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 31; background: var(--bg); border-radius: 22px 22px 0 0; padding: 8px 18px 38px; box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.18); max-height: 86%; overflow-y: auto; animation: rise 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+  .handle { width: 32px; height: 4px; border-radius: 4px; background: var(--line); margin: 0 auto 8px; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .sheet-head h3 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+  .sheet-close { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2); margin-right: -6px; }
+  .sheet-close svg { width: 16px; height: 16px; }
+  .sheet-lead { font-size: 12.5px; line-height: 1.7; color: var(--ink-2); margin: 0 0 12px; }
+  .step { display: flex; gap: 9px; align-items: flex-start; font-size: 13px; line-height: 1.55; margin: 8px 0; }
+  .step-num { width: 19px; height: 19px; border-radius: 50%; background: var(--subtle); color: var(--ink-2); font-size: 10.5px; font-weight: 500; display: grid; place-items: center; flex-shrink: 0; margin-top: 1px; }
+  .cmd-block { margin: 6px 0 11px 28px; background: var(--subtle); border: 1px solid var(--line); border-radius: 9px; padding: 10px; font-family: var(--geist-mono); font-size: 11.5px; line-height: 1.65; color: var(--ink); white-space: pre-wrap; word-break: break-all; }
+  .sheet-note { font-size: 11.5px; line-height: 1.7; color: var(--ink-2); margin: 0 0 12px; }
+  .sheet-warning { font-size: 11.5px; line-height: 1.6; color: var(--warn); margin: -2px 0 10px; }
+  .sheet-actions { display: flex; gap: 8px; }
+  .sheet-actions .action { font-size: 12.5px; min-height: 44px; }
+  .copy-feedback { font-size: 10.5px; color: var(--ink-3); text-align: center; margin: 8px 0 0; min-height: 15px; }
+  .spinner { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--line); border-top-color: var(--ink-2); animation: spin 0.8s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes rise { from { transform: translateY(100%); } }
+  .home-indicator { position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); width: 100px; height: 4px; border-radius: 4px; background: var(--ink); opacity: 0.82; z-index: 45; pointer-events: none; }
+  .toast { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 50; background: var(--cta); color: var(--cta-ink); padding: 8px 13px; border-radius: 10px; font-size: 11.5px; max-width: calc(100% - 36px); text-align: center; box-shadow: 0 5px 16px rgba(0, 0, 0, 0.18); }
+
+  @media (max-width: 1180px) { .compare { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 800px) {
+    .compare { grid-template-columns: 1fr; }
+    .phone { width: min(368px, 94vw); height: min(790px, 192vw); }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></symbol>
+  <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="7" cy="5" r="2"/><circle cx="17" cy="5" r="2"/><circle cx="7" cy="19" r="2"/><path d="M7 7v10m10-10c0 6-10 2-10 8"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1.8 7.2M20 4v6h-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 16"><path d="M3 12v2m5-6v6m5-10v10m5-14v14"/></symbol>
+</svg>
+
+<header class="top-bar">
+  <div>
+    <h1>后台会话接管 · Route B 交互预览</h1>
+    <p>后台会话直接 claude attach；电脑直接开启的交互式会话，先转为后台会话再两端实时同步</p>
+  </div>
+  <div class="controls">
+    <div class="pill-group" id="simGroup" title="模拟在电脑上执行 claude --bg --resume 转换">
+      <button data-sim="off" class="active">模拟转换：关</button>
+      <button data-sim="on">模拟转换：开</button>
+    </div>
+    <div class="pill-group" id="modeGroup">
+      <button data-mode="light" class="active">浅色</button>
+      <button data-mode="dark">深色</button>
+    </div>
+    <div class="pill-group"><button id="reset-demo">重置演示</button></div>
+  </div>
+</header>
+
+<main class="compare">
+  <div class="col">
+    <div class="col-head">
+      <span class="tag">会话列表 · 可点击</span>
+      <h2>类型徽标与终端入口</h2>
+      <p>后台会话直接进终端 attach；终端交互点 &gt;_ 弹出引导面板；点行进入只读聊天。</p>
+    </div>
+    <div class="phone"><div class="island"></div><div class="screen" data-phone="list"></div></div>
+  </div>
+  <div class="col">
+    <div class="col-head">
+      <span class="tag rec">引导面板 · 可点击</span>
+      <h2>先转为后台会话</h2>
+      <p>说明先在电脑退出原窗口，再执行 claude --bg --resume；可复制命令并刷新接管。</p>
+    </div>
+    <div class="phone"><div class="island"></div><div class="screen" data-phone="sheet"></div></div>
+  </div>
+  <div class="col">
+    <div class="col-head">
+      <span class="tag">终端管理 · 可点击</span>
+      <h2>同一套徽标与接管规则</h2>
+      <p>电脑上的活跃 Claude 会话复用同一类型判定；后台会话点 &gt;_ 直接进入 attach 终端。</p>
+    </div>
+    <div class="phone"><div class="island"></div><div class="screen" data-phone="manager"></div></div>
+  </div>
+</main>
+
+<script>
+const icon = (name) => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const sessions = [
+  { id: 'cec3488e-2e63-4bf5-b08e-2e8cbab5b41d', short: 'cec3488e', title: 'bdinfra flink 日志排查', status: '等待确认', statusClass: 'wait', dir: 'cf-leads-dataflow', kind: 'background', agentId: 'cec3488e' },
+  { id: 'ab97c15c-20e9-4ee6-85cf-8c2f21af2e2d', short: 'ab97c15c', title: 'code-remote-fa', status: '运行中', statusClass: 'run', dir: 'code-remote', kind: 'interactive' },
+  { id: '3aaf7fe5-b304-4fa7-be8e-386d89697c2a', short: '3aaf7fe5', title: 'streampark-02', status: '空闲', statusClass: 'idle', dir: 'streampark', kind: 'interactive' },
+  { id: 'e6a246bd-97ba-4883-8e84-bc162820b55c', short: 'e6a246bd', title: '发布前检查清单', status: '空闲', statusClass: 'idle', dir: 'sample-api', kind: 'managed' },
+];
+let simConverted = false;
+const convertedIds = new Set();
+function newPhoneState(view) {
+  return { view, terminalId: null, sheetId: null, warning: '', checking: false, copiedId: null, chatId: null, toast: '', toastTimer: null, copyTimer: null };
+}
+const phones = {
+  list: newPhoneState('sessions'),
+  sheet: { ...newPhoneState('sessions'), sheetId: 'ab97c15c-20e9-4ee6-85cf-8c2f21af2e2d' },
+  manager: newPhoneState('manager'),
+};
+function kindOf(s) { return convertedIds.has(s.id) ? 'background' : s.kind; }
+function kindLabel(kind) { return kind === 'background' ? '后台会话' : kind === 'interactive' ? '终端交互' : '应用托管'; }
+function commandFor(s) { return `claude --bg --resume '${s.id}'`; }
+function agentFor(s) { return convertedIds.has(s.id) ? 'b1f2c3d4' : (s.agentId || s.short); }
+
+function rowHTML(s, phoneKey) {
+  const kind = kindOf(s);
+  const term = kind !== 'managed' ? `<button class="term-btn" data-term="${phoneKey}:${s.id}" aria-label="终端接管">${icon('terminal')}</button>` : '';
+  return `<div class="list-row">
+    <button class="row-main" data-open="${phoneKey}:${s.id}" aria-label="${s.title} ${kindLabel(kind)}">
+      <span class="sdot ${s.statusClass}"></span>
+      <span style="min-width:0;flex:1">
+        <div class="r-title">${s.title}</div>
+        <div class="r-meta">
+          <span class="kind ${kind}">${kindLabel(kind)}</span>
+          <span class="${s.statusClass === 'run' ? 'state-run' : s.statusClass === 'wait' ? 'state-warn' : ''}">${s.status}</span>
+          <span>·</span><span class="dir">${s.dir}</span>
+        </div>
+      </span>
+    </button>${term}
+  </div>`;
+}
+
+function listHTML(phoneKey) {
+  return `<div class="scroll">
+    <div class="hd">
+      <div>
+        <h2>Code Remote</h2>
+        <div class="host"><span class="dot"></span><span>MacBook Pro 1306</span><span style="color:var(--ink-3)">⌄</span></div>
+      </div>
+      <button class="hd-btn" data-refresh-list="${phoneKey}" aria-label="刷新会话">${icon('refresh')}</button>
+    </div>
+    <div class="sect-cap"><span>活跃 Claude 会话</span><span>4</span></div>
+    ${sessions.map(s => rowHTML(s, phoneKey)).join('')}
+    <div class="sect-cap"><span>历史会话</span><span>12</span></div>
+    <div class="list-row"><div class="row-main" style="opacity:.55"><span class="sdot"></span><span><div class="r-title">multica-5a</div><div class="r-meta"><span class="dir">multica</span></div></span></div></div>
+    <div class="list-row"><div class="row-main" style="opacity:.55"><span class="sdot"></span><span><div class="r-title">真机扫码黑屏排查</div><div class="r-meta"><span class="dir">code-remote</span></div></span></div></div>
+    <div class="footnote">点后台会话的 &gt;_ 直接 attach；点终端交互行的 &gt;_ 查看引导面板；点行进入只读聊天。</div>
+  </div>`;
+}
+
+function managerHTML(phoneKey) {
+  const active = sessions.filter(s => kindOf(s) !== 'managed');
+  return `<div class="scroll">
+    <div class="hd"><div><h2>终端</h2><div class="host"><span class="dot"></span><span>MacBook Pro 1306</span></div></div><button class="hd-btn" data-refresh-list="${phoneKey}" aria-label="刷新会话">${icon('refresh')}</button></div>
+    <div class="sect-cap"><span>电脑上的活跃 Claude 会话</span><span>${active.length}</span></div>
+    ${active.map(s => rowHTML(s, phoneKey)).join('')}
+    <div class="footnote" style="padding-top:4px">点击接管会话：后台会话直接 claude attach 实时同步；终端交互会话需先在电脑转为后台会话。</div>
+    <div class="sect-cap"><span>运行中的终端</span><span>0</span></div>
+    <div class="footnote" style="padding-top:4px">没有运行中的终端。新建终端会话后会显示在这里。</div>
+  </div>`;
+}
+
+function chatHTML(phoneKey, s) {
+  return `<div class="navbar">
+      <button class="back-btn" data-back="${phoneKey}" aria-label="返回">${icon('back')}</button>
+      <span class="title">${s.title}</span>
+      <span class="side"><span style="width:5px;height:5px;display:inline-block;vertical-align:middle;margin-right:3px;border-radius:50%;background:var(--ink-3)"></span>只读</span>
+    </div>
+    <div class="chat-row"><span>这个会话现在为什么一直失败？</span></div>
+    <div class="prose"><div class="role">Claude</div><p>已定位到问题：这次失败发生在代码检出阶段。当前构建账号缺少仓库的下载权限，补充权限后重新运行流水线即可。</p></div>
+    <div class="bottom-bar">
+      <div class="snapshot-row">
+        <span class="left"><span class="dot"></span>只读快照 · 加载于 17:19</span>
+        <button class="refresh-btn">${icon('refresh')}刷新</button>
+      </div>
+      <div class="action-row">
+        <button class="action" data-term="${phoneKey}:${s.id}">${icon('terminal')}终端接管</button>
+        <button class="action primary" data-fork="${phoneKey}">${icon('branch')}分叉继续</button>
+      </div>
+    </div>`;
+}
+
+function terminalHTML(phoneKey, s) {
+  const kind = kindOf(s);
+  const isBackground = kind === 'background';
+  const command = isBackground ? `claude attach '${agentFor(s)}'` : `claude attach '${s.short}'`;
+  return `<div class="terminal">
+    <div class="navbar">
+      <button class="back-btn" data-back="${phoneKey}" aria-label="返回">${icon('back')}</button>
+      <span class="title">${isBackground ? '后台会话终端 · 演示' : '终端预览 · 演示'}</span>
+      <span class="side"></span>
+    </div>
+    <div class="terminal-body"><span class="dim">~/workspaces/${s.dir}</span>
+$ <span class="cmd">${command}</span>
+<span class="ok">● Attached</span> 已接入后台会话进程
+<span class="dim">${isBackground ? '手机与电脑两端 attach 同一个后台会话，输入实时同步。这里不会执行真实命令。' : '交互式会话需先转为后台会话后才能实时同步。'}</span></div>
+    <div class="terminal-foot">${isBackground ? '后台会话：PC 任意终端和手机都可用 claude attach 接入；关闭窗口不会结束后台会话。' : '请返回列表，按引导先在电脑退出原窗口，再执行 claude --bg --resume 转为后台会话。'}</div>
+  </div>`;
+}
+
+function sheetHTML(phoneKey, s) {
+  const p = phones[phoneKey];
+  const copied = p.copiedId === s.id;
+  return `<div class="scrim" data-close="${phoneKey}"></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-label="先转为后台会话">
+    <div class="handle"></div>
+    <div class="sheet-head">
+      <h3>先转为后台会话</h3>
+      <button class="sheet-close" data-close="${phoneKey}" aria-label="关闭">${icon('close')}</button>
+    </div>
+    <p class="sheet-lead">电脑上的交互式会话无法直接接管。请先退出电脑上的该 Claude 窗口，再执行下方命令。</p>
+    <div class="step"><span class="step-num">1</span><span>在电脑退出这个 Claude 窗口</span></div>
+    <div class="step"><span class="step-num">2</span><span>在电脑终端执行（原项目目录下）：</span></div>
+    <div class="cmd-block">${commandFor(s)}</div>
+    <p class="sheet-note">执行后点「刷新并接管」；会话出现「后台会话」标记后，手机与电脑都可用 claude attach 实时同步。</p>
+    ${p.warning ? `<p class="sheet-warning">${p.warning}</p>` : ''}
+    <div class="sheet-actions">
+      <button class="action ${copied ? 'copied' : 'primary'}" data-copy="${phoneKey}" ${p.checking ? 'disabled' : ''}>${copied ? icon('check') + '已复制' : icon('copy') + '复制转换命令'}</button>
+      <button class="action" data-refresh="${phoneKey}" ${p.checking ? 'disabled' : ''}>${p.checking ? '<span class="spinner"></span>检测中…' : '刷新并接管'}</button>
+    </div>
+    <p class="copy-feedback">${copied ? '已复制 · 到电脑终端粘贴执行' : (p.warning ? '' : '复制后到电脑终端粘贴执行')}</p>
+  </section>`;
+}
+
+function renderPhone(phoneKey) {
+  const p = phones[phoneKey];
+  const root = document.querySelector(`[data-phone="${phoneKey}"]`);
+  if (!root) return;
+  let content = '';
+  if (p.terminalId) {
+    const s = sessions.find(x => x.id === p.terminalId);
+    content = terminalHTML(phoneKey, s || sessions[0]);
+  } else if (p.view === 'chat' && p.chatId) {
+    const s = sessions.find(x => x.id === p.chatId);
+    if (s) content = chatHTML(phoneKey, s);
+  } else if (p.view === 'manager') {
+    content = managerHTML(phoneKey);
+  } else {
+    content = listHTML(phoneKey);
+  }
+  const sheetSession = p.sheetId ? sessions.find(x => x.id === p.sheetId) : null;
+  root.innerHTML = `<div class="sb"><span>15:32</span><div class="sb-r">${icon('signal')}<span>5G</span><span class="batt"><i></i></span></div></div>
+    <div class="app">${content}${sheetSession ? sheetHTML(phoneKey, sheetSession) : ''}</div>
+    <div class="home-indicator" aria-hidden="true"></div>
+    ${p.toast ? `<div class="toast" role="status">${p.toast}</div>` : ''}`;
+}
+function renderAll() { Object.keys(phones).forEach(renderPhone); }
+function showToast(phoneKey, text) {
+  const p = phones[phoneKey];
+  p.toast = text;
+  clearTimeout(p.toastTimer);
+  p.toastTimer = setTimeout(() => { p.toast = ''; renderPhone(phoneKey); }, 2000);
+  renderPhone(phoneKey);
+}
+
+function handleTerminal(phoneKey, sessionId) {
+  const p = phones[phoneKey];
+  const s = sessions.find(x => x.id === sessionId);
+  if (!s || kindOf(s) === 'managed') return;
+  if (kindOf(s) === 'background') {
+    p.terminalId = sessionId; p.sheetId = null; p.warning = '';
+    renderPhone(phoneKey);
+  } else {
+    p.sheetId = sessionId; p.warning = ''; p.copiedId = null; p.checking = false;
+    renderPhone(phoneKey);
+  }
+}
+function copyCommand(phoneKey) {
+  const p = phones[phoneKey];
+  const s = sessions.find(x => x.id === p.sheetId);
+  if (!s) return;
+  const text = commandFor(s);
+  const done = () => {
+    p.copiedId = s.id;
+    clearTimeout(p.copyTimer);
+    renderPhone(phoneKey);
+    p.copyTimer = setTimeout(() => { if (p.sheetId === s.id) { p.copiedId = null; renderPhone(phoneKey); } }, 2600);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(done);
+  else done();
+  showToast(phoneKey, '已复制转换命令');
+}
+function refreshAndTakeover(phoneKey) {
+  const p = phones[phoneKey];
+  if (!p.sheetId || p.checking) return;
+  const id = p.sheetId;
+  p.checking = true; p.warning = ''; renderPhone(phoneKey);
+  setTimeout(() => {
+    p.checking = false;
+    if (!simConverted) {
+      p.warning = '尚未检测到后台会话。请确认电脑已退出原窗口并执行命令后重试。';
+      renderPhone(phoneKey);
+      return;
+    }
+    convertedIds.add(id);
+    p.sheetId = null; p.terminalId = id; p.warning = ''; p.copiedId = null;
+    renderAll();
+  }, 620);
+}
+function refreshList(phoneKey) {
+  if (simConverted) {
+    sessions.filter(s => s.kind === 'interactive').forEach(s => convertedIds.add(s.id));
+  } else {
+    sessions.filter(s => s.kind === 'interactive').forEach(s => convertedIds.delete(s.id));
+  }
+  renderAll();
+  showToast(phoneKey, simConverted ? '已刷新：交互式会话已变为后台会话' : '已刷新：未检测到后台会话');
+}
+
+document.addEventListener('click', event => {
+  const term = event.target.closest('[data-term]');
+  if (term) {
+    const [phoneKey, id] = term.dataset.term.split(':');
+    handleTerminal(phoneKey, id);
+    return;
+  }
+  const open = event.target.closest('[data-open]');
+  if (open) {
+    const [phoneKey, id] = open.dataset.open.split(':');
+    const p = phones[phoneKey];
+    const s = sessions.find(x => x.id === id);
+    if (s) { p.chatId = id; p.view = 'chat'; p.terminalId = null; p.sheetId = null; renderPhone(phoneKey); }
+    return;
+  }
+  const close = event.target.closest('[data-close]');
+  if (close) { const key = close.dataset.close; phones[key].sheetId = null; phones[key].warning = ''; phones[key].checking = false; phones[key].copiedId = null; renderPhone(key); return; }
+  const back = event.target.closest('[data-back]');
+  if (back) { const key = back.dataset.back; const p = phones[key]; if (p.terminalId) { p.terminalId = null; } else { p.chatId = null; p.view = key === 'manager' ? 'manager' : 'sessions'; } renderPhone(key); return; }
+  const copy = event.target.closest('[data-copy]');
+  if (copy) { copyCommand(copy.dataset.copy); return; }
+  const refresh = event.target.closest('[data-refresh]');
+  if (refresh) { refreshAndTakeover(refresh.dataset.refresh); return; }
+  const refreshListBtn = event.target.closest('[data-refresh-list]');
+  if (refreshListBtn) { refreshList(refreshListBtn.dataset.refreshList); return; }
+  const fork = event.target.closest('[data-fork]');
+  if (fork) { showToast(fork.dataset.fork, '演示：聊天页「分叉继续」保留，创建新分支会话'); return; }
+});
+
+document.querySelectorAll('#simGroup button').forEach(btn => btn.addEventListener('click', () => {
+  simConverted = btn.dataset.sim === 'on';
+  document.querySelectorAll('#simGroup button').forEach(b => b.classList.toggle('active', b === btn));
+  if (!simConverted) {
+    sessions.filter(s => s.kind === 'interactive').forEach(s => convertedIds.delete(s.id));
+  }
+  renderAll();
+}));
+document.querySelectorAll('#modeGroup button').forEach(btn => btn.addEventListener('click', () => {
+  document.documentElement.dataset.mode = btn.dataset.mode;
+  document.querySelectorAll('#modeGroup button').forEach(b => b.classList.toggle('active', b === btn));
+}));
+document.getElementById('reset-demo').addEventListener('click', () => {
+  simConverted = false;
+  document.querySelectorAll('#simGroup button').forEach(b => b.classList.toggle('active', b.dataset.sim === 'off'));
+  convertedIds.clear();
+  Object.assign(phones.list, newPhoneState('sessions'));
+  Object.assign(phones.sheet, { ...newPhoneState('sessions'), sheetId: 'ab97c15c-20e9-4ee6-85cf-8c2f21af2e2d' });
+  Object.assign(phones.manager, newPhoneState('manager'));
+  renderAll();
+});
+renderAll();
+</script>
+</body>
+</html>

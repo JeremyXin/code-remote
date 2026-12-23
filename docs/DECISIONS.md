@@ -10,6 +10,8 @@
 
 | 编号 | 日期 | 标题 | 一句话结论 |
 | --- | --- | --- | --- |
+| [D-24](#d-24) | 2026-12-23 | 后台会话 attach 接管落地，取代 D-22 分叉终端 | 判定后台/终端交互/应用托管并展示类型徽标；后台直接 `claude attach`，交互式弹出「先转为后台会话」底部面板（复制 `claude --bg --resume` + 刷新并接管）；Host 非 fork 交互请求返回 `background_required` |
+| [D-23](#d-23) | 2026-12-23 | 固化 UI 交互稿展示规范（Route B Prototype） | UI 设计阶段必须同时交付可点击 HTML 原型：浅/深色页面 + 顶栏 pill 控制 + 3 列 368×790 手机舞台 + 本地 Geist 字体，规范见 `PROTOTYPE_STYLE.md` |
 | [D-22](#d-22) | 2026-12-23 | 交互式终端接管改为分叉进入，避免历史分叉 | 电脑端交互进程仍在运行时并发 `claude --resume` 会让两端从同一父节点写出并行分支，`/resume` 只恢复其中一支；终端接管统一改用 `--fork-session`（后台会话仍 `attach`） |
 | [D-21](#d-21) | 2026-12-22 | 会话阅读过滤 harness 注入的伪用户消息 | Claude Code 把 task-notification、system-reminder、斜杠命令与上下文压缩摘要存为 role=user；阅读层按已知标签/前缀剔除 |
 | [D-20](#d-20) | 2026-12-22 | 会话正文阅读（原生 Markdown + 问答轮次） | 隐藏工具日志、按轮次渲染 Markdown、Host dialogueHistory 先过滤再按 uuid 轮次分页；保留权限审批与真实错误 |
@@ -177,3 +179,17 @@
 - **根因**：终端接管通过 `claude --resume <sessionId>` 在 Host 新 PTY 启动第二个 Claude 进程，而电脑原进程仍存活在旧叶子上。实测同一 `.jsonl` 出现两条 `parentUuid` 分支：手机分支（09:31 提问→回答）与电脑分支（09:46 起从更早父节点继续）；`/resume` 只恢复最新叶子所在的电脑分支，手机分支被留在未选中分支里。
 - **方案**：交互式（非后台）活跃会话点击终端接管时统一提示并改用 `claude --resume <id> --fork-session`（独立新分支，可再用 `claude --resume <新 id>` 接续），不再引导并发恢复同一 sessionId；后台 agent 仍用 `claude attach`。会话列表、聊天页只读底栏与终端管理页三处入口一致。
 - **提示**：若想在原会话继续，先在电脑端退出原窗口，再从会话历史进入聊天页（由 Host 单写者 SDK resume），或通过电脑端 tmux 共享 PTY。
+
+## D-23 固化 UI 交互稿展示规范（Route B Prototype）（2026-12-23）
+
+- 背景：设计阶段文字线框不足以判断视觉与交互，用户要求每次 UI 设计都给出与 `prototype-route-b-type.html` 一致风格的可点击 HTML 原型。
+- 规范：`docs/plans/2026-12-21-ui-visual-redesign/design/PROTOTYPE_STYLE.md`——浅/深色页面壳（`#EFEFF1` / `#070709`）、顶栏标题 + pill-group 控制、3 列 368×790 手机舞台与 `.col-head` 说明、Route B 语义色、本地 Geist / GeistMono、状态栏与 home indicator、真实可点交互（含加载/错误态），不连 Host、不引外部资源。
+- 固化入口：`.claude/agents/code-remote-ui-designer.md`、`CLAUDE.md` UI design gate、`docs/plans/README.md` 均要求设计稿 + `design/prototype.html` 一起产出，用本机 arm64 Chrome 自检后把预览 URL 与操作指引发给用户确认。
+- 同期把 UI 设计 subagent 模型设为 `model: gemini-4-neon`（新会话生效）；本主题原型 `prototype-bg-attach.html` 已按该规范重构。
+
+## D-24 后台会话 attach 接管落地，取代 D-22 分叉终端（2026-12-23）
+
+- 取代 D-22：交互式活跃会话不再引导分叉终端；改为展示「先转为后台会话」底部面板，指导用户在电脑退出原窗口后执行 `claude --bg --resume '<sessionId>'`，再刷新并接管。
+- 类型徽标：`ClaudeActiveSession.kind` 区分 `background / interactive / managed / unknown`，列表与终端管理页显示 `后台会话 / 终端交互 / 应用托管`（旧 Host 未知类型不显示）。
+- 行为：`background` 行点击 `>_` 直接 `claude attach <agentId>` 进终端；`interactive` 行弹出 `BackgroundConvertSheet`（复制命令、2 秒反馈、刷新并接管、未命中提示）；Host `terminal.openClaudeSession` 对 interactive 非 fork 返回 `background_required`，后台缺 `agentId` 返回 `bad_request`，`fork: true` 仅兼容旧 App。
+- 客户端错误映射 `HostError.userFacingMessage` 去除协议 code，三处入口共用 `BackgroundConvertSheet` 与 `ClaudeTerminalGuidance` 命令构造（单引号转义）。

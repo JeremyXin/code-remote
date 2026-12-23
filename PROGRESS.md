@@ -92,3 +92,13 @@
 - [x] 已提交（`8a8242f` 代码/测试、`a728f13` 文档/原型/截图）。
 - [x] 真机反馈修复：用户气泡混入 `<task-notification>` 等 harness 标签——Host `dialogueHistory` 与 iOS `SessionDialogueFilter` 过滤系统注入的伪用户消息（任务通知、system-reminder、斜杠命令、压缩摘要）；Host 26/26、iOS 18/18 通过，真实会话 `code-remote-fa` 残留 0 条。
 - [x] 终端接管历史分叉修复：活跃交互式会话不再并发 `--resume` 同一 sessionId，三处入口统一提示并改用 `--fork-session`（后台会话仍 `attach`）；iOS 18/18 通过。
+
+## 本轮工作（2026-12-23 后台会话 attach 接管与类型徽标，已实现待提交）
+
+- [x] UI 设计稿 `docs/plans/2026-12-23-bg-attach-sync/design/r1.md` + Route B Prototype 三列可点击原型 `docs/plans/2026-12-21-ui-visual-redesign/design/prototype-bg-attach.html`（用户确认后实现）；固化展示规范 `PROTOTYPE_STYLE.md`、`code-remote-ui-designer` 模型 `gemini-4-neon`。
+- [x] Host `terminal.openClaudeSession`：后台会话直接 `claude attach <agentId>`（缺 agentId 返回 bad_request）；interactive 非 fork 返回 `background_required` 并附 `claude --bg --resume '<id>'` 指引；`fork: true` 仅兼容旧 App。
+- [x] iOS：`Models.swift` 增加 `ClaudeSessionKind` / `kindBadgeLabel` / `requiresBackgroundConversion`；`Theme.swift` 增加 `SessionKindBadge`；新增 `BackgroundConvertSheet.swift`（复制命令 + 刷新并接管 + 未命中提示 + 中文错误映射）；`SessionListView` / `ClaudeChatView` / `TerminalManagerView` 三处统一按类型接管并展示徽标。
+- [x] 测试：`npm run typecheck` + `npm run test:unit` 26/26；`CodeRemoteTests` 19/19；模拟器 UI 测试 5 条（test01–test05）分别单独运行均通过（test04 在重命名保存前等待键盘动画稳定，消除模拟器时序 flake），17 张验收截图已汇总到 `docs/acceptance/screenshots/`。
+- [x] 代码审查（`code-remote-reviewer`）Critical 0 / Major 3：已修复（引导面板刷新 Task 可取消、连接/刷新中校验、移除 cwd+title 模糊匹配、应用托管徽标文字改用 `inkSecondary` 满足对比度），Host 测试补充 error code 与未创建终端断言。
+- [x] ngrok Host 已用最新代码重启；真机 iPhone 17 Pro 当前 `unavailable`（未连接），待连接后重新安装最新版本。
+- [x] 已提交：`310024d`（代码/测试）、`fbf6256`（文档/原型/截图，含本次进度更新）。

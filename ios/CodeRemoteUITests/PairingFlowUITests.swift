@@ -260,8 +260,11 @@ final class PairingFlowUITests: XCTestCase {
             renameField.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: existing.count + 1))
         }
         renameField.typeText("my-term")
+        // Let the keyboard transition settle before tapping the alert's save button.
+        _ = app.keyboards.firstMatch.waitForExistence(timeout: 2)
+        Thread.sleep(forTimeInterval: 0.5)
         renameAlert.buttons["保存"].tap()
-        XCTAssertTrue(app.navigationBars["my-term"].waitForExistence(timeout: 8), "terminal title should update after rename")
+        XCTAssertTrue(app.navigationBars["my-term"].waitForExistence(timeout: 10), "terminal title should update after rename")
         attachScreenshot(app, name: "17-terminal-renamed")
 
         // End the terminal via the "…" menu

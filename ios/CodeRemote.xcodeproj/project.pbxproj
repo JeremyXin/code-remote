@@ -21,6 +21,7 @@
 		6FFBD62C8D77285D84E356C5 /* KeychainStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EA0ADA72EE39EEEB53503D3 /* KeychainStoreTests.swift */; };
 		79BA4BFE555F79E9660486B2 /* TerminalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9473BC2BABA3DDC96DE56D17 /* TerminalView.swift */; };
 		801410021407D0B3331DAFC6 /* Geist-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F72FAAD83EB5D877A9F43E48 /* Geist-Regular.ttf */; };
+		80939AF07244FD74AF713DE9 /* BackgroundConvertSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A58B52091F8C20CD859A9E6D /* BackgroundConvertSheet.swift */; };
 		8365CFBD8C9F80170C71400C /* ModelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E3E8B5E4185A674280E496 /* ModelsTests.swift */; };
 		8B4B83398138FBFBA47B1304 /* NewSessionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = C80138878AC24D59DAF85ACB /* NewSessionViews.swift */; };
 		8F2295F25556A2C6BDF37035 /* GeistMono-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2C6B767B951E572DDE335F0 /* GeistMono-Medium.ttf */; };
@@ -76,6 +77,7 @@
 		9B2434433343C805EF1AD4EE /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
 		A10E0592AC159A2E55C4CD4A /* CodeRemote.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CodeRemote.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1415BDFD516943D748C3FFB /* web */ = {isa = PBXFileReference; lastKnownFileType = folder; name = web; path = CodeRemote/web; sourceTree = SOURCE_ROOT; };
+		A58B52091F8C20CD859A9E6D /* BackgroundConvertSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundConvertSheet.swift; sourceTree = "<group>"; };
 		AC09888B088AE48C349C245F /* OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = OFL.txt; sourceTree = "<group>"; };
 		AC366753E8EE9A6D59302C78 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
 		ADAEE96E87E95C0B09F02444 /* HostClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostClient.swift; sourceTree = "<group>"; };
@@ -144,6 +146,7 @@
 				D8DBC344EF1B4E3455F8EA4D /* Fonts */,
 				5122E5A08871337296F8CDFF /* AppModel.swift */,
 				E447355F64D6EFE69ECB69E1 /* Assets.xcassets */,
+				A58B52091F8C20CD859A9E6D /* BackgroundConvertSheet.swift */,
 				538B042CD5369295C5019A08 /* ClaudeChatView.swift */,
 				75B475405778CC5393C8D929 /* CodeRemoteApp.swift */,
 				ADAEE96E87E95C0B09F02444 /* HostClient.swift */,
@@ -311,6 +314,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				B2FDEB78D4F9C370BB9A1F5C /* AppModel.swift in Sources */,
+				80939AF07244FD74AF713DE9 /* BackgroundConvertSheet.swift in Sources */,
 				236A9DE285D3EBB5D805321B /* ClaudeChatView.swift in Sources */,
 				B7F67DC5F36DBA014F285CBA /* CodeRemoteApp.swift in Sources */,
 				B6DABC0F95D209F816B3330F /* HostClient.swift in Sources */,

@@ -33,8 +33,7 @@ struct TerminalManagerView: View {
     @State private var showClearConfirm = false
     @State private var errorMessage: String?
     @State private var didAppear = false
-    @State private var pendingOpenSession: ClaudeActiveSession?
-    @State private var showBusyConfirm = false
+    @State private var guidanceSession: ClaudeActiveSession?
     @State private var openingSessionId: String?
     @State private var showActiveClaude = false
 
@@ -116,7 +115,7 @@ struct TerminalManagerView: View {
                     .accessibilityIdentifier("toggleActiveClaudeSection")
                 } footer: {
                     if showActiveClaude {
-                        Text("点击进入终端并延续该会话：后台会话用 claude attach，交互式会话用 claude --resume。")
+                        Text("点击接管会话：后台会话直接 claude attach 实时同步；终端交互会话需先在电脑转为后台会话。")
                             .font(Theme.caption(11.5))
                     }
                 }
@@ -255,20 +254,11 @@ struct TerminalManagerView: View {
             Button("取消", role: .cancel) { renameTarget = nil }
             Button("保存") { commitRename() }
         }
-        .confirmationDialog(
-            "该会话仍在电脑端打开",
-            isPresented: $showBusyConfirm,
-            titleVisibility: .visible
-        ) {
-            Button("分叉进入终端") {
-                if let session = pendingOpenSession {
-                    pendingOpenSession = nil
-                    openClaudeTerminal(session, fork: true)
-                }
+        .sheet(item: $guidanceSession) { session in
+            BackgroundConvertSheet(session: session) { termId, termTitle in
+                openedTerminal = TerminalRouteRef(id: termId, title: termTitle)
             }
-            Button("取消", role: .cancel) { pendingOpenSession = nil }
-        } message: {
-            Text("直接在手机终端接管同一会话会启动第二个 Claude 进程；两端同时对话会让历史分叉，之后 /resume 可能看不到另一端的内容。分叉进入会在独立分支继续；若想在原会话继续，请先在电脑端退出该窗口，再从会话列表进入聊天。")
+            .environmentObject(model)
         }
         .confirmationDialog(
             "清除全部历史终端记录？",
@@ -325,17 +315,19 @@ struct TerminalManagerView: View {
                     .tracking(-0.15)
                     .foregroundStyle(Theme.ink)
                     .lineLimit(1)
-                HStack(spacing: 5) {
-                    Text(claudeStatusLabel(session.status))
-                        .font(Theme.caption(12))
-                        .foregroundStyle(Theme.inkSecondary)
-                    Text("·")
-                        .font(Theme.caption(12))
-                        .foregroundStyle(Theme.inkTertiary)
-                    Text(shortDirName(session.cwd))
-                        .font(Theme.geistMono(11.5))
-                        .foregroundStyle(Theme.inkSecondary)
-                        .lineLimit(1)
+                if let badge = session.kindBadgeLabel {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 6) {
+                            SessionKindBadge(label: badge, kind: session.kind)
+                            activeClaudeStatusMeta(session)
+                        }
+                        VStack(alignment: .leading, spacing: 4) {
+                            SessionKindBadge(label: badge, kind: session.kind)
+                            activeClaudeStatusMeta(session)
+                        }
+                    }
+                } else {
+                    activeClaudeStatusMeta(session)
                 }
             }
             Spacer(minLength: 6)
@@ -350,6 +342,21 @@ struct TerminalManagerView: View {
         }
         .padding(.vertical, 3)
         .contentShape(Rectangle())
+    }
+
+    private func activeClaudeStatusMeta(_ session: ClaudeActiveSession) -> some View {
+        HStack(spacing: 5) {
+            Text(claudeStatusLabel(session.status))
+                .font(Theme.caption(12))
+                .foregroundStyle(Theme.inkSecondary)
+            Text("·")
+                .font(Theme.caption(12))
+                .foregroundStyle(Theme.inkTertiary)
+            Text(shortDirName(session.cwd))
+                .font(Theme.geistMono(11.5))
+                .foregroundStyle(Theme.inkSecondary)
+                .lineLimit(1)
+        }
     }
 
     private func claudeStatusColor(_ status: String) -> Color {
@@ -530,25 +537,28 @@ struct TerminalManagerView: View {
     }
 
     private func requestClaudeTerminal(_ session: ClaudeActiveSession) {
-        if session.isBackground {
-            openClaudeTerminal(session, fork: false)
+        if session.requiresBackgroundConversion {
+            guidanceSession = session
         } else {
-            pendingOpenSession = session
-            showBusyConfirm = true
+            openClaudeTerminal(session)
         }
     }
 
-    private func openClaudeTerminal(_ session: ClaudeActiveSession, fork: Bool = false) {
+    private func openClaudeTerminal(_ session: ClaudeActiveSession) {
         guard openingSessionId == nil else { return }
         openingSessionId = session.sessionId
         Task {
             defer { openingSessionId = nil }
             do {
-                let opened = try await model.openClaudeSessionInTerminal(sessionId: session.sessionId, fork: fork)
+                let opened = try await model.openClaudeSessionInTerminal(sessionId: session.sessionId, fork: false)
                 openedTerminal = TerminalRouteRef(id: opened.sessionId, title: opened.title)
                 await model.refreshSessions()
             } catch {
-                errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                if let hostError = error as? HostError, hostError.serverCode == "background_required" {
+                    guidanceSession = session
+                } else {
+                    errorMessage = HostError.userMessage(for: error)
+                }
             }
         }
     }

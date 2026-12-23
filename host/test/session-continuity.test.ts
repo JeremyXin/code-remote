@@ -92,10 +92,12 @@ test('workspace.browse, workspace.list persistence and terminal.openClaudeSessio
   const bgId = '11111111-1111-4111-8111-111111111111';
   const cliId = '22222222-2222-4222-8222-222222222222';
   const managedId = '33333333-3333-4333-8333-333333333333';
+  const bgNoAgentId = '44444444-4444-4444-8444-444444444444';
   const agents = safeParseAgents(
     JSON.stringify([
       { id: 'abc123', cwd: alpha, kind: 'background', sessionId: bgId, name: 'bg-task', state: 'blocked' },
       { pid: 4321, cwd: beta, kind: 'interactive', sessionId: cliId, name: 'pc-term', status: 'idle' },
+      { cwd: alpha, kind: 'background', sessionId: bgNoAgentId, name: 'bg-no-agent', state: 'idle' },
     ]),
   );
   const fakeClaude = new FakeClaude(agents, [
@@ -157,20 +159,27 @@ test('workspace.browse, workspace.list persistence and terminal.openClaudeSessio
     assert.equal(bgInfo.cwd, alpha);
     assert.equal(bgInfo.title, 'Claude · bg-task');
 
-    // Interactive session -> claude --resume <sessionId>
-    const openedCli = await client.request<{ sessionId: string; command: string; agentKind: string }>(
-      'terminal.openClaudeSession',
-      { sessionId: cliId },
+    // Interactive sessions cannot be taken over concurrently: guide to `claude --bg --resume`.
+    const terminalsBefore = terminal.list().length;
+    await assert.rejects(
+      () => client.request('terminal.openClaudeSession', { sessionId: cliId }),
+      (err: Error & { code?: string }) =>
+        err.code === 'background_required' && new RegExp(`claude --bg --resume '${cliId}'`).test(err.message),
     );
-    assert.equal(openedCli.agentKind, 'interactive');
-    assert.equal(openedCli.command, `claude --resume '${cliId}'`);
-    const cliInfo = terminal.attach(openedCli.sessionId).info;
-    assert.equal(cliInfo.cwd, beta);
-    assert.equal(cliInfo.title, 'Claude · pc-term');
+    assert.equal(terminal.list().length, terminalsBefore, 'rejected takeover must not create a terminal');
 
-    // Forked resume uses --fork-session.
+    // Background session missing its attachable agentId is rejected with guidance.
+    await assert.rejects(
+      () => client.request('terminal.openClaudeSession', { sessionId: bgNoAgentId }),
+      (err: Error & { code?: string }) => err.code === 'bad_request' && /缺少可接管/.test(err.message),
+    );
+    assert.equal(terminal.list().length, terminalsBefore, 'missing agentId must not create a terminal');
+
+    // Forked resume keeps working for older clients (interactive and background).
     const forked = await client.request<{ sessionId: string; command: string }>('terminal.openClaudeSession', { sessionId: bgId, fork: true });
     assert.equal(forked.command, `claude --resume '${bgId}' --fork-session`);
+    const forkedInteractive = await client.request<{ command: string }>('terminal.openClaudeSession', { sessionId: cliId, fork: true });
+    assert.equal(forkedInteractive.command, `claude --resume '${cliId}' --fork-session`);
 
     // claude.history view=dialogue forwards validated before/limit parameters.
     await client.request('claude.history', { sessionId: managedId, cwd: alpha, view: 'dialogue', before: 'u-1', limit: 5 });

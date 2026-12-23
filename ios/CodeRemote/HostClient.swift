@@ -19,6 +19,35 @@ enum HostError: LocalizedError, Equatable {
         case .invalidResponse: return "服务器返回了无法识别的数据"
         }
     }
+
+    var serverCode: String? {
+        if case .server(let code, _) = self { return code }
+        return nil
+    }
+
+    /// User-facing Chinese copy without exposing internal protocol codes.
+    var userFacingMessage: String {
+        switch self {
+        case .notConnected: return "尚未连接到电脑，请检查连接后重试。"
+        case .timeout: return "请求超时，请稍后重试。"
+        case .invalidResponse: return "服务器返回了无法识别的数据，请稍后重试。"
+        case .server(let code, let message):
+            switch code {
+            case "background_required": return "该会话是电脑上的交互式会话，需要先转为后台会话后再接管。"
+            case "not_found": return "未找到活跃的 Claude 会话，可能已在电脑上结束。"
+            case "managed_session": return "该会话由应用管理，请直接在聊天页继续。"
+            case "bad_request": return message
+            default: return message
+            }
+        default:
+            return errorDescription ?? localizedDescription
+        }
+    }
+
+    static func userMessage(for error: Error) -> String {
+        if let hostError = error as? HostError { return hostError.userFacingMessage }
+        return (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+    }
 }
 
 enum ConnectionState: Equatable {

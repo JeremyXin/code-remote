@@ -536,10 +536,23 @@ export class HostServer {
     const shellQuote = (value: string): string => `'${value.replace(/'/g, `'\\''`)}'`;
     const agentKind: 'interactive' | 'background' = agent.agentKind === 'background' ? 'background' : 'interactive';
     let command: string;
-    if (agentKind === 'background' && agent.agentId && !fork) {
-      command = `claude attach ${shellQuote(agent.agentId)}`;
+    if (agentKind === 'background') {
+      if (!fork) {
+        if (!agent.agentId) {
+          throw new HostError('bad_request', '该后台会话缺少可接管的标识，请刷新会话列表后重试');
+        }
+        command = `claude attach ${shellQuote(agent.agentId)}`;
+      } else {
+        command = `claude --resume ${shellQuote(target)} --fork-session`;
+      }
     } else {
-      command = `claude --resume ${shellQuote(target)}${fork ? ' --fork-session' : ''}`;
+      if (!fork) {
+        throw new HostError(
+          'background_required',
+          `该会话是电脑上的交互式会话，无法直接接管。请先在电脑退出该窗口，并执行 claude --bg --resume ${shellQuote(target)} 转为后台会话后再试。`,
+        );
+      }
+      command = `claude --resume ${shellQuote(target)} --fork-session`;
     }
     const title = `Claude · ${agent.title || '会话'}`;
     this.#rememberWorkspace(cwd);

@@ -72,6 +72,14 @@ struct SessionListData: Decodable, Equatable {
     }
 }
 
+/// How an active Claude session was started; drives type badges and terminal takeover behavior.
+enum ClaudeSessionKind: Equatable {
+    case background
+    case interactive
+    case managed
+    case unknown
+}
+
 struct ClaudeActiveSession: Decodable, Identifiable, Equatable {
     let sessionId: String
     let cwd: String
@@ -86,6 +94,30 @@ struct ClaudeActiveSession: Decodable, Identifiable, Equatable {
     var id: String { sessionId }
 
     var isBackground: Bool { agentKind == "background" }
+
+    var kind: ClaudeSessionKind {
+        if managed { return .managed }
+        switch agentKind {
+        case "background": return .background
+        case "interactive": return .interactive
+        default: return .unknown
+        }
+    }
+
+    /// Badge text shown in session lists; nil for old hosts without a recognizable type.
+    var kindBadgeLabel: String? {
+        switch kind {
+        case .background: return "后台会话"
+        case .interactive: return "终端交互"
+        case .managed: return "应用托管"
+        case .unknown: return nil
+        }
+    }
+
+    /// True when the PC process is still open and cannot be attached directly.
+    var requiresBackgroundConversion: Bool {
+        kind == .interactive || kind == .unknown
+    }
 
     /// True when the session is actively working, starting, or blocked on approval (not idle/exited).
     var isWorking: Bool {

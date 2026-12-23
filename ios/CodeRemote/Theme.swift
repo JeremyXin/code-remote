@@ -224,3 +224,37 @@ struct MonochromeIconBadge: View {
             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 }
+
+/// Compact session type stamp used in session lists: 后台会话 / 终端交互 / 应用托管.
+struct SessionKindBadge: View {
+    let label: String
+    let kind: ClaudeSessionKind
+
+    var body: some View {
+        Text(label)
+            .font(Theme.geist(10.5, weight: .medium, relativeTo: .footnote))
+            .tracking(0.2)
+            .foregroundStyle(Theme.inkSecondary)
+            .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(
+                kind == .background ? Theme.surfaceSecondary : Color.clear,
+                in: RoundedRectangle(cornerRadius: 5, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    .strokeBorder(borderColor, lineWidth: 0.8)
+            )
+    }
+
+    private var borderColor: Color {
+        switch kind {
+        case .background: return .clear
+        case .interactive: return Theme.borderStrong
+        case .managed: return Theme.border
+        case .unknown: return .clear
+        }
+    }
+}

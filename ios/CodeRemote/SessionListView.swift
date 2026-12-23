@@ -15,12 +15,10 @@ enum AppRoute: Hashable {
 }
 
 private enum SessionAlert: Identifiable {
-    case busy(ClaudeActiveSession)
     case error(String)
 
     var id: String {
         switch self {
-        case .busy(let session): return "busy-\(session.sessionId)"
         case .error(let message): return "error-\(message)"
         }
     }
@@ -57,6 +55,7 @@ struct SessionListView: View {
     @State private var showMachineSheet = false
     @State private var alert: SessionAlert?
     @State private var openingSessionId: String?
+    @State private var guidanceSession: ClaudeActiveSession?
 
     private let defaultIdleLimit = 3
 
@@ -334,15 +333,14 @@ struct SessionListView: View {
                     .environmentObject(model)
                     .presentationDetents([.medium])
             }
+            .sheet(item: $guidanceSession) { session in
+                BackgroundConvertSheet(session: session) { termId, termTitle in
+                    path.append(.terminal(sessionId: termId, title: termTitle))
+                }
+                .environmentObject(model)
+            }
             .alert(item: $alert) { item in
                 switch item {
-                case .busy(let session):
-                    return Alert(
-                        title: Text("该会话仍在电脑端打开"),
-                        message: Text("直接在手机终端接管同一会话会启动第二个 Claude 进程；两端同时对话会让历史分叉，之后 /resume 可能看不到另一端的内容。分叉进入会在独立分支继续；若想在原会话继续，请先在电脑端退出该窗口，再从历史会话进入。"),
-                        primaryButton: .default(Text("分叉进入终端")) { openTerminal(session, fork: true) },
-                        secondaryButton: .cancel(Text("取消"))
-                    )
                 case .error(let message):
                     return Alert(
                         title: Text("无法打开终端"),
@@ -606,7 +604,7 @@ struct SessionListView: View {
                 .buttonStyle(.plain)
                 .disabled(openingSessionId != nil)
                 .accessibilityIdentifier("openSessionTerminalButton-\(session.sessionId)")
-                .accessibilityLabel("在终端中继续")
+                .accessibilityLabel("终端接管")
             }
         }
         .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 16))
@@ -627,20 +625,37 @@ struct SessionListView: View {
                     .tracking(-0.2)
                     .lineLimit(1)
                     .foregroundStyle(Theme.ink)
-                HStack(spacing: 5) {
-                    Text(sessionStatusLabel(session.status))
-                        .font(Theme.caption(12, weight: statusEmphasisWeight(session.status)))
-                        .foregroundStyle(statusTextColor(session.status))
-                    Text("·")
-                        .font(Theme.caption(12))
-                        .foregroundStyle(Theme.inkTertiary)
-                    Text(shortDirName(session.cwd))
-                        .font(Theme.geistMono(11.5))
-                        .foregroundStyle(Theme.inkSecondary)
-                        .lineLimit(1)
+                if let badge = session.kindBadgeLabel {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 6) {
+                            SessionKindBadge(label: badge, kind: session.kind)
+                            activeStatusMeta(session)
+                        }
+                        VStack(alignment: .leading, spacing: 4) {
+                            SessionKindBadge(label: badge, kind: session.kind)
+                            activeStatusMeta(session)
+                        }
+                    }
+                } else {
+                    activeStatusMeta(session)
                 }
             }
             Spacer(minLength: 4)
+        }
+    }
+
+    private func activeStatusMeta(_ session: ClaudeActiveSession) -> some View {
+        HStack(spacing: 5) {
+            Text(sessionStatusLabel(session.status))
+                .font(Theme.caption(12, weight: statusEmphasisWeight(session.status)))
+                .foregroundStyle(statusTextColor(session.status))
+            Text("·")
+                .font(Theme.caption(12))
+                .foregroundStyle(Theme.inkTertiary)
+            Text(shortDirName(session.cwd))
+                .font(Theme.geistMono(11.5))
+                .foregroundStyle(Theme.inkSecondary)
+                .lineLimit(1)
         }
     }
 
@@ -695,25 +710,30 @@ struct SessionListView: View {
     }
 
     private func requestTerminal(_ session: ClaudeActiveSession) {
-        if session.isBackground {
-            // Background agents support real `claude attach <id>`; interactive PC processes do not.
-            openTerminal(session, fork: false)
+        if session.requiresBackgroundConversion {
+            // Interactive PC windows cannot be attached: show the convert-to-background guide.
+            guidanceSession = session
         } else {
-            alert = .busy(session)
+            // Background agents support real `claude attach <agentId>`.
+            openTerminal(session)
         }
     }
 
-    private func openTerminal(_ session: ClaudeActiveSession, fork: Bool = false) {
+    private func openTerminal(_ session: ClaudeActiveSession) {
         guard openingSessionId == nil else { return }
         openingSessionId = session.sessionId
         Task {
             defer { openingSessionId = nil }
             do {
-                let opened = try await model.openClaudeSessionInTerminal(sessionId: session.sessionId, fork: fork)
+                let opened = try await model.openClaudeSessionInTerminal(sessionId: session.sessionId)
                 path.append(.terminal(sessionId: opened.sessionId, title: opened.title))
                 await model.refreshSessions()
             } catch {
-                alert = .error((error as? LocalizedError)?.errorDescription ?? error.localizedDescription)
+                if let hostError = error as? HostError, hostError.serverCode == "background_required" {
+                    guidanceSession = session
+                } else {
+                    alert = .error(HostError.userMessage(for: error))
+                }
             }
         }
     }

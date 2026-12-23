@@ -78,7 +78,7 @@ struct ClaudeChatView: View {
     @State private var forkBoundaryTurnId: UUID?
     @State private var isForking = false
     @State private var isOpeningTerminal = false
-    @State private var showBusyTerminalAlert = false
+    @State private var guidanceSession: ClaudeActiveSession?
     @State private var copiedResumeCommand = false
     @State private var errorMessage: String?
     @State private var permissionMode = UserDefaults.standard.string(forKey: "settings.defaultPermissionMode") ?? "default"
@@ -270,13 +270,11 @@ struct ClaudeChatView: View {
                 subscriptionId = nil
             }
         }
-        .alert("该会话仍在电脑端打开", isPresented: $showBusyTerminalAlert) {
-            Button("分叉进入终端") {
-                openInTerminal(fork: true)
+        .sheet(item: $guidanceSession) { session in
+            BackgroundConvertSheet(session: session) { termId, termTitle in
+                onOpenTerminal?(termId, termTitle)
             }
-            Button("取消", role: .cancel) {}
-        } message: {
-            Text("直接在手机终端接管同一会话会启动第二个 Claude 进程；两端同时对话会让历史分叉，之后 /resume 可能看不到另一端的内容。分叉进入会在独立分支继续；若想在原会话继续，请先在电脑端退出该窗口，或使用「分叉继续」在聊天页开启独立分支。")
+            .environmentObject(model)
         }
     }
 
@@ -992,27 +990,56 @@ struct ClaudeChatView: View {
         }
     }
 
+    private var currentExternalSession: ClaudeActiveSession? {
+        model.sessionList?.claudeActive.first(where: { $0.sessionId == sourceSessionId })
+    }
+
+    private var fallbackExternalSession: ClaudeActiveSession {
+        ClaudeActiveSession(
+            sessionId: sourceSessionId,
+            cwd: initialCwd ?? "",
+            title: title,
+            status: status,
+            managed: false,
+            source: "cli",
+            agentId: nil,
+            agentKind: isExternalBackground ? "background" : "interactive",
+            pid: nil,
+            forkedFromSessionId: nil
+        )
+    }
+
     private func requestTerminalTakeover() {
-        if isExternalBackground {
-            // Background agents support real `claude attach <id>`; interactive PC windows do not.
-            openInTerminal(fork: false)
+        let current = currentExternalSession
+        if let current {
+            if current.requiresBackgroundConversion {
+                guidanceSession = current
+            } else {
+                openInTerminal()
+            }
+        } else if isExternalBackground {
+            openInTerminal()
         } else {
-            showBusyTerminalAlert = true
+            guidanceSession = fallbackExternalSession
         }
     }
 
-    private func openInTerminal(fork: Bool = false) {
+    private func openInTerminal() {
         guard !isOpeningTerminal else { return }
         isOpeningTerminal = true
         errorMessage = nil
         Task {
             defer { isOpeningTerminal = false }
             do {
-                let opened = try await model.openClaudeSessionInTerminal(sessionId: sourceSessionId, fork: fork)
+                let opened = try await model.openClaudeSessionInTerminal(sessionId: sourceSessionId, fork: false)
                 onOpenTerminal?(opened.sessionId, opened.title)
                 await model.refreshSessions()
             } catch {
-                errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                if let hostError = error as? HostError, hostError.serverCode == "background_required" {
+                    guidanceSession = currentExternalSession ?? fallbackExternalSession
+                } else {
+                    errorMessage = HostError.userMessage(for: error)
+                }
             }
         }
     }

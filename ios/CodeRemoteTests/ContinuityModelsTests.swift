@@ -39,6 +39,45 @@ final class ContinuityModelsTests: XCTestCase {
         XCTAssertFalse(old.isWorking)
     }
 
+    func testSessionKindBadgesAndBackgroundGuidance() throws {
+        let bg = try JSONDecoder().decode(ClaudeActiveSession.self, from: """
+        {"sessionId":"b1","cwd":"/tmp/a","title":"bg","status":"idle","managed":false,"source":"cli","agentId":"abc123","agentKind":"background"}
+        """.data(using: .utf8)!)
+        XCTAssertEqual(bg.kind, .background)
+        XCTAssertEqual(bg.kindBadgeLabel, "后台会话")
+        XCTAssertFalse(bg.requiresBackgroundConversion)
+
+        let interactive = try JSONDecoder().decode(ClaudeActiveSession.self, from: """
+        {"sessionId":"i1","cwd":"/tmp/b","title":"cli","status":"idle","managed":false,"source":"cli","agentKind":"interactive"}
+        """.data(using: .utf8)!)
+        XCTAssertEqual(interactive.kind, .interactive)
+        XCTAssertEqual(interactive.kindBadgeLabel, "终端交互")
+        XCTAssertTrue(interactive.requiresBackgroundConversion)
+
+        let managed = try JSONDecoder().decode(ClaudeActiveSession.self, from: """
+        {"sessionId":"m1","cwd":"/tmp/c","title":"app","status":"running","managed":true,"source":"host"}
+        """.data(using: .utf8)!)
+        XCTAssertEqual(managed.kind, .managed)
+        XCTAssertEqual(managed.kindBadgeLabel, "应用托管")
+        XCTAssertFalse(managed.requiresBackgroundConversion)
+
+        let legacy = try JSONDecoder().decode(ClaudeActiveSession.self, from: """
+        {"sessionId":"l1","cwd":"/tmp/d","title":"old","status":"idle","managed":false,"source":"cli"}
+        """.data(using: .utf8)!)
+        XCTAssertEqual(legacy.kind, .unknown)
+        XCTAssertNil(legacy.kindBadgeLabel)
+        XCTAssertTrue(legacy.requiresBackgroundConversion)
+
+        XCTAssertEqual(
+            ClaudeTerminalGuidance.backgroundResumeCommand(sessionId: "abc-123"),
+            "claude --bg --resume 'abc-123'"
+        )
+        XCTAssertEqual(
+            ClaudeTerminalGuidance.backgroundResumeCommand(sessionId: "a'b"),
+            "claude --bg --resume 'a'\\''b'"
+        )
+    }
+
     func testHarnessMetaMessagesAreFilteredFromDialogue() {
         XCTAssertTrue(SessionDialogueFilter.isHarnessMeta("<task-notification>\n<task-id>abc</task-id>\n</task-notification>"))
         XCTAssertTrue(SessionDialogueFilter.isHarnessMeta("<system-reminder>\nRead\n</system-reminder>"))

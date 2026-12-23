@@ -1,6 +1,94 @@
 import SwiftUI
 import WebKit
 
+struct TerminalHistoryState: Equatable {
+    enum Mode: String {
+        case normal
+        case tui
+        case altKeys = "alt-keys"
+    }
+
+    enum Edge: String {
+        case none
+        case top
+        case empty
+        case offline
+        case exited
+    }
+
+    var active = false
+    var mode: Mode = .normal
+    var linesFromBottom = 0
+    var scrolling = false
+    var edge: Edge = .none
+
+    init(
+        active: Bool = false,
+        mode: Mode = .normal,
+        linesFromBottom: Int = 0,
+        scrolling: Bool = false,
+        edge: Edge = .none
+    ) {
+        self.active = active
+        self.mode = mode
+        self.linesFromBottom = linesFromBottom
+        self.scrolling = scrolling
+        self.edge = edge
+    }
+
+    init(payload: [String: Any]) {
+        self.init(
+            active: Self.bool(payload["active"]),
+            mode: Mode(rawValue: payload["mode"] as? String ?? "normal") ?? .normal,
+            linesFromBottom: Self.int(payload["linesFromBottom"]),
+            scrolling: Self.bool(payload["scrolling"]),
+            edge: Edge(rawValue: payload["edge"] as? String ?? "none") ?? .none
+        )
+    }
+
+    private static func bool(_ value: Any?) -> Bool {
+        if let value = value as? Bool { return value }
+        if let value = value as? NSNumber { return value.boolValue }
+        return false
+    }
+
+    private static func int(_ value: Any?) -> Int {
+        if let value = value as? Int { return value }
+        if let value = value as? NSNumber { return value.intValue }
+        if let value = value as? Double { return Int(value) }
+        return 0
+    }
+
+    var hudText: String? {
+        guard scrolling else { return nil }
+        switch edge {
+        case .offline: return "已断线，暂无法滚动会话历史"
+        case .exited: return "会话已退出，无法继续滚动"
+        case .empty: return "暂无更早历史"
+        case .top: return "已到最早内容"
+        case .none:
+            if mode == .normal {
+                return linesFromBottom > 0 ? "历史 · 距最新 \(linesFromBottom) 行" : nil
+            }
+            return "正在浏览历史"
+        }
+    }
+
+    var hudAccessibilityLabel: String {
+        switch edge {
+        case .offline: return "连接已断开，暂无法滚动会话历史"
+        case .exited: return "会话已退出，无法继续滚动会话历史"
+        case .empty: return "当前没有更早的历史内容"
+        case .top: return "已到达最早的历史内容"
+        case .none:
+            if mode == .normal {
+                return "正在浏览历史，距离最新还有 \(linesFromBottom) 行"
+            }
+            return "正在浏览终端历史"
+        }
+    }
+}
+
 @MainActor
 final class TerminalController: ObservableObject {
     let sessionId: String
@@ -10,6 +98,7 @@ final class TerminalController: ObservableObject {
     @Published var info: TerminalInfo?
     @Published var keyboardVisible = false
     @Published var stickyCtrl = false
+    @Published var history = TerminalHistoryState()
 
     weak var webView: WKWebView?
     weak var inputField: UITextField?
@@ -56,6 +145,33 @@ final class TerminalController: ObservableObject {
 
     func toggleStickyCtrl() {
         stickyCtrl.toggle()
+    }
+
+    func updateHistory(_ body: [String: Any]) {
+        let next = TerminalHistoryState(payload: body)
+        if next != history {
+            history = next
+        }
+    }
+
+    func scrollToBottom() {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        webView?.evaluateJavaScript("window.crTerm && window.crTerm.scrollToBottom();", completionHandler: nil)
+        UIAccessibility.post(notification: .announcement, argument: "已回到最新内容")
+    }
+
+    func notifyKeySent(_ text: String) {
+        guard let webView else { return }
+        let escaped = Self.jsStringLiteral(text)
+        webView.evaluateJavaScript("window.crTerm && window.crTerm.notifyKeySent(\(escaped));", completionHandler: nil)
+    }
+
+    nonisolated static func jsStringLiteral(_ value: String) -> String {
+        guard let data = try? JSONSerialization.data(withJSONObject: [value]),
+              let array = String(data: data, encoding: .utf8),
+              array.count >= 2
+        else { return "\"\"" }
+        return String(array.dropFirst().dropLast())
     }
 
     func pageReady(model: AppModel) {
@@ -150,6 +266,7 @@ final class TerminalController: ObservableObject {
 struct TerminalView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("settings.showKeyBar") private var showKeyBar = true
 
     let initialTitle: String
@@ -192,6 +309,8 @@ struct TerminalView: View {
             }
             TerminalWebView(
                 controller: controller,
+                isConnected: model.state.isConnected,
+                reduceMotion: reduceMotion,
                 onInput: { text in
                     send(text)
                 },
@@ -206,6 +325,47 @@ struct TerminalView: View {
                 }
             )
             .background(terminalBackground)
+            .overlay {
+                ZStack {
+                    if let hudText = controller.history.hudText {
+                        VStack {
+                            historyHUD(hudText)
+                            Spacer()
+                        }
+                        .padding(.top, 10)
+                        .frame(maxWidth: .infinity)
+                        .allowsHitTesting(false)
+                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
+                    }
+                    if controller.history.active {
+                        VStack {
+                            Spacer()
+                            HStack {
+                                Spacer()
+                                backToLatestButton
+                            }
+                        }
+                        .padding(.trailing, 14)
+                        .padding(.bottom, 12)
+                        .transition(
+                            reduceMotion
+                                ? .opacity
+                                : .opacity.combined(with: .scale(scale: 0.94, anchor: .bottomTrailing))
+                        )
+                    }
+                }
+            }
+            .animation(
+                reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.26, dampingFraction: 1.0),
+                value: controller.history.active
+            )
+            .animation(
+                reduceMotion ? .easeOut(duration: 0.15) : .easeOut(duration: 0.22),
+                value: controller.history.hudText != nil
+            )
+            .sensoryFeedback(.selection, trigger: controller.history.edge) { _, newValue in
+                newValue == .top || newValue == .empty
+            }
             if showKeyBar {
                 if showExtraKeys {
                     extraKeysPanel
@@ -448,7 +608,7 @@ struct TerminalView: View {
                 Image(systemName: "command")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.6))
-                Text("常用快捷键 · ⇧Tab 切换 Claude Code 模式 / Ctrl 粘滞")
+                Text("常用快捷键 · 终端区上下滑动可直接翻看历史")
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.white.opacity(0.65))
             }
@@ -552,9 +712,76 @@ struct TerminalView: View {
         .accessibilityIdentifier(identifier ?? "key-\(label)")
     }
 
+    // MARK: - History browsing overlays
+
+    private func historyHUD(_ text: String) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: "arrow.up.and.down")
+                .font(.system(size: 10, weight: .semibold))
+                .accessibilityHidden(true)
+            Text(text)
+                .font(Theme.caption(11.5, weight: .medium))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .accessibilityIdentifier("terminalHistoryHUD")
+                .accessibilityLabel(controller.history.hudAccessibilityLabel)
+        }
+        .foregroundStyle(Color.white.opacity(0.82))
+        .padding(.horizontal, 11)
+        .padding(.vertical, 5)
+        .background {
+            ZStack {
+                Capsule().fill(.ultraThinMaterial)
+                Capsule().fill(Color(red: 0.08, green: 0.09, blue: 0.11).opacity(0.82))
+            }
+            .environment(\.colorScheme, .dark)
+        }
+        .overlay(Capsule().strokeBorder(Color.white.opacity(0.12), lineWidth: 0.8))
+    }
+
+    private var backToLatestButton: some View {
+        Button {
+            controller.scrollToBottom()
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: "arrow.down")
+                    .font(.system(size: 11, weight: .semibold))
+                    .accessibilityHidden(true)
+                Text("回到最新")
+                    .font(Theme.caption(12.5, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+            }
+            .foregroundStyle(Color.white.opacity(0.95))
+            .padding(.horizontal, 13)
+            .padding(.vertical, 8)
+            .background {
+                ZStack {
+                    Capsule().fill(.ultraThinMaterial)
+                    Capsule().fill(Color(red: 0.11, green: 0.12, blue: 0.15).opacity(0.84))
+                }
+                .environment(\.colorScheme, .dark)
+            }
+            .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 0.8))
+            .clipShape(Capsule())
+            .shadow(color: Color.black.opacity(0.45), radius: 12, x: 0, y: 5)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(TerminalPillButtonStyle())
+        .accessibilityIdentifier("terminalBackToLatestButton")
+        .accessibilityLabel("回到最新内容")
+        .accessibilityHint("滚动回终端底部最新输出")
+    }
+
     // MARK: - Actions
 
     private func send(_ text: String) {
+        let notifiesHistory = text == "\u{1b}[5~" || text == "\u{1b}[6~" || !text.hasPrefix("\u{1b}")
+        if notifiesHistory {
+            controller.notifyKeySent(text)
+        }
         let b64 = Data(text.utf8).base64EncodedString()
         Task {
             _ = try? await model.request("terminal.input", ["sessionId": controller.sessionId, "data": b64], timeout: 10)
@@ -706,6 +933,8 @@ final class TerminalInputField: UITextField {
 
 struct TerminalWebView: UIViewRepresentable {
     let controller: TerminalController
+    let isConnected: Bool
+    let reduceMotion: Bool
     let onInput: (String) -> Void
     let onResize: (Int, Int) -> Void
     let onReady: () -> Void
@@ -782,6 +1011,7 @@ struct TerminalWebView: UIViewRepresentable {
         coordinator.controller = controller
         coordinator.webView = webView
         coordinator.inputField = field
+        coordinator.setEnvironment(connected: isConnected, reduceMotion: reduceMotion, exited: controller.exited)
         controller.webView = webView
         controller.inputField = field
 
@@ -792,7 +1022,13 @@ struct TerminalWebView: UIViewRepresentable {
         return container
     }
 
-    func updateUIView(_ uiView: UIView, context: Context) {}
+    func updateUIView(_ uiView: UIView, context: Context) {
+        context.coordinator.setEnvironment(
+            connected: isConnected,
+            reduceMotion: reduceMotion,
+            exited: controller.exited
+        )
+    }
 
     final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate, UITextFieldDelegate {
         let onInput: (String) -> Void
@@ -802,6 +1038,39 @@ struct TerminalWebView: UIViewRepresentable {
         weak var controller: TerminalController?
         weak var webView: WKWebView?
         weak var inputField: TerminalInputField?
+        private var desiredConnected = true
+        private var desiredReduceMotion = false
+        private var desiredExited = false
+        private var lastSentConnected: Bool?
+        private var lastSentReduceMotion: Bool?
+        private var lastSentExited: Bool?
+
+        func setEnvironment(connected: Bool, reduceMotion: Bool, exited: Bool) {
+            desiredConnected = connected
+            desiredReduceMotion = reduceMotion
+            desiredExited = exited
+            applyEnvironment(force: false)
+        }
+
+        func applyEnvironment(force: Bool) {
+            guard let webView else { return }
+            var calls: [String] = []
+            if force || lastSentConnected != desiredConnected {
+                lastSentConnected = desiredConnected
+                calls.append("setConnected(\(desiredConnected ? "true" : "false"))")
+            }
+            if force || lastSentReduceMotion != desiredReduceMotion {
+                lastSentReduceMotion = desiredReduceMotion
+                calls.append("setReduceMotion(\(desiredReduceMotion ? "true" : "false"))")
+            }
+            if force || lastSentExited != desiredExited {
+                lastSentExited = desiredExited
+                calls.append("setExited(\(desiredExited ? "true" : "false"))")
+            }
+            guard !calls.isEmpty else { return }
+            let js = "window.crTerm && (" + calls.map { "window.crTerm.\($0)" }.joined(separator: ", ") + ");"
+            webView.evaluateJavaScript(js, completionHandler: nil)
+        }
 
         init(
             onInput: @escaping (String) -> Void,
@@ -896,11 +1165,23 @@ struct TerminalWebView: UIViewRepresentable {
                 onResize(cols, rows)
             } else if type == "focus" {
                 inputField?.becomeFirstResponder()
+            } else if type == "history" {
+                controller?.updateHistory(body)
             }
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            applyEnvironment(force: true)
             onReady()
         }
+    }
+}
+
+private struct TerminalPillButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .opacity(configuration.isPressed ? 0.84 : 1)
+            .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
     }
 }

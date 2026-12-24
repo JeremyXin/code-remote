@@ -66,6 +66,8 @@
 
 ## 7. 提交前 10 问（逐项打勾）
 
+> 按 `/code-remote-delivery` SOP 推进；门禁顺序与例外矩阵见 `.claude/skills/code-remote-delivery/SKILL.md` 与 `references/sop-matrix.md`。
+
 1. 把旧实现回退时，新测试 / fixture 是否真的会失败？
 2. 断言是否用唯一标记，不会匹配用户输入 / 命令回显 / 自己写的正文？
 3. 每个 timer / Task / queue / burst / 惯性是否都有取消与 reset 路径？

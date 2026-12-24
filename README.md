@@ -151,6 +151,7 @@ xcodebuild test -project CodeRemote.xcodeproj -scheme CodeRemote \
 | [`PROJECT_CHECKLIST.md`](PROJECT_CHECKLIST.md) | Project-level quality checklist distilled from real rework: state machines, test assertions, UI/device pitfalls and a pre-commit 10-question gate |
 | [`docs/testing/ACCEPTANCE.md`](docs/testing/ACCEPTANCE.md) | Acceptance standard (L0–L5 layers, evidence formats, pass gates); entry: `/code-remote-test-evaluation` skill |
 | `.claude/skills/code-remote-review/`, `.claude/skills/code-remote-test-evaluation/` | Project skills: code review and real test-evaluation/acceptance gates (preflight scripts + artifact validation + independent audit) |
+| `.claude/skills/code-remote-delivery/` | Project skill: end-to-end delivery SOP (`/code-remote-delivery`: classify change → design gate → implement → review → evaluation → commit; gate exits and failure routing) |
 | [`docs/plans/README.md`](docs/plans/README.md) | Topic directory convention `docs/plans/<YYYY-MM-DD>-<slug>/` |
 | `docs/research/`, `docs/superpowers/` | Research on CodeMote & OSS alternatives; v1 design and plan (historical, read-only) |
 | `docs/acceptance/` | Simulator acceptance log and screenshots |

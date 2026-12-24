@@ -124,3 +124,5 @@
 - [x] 代码审查能力升级（2026-12-24）：新增项目 skill `.claude/skills/code-remote-review/`（`/code-remote-review`：预检脚本 `collect-review-context.sh`、报告模板与 `validate-review-report.mjs` 完整性校验、standard/deep 流程、修复复审闭环）；升级 `code-remote-reviewer` subagent（必读 skill/checklist/design、deep 模式、报告合同禁止 stub、adversarial 测试质量审核）；接入 CLAUDE/REVIEW/README/PROJECT_CHECKLIST。
 
 - [x] 测试评测能力固化（2026-12-24）：新增项目 skill `.claude/skills/code-remote-test-evaluation/`（`/code-remote-test-evaluation`：改动面→必跑层预检 `collect-evaluation-context.sh`、`validate-test-evaluation.mjs` 产物/新鲜度/审计门禁、standard/deep 流程、失败分类闭环）与项目 subagent `code-remote-evidence-auditor`（独立语义审计）；升级 `code-remote-acceptance-tester` 输出合同（禁止 stub、断言/覆盖真实性）；接入 CLAUDE/ACCEPTANCE/PROJECT_CHECKLIST/README。
+
+- [x] 端到端交付 SOP 固化（2026-12-24）：新增项目 skill `.claude/skills/code-remote-delivery/`（`/code-remote-delivery`：改动分类与门禁矩阵、Stage 0–5、退出条件、失败路由、提交前清单、`delivery-status.sh` 只读阶段状态脚本）；`CLAUDE.md` 保留常驻硬门禁摘要并指向 SOP；README/PROJECT_CHECKLIST 接入。统一流程为设计门禁 → 实现自测 → `/code-remote-review` → `/code-remote-test-evaluation` → 文档与拆分提交。

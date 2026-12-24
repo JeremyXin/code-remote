@@ -238,3 +238,10 @@
 - **背景**：已有 `docs/testing/ACCEPTANCE.md` + `code-remote-acceptance-tester` + 全局 evidence-flow，但主会话手动拼命令、缺改动面→必跑层预检、缺产物/新鲜度校验；acceptance tester 也曾最终只回「已完成」；机械审计与独立语义审计边界靠人工记忆；改完产品后容易复跑不完整或误用旧报告。
 - **设计**：新增项目 skill `.claude/skills/code-remote-test-evaluation/`（`/code-remote-test-evaluation`）——`collect-evaluation-context.sh` 按改动面提示 L1–L4/L5 与主题产物现状/报告新鲜度/standard|deep；派发 `code-remote-acceptance-tester`；`validate-test-evaluation.mjs` 校验必需产物、validation/coverage/strength、`publishable=true`、审计指纹与 seal、产品源码不新于报告（否则 STALE）、`--require-semantic` 检查独立审计；deep/高风险改动派发 `code-remote-evidence-auditor`（包装全局 `test-evidence-auditor.md`）产出 `audit.md`+sealed record；失败按产品 bug/用例问题/环境 BLOCKED 修复重跑。
 - **统一门禁**：`code-remote-review`（代码质量/设计/测试强度）+ `code-remote-test-evaluation`（真实评测/证据）双门禁都通过才提交；接入 `CLAUDE.md`、`docs/testing/ACCEPTANCE.md`、`PROJECT_CHECKLIST.md`、`README`/`README.zh`、acceptance tester agent。
+
+
+## D-31 统一交付流程固化为「CLAUDE.md 常驻门禁 + code-remote-delivery SOP Skill」（2026-12-24）
+
+- **问题**：已有 `code-remote-review` 与 `code-remote-test-evaluation` 两个阶段 skill，但「什么时候走哪个门禁、例外情况（docs-only/hotfix/UI）、退出条件与失败路由」未收敛成统一 SOP，容易在各轮沟通中遗漏。
+- **决策：分层固化**：`CLAUDE.md` 只保留**常驻、每次会话必读的硬门禁摘要**与 skill 入口（必须按 delivery SOP 顺序；未过 review/evaluation 不得提交；docs-only 豁免需显式说明）；详细可执行 SOP 放入项目 skill `.claude/skills/code-remote-delivery/SKILL.md`（`/code-remote-delivery`）+ `references/sop-matrix.md`（改动类型×门禁×证据矩阵、Stage 0–5 退出条件、失败路由）+ `scripts/delivery-status.sh`（只读阶段判断）。不把全部细节塞进 CLAUDE.md（上下文膨胀/难维护），也不只放独立文档（无自动触发）。
+- **统一流程**：开工/分类 → UI 设计门禁（如涉及）→ 实现与自测 → `/code-remote-review`（完整报告校验 + `review/final.md`）→ `/code-remote-test-evaluation`（产物/新鲜度校验 + deep 语义审计）→ 文档与拆分提交。

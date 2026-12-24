@@ -13,7 +13,9 @@ tools: Read, Glob, Grep, Bash, Write, Edit
 - **不手改证据**：`runs/`、`validation.json`、`coverage-check.json`、`assertion-strength.json`、`*-test-report.*`、`audit-*` 只由脚本生成；唯一允许的派生脚本是 `.claude/scripts/enrich-report-screenshots.mjs`。
 - **不改全局 skill** `~/.claude/skills/test-evidence-flow/`；不改 git 历史/工作区（禁止 checkout/stash/reset/clean/add/commit）。
 - **不伪造**：未执行的命令/测试写「未执行」；环境缺失记 `BLOCKED` 或 `notCovered{reason, owner}`，不得写成 PASS；`actual` 只能来自机读工具输出。
-- 不派生子 agent（独立审计由主会话另行派发 `test-evidence-auditor`）。
+- 不派生子 agent（独立审计由主会话另行派发 `code-remote-evidence-auditor`）。
+- **最终回复合同**：最后一条消息必须输出文末「输出」摘要块（verdict/topic/testDir/report/cases/assertions/coverage/strength/audit/screenshots/failures/notCovered/未执行），**禁止只回复「已完成」「验收结束」等短句**；主会话会用 `.claude/skills/code-remote-test-evaluation/scripts/validate-test-evaluation.mjs` 校验产物与新鲜度，产物不全或报告不新鲜均按未完成处理。
+- 测试质量要求：蓝图/`testcases.yaml` 覆盖声明必须与实际断言一致（单测覆盖不能写成 UI 覆盖）；断言使用唯一标记、负断言可失败、新测试能拦住旧实现；未覆盖项登记 `notCovered{reason, owner}`；不得修改产品/测试代码，不得手改 `runs/`、`validation.json`、报告或审计 JSON。
 
 ## 输入
 
@@ -22,7 +24,7 @@ tools: Read, Glob, Grep, Bash, Write, Edit
 
 ## 步骤
 
-1. **读规范与现状**：`docs/testing/ACCEPTANCE.md`、`CLAUDE.md`、`PROGRESS.md`、`REVIEW.md`；读主题 README/设计（如存在）与改动 diff，整理 REQ 列表（可判定的验收句式）与改动面 → 必跑层（见 ACCEPTANCE §2）。
+1. **读规范与现状**：`docs/testing/ACCEPTANCE.md`、`CLAUDE.md`、`PROGRESS.md`、`REVIEW.md`、`PROJECT_CHECKLIST.md`、`.claude/skills/code-remote-test-evaluation/SKILL.md`；读主题 README/设计/review（如存在）与改动 diff，整理 REQ 列表（可判定的验收句式）与改动面 → 必跑层（见 ACCEPTANCE §2）。
 2. **确认/编写用例**（`TD` 下）：
    - 蓝图 `<topic>-test-blueprint.md` 必须含：验收点 REQ、字段取值模型/等价类与边界、决策表、状态迁移、覆盖项、覆盖矩阵、不测范围；
    - `testcases.yaml`（version 2）：requirements / coveragePlan / cases；每条用例含 `verify[].type: code-remote`（kind: `node-test` / `xcode-test` / `ios-ui` / `artifact`）与 DAG `flow`；断言精确可变异；人工项登记 `notCovered{reason, owner:"人工验收 L5"}`；参考现有 `docs/plans/2026-12-20-ui-keyboard-history-settings/test/acceptance/`。

@@ -231,3 +231,10 @@
 - **现状缺口**：项目原有 `REVIEW.md` + `code-remote-reviewer` subagent，但没有项目级 review skill/预检脚本/报告完整性校验；主会话手动派发，reviewer 两次返回「已完成」短句，完整发现只留在中间消息；报告未落盘模板不统一，测试断言 negative control、设计/Checklist 对照与 deep 复审流程依赖人工自觉。
 - **设计**：新增 `.claude/skills/code-remote-review/`——`SKILL.md`（`/code-remote-review`：范围→只读预检→派发 reviewer→报告校验→修复/复审闭环→PROJECT_CHECKLIST §7 提交门禁）、`scripts/collect-review-context.sh`（红旗：删除截图/协议不同步/新 Swift 未 xcodegen/UI 终端测试提醒/密钥/大文件/缺设计或 review）、`scripts/validate-review-report.mjs`（第一行计数、Top10 表≥10 行、Issues 分级、证据/失败场景、未执行、拒绝 stub）、`references/report-template.md`；升级 `code-remote-reviewer`（必读 skill/清单/设计、deep 模式、最终消息必须完整报告、adversarial 检查断言自匹配/negative control/夹具确定性/跨模式状态）。
 - **接入**：`CLAUDE.md` code review gate 改为先走 skill；`REVIEW.md` 增加审查流程与报告合同；`PROJECT_CHECKLIST.md` §5、`README`/`README.zh` 增加入口。
+
+
+## D-30 功能评测/验收固化为项目 Skill，与 code-review 组成统一门禁（2026-12-24）
+
+- **背景**：已有 `docs/testing/ACCEPTANCE.md` + `code-remote-acceptance-tester` + 全局 evidence-flow，但主会话手动拼命令、缺改动面→必跑层预检、缺产物/新鲜度校验；acceptance tester 也曾最终只回「已完成」；机械审计与独立语义审计边界靠人工记忆；改完产品后容易复跑不完整或误用旧报告。
+- **设计**：新增项目 skill `.claude/skills/code-remote-test-evaluation/`（`/code-remote-test-evaluation`）——`collect-evaluation-context.sh` 按改动面提示 L1–L4/L5 与主题产物现状/报告新鲜度/standard|deep；派发 `code-remote-acceptance-tester`；`validate-test-evaluation.mjs` 校验必需产物、validation/coverage/strength、`publishable=true`、审计指纹与 seal、产品源码不新于报告（否则 STALE）、`--require-semantic` 检查独立审计；deep/高风险改动派发 `code-remote-evidence-auditor`（包装全局 `test-evidence-auditor.md`）产出 `audit.md`+sealed record；失败按产品 bug/用例问题/环境 BLOCKED 修复重跑。
+- **统一门禁**：`code-remote-review`（代码质量/设计/测试强度）+ `code-remote-test-evaluation`（真实评测/证据）双门禁都通过才提交；接入 `CLAUDE.md`、`docs/testing/ACCEPTANCE.md`、`PROJECT_CHECKLIST.md`、`README`/`README.zh`、acceptance tester agent。

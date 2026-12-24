@@ -60,7 +60,7 @@
 - [ ] 主题目录齐全：`README.md`（目标/范围/验收标准/状态/产物索引）、`design.md`（含 as-built 差异）、`plan.md`、`review/`、`test/acceptance/`。
 - [ ] `PROGRESS.md` 写当前进度/测试基线；`docs/DECISIONS.md` 追加 3–5 行记录非显而易见选择、踩坑、被取代方案（append-only，不改旧条目）。
 - [ ] 提交拆分：产品 `feat`/`fix`、测试、文档/验收产物分开；每个提交可独立构建/测试；subject `<type>: ...` ≤10 行 ≤5 bullets；无 co-author trailer；不提交无关本地修改/密钥。
-- [ ] 验收：L3 + L4 必需层实际重跑，`verdict.publishable=true`、审计 PASS、截图同次运行且数量匹配；未覆盖必填原因 + owner。
+- [ ] 通过 `code-remote-test-evaluation` skill 验收：按改动面确定必跑层 → tester 实际重跑固定流水线 → `validate-test-evaluation.mjs` 退出 0 且 `audit-evidence.py --check-fresh` 退出 0（`verdict.publishable=true`、审计 PASS、截图同次运行、报告新于源码）；deep 场景完成 `code-remote-evidence-auditor` 独立语义审计并通过 `--require-semantic`；未覆盖必填原因 + owner。
 - [ ] 真机/发布：不得 `CODE_SIGNING_ALLOWED=NO`；先 `-destination 'generic/platform=iOS'` 构建；`devicectl` 安装后若 `Locked` 需解锁再 launch；隧道地址变化后旧配对失效需新配对串/QR；网络 TLS 异常不要关闭 `http.sslVerify`，优先修代理或用已认证 SSH；推送后核对远端 SHA 与本地 tracking。
 - [ ] 原型预览：Route B prototype 放主题 `design/` 并复制本地 Geist 字体；用本机 Chrome 无头验证 3 列、拖拽/交互、浅/深色、控制台无错误、移动端无横向溢出。
 

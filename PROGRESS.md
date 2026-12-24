@@ -122,3 +122,5 @@
 - [x] 新增项目级 `PROJECT_CHECKLIST.md`：从本轮会话阅读、后台会话接管、终端手指滑动等真实迭代提炼（外部 TUI 实测、状态机取消/复位、唯一断言标记与 negative control、瞬时 UI/夹具稳定性、全量 UI 与截图恢复、SwiftUI/WebView 约束、审查/验收/提交/真机发布、提交前 10 问、外部事实速查）；已挂入 `CLAUDE.md`、`REVIEW.md`、`README.md`/`README.zh.md` 与 `code-remote-reviewer`。
 
 - [x] 代码审查能力升级（2026-12-24）：新增项目 skill `.claude/skills/code-remote-review/`（`/code-remote-review`：预检脚本 `collect-review-context.sh`、报告模板与 `validate-review-report.mjs` 完整性校验、standard/deep 流程、修复复审闭环）；升级 `code-remote-reviewer` subagent（必读 skill/checklist/design、deep 模式、报告合同禁止 stub、adversarial 测试质量审核）；接入 CLAUDE/REVIEW/README/PROJECT_CHECKLIST。
+
+- [x] 测试评测能力固化（2026-12-24）：新增项目 skill `.claude/skills/code-remote-test-evaluation/`（`/code-remote-test-evaluation`：改动面→必跑层预检 `collect-evaluation-context.sh`、`validate-test-evaluation.mjs` 产物/新鲜度/审计门禁、standard/deep 流程、失败分类闭环）与项目 subagent `code-remote-evidence-auditor`（独立语义审计）；升级 `code-remote-acceptance-tester` 输出合同（禁止 stub、断言/覆盖真实性）；接入 CLAUDE/ACCEPTANCE/PROJECT_CHECKLIST/README。

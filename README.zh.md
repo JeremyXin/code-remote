@@ -149,7 +149,8 @@ xcodebuild test -project CodeRemote.xcodeproj -scheme CodeRemote \
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | append-only 决策记录（非显而易见选择与踩坑的 why） |
 | [`REVIEW.md`](REVIEW.md) | 审查口径与高风险 Top 10 checklist；审查入口：`/code-remote-review` skill + `code-remote-reviewer` subagent |
 | [`PROJECT_CHECKLIST.md`](PROJECT_CHECKLIST.md) | 项目级开发质量 checklist：真实返工教训、状态机/测试断言/UI/发布自检与提交前 10 问 |
-| [`docs/testing/ACCEPTANCE.md`](docs/testing/ACCEPTANCE.md) | 验收标准（L0–L5 分层、证据形式、通过门禁） |
+| [`docs/testing/ACCEPTANCE.md`](docs/testing/ACCEPTANCE.md) | 验收标准（L0–L5 分层、证据形式、通过门禁）；入口 `/code-remote-test-evaluation` skill |
+| `.claude/skills/code-remote-review/`、`.claude/skills/code-remote-test-evaluation/` | 项目 Skill：代码审查与真实测试评测/验收的门禁流程（预检脚本 + 报告/产物校验 + 独立审计） |
 | [`docs/plans/README.md`](docs/plans/README.md) | 主题目录规范 `docs/plans/<YYYY-MM-DD>-<slug>/` |
 | `docs/research/`、`docs/superpowers/` | CodeMote 与开源方案调研、首版设计与实施计划（历史只读） |
 | `docs/acceptance/` | 模拟器验收记录与截图 |

@@ -20,6 +20,7 @@ test('pairing payload roundtrip through coderemote:// URI', () => {
   assert.deepEqual(decodePairingPayload(encoded), payload);
   // Pasting only the raw base64 token also works.
   const raw = encoded.split('d=')[1];
+  assert.ok(raw);
   assert.deepEqual(decodePairingPayload(raw), payload);
 });
 
@@ -59,8 +60,10 @@ test('RingBuffer evicts old chunks beyond maxBytes but keeps newest', () => {
   rb.push(Buffer.from('789'));
   const chunks = rb.all();
   assert.equal(chunks.length, 1);
-  assert.equal(chunks[0].seq, 3);
-  assert.equal(chunks[0].data.toString(), '789');
+  const chunk = chunks[0];
+  assert.ok(chunk);
+  assert.equal(chunk.seq, 3);
+  assert.equal(chunk.data.toString(), '789');
 });
 
 test('tunnel URL parsers', () => {

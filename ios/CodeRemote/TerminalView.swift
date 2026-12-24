@@ -798,7 +798,7 @@ struct TerminalView: View {
         Task {
             _ = try? await model.request("terminal.resize", ["sessionId": controller.sessionId, "cols": 80, "rows": 24])
             if let webView = controller.webView {
-                webView.evaluateJavaScript("window.crTerm && window.crTerm.fit();", completionHandler: nil)
+                _ = try? await webView.evaluateJavaScript("window.crTerm && window.crTerm.fit();")
             }
         }
     }

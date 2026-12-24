@@ -70,7 +70,10 @@ test('auth + pairing + device revoke over WebSocket', async () => {
         process.execPath,
         ['host/src/index.ts', 'devices', 'revoke', deviceId],
         { cwd: projectRoot, env: { ...process.env, CODE_REMOTE_HOME: host.home } },
-        (err, stdout) => (err ? reject(err) : (assert.match(stdout, /Revoked/), resolve())),
+        (err, stdout) =>
+          err
+            ? reject(err instanceof Error ? err : new Error('revoke failed'))
+            : (assert.match(stdout, /Revoked/), resolve()),
       );
     });
     await assert.rejects(() => PhoneClient.connect({ url: host.wsUrl, token }), /401/);
@@ -116,7 +119,9 @@ test('terminal session over WebSocket: create, input, resize, reconnect replay, 
 
     // Simulate phone disconnecting, then reconnecting and attaching with afterSeq replay.
     const before = await client.request<{ chunks: { seq: number; data: string }[] }>('terminal.attach', { sessionId });
-    const lastSeq = before.chunks[before.chunks.length - 1].seq;
+    const lastChunk = before.chunks.at(-1);
+    assert.ok(lastChunk);
+    const lastSeq = lastChunk.seq;
     client.close();
 
     // Output produced while nobody is connected is buffered by the host.
@@ -133,7 +138,11 @@ test('terminal session over WebSocket: create, input, resize, reconnect replay, 
     const fullText = full.chunks.map((c) => Buffer.from(c.data, 'base64').toString('utf8')).join('');
     assert.ok(fullText.includes('CODEREMOTE_WS_OK'));
     assert.ok(fullText.includes('40 120'));
-    for (let i = 1; i < full.chunks.length; i++) assert.ok(full.chunks[i].seq > full.chunks[i - 1].seq);
+    let prevSeq = full.chunks[0]?.seq ?? 0;
+    for (const chunk of full.chunks.slice(1)) {
+      assert.ok(chunk.seq > prevSeq);
+      prevSeq = chunk.seq;
+    }
 
     const exitPromise = reconnected.waitForEvent('terminal.exit', (d: any) => d.sessionId === sessionId);
     await reconnected.request('terminal.rename', { sessionId, title: 'renamed shell' });

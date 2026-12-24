@@ -1,6 +1,11 @@
 import Foundation
 import Combine
 
+/// Sendable wrapper for JSON response dictionaries returned from the websocket callback queue to the main actor.
+private struct JSONBox: @unchecked Sendable {
+    let value: [String: Any]
+}
+
 enum HostError: LocalizedError, Equatable {
     case invalidURL
     case notConnected
@@ -88,7 +93,7 @@ final class HostClient: NSObject, ObservableObject {
 
     private var session: URLSession!
     private var task: URLSessionWebSocketTask?
-    private var pending: [String: CheckedContinuation<[String: Any], Error>] = [:]
+    private var pending: [String: CheckedContinuation<JSONBox, Error>] = [:]
     private var requestCounter = 0
     private var reconnectAttempt = 0
     private var shouldRun = false
@@ -189,7 +194,7 @@ final class HostClient: NSObject, ObservableObject {
         if let id = dict["id"] as? String, let ok = dict["ok"] as? Bool {
             guard let continuation = pending.removeValue(forKey: id) else { return }
             if ok {
-                continuation.resume(returning: dict["data"] as? [String: Any] ?? [:])
+                continuation.resume(returning: JSONBox(value: dict["data"] as? [String: Any] ?? [:]))
             } else {
                 let err = dict["error"] as? [String: Any]
                 let code = err?["code"] as? String ?? "error"
@@ -213,7 +218,7 @@ final class HostClient: NSObject, ObservableObject {
         let data = try JSONSerialization.data(withJSONObject: payload)
         guard let text = String(data: data, encoding: .utf8) else { throw HostError.invalidResponse }
 
-        return try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<[String: Any], Error>) in
+        let box = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<JSONBox, Error>) in
             pending[id] = continuation
             ws.send(.string(text)) { [weak self] error in
                 guard let error else { return }
@@ -230,6 +235,7 @@ final class HostClient: NSObject, ObservableObject {
                 }
             }
         }
+        return box.value
     }
 
     private func failAllPending(_ error: Error) {
@@ -301,6 +307,38 @@ extension HostClient: URLSessionWebSocketDelegate, URLSessionTaskDelegate {
 
 // MARK: - Pairing
 
+/// Sendable snapshot of the one-shot pairing response so the task group can cross isolation boundaries.
+private struct PairEnvelope: Sendable {
+    let ok: Bool
+    let token: String?
+    let workspace: String?
+    let errorCode: String?
+    let errorMessage: String?
+
+    init(text: String) throws {
+        guard let data = text.data(using: .utf8),
+              let dict = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { throw HostError.invalidResponse }
+        if let err = dict["error"] as? [String: Any] {
+            self.ok = false
+            self.token = nil
+            self.workspace = nil
+            self.errorCode = err["code"] as? String ?? "error"
+            self.errorMessage = err["message"] as? String ?? "配对失败"
+            return
+        }
+        guard (dict["ok"] as? Bool) == true,
+              let responseData = dict["data"] as? [String: Any],
+              let token = responseData["token"] as? String
+        else { throw HostError.invalidResponse }
+        self.ok = true
+        self.token = token
+        self.workspace = responseData["workspace"] as? String
+        self.errorCode = nil
+        self.errorMessage = nil
+    }
+}
+
 extension HostClient {
     static func pair(pairingString: String, deviceName: String, deviceId: String) async throws -> Machine {
         let payload = try PairingPayload.parse(pairingString)
@@ -327,14 +365,11 @@ extension HostClient {
         guard let text = String(data: data, encoding: .utf8) else { throw HostError.invalidResponse }
         try await ws.send(.string(text))
 
-        let response: [String: Any] = try await withThrowingTaskGroup(of: [String: Any].self) { group in
+        let response: PairEnvelope = try await withThrowingTaskGroup(of: PairEnvelope.self) { group in
             group.addTask {
                 let message = try await ws.receive()
-                guard let text = Self.string(from: message),
-                      let data = text.data(using: .utf8),
-                      let dict = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-                else { throw HostError.invalidResponse }
-                return dict
+                guard let text = Self.string(from: message) else { throw HostError.invalidResponse }
+                return try PairEnvelope(text: text)
             }
             group.addTask {
                 try await Task.sleep(nanoseconds: 20_000_000_000)
@@ -345,18 +380,13 @@ extension HostClient {
             return first
         }
 
-        if let err = response["error"] as? [String: Any] {
-            let code = err["code"] as? String ?? "error"
-            let message = err["message"] as? String ?? "配对失败"
-            throw HostError.server(code: code, message: message)
+        if let code = response.errorCode {
+            throw HostError.server(code: code, message: response.errorMessage ?? "配对失败")
         }
-        guard (response["ok"] as? Bool) == true,
-              let responseData = response["data"] as? [String: Any],
-              let token = responseData["token"] as? String
-        else {
+        guard response.ok, let token = response.token else {
             throw HostError.invalidResponse
         }
-        let workspace = responseData["workspace"] as? String ?? payload.workspace
+        let workspace = response.workspace ?? payload.workspace
         return Machine(
             deviceId: deviceId,
             name: payload.machine,

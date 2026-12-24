@@ -54,8 +54,29 @@ export class AuthStore {
   #load(): DeviceRecord[] {
     // Always read from disk so `coderemote devices revoke` in another process takes effect immediately.
     try {
-      const raw = JSON.parse(fs.readFileSync(this.#file, 'utf8'));
-      return Array.isArray(raw) ? (raw as DeviceRecord[]) : [];
+      const raw: unknown = JSON.parse(fs.readFileSync(this.#file, 'utf8'));
+      if (!Array.isArray(raw)) return [];
+      const records: DeviceRecord[] = [];
+      for (const item of raw as unknown[]) {
+        if (!item || typeof item !== 'object') continue;
+        const r = item as Record<string, unknown>;
+        if (
+          typeof r.deviceId === 'string' &&
+          typeof r.name === 'string' &&
+          typeof r.tokenHash === 'string' &&
+          typeof r.createdAt === 'number' &&
+          typeof r.lastSeenAt === 'number'
+        ) {
+          records.push({
+            deviceId: r.deviceId,
+            name: r.name,
+            tokenHash: r.tokenHash,
+            createdAt: r.createdAt,
+            lastSeenAt: r.lastSeenAt,
+          });
+        }
+      }
+      return records;
     } catch {
       return [];
     }

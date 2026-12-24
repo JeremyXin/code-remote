@@ -65,7 +65,9 @@ async function fetchCloudflaredFromNpm(npmPlatform: string, dest: string): Promi
     const extractDir = path.join(tmpDir, 'extract');
     fs.mkdirSync(extractDir);
     await new Promise<void>((resolve, reject) => {
-      execFile('tar', ['-xzf', tgzPath, '-C', extractDir], (err) => (err ? reject(err) : resolve()));
+      execFile('tar', ['-xzf', tgzPath, '-C', extractDir], (err) =>
+        err ? reject(err instanceof Error ? err : new Error('command failed')) : resolve(),
+      );
     });
     const candidates = [
       path.join(extractDir, 'package', 'cloudflared'),
@@ -104,7 +106,9 @@ export async function ensureCloudflared(log: (msg: string) => void = () => {}): 
         const tgz = path.join(dir, asset.file);
         await downloadTo(url, tgz, 10_000);
         await new Promise<void>((resolve, reject) => {
-          execFile('tar', ['-xzf', tgz, '-C', dir], (err) => (err ? reject(err) : resolve()));
+          execFile('tar', ['-xzf', tgz, '-C', dir], (err) =>
+            err ? reject(err instanceof Error ? err : new Error('command failed')) : resolve(),
+          );
         });
         fs.rmSync(tgz, { force: true });
         fs.chmodSync(existing, 0o755);
@@ -143,7 +147,7 @@ export async function ensureCloudflared(log: (msg: string) => void = () => {}): 
 
 export function parseCloudflaredUrl(line: string): string | null {
   const m = /(https:\/\/[a-z0-9-]+\.trycloudflare\.com)/i.exec(line);
-  return m ? m[1] : null;
+  return m?.[1] ?? null;
 }
 
 function spawnCloudflared(bin: string, port: number): Promise<{ url: string; child: ReturnType<typeof spawn> }> {

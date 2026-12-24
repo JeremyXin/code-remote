@@ -1,5 +1,10 @@
 import SwiftUI
-import AVFoundation
+@preconcurrency import AVFoundation
+
+/// Sendable box for an immutable, retained camera frame handed from videoQueue to the main actor renderer.
+private struct SampleBufferBox: @unchecked Sendable {
+    let value: CMSampleBuffer
+}
 
 struct QRScannerView: UIViewControllerRepresentable {
     let onCode: (String) -> Void
@@ -19,7 +24,8 @@ struct QRScannerView: UIViewControllerRepresentable {
 final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsDelegate, AVCaptureVideoDataOutputSampleBufferDelegate {
     var onCode: ((String) -> Void)?
 
-    private let session = AVCaptureSession()
+    // AVCaptureSession is configured once on the main thread and start/stop is serialized on sessionQueue.
+    nonisolated(unsafe) private let session = AVCaptureSession()
     private let sessionQueue = DispatchQueue(label: "dev.coderemote.qr.session")
     private let videoQueue = DispatchQueue(label: "dev.coderemote.qr.video")
     private let previewView = UIView()
@@ -117,7 +123,7 @@ final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObje
             configureSession()
         case .notDetermined:
             AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
-                DispatchQueue.main.async {
+                Task { @MainActor [weak self] in
                     guard let self else { return }
                     if granted {
                         self.configureSession()
@@ -231,7 +237,19 @@ final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObje
 
     // MARK: - Video / metadata delegates
 
-    func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+    nonisolated func captureOutput(
+        _ output: AVCaptureOutput,
+        didOutput sampleBuffer: CMSampleBuffer,
+        from connection: AVCaptureConnection
+    ) {
+        let box = SampleBufferBox(value: sampleBuffer)
+        Task { @MainActor [weak self] in
+            self?.render(box.value)
+        }
+    }
+
+    @MainActor
+    private func render(_ sampleBuffer: CMSampleBuffer) {
         if displayLayer.status == .failed {
             displayLayer.flush()
         }
@@ -247,13 +265,19 @@ final class ScannerViewController: UIViewController, AVCaptureMetadataOutputObje
         displayLayer.enqueue(sampleBuffer)
     }
 
-    func metadataOutput(_ output: AVCaptureMetadataOutput, didOutput metadataObjects: [AVMetadataObject], from connection: AVCaptureConnection) {
-        guard !handled else { return }
+    nonisolated func metadataOutput(
+        _ output: AVCaptureMetadataOutput,
+        didOutput metadataObjects: [AVMetadataObject],
+        from connection: AVCaptureConnection
+    ) {
         guard let object = metadataObjects.first as? AVMetadataMachineReadableCodeObject,
               object.type == .qr,
               let value = object.stringValue
         else { return }
-        handled = true
-        onCode?(value)
+        Task { @MainActor [weak self] in
+            guard let self, !self.handled else { return }
+            self.handled = true
+            self.onCode?(value)
+        }
     }
 }

@@ -164,11 +164,17 @@ export class HostServer {
       socket.destroy();
       return;
     }
-    const authHeader = req.headers.authorization || '';
-    const match = /^Bearer\s+(.+)$/i.exec(Array.isArray(authHeader) ? authHeader[0] : authHeader);
+    const rawAuthHeader: unknown = req.headers.authorization;
+    const authHeader =
+      typeof rawAuthHeader === 'string'
+        ? rawAuthHeader
+        : Array.isArray(rawAuthHeader)
+          ? ((rawAuthHeader as unknown[]).find((v): v is string => typeof v === 'string') ?? '')
+          : '';
+    const match = /^Bearer\s+(.+)$/i.exec(authHeader);
     let device: PublicDevice | null = null;
     if (match) {
-      device = this.#opts.auth.verifyToken(match[1].trim());
+      device = this.#opts.auth.verifyToken(match[1]?.trim() ?? '');
       if (!device) {
         socket.write('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n');
         socket.destroy();
@@ -225,8 +231,10 @@ export class HostServer {
     if (!state) return;
     let frame: RequestFrame;
     try {
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object' || typeof parsed.type !== 'string') throw new Error('bad frame');
+      const parsed: unknown = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || typeof (parsed as { type?: unknown }).type !== 'string') {
+        throw new Error('bad frame');
+      }
       frame = parsed as RequestFrame;
     } catch {
       ws.send(
@@ -591,8 +599,9 @@ export class HostServer {
     const file = this.#opts.workspaceFile;
     if (!file) return [];
     try {
-      const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
-      return Array.isArray(parsed) ? parsed.filter((p): p is string => typeof p === 'string') : [];
+      const parsed: unknown = JSON.parse(fs.readFileSync(file, 'utf8'));
+      if (!Array.isArray(parsed)) return [];
+      return (parsed as unknown[]).filter((p): p is string => typeof p === 'string');
     } catch {
       return [];
     }

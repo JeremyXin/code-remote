@@ -1,7 +1,7 @@
 export interface TunnelStartOptions {
   port: number;
-  ngrokDomain?: string;
-  log?: (msg: string) => void;
+  ngrokDomain?: string | undefined;
+  log?: ((msg: string) => void) | undefined;
 }
 
 export interface TunnelResult {
@@ -12,7 +12,7 @@ export interface TunnelResult {
   /** Provider mode, e.g. "cloudflare". */
   mode: string;
   /** Optional warning to print to the user. */
-  warning?: string;
+  warning?: string | undefined;
   stop: () => Promise<void>;
 }
 

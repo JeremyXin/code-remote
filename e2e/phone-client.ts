@@ -74,7 +74,7 @@ export class PhoneClient {
         else {
           const err = frame.error as { code?: string; message?: string } | undefined;
           const e = new Error(err?.message || 'request failed') as Error & { code?: string };
-          e.code = err?.code;
+          if (err?.code) e.code = err.code;
           pending.reject(e);
         }
       }
@@ -85,6 +85,7 @@ export class PhoneClient {
       this.events.push(ev);
       for (let i = this.#waiters.length - 1; i >= 0; i--) {
         const w = this.#waiters[i];
+        if (!w) continue;
         if (w.name === ev.event && w.predicate(ev.data)) {
           clearTimeout(w.timer);
           this.#waiters.splice(i, 1);

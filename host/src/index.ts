@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import readline from 'node:readline';
+import readline, { type Key } from 'node:readline';
 import { AuthStore } from './auth.ts';
 import { ClaudeManager } from './claude-manager.ts';
 import { HostServer } from './server.ts';
@@ -25,6 +25,7 @@ function parseArgs(argv: string[]): ParsedArgs {
   const flags: Record<string, string | boolean> = {};
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
+    if (arg === undefined) continue;
     if (arg.startsWith('--')) {
       const eq = arg.indexOf('=');
       if (eq > 0) {
@@ -48,8 +49,10 @@ function parseArgs(argv: string[]): ParsedArgs {
 
 function loadLastTunnel(): string | null {
   try {
-    const cfg = JSON.parse(fs.readFileSync(configFile(), 'utf8'));
-    return typeof cfg.lastTunnel === 'string' ? cfg.lastTunnel : null;
+    const cfg: unknown = JSON.parse(fs.readFileSync(configFile(), 'utf8'));
+    if (!cfg || typeof cfg !== 'object') return null;
+    const lastTunnel = (cfg as { lastTunnel?: unknown }).lastTunnel;
+    return typeof lastTunnel === 'string' ? lastTunnel : null;
   } catch {
     return null;
   }
@@ -148,9 +151,10 @@ async function runStart(args: ParsedArgs): Promise<void> {
   const { port } = await server.start();
   let tunnel: TunnelResult;
   try {
+    const ngrokDomain = args.flags['ngrok-domain'];
     tunnel = await provider.start({
       port,
-      ngrokDomain: typeof args.flags['ngrok-domain'] === 'string' ? (args.flags['ngrok-domain'] as string) : undefined,
+      ngrokDomain: typeof ngrokDomain === 'string' ? ngrokDomain : undefined,
       log: (msg: string) => process.stderr.write(`${msg}\n`),
     });
   } catch (err) {
@@ -221,12 +225,12 @@ async function runStart(args: ParsedArgs): Promise<void> {
     readline.emitKeypressEvents(process.stdin);
     process.stdin.setRawMode?.(true);
     process.stdin.resume();
-    process.stdin.on('keypress', (_str, key) => {
-      if (key && key.ctrl && key.name === 'c') {
+    process.stdin.on('keypress', (_str: string, key: Key | undefined) => {
+      if (key?.ctrl && key.name === 'c') {
         void shutdown(0);
         return;
       }
-      if (key && (key.name === 'return' || key.name === 'enter' || key.name === 'p')) {
+      if (key?.name === 'return' || key?.name === 'enter' || key?.name === 'p') {
         printPairing();
       }
     });

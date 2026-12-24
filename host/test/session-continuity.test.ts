@@ -72,15 +72,17 @@ test('safeParseAgents keeps agent id, kind, pid and state fallback', () => {
   ]);
   const agents = safeParseAgents(raw);
   assert.equal(agents.length, 3);
+  const [agent0, agent1, agent2] = agents;
+  assert.ok(agent0 && agent1 && agent2);
   assert.deepEqual(
-    { status: agents[0].status, agentId: agents[0].agentId, agentKind: agents[0].agentKind, pid: agents[0].pid },
+    { status: agent0.status, agentId: agent0.agentId, agentKind: agent0.agentKind, pid: agent0.pid },
     { status: 'blocked', agentId: 'abc123', agentKind: 'background', pid: undefined },
   );
   assert.deepEqual(
-    { status: agents[1].status, agentId: agents[1].agentId, agentKind: agents[1].agentKind, pid: agents[1].pid },
+    { status: agent1.status, agentId: agent1.agentId, agentKind: agent1.agentKind, pid: agent1.pid },
     { status: 'idle', agentId: undefined, agentKind: 'interactive', pid: 4321 },
   );
-  assert.equal(agents[2].status, 'running');
+  assert.equal(agent2.status, 'running');
   assert.deepEqual(safeParseAgents('not json'), []);
 });
 
@@ -164,7 +166,9 @@ test('workspace.browse, workspace.list persistence and terminal.openClaudeSessio
       }
     });
     list = await client.request('workspace.list');
-    assert.equal(list.recent[0].path, beta);
+    const firstRecent = list.recent[0];
+    assert.ok(firstRecent);
+    assert.equal(firstRecent.path, beta);
 
     // Background session -> claude attach <agentId>
     const openedBg = await client.request<{ sessionId: string; title: string; command: string; agentKind: string }>(
@@ -330,14 +334,16 @@ test('ClaudeManager.dialogueHistory filters tools, pages whole turns with uuid c
       ['first question', 'first answer', 'second question', 'second answer'],
     );
     const firstUser = all.messages[0];
+    assert.ok(firstUser);
     assert.equal(firstUser.role, 'user');
     if (firstUser.role === 'user') assert.equal(firstUser.id, 'u-120');
     const assistant = all.messages[1];
+    assert.ok(assistant);
     assert.equal(assistant.role, 'assistant');
     if (assistant.role === 'assistant') {
       assert.equal(assistant.id, 'u-122');
       assert.equal(assistant.blocks.length, 1);
-      assert.equal(assistant.blocks[0].type, 'text');
+      assert.equal(assistant.blocks[0]?.type, 'text');
     }
 
     // limit counts turns: the second turn keeps its user prompt + answer together.
@@ -345,14 +351,20 @@ test('ClaudeManager.dialogueHistory filters tools, pages whole turns with uuid c
     assert.equal(page1.messages.length, 2);
     assert.equal(page1.hasMore, true);
     assert.equal(page1.nextBefore, 'u-123');
-    assert.equal(page1.messages[0].role, 'user');
-    if (page1.messages[0].role === 'user') assert.equal(page1.messages[0].text, 'second question');
+    const page1First = page1.messages[0];
+    assert.ok(page1First);
+    assert.equal(page1First.role, 'user');
+    if (page1First.role === 'user') assert.equal(page1First.text, 'second question');
 
-    const page2 = await manager.dialogueHistory('s-dialogue', undefined, { before: page1.nextBefore!, limit: 1 });
+    const page1Cursor = page1.nextBefore;
+    assert.ok(page1Cursor);
+    const page2 = await manager.dialogueHistory('s-dialogue', undefined, { before: page1Cursor, limit: 1 });
     assert.equal(page2.messages.length, 2);
     assert.equal(page2.hasMore, false);
     assert.equal(page2.nextBefore, null);
-    if (page2.messages[0].role === 'user') assert.equal(page2.messages[0].text, 'first question');
+    const page2First = page2.messages[0];
+    assert.ok(page2First);
+    if (page2First.role === 'user') assert.equal(page2First.text, 'first question');
 
     // A cursor whose message was compacted away returns no guessed page.
     const missing = await manager.dialogueHistory('s-dialogue', undefined, { before: 'u-missing' });
@@ -370,13 +382,20 @@ test('ClaudeManager.open(fork:true) materializes parent transcript and history k
   const store = new Map<string, { type: 'user' | 'assistant'; message: { content: string } }[]>();
 
   // Build 320 messages in the source session so we also verify tail slicing (>300 keeps newest).
-  const sourceMsgs = Array.from({ length: 320 }, (_, i) => ({
-    type: (i % 2 === 0 ? 'user' : 'assistant') as 'user' | 'assistant',
-    message: { content: `msg-${i}` },
-  }));
+  const sourceMsgs: { type: 'user' | 'assistant'; message: { content: string } }[] = Array.from(
+    { length: 320 },
+    (_, i) => ({
+      type: i % 2 === 0 ? 'user' : 'assistant',
+      message: { content: `msg-${i}` },
+    }),
+  );
   store.set(sourceId, sourceMsgs);
 
-  const queryCalls: { resume?: string; forkSession?: boolean; sessionId?: string }[] = [];
+  const queryCalls: {
+    resume?: string | undefined;
+    forkSession?: boolean | undefined;
+    sessionId?: string | undefined;
+  }[] = [];
   const fakeQuery = ((args: { options?: { resume?: string; forkSession?: boolean; sessionId?: string } }) => {
     queryCalls.push({
       resume: args.options?.resume,
@@ -391,11 +410,11 @@ test('ClaudeManager.open(fork:true) materializes parent transcript and history k
   }) as never;
 
   const manager = new ClaudeManager({
-    forkSessionFn: (async (id: string) => {
+    forkSessionFn: async (id: string) => {
       assert.equal(id, sourceId);
       store.set(forkedId, [...(store.get(sourceId) ?? [])]);
       return { sessionId: forkedId };
-    }) as never,
+    },
     getSessionMessagesFn: (async (id: string) => store.get(id) ?? []) as never,
     queryFn: fakeQuery,
   });
@@ -410,9 +429,11 @@ test('ClaudeManager.open(fork:true) materializes parent transcript and history k
     assert.equal(history.length, 300);
     // Tail slice keeps newest messages (msg-20 .. msg-319), not oldest (msg-0 .. msg-299).
     const first = history[0];
-    const last = history[history.length - 1];
+    const last = history.at(-1);
+    assert.ok(first && last);
     assert.equal(first.role === 'user' ? first.text : '', 'msg-20');
-    assert.equal(last.role === 'assistant' && last.blocks[0]?.type === 'text' ? last.blocks[0].text : '', 'msg-319');
+    const firstBlock = last.role === 'assistant' ? last.blocks[0] : undefined;
+    assert.equal(firstBlock?.type === 'text' ? firstBlock.text : '', 'msg-319');
   } finally {
     manager.disposeAll();
   }

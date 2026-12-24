@@ -1,7 +1,7 @@
 {
-  "strictTsErrors": 95,
-  "noUncheckedIndexedAccessErrors": 73,
-  "exactOptionalPropertyTypesErrors": 22,
-  "swiftStrictConcurrencyTargetedWarnings": 7,
-  "swiftStrictConcurrencyCompleteWarnings": 18
+  "strictTsErrors": 0,
+  "noUncheckedIndexedAccessErrors": 0,
+  "exactOptionalPropertyTypesErrors": 0,
+  "swiftStrictConcurrencyTargetedWarnings": 0,
+  "swiftStrictConcurrencyCompleteWarnings": 0
 }

@@ -3,7 +3,7 @@ import { TunnelSetupError, toWsUrl, type TunnelProvider, type TunnelResult, type
 
 export function parseDevtunnelUrl(line: string): string | null {
   const m = /(https:\/\/[a-z0-9-]+\.(?:[a-z0-9-]+\.)?devtunnels\.ms)/i.exec(line);
-  return m ? m[1] : null;
+  return m?.[1] ?? null;
 }
 
 export const devtunnelTunnel: TunnelProvider = {

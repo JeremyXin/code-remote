@@ -49,6 +49,6 @@
 
 ## 6. 工具与业界实践（当前项目）
 
-- 已有：`strict: true`、`tsc --noEmit` 独立脚本、Node native type stripping 兼容选项；已开启零错误选项 `noFallthroughCasesInSwitch` / `noImplicitOverride`。
+- 已有：`strict: true`、`tsc --noEmit` 独立 CI step、Node native type stripping 兼容选项；已开启零错误选项 `noFallthroughCasesInSwitch` / `noImplicitOverride`；ESLint 9 + typescript-eslint 8 type-aware（`npm run lint`，Phase 1 规则见 `eslint.config.js`）与 Prettier（`npm run format:check`）；`npm run check:strict-ts` 对 noUncheckedIndexedAccess/exactOptionalPropertyTypes 做只降不升预算（基线见 `scripts/quality-baselines.json`）。
 - 推荐逐步引入：**typescript-eslint 类型感知规则**（`no-floating-promises`、`no-misused-promises`、`no-explicit-any`、`no-unsafe-*`、`switch-exhaustiveness-check`、`consistent-type-imports`）或 Biome（注意 Biome 对 missing-await 覆盖弱于 typescript-eslint）；只让 lint 管类型/正确性，格式交给单一 formatter，CI 单独跑 `tsc --noEmit`（type stripping/构建成功不等于类型检查通过）。
 - 评审提示：报告发现时说明「哪行、什么输入会触发、运行时后果、最小修复」；对 `as any`/`@ts-expect-error` 等抑制代码要求附理由。

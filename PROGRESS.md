@@ -128,3 +128,5 @@
 - [x] 端到端交付 SOP 固化（2026-12-24）：新增项目 skill `.claude/skills/code-remote-delivery/`（`/code-remote-delivery`：改动分类与门禁矩阵、Stage 0–5、退出条件、失败路由、提交前清单、`delivery-status.sh` 只读阶段状态脚本）；`CLAUDE.md` 保留常驻硬门禁摘要并指向 SOP；README/PROJECT_CHECKLIST 接入。统一流程为设计门禁 → 实现自测 → `/code-remote-review` → `/code-remote-test-evaluation` → 文档与拆分提交。
 
 - [x] Swift/TypeScript 专项评审规范（2026-12-24）：检索业界实践（Swift 并发/swift-format、TypeScript strict/typescript-eslint/Node type stripping、Claude Code 验证技能链）后，新增 `code-remote-review/references/typescript.md` 与 `swift.md` 语言专项清单并接入 reviewer/skill/REVIEW/PROJECT_CHECKLIST；`tsconfig.json` 开启零报错基线选项 `noFallthroughCasesInSwitch` / `noImplicitOverride`；记录推荐工具演进（typescript-eslint type-checked、swift-format/SwiftLint、Swift 6 严格并发迁移）。
+
+- [x] 质量门禁落地（2026-12-24）：ESLint 9 + typescript-eslint 8 type-aware + Prettier 单一 formatter；`npm run verify`（typecheck/lint/format/strict-ts/unit）通过；`noUncheckedIndexedAccess`/`exactOptionalPropertyTypes` 预算 95（73/22）与 Swift targeted（7）/complete（18）预算脚本；`.github/workflows/ci.yml`（host-quality / ios-quality / acceptance-artifacts）、`.githooks/pre-commit` + `precommit-gate.sh`、PR 模板与迁移计划 `docs/plans/2026-12-24-quality-gates/README.md`。

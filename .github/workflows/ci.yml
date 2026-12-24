@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  host-quality:
+    name: Host static + unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: TypeScript typecheck (separate from type stripping)
+        run: npm run typecheck
+      - name: ESLint (type-aware)
+        run: npm run lint
+      - name: Prettier check
+        run: npm run format:check
+      - name: Strict TS error budget (ratchet)
+        run: npm run check:strict-ts
+      - name: Host unit tests
+        run: npm run test:unit
+
+  ios-quality:
+    name: iOS build + unit + concurrency budget
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install xcodegen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: cd ios && xcodegen generate
+      - name: Build with targeted strict concurrency
+        shell: bash
+        run: |
+          set -o pipefail
+          cd ios
+          xcodebuild -project CodeRemote.xcodeproj -scheme CodeRemote -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath DerivedData \
+            build SWIFT_STRICT_CONCURRENCY=targeted 2>&1 | tee /tmp/swift-targeted.log
+      - name: Swift strict-concurrency warning budget (ratchet)
+        run: node scripts/swift-strict-concurrency-check.mjs --log /tmp/swift-targeted.log --level targeted
+      - name: iOS unit tests (CodeRemoteTests)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd ios
+          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; ids=[x["udid"] for k,v in d.items() for x in v if "iPhone" in x["name"] and x.get("isAvailable")]; print(ids[0] if ids else "")')
+          test -n "$UDID"
+          xcodebuild test -project CodeRemote.xcodeproj -scheme CodeRemote \
+            -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath DerivedData \
+            -only-testing:CodeRemoteTests
+
+  acceptance-artifacts:
+    name: Committed acceptance evidence
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate evidence-gated acceptance artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          found=0
+          for td in docs/plans/*/test/acceptance; do
+            [ -f "$td/testcases.yaml" ] || continue
+            found=1
+            echo "== $td"
+            node .claude/skills/code-remote-test-evaluation/scripts/validate-test-evaluation.mjs "$td" --skip-freshness
+          done
+          if [ "$found" -eq 0 ]; then echo "no acceptance dirs found"; exit 1; fi

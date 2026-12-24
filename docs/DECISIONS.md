@@ -252,3 +252,10 @@
 - **背景**：已有 `REVIEW.md` 通用 Top 10 与项目 checklist，但缺少按语言落地的审查细则；检索业界实践（WebKit Swift Guide、Apple Swift 6 strict concurrency、TypeScript/Node native TS 约束、typescript-eslint type-checked、ChainSafe/Swift 社区评审 skill、Claude Code 验证技能链）后补充。
 - **落地**：新增 `.claude/skills/code-remote-review/references/typescript.md`（无 `any`/无依据 `as`/`!`、Node 擦除语法与 `.ts` import、外部数据运行时校验、floating promises、错误/资源清理、exhaustive union、测试与工具演进）与 `swift.md`（`@MainActor`/actor reentrancy/Task 取消、强制解包/`try!`/`as!`、Codable 兼容、SwiftUI 状态与 body 副作用、WebKit JS 转义/消息校验、无障碍/Reduce Motion/键盘手势回归、strict concurrency 迁移路线）；接入 reviewer agent、`code-remote-review` skill、`REVIEW.md`、`PROJECT_CHECKLIST.md`。
 - **工具基线**：`tsconfig.json` 开启 `noFallthroughCasesInSwitch` 与 `noImplicitOverride`（实测零报错）；`noUncheckedIndexedAccess`(约 73 错)/`exactOptionalPropertyTypes`(约 22 错) 列入渐进迁移；推荐逐步引入 typescript-eslint type-checked 规则、Xcode 自带 `swift-format` 与 SwiftLint（先对改文件/后全仓基线），并从 `SWIFT_STRICT_CONCURRENCY: minimal` 向 targeted/complete 迁移。
+
+
+## D-33 质量门禁落地：typescript-eslint + Prettier + 严格类型预算 + CI/hook（2026-12-24）
+
+- **TypeScript**：引入 ESLint 9 + `typescript-eslint` 8 type-aware（`recommendedTypeChecked`，只做正确性）与 Prettier 单一 formatter；`npm run lint`/`format:check`；`tsc --noEmit` 独立 CI step。Phase 1 阻断 floating/misused promises、await-thenable、switch exhaustiveness、type imports、unused、host/src `no-explicit-any`（0 errors / ~77 迁移 warnings）；修复 RawData 字符串化、未使用变量等现存错误。
+- **渐进严格化**：`scripts/check-strict-ts.mjs` + `scripts/quality-baselines.json` 对 `noUncheckedIndexedAccess`(73)/`exactOptionalPropertyTypes`(22) 合并 95 个错误做只降不升预算；`scripts/swift-strict-concurrency-check.mjs` 对 Swift targeted（7 个唯一 warning，0 error）/complete（18 个唯一 warning，0 error）做预算。Phase 2/3 计划见 `docs/plans/2026-12-24-quality-gates/README.md`（修 HostClient/TerminalView 后切 targeted，再清 complete/Swift 6；TS 分目录清零并开启选项）。
+- **团队门禁**：`.github/workflows/ci.yml`（host-quality / ios-quality / acceptance-artifacts）、`.githooks/pre-commit` + `precommit-gate.sh`（运行时改动需 `review/final.md` 与有效验收产物）、`.github/pull_request_template.md`；分支保护 required checks 在仓库设置中启用。

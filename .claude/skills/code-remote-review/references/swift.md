@@ -52,7 +52,7 @@
 - [ ] **XCTest/XCUITest**：测试名描述行为；异步等待用 `waitForExistence`/expectation 不用裸 sleep（除非等动画/系统键盘并加注释）；断言唯一标记、负断言可失败、测试能拦住旧实现；UI 测试标识稳定、叶子控件。
 - [ ] **全量 UI 与截图**：共享键盘/手势/导航改动跑 `./e2e/run-ios-ui-tests.sh` 全量并核对 21 张截图同次生成；`test01`（键盘/⇧Tab/Ctrl）与相关用例必须回归；单跑测试后要恢复/重跑全量截图。
 - [ ] **工程文件**：新增/删除 Swift 文件运行 `xcodegen generate` 并提交 `project.pbxproj`；不引入 SPM；不传 `CODE_SIGNING_ALLOWED=NO`；模拟器/真机构建命令区分；真机安装用 `devicectl`。
-- [ ] **工具现状与建议**：Xcode 27.3 自带 `xcrun swift-format`（如 `swift format lint --recursive ios/CodeRemote`），但本项目尚未建立格式基线，先对新/改文件人工保持一致风格；可后续引入 `.swift-format`/SwiftLint 并评估全仓基线；把「新代码不得新增编译/并发警告」作为 review 要求，逐步从 `SWIFT_STRICT_CONCURRENCY: minimal` 向 targeted/complete 迁移。
+- [ ] **工具现状与建议**：Xcode 27.3 自带 `xcrun swift-format`（如 `swift format lint --recursive ios/CodeRemote`），但本项目尚未建立格式基线，先对新/改文件人工保持一致风格；`npm run check:swift-concurrency` / CI `ios-quality` 以 `SWIFT_STRICT_CONCURRENCY=targeted` 构建并对照 `scripts/quality-baselines.json` 只降不升预算（当前基线 targeted 7 个唯一 warning、complete 18 个），新代码不得增加并发警告；逐步修账后将 `project.yml` 切 targeted/complete 并评估 Swift 6。
 
 ## 7. Review 问题模板（Swift 改动）
 

@@ -3,7 +3,8 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { WebSocketServer } from 'ws';
-import type { WebSocket } from 'ws';
+import type { WebSocket, RawData } from 'ws';
+import type { Duplex } from 'node:stream';
 import { AuthError, type AuthStore, type PublicDevice } from './auth.ts';
 import type { ClaudeManager } from './claude-manager.ts';
 import type { TerminalManager } from './terminal-manager.ts';
@@ -15,6 +16,12 @@ import {
   type ResponseFrame,
   type SessionListData,
 } from './protocol.ts';
+
+function wsRawDataToString(data: RawData): string {
+  if (Buffer.isBuffer(data)) return data.toString('utf8');
+  if (Array.isArray(data)) return Buffer.concat(data).toString('utf8');
+  return Buffer.from(data).toString('utf8');
+}
 
 export interface HostServerOptions {
   auth: AuthStore;
@@ -150,7 +157,7 @@ export class HostServer {
 
   // ---------- WebSocket upgrade ----------
 
-  #handleUpgrade(req: http.IncomingMessage, socket: import('node:stream').Duplex, head: Buffer): void {
+  #handleUpgrade(req: http.IncomingMessage, socket: Duplex, head: Buffer): void {
     const url = new URL(req.url || '/', 'http://localhost');
     if (url.pathname !== '/ws') {
       socket.write('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n');
@@ -189,7 +196,7 @@ export class HostServer {
       this.#clients.delete(ws);
     });
     ws.on('message', (raw) => {
-      void this.#handleMessage(ws, raw.toString());
+      void this.#handleMessage(ws, wsRawDataToString(raw));
     });
   }
 
@@ -222,7 +229,13 @@ export class HostServer {
       if (!parsed || typeof parsed !== 'object' || typeof parsed.type !== 'string') throw new Error('bad frame');
       frame = parsed as RequestFrame;
     } catch {
-      ws.send(JSON.stringify({ id: '', ok: false, error: { code: 'bad_request', message: 'Invalid JSON frame' } } satisfies ResponseFrame));
+      ws.send(
+        JSON.stringify({
+          id: '',
+          ok: false,
+          error: { code: 'bad_request', message: 'Invalid JSON frame' },
+        } satisfies ResponseFrame),
+      );
       return;
     }
     const id = typeof frame.id === 'string' ? frame.id : '';
@@ -257,7 +270,12 @@ export class HostServer {
       case 'ping':
         return { pong: true, time: Date.now() };
       case 'device.info':
-        return { device: state.device, machine: this.machineName, workspace: this.#opts.workspace, version: this.#opts.version ?? '0.1.0' };
+        return {
+          device: state.device,
+          machine: this.machineName,
+          workspace: this.#opts.workspace,
+          version: this.#opts.version ?? '0.1.0',
+        };
       case 'session.list':
         return this.#sessionList();
       case 'workspace.list':
@@ -303,7 +321,10 @@ export class HostServer {
         return {};
       }
       case 'claude.setPermissionMode': {
-        await this.#opts.claude.setPermissionMode(this.#requireString(frame, 'sessionId'), this.#requireString(frame, 'mode') as never);
+        await this.#opts.claude.setPermissionMode(
+          this.#requireString(frame, 'sessionId'),
+          this.#requireString(frame, 'mode') as never,
+        );
         return {};
       }
       case 'claude.close': {
@@ -315,8 +336,7 @@ export class HostServer {
         const sessionId = this.#requireString(frame, 'sessionId');
         const cwd = typeof frame.cwd === 'string' ? frame.cwd : undefined;
         if (frame.view === 'dialogue') {
-          const before =
-            typeof frame.before === 'string' && frame.before.trim() ? frame.before.trim() : undefined;
+          const before = typeof frame.before === 'string' && frame.before.trim() ? frame.before.trim() : undefined;
           const limit =
             typeof frame.limit === 'number' && Number.isFinite(frame.limit) && frame.limit > 0
               ? Math.trunc(frame.limit)

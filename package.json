@@ -14,7 +14,15 @@
     "test:unit": "node --test host/test/*.test.ts",
     "test:e2e": "node --test --test-concurrency=1 e2e/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "postinstall": "node scripts/fix-pty-perms.mjs"
+    "postinstall": "node scripts/fix-pty-perms.mjs",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"host/**/*.ts\" \"e2e/**/*.ts\" \"scripts/**/*.mjs\" \".claude/**/*.mjs\" \"eslint.config.js\" \"package.json\" \"tsconfig.json\"",
+    "format:check": "prettier --check \"host/**/*.ts\" \"e2e/**/*.ts\" \"scripts/**/*.mjs\" \".claude/**/*.mjs\" \"eslint.config.js\" \"package.json\" \"tsconfig.json\"",
+    "check:strict-ts": "node scripts/check-strict-ts.mjs",
+    "check:swift-concurrency": "node scripts/swift-strict-concurrency-check.mjs",
+    "verify": "npm run typecheck && npm run lint && npm run format:check && npm run check:strict-ts && npm run test:unit",
+    "hooks:install": "git config core.hooksPath .githooks"
   },
   "engines": {
     "node": ">=22.18"
@@ -29,6 +37,9 @@
     "@types/node": "^24.0.0",
     "@types/qrcode-terminal": "^0.12.2",
     "@types/ws": "^8.18.1",
-    "typescript": "^5.9.0"
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.77.0"
   }
 }

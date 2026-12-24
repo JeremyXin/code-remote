@@ -90,11 +90,19 @@ export class AuthStore {
 
   redeemPairingCode(codeInput: string, deviceName: string, deviceId: string): { token: string; device: PublicDevice } {
     const p = this.#pairing;
-    if (!p) throw new AuthError('no_pairing_code', 'No active pairing code. Press Enter in the host terminal to generate one.');
+    if (!p)
+      throw new AuthError(
+        'no_pairing_code',
+        'No active pairing code. Press Enter in the host terminal to generate one.',
+      );
     if (p.redeemed) throw new AuthError('code_used', 'This pairing code has already been used.');
-    if (p.locked || p.failures >= this.#maxAttempts) throw new AuthError('code_locked', 'Too many failed attempts. Generate a new pairing code.');
-    if (this.#now() > p.expiresAt) throw new AuthError('code_expired', 'Pairing code expired. Generate a new one on the host.');
-    const normalized = String(codeInput || '').trim().toUpperCase();
+    if (p.locked || p.failures >= this.#maxAttempts)
+      throw new AuthError('code_locked', 'Too many failed attempts. Generate a new pairing code.');
+    if (this.#now() > p.expiresAt)
+      throw new AuthError('code_expired', 'Pairing code expired. Generate a new one on the host.');
+    const normalized = String(codeInput || '')
+      .trim()
+      .toUpperCase();
     if (normalized !== p.code) {
       p.failures += 1;
       if (p.failures >= this.#maxAttempts) p.locked = true;

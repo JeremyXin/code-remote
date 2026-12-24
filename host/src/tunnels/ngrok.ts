@@ -14,7 +14,10 @@ function ngrokZipUrl(): string {
     'linux-arm64': 'https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-arm64.zip',
   };
   const url = map[key];
-  if (!url) throw new TunnelSetupError(`Automatic ngrok download is not supported on ${key}. Install ngrok manually: https://ngrok.com/download`);
+  if (!url)
+    throw new TunnelSetupError(
+      `Automatic ngrok download is not supported on ${key}. Install ngrok manually: https://ngrok.com/download`,
+    );
   return url;
 }
 
@@ -139,8 +142,16 @@ export const ngrokTunnel: TunnelProvider = {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
-        try { child.kill('SIGTERM'); } catch { /* ignore */ }
-        reject(new TunnelSetupError(`Failed to start ngrok: ${err.message}. Is the ngrok CLI installed? (brew install ngrok/ngrok/ngrok)`));
+        try {
+          child.kill('SIGTERM');
+        } catch {
+          /* ignore */
+        }
+        reject(
+          new TunnelSetupError(
+            `Failed to start ngrok: ${err.message}. Is the ngrok CLI installed? (brew install ngrok/ngrok/ngrok)`,
+          ),
+        );
       });
       child.on('exit', (code) => {
         if (settled) return;

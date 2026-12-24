@@ -9,7 +9,7 @@ import { HostServer } from '../src/server.ts';
 import { TerminalManager } from '../src/terminal-manager.ts';
 import { ClaudeManager, safeParseAgents } from '../src/claude-manager.ts';
 import type { ClaudeActiveSessionInfo } from '../src/protocol.ts';
-import { PhoneClient, pairPhone } from '../../e2e/phone-client.ts';
+import { pairPhone } from '../../e2e/phone-client.ts';
 
 function tmpDir(prefix: string): string {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
@@ -50,7 +50,13 @@ class FakeClaude extends EventEmitter {
   }
   dialogueHistory(sessionId: string, cwd?: string, opts?: unknown) {
     this.lastDialogueArgs = { sessionId, cwd, opts };
-    return Promise.resolve({ messages: [], hasMore: false, nextBefore: null, hiddenToolCount: 0, sourceMessageCount: 0 });
+    return Promise.resolve({
+      messages: [],
+      hasMore: false,
+      nextBefore: null,
+      hiddenToolCount: 0,
+      sourceMessageCount: 0,
+    });
   }
   forkedFrom() {
     return undefined;
@@ -101,7 +107,15 @@ test('workspace.browse, workspace.list persistence and terminal.openClaudeSessio
     ]),
   );
   const fakeClaude = new FakeClaude(agents, [
-    { sessionId: managedId, kind: 'claude', cwd: alpha, title: 'managed', status: 'idle', managed: true, source: 'host' },
+    {
+      sessionId: managedId,
+      kind: 'claude',
+      cwd: alpha,
+      title: 'managed',
+      status: 'idle',
+      managed: true,
+      source: 'host',
+    },
   ]);
 
   const auth = new AuthStore(dataDir);
@@ -119,13 +133,18 @@ test('workspace.browse, workspace.list persistence and terminal.openClaudeSessio
     const { client } = await pairPhone(`ws://127.0.0.1:${server.port}/ws`, pairing.code, 'TestPhone');
 
     // workspace.browse: directories only, hidden skipped, sorted; errors for bad input.
-    const browse = await client.request<{ path: string; parent: string | null; home: string; entries: { name: string; path: string }[] }>(
-      'workspace.browse',
-      { path: root },
-    );
+    const browse = await client.request<{
+      path: string;
+      parent: string | null;
+      home: string;
+      entries: { name: string; path: string }[];
+    }>('workspace.browse', { path: root });
     assert.equal(browse.path, root);
     assert.equal(browse.parent, path.dirname(root));
-    assert.deepEqual(browse.entries.map((e) => e.name), ['alpha', 'beta']);
+    assert.deepEqual(
+      browse.entries.map((e) => e.name),
+      ['alpha', 'beta'],
+    );
     await assert.rejects(() => client.request('workspace.browse', { path: path.join(root, 'file.txt') }), /不是目录/);
     await assert.rejects(() => client.request('workspace.browse', { path: path.join(root, 'missing') }), /目录不存在/);
     await assert.rejects(() => client.request('workspace.browse', { path: 'relative/dir' }), /绝对路径/);
@@ -176,32 +195,55 @@ test('workspace.browse, workspace.list persistence and terminal.openClaudeSessio
     assert.equal(terminal.list().length, terminalsBefore, 'missing agentId must not create a terminal');
 
     // Forked resume keeps working for older clients (interactive and background).
-    const forked = await client.request<{ sessionId: string; command: string }>('terminal.openClaudeSession', { sessionId: bgId, fork: true });
+    const forked = await client.request<{ sessionId: string; command: string }>('terminal.openClaudeSession', {
+      sessionId: bgId,
+      fork: true,
+    });
     assert.equal(forked.command, `claude --resume '${bgId}' --fork-session`);
-    const forkedInteractive = await client.request<{ command: string }>('terminal.openClaudeSession', { sessionId: cliId, fork: true });
+    const forkedInteractive = await client.request<{ command: string }>('terminal.openClaudeSession', {
+      sessionId: cliId,
+      fork: true,
+    });
     assert.equal(forkedInteractive.command, `claude --resume '${cliId}' --fork-session`);
 
     // claude.history view=dialogue forwards validated before/limit parameters.
-    await client.request('claude.history', { sessionId: managedId, cwd: alpha, view: 'dialogue', before: 'u-1', limit: 5 });
-    assert.deepEqual(fakeClaude.lastDialogueArgs, { sessionId: managedId, cwd: alpha, opts: { before: 'u-1', limit: 5 } });
+    await client.request('claude.history', {
+      sessionId: managedId,
+      cwd: alpha,
+      view: 'dialogue',
+      before: 'u-1',
+      limit: 5,
+    });
+    assert.deepEqual(fakeClaude.lastDialogueArgs, {
+      sessionId: managedId,
+      cwd: alpha,
+      opts: { before: 'u-1', limit: 5 },
+    });
 
     // Invalid / unknown / managed sessions are rejected.
-    await assert.rejects(() => client.request('terminal.openClaudeSession', { sessionId: 'x; rm -rf /' }), /Invalid sessionId/);
+    await assert.rejects(
+      () => client.request('terminal.openClaudeSession', { sessionId: 'x; rm -rf /' }),
+      /Invalid sessionId/,
+    );
     await assert.rejects(() => client.request('terminal.openClaudeSession', { sessionId: managedId }), /应用管理/);
     await assert.rejects(() => client.request('terminal.openClaudeSession', { sessionId: 'missing' }), /未找到活跃/);
 
-    await client.close();
+    client.close();
   } finally {
     terminal.disposeAll();
     await server.close();
   }
 });
 
-
 test('terminal.create delivers initialCommand after the shell starts', async () => {
   const tm = new TerminalManager();
   try {
-    const info = tm.create({ cwd: os.tmpdir(), shell: '/bin/sh', title: 'init-test', initialCommand: 'echo INIT_CMD_OK' });
+    const info = tm.create({
+      cwd: os.tmpdir(),
+      shell: '/bin/sh',
+      title: 'init-test',
+      initialCommand: 'echo INIT_CMD_OK',
+    });
     let output = '';
     await waitFor(() => {
       output = tm
@@ -220,7 +262,11 @@ test('ClaudeManager.dialogueHistory filters tools, pages whole turns with uuid c
   const raw: { uuid: string; type: 'user' | 'assistant'; message: { content: unknown } }[] = [];
   // 120 tool-result user messages, a thinking-only assistant message, then real dialogue.
   for (let i = 0; i < 120; i++) {
-    raw.push({ uuid: `u-${i}`, type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: `t${i}`, content: 'ok' }] } });
+    raw.push({
+      uuid: `u-${i}`,
+      type: 'user',
+      message: { content: [{ type: 'tool_result', tool_use_id: `t${i}`, content: 'ok' }] },
+    });
   }
   raw.push({ uuid: 'u-120', type: 'user', message: { content: 'first question' } });
   raw.push({ uuid: 'u-121', type: 'assistant', message: { content: [{ type: 'thinking', thinking: 'hmm' }] } });
@@ -239,17 +285,24 @@ test('ClaudeManager.dialogueHistory filters tools, pages whole turns with uuid c
   raw.push({
     uuid: 'u-125',
     type: 'user',
-    message: { content: '<task-notification>\n<task-id>abc</task-id>\n<status>completed</status>\n</task-notification>' },
+    message: {
+      content: '<task-notification>\n<task-id>abc</task-id>\n<status>completed</status>\n</task-notification>',
+    },
   });
   raw.push({
     uuid: 'u-126',
     type: 'user',
-    message: { content: '<system-reminder>\n<tools-used-before-summary>Read</tools-used-before-summary>\n</system-reminder>' },
+    message: {
+      content: '<system-reminder>\n<tools-used-before-summary>Read</tools-used-before-summary>\n</system-reminder>',
+    },
   });
   raw.push({
     uuid: 'u-127',
     type: 'user',
-    message: { content: 'This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion.\n\n<system-reminder>Read</system-reminder>' },
+    message: {
+      content:
+        'This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion.\n\n<system-reminder>Read</system-reminder>',
+    },
   });
 
   const manager = new ClaudeManager({
@@ -267,7 +320,13 @@ test('ClaudeManager.dialogueHistory filters tools, pages whole turns with uuid c
     assert.equal(all.hasMore, false);
     assert.equal(all.nextBefore, null);
     assert.deepEqual(
-      all.messages.map((m) => (m.role === 'user' ? m.text : m.role === 'assistant' ? m.blocks.map((b) => (b.type === 'text' ? b.text : '')).join('|') : m.role)),
+      all.messages.map((m) =>
+        m.role === 'user'
+          ? m.text
+          : m.role === 'assistant'
+            ? m.blocks.map((b) => (b.type === 'text' ? b.text : '')).join('|')
+            : m.role,
+      ),
       ['first question', 'first answer', 'second question', 'second answer'],
     );
     const firstUser = all.messages[0];

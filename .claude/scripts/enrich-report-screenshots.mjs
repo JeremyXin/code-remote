@@ -14,7 +14,9 @@ const base = resolve(dirIdx >= 0 ? argv[dirIdx + 1] || '.' : '.');
 
 const reportFiles = readdirSync(base).filter((f) => f.endsWith('-test-report.json'));
 if (reportFiles.length !== 1) {
-  console.error(`enrich-report-screenshots: expected exactly 1 *-test-report.json in ${base}, got ${reportFiles.length}`);
+  console.error(
+    `enrich-report-screenshots: expected exactly 1 *-test-report.json in ${base}, got ${reportFiles.length}`,
+  );
   process.exit(2);
 }
 const reportPath = join(base, reportFiles[0]);

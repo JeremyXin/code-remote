@@ -23,8 +23,12 @@ const warnings = [];
 const trimmed = text.trim();
 const lines = trimmed.split(/\r?\n/);
 
-function fail(msg) { failures.push(msg); }
-function warn(msg) { warnings.push(msg); }
+function fail(msg) {
+  failures.push(msg);
+}
+function warn(msg) {
+  warnings.push(msg);
+}
 
 if (trimmed.length < 350) {
   fail(`report too short (${trimmed.length} chars) — reviewer may have replied with a stub instead of a full report`);
@@ -33,13 +37,19 @@ if (trimmed.length < 350) {
 // First non-empty line should be the summary count line.
 const firstLine = lines.find((l) => l.trim().length > 0) || '';
 const countMatch = firstLine.match(/Critical\s*(\d+)\s*\/\s*Major\s*(\d+)\s*\/\s*Minor\s*(\d+)/i);
-let critical = null, major = null, minor = null;
+let critical = null,
+  major = null,
+  minor = null;
 if (!countMatch) {
   // allow a heading line before counts, but require the pattern near the top
   const top = lines.slice(0, 8).join('\n');
   const m = top.match(/Critical\s*(\d+)\s*\/\s*Major\s*(\d+)\s*\/\s*Minor\s*(\d+)/i);
   if (!m) fail('missing summary line "Critical N / Major N / Minor N" near top');
-  else { critical = Number(m[1]); major = Number(m[2]); minor = Number(m[3]); }
+  else {
+    critical = Number(m[1]);
+    major = Number(m[2]);
+    minor = Number(m[3]);
+  }
 } else {
   critical = Number(countMatch[1]);
   major = Number(countMatch[2]);
@@ -49,9 +59,7 @@ if (!countMatch) {
 if (!/风险等级|Risk/i.test(trimmed)) fail('missing risk level line');
 
 // Top 10 checklist table: require at least 10 rows with a verdict keyword.
-const verdictRows = trimmed
-  .split(/\r?\n/)
-  .filter((l) => /(PASS|FAIL|N\/A|UNKNOWN)/.test(l) && /\|/.test(l));
+const verdictRows = trimmed.split(/\r?\n/).filter((l) => /(PASS|FAIL|N\/A|UNKNOWN)/.test(l) && /\|/.test(l));
 if (verdictRows.length < 10) {
   fail(`Top 10 checklist table incomplete: found ${verdictRows.length} verdict rows, expected >= 10`);
 }

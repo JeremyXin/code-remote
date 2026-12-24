@@ -3,12 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { EventEmitter } from 'node:events';
-import {
-  query,
-  listSessions,
-  getSessionMessages,
-  forkSession,
-} from '@anthropic-ai/claude-agent-sdk';
+import { query, listSessions, getSessionMessages, forkSession } from '@anthropic-ai/claude-agent-sdk';
 import type {
   Options,
   PermissionResult,
@@ -173,7 +168,11 @@ function textFromToolResult(content: unknown): string {
 }
 
 /** Convert an Anthropic-style message content (string | block array) into normalized blocks + tool results. */
-export function normalizeContent(content: unknown): { blocks: NormalizedBlock[]; tools: NormalizedMessage[]; text: string } {
+export function normalizeContent(content: unknown): {
+  blocks: NormalizedBlock[];
+  tools: NormalizedMessage[];
+  text: string;
+} {
   const blocks: NormalizedBlock[] = [];
   const tools: NormalizedMessage[] = [];
   const textParts: string[] = [];
@@ -210,15 +209,15 @@ export function normalizeContent(content: unknown): { blocks: NormalizedBlock[];
       case 'tool_use':
         blocks.push({
           type: 'tool_use',
-          id: String(b.id ?? ''),
-          name: String(b.name ?? 'tool'),
+          id: typeof b.id === 'string' ? b.id : '',
+          name: typeof b.name === 'string' ? b.name : 'tool',
           input: b.input ?? {},
         });
         break;
       case 'tool_result':
         tools.push({
           role: 'tool',
-          toolUseId: String(b.tool_use_id ?? ''),
+          toolUseId: typeof b.tool_use_id === 'string' ? b.tool_use_id : '',
           content: textFromToolResult(b.content),
           isError: Boolean(b.is_error),
         });
@@ -416,10 +415,12 @@ export class ClaudeManager extends EventEmitter {
 
   // ---------- lifecycle ----------
 
-  create(opts: { cwd: string; prompt?: string; permissionMode?: PermissionMode; model?: string }): { sessionId: string } {
+  create(opts: { cwd: string; prompt?: string; permissionMode?: PermissionMode; model?: string }): {
+    sessionId: string;
+  } {
     const cwd = this.#validateCwd(opts.cwd);
     const sessionId = crypto.randomUUID();
-    const session = this.#startSession({
+    this.#startSession({
       sessionId,
       cwd,
       permissionMode: this.#normalizeMode(opts.permissionMode),
@@ -432,7 +433,11 @@ export class ClaudeManager extends EventEmitter {
     return { sessionId };
   }
 
-  async open(opts: { sessionId: string; cwd?: string; fork?: boolean }): Promise<{ sessionId: string; forked: boolean; sourceSessionId?: string }> {
+  async open(opts: {
+    sessionId: string;
+    cwd?: string;
+    fork?: boolean;
+  }): Promise<{ sessionId: string; forked: boolean; sourceSessionId?: string }> {
     const requested = opts.sessionId;
     if (!requested) throw new Error('sessionId is required');
     const existing = this.#sessions.get(requested);
@@ -492,7 +497,11 @@ export class ClaudeManager extends EventEmitter {
     return { sessionId: session.sessionId, forked: false };
   }
 
-  async openChecked(opts: { sessionId: string; cwd?: string; fork?: boolean }): Promise<{ sessionId: string; forked: boolean; sourceSessionId?: string }> {
+  async openChecked(opts: {
+    sessionId: string;
+    cwd?: string;
+    fork?: boolean;
+  }): Promise<{ sessionId: string; forked: boolean; sourceSessionId?: string }> {
     if (!this.#sessions.has(opts.sessionId)) {
       const agents = await this.listAgents();
       const busy = agents.find((a) => a.sessionId === opts.sessionId);
@@ -571,7 +580,12 @@ export class ClaudeManager extends EventEmitter {
         this.emitEvent('claude.error', { sessionId, message: `setPermissionMode failed: ${(err as Error).message}` });
       }
     }
-    this.emitEvent('claude.status', { sessionId, status: session.status, title: session.title, cwd: session.cwd } satisfies ClaudeStatusEvent);
+    this.emitEvent('claude.status', {
+      sessionId,
+      status: session.status,
+      title: session.title,
+      cwd: session.cwd,
+    } satisfies ClaudeStatusEvent);
   }
 
   close(sessionId: string): void {
@@ -590,7 +604,12 @@ export class ClaudeManager extends EventEmitter {
     }
     session.query = null;
     this.#sessions.delete(sessionId);
-    this.emitEvent('claude.status', { sessionId, status: 'exited', title: session.title, cwd: session.cwd } satisfies ClaudeStatusEvent);
+    this.emitEvent('claude.status', {
+      sessionId,
+      status: 'exited',
+      title: session.title,
+      cwd: session.cwd,
+    } satisfies ClaudeStatusEvent);
   }
 
   pendingPermissions(sessionId: string): { requestId: string; toolName: string; input: unknown }[] {
@@ -809,7 +828,8 @@ export class ClaudeManager extends EventEmitter {
         if (message.parent_tool_use_id) break;
         const { blocks } = normalizeContent(message.message?.content);
         if (blocks.length) {
-          const msgId = typeof (message as { uuid?: unknown }).uuid === 'string' ? (message as { uuid: string }).uuid : undefined;
+          const msgId =
+            typeof (message as { uuid?: unknown }).uuid === 'string' ? (message as { uuid: string }).uuid : undefined;
           this.emitEvent('claude.message', {
             sessionId,
             message: { role: 'assistant', blocks, ...(msgId ? { id: msgId } : {}) } satisfies NormalizedMessage,
@@ -830,7 +850,10 @@ export class ClaudeManager extends EventEmitter {
       case 'result': {
         const success = message.subtype === 'success';
         const resultText = 'result' in message && typeof message.result === 'string' ? message.result : undefined;
-        const costUsd = 'total_cost_usd' in message && typeof message.total_cost_usd === 'number' ? message.total_cost_usd : undefined;
+        const costUsd =
+          'total_cost_usd' in message && typeof message.total_cost_usd === 'number'
+            ? message.total_cost_usd
+            : undefined;
         this.emitEvent('claude.message', {
           sessionId,
           message: {

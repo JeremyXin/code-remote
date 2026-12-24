@@ -22,7 +22,8 @@ export const lanTunnel: TunnelProvider = {
       url: base,
       wsUrl: `ws://${ip}:${opts.port}/ws`,
       mode: 'lan',
-      warning: 'LAN mode uses unencrypted ws:// on your local network. Use cloudflare/ngrok/devtunnel for remote or untrusted networks.',
+      warning:
+        'LAN mode uses unencrypted ws:// on your local network. Use cloudflare/ngrok/devtunnel for remote or untrusted networks.',
       stop: async () => {},
     };
   },

@@ -184,7 +184,9 @@ async function runStart(args: ParsedArgs): Promise<void> {
       process.stdout.write('  Note: Cloudflare quick tunnel URLs change on restart; re-pair after restarting.\n');
     }
     process.stdout.write('============================================================\n');
-    process.stdout.write(`READY: ${JSON.stringify({ port, wsUrl: tunnel.wsUrl, tunnel: tunnel.mode, machine: machineName, workspace })}\n`);
+    process.stdout.write(
+      `READY: ${JSON.stringify({ port, wsUrl: tunnel.wsUrl, tunnel: tunnel.mode, machine: machineName, workspace })}\n`,
+    );
     process.stdout.write(`PAIRING: ${pairingString}\n\n`);
     if (!process.env.CODE_REMOTE_NO_QR) printQr(pairingString);
     process.stdout.write('\nScan the QR with the Code Remote iOS app, or paste the PAIRING line above.\n');

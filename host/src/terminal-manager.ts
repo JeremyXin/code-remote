@@ -101,7 +101,10 @@ interface SessionRecord {
 }
 
 function sanitizeTitle(title: string): string {
-  return title.replace(/[\r\n\t]/g, ' ').trim().slice(0, 80);
+  return title
+    .replace(/[\r\n\t]/g, ' ')
+    .trim()
+    .slice(0, 80);
 }
 
 function stringEnv(): Record<string, string> {
@@ -124,7 +127,14 @@ export class TerminalManager extends EventEmitter {
     this.#loadHistory();
   }
 
-  create(opts: { cwd?: string; shell?: string; cols?: number; rows?: number; title?: string; initialCommand?: string }): TerminalInfo {
+  create(opts: {
+    cwd?: string;
+    shell?: string;
+    cols?: number;
+    rows?: number;
+    title?: string;
+    initialCommand?: string;
+  }): TerminalInfo {
     const cwd = opts.cwd && opts.cwd.trim() ? path.resolve(opts.cwd) : process.cwd();
     let stat: fs.Stats;
     try {
@@ -349,7 +359,9 @@ export class TerminalManager extends EventEmitter {
           createdAt: Number(h.createdAt ?? 0),
           closedAt: Number(h.closedAt ?? 0),
           ...(typeof h.exitCode === 'number' ? { exitCode: h.exitCode } : {}),
-          reason: (['exited', 'closed', 'host-restart'].includes(h.reason) ? h.reason : 'closed') as TerminalHistoryInfo['reason'],
+          reason: (['exited', 'closed', 'host-restart'].includes(h.reason)
+            ? h.reason
+            : 'closed') as TerminalHistoryInfo['reason'],
         }))
         .slice(0, this.#maxHistory);
     } catch {

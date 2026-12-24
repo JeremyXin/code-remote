@@ -24,11 +24,21 @@ const warnings = [];
 const fail = (m) => failures.push(m);
 const warn = (m) => warnings.push(m);
 const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
-const safeJson = (p) => { try { return existsNonEmpty(p) ? readJson(p) : null; } catch { return null; } };
+const safeJson = (p) => {
+  try {
+    return existsNonEmpty(p) ? readJson(p) : null;
+  } catch {
+    return null;
+  }
+};
 const existsNonEmpty = (p) => fs.existsSync(p) && fs.statSync(p).isFile() && fs.statSync(p).size > 0;
 const list = (dir, re) => {
   try {
-    return fs.readdirSync(dir).filter((n) => re.test(n)).sort().map((n) => path.join(dir, n));
+    return fs
+      .readdirSync(dir)
+      .filter((n) => re.test(n))
+      .sort()
+      .map((n) => path.join(dir, n));
   } catch {
     return [];
   }
@@ -79,8 +89,10 @@ if (existsNonEmpty(coveragePath)) {
   if (c.exitCode !== 0) fail(`coverage-check.exitCode=${c.exitCode} (expected 0)`);
   const s = c.summary || {};
   if ((s.unclosed ?? 0) !== 0) fail(`coverage unclosed=${s.unclosed} (expected 0)`);
-  if (typeof s.requirementCoverage === 'number' && s.requirementCoverage < 1) fail(`requirementCoverage=${s.requirementCoverage} (expected 1)`);
-  if (Array.isArray(s.missingRequiredTypes) && s.missingRequiredTypes.length) fail(`missingRequiredTypes: ${s.missingRequiredTypes.join(',')}`);
+  if (typeof s.requirementCoverage === 'number' && s.requirementCoverage < 1)
+    fail(`requirementCoverage=${s.requirementCoverage} (expected 1)`);
+  if (Array.isArray(s.missingRequiredTypes) && s.missingRequiredTypes.length)
+    fail(`missingRequiredTypes: ${s.missingRequiredTypes.join(',')}`);
   if (Array.isArray(c.errors) && c.errors.length) fail(`coverage-check errors: ${c.errors.length}`);
 }
 
@@ -88,8 +100,10 @@ if (existsNonEmpty(coveragePath)) {
 if (existsNonEmpty(strengthPath)) {
   const a = readJson(strengthPath);
   const s = a.summary || {};
-  if (Array.isArray(s.casesBelowThreshold) && s.casesBelowThreshold.length) fail(`assertion strength: casesBelowThreshold=${s.casesBelowThreshold.length}`);
-  if (Array.isArray(s.zeroKillAssertions) && s.zeroKillAssertions.length) fail(`assertion strength: zeroKillAssertions=${s.zeroKillAssertions.length}`);
+  if (Array.isArray(s.casesBelowThreshold) && s.casesBelowThreshold.length)
+    fail(`assertion strength: casesBelowThreshold=${s.casesBelowThreshold.length}`);
+  if (Array.isArray(s.zeroKillAssertions) && s.zeroKillAssertions.length)
+    fail(`assertion strength: zeroKillAssertions=${s.zeroKillAssertions.length}`);
   if (typeof s.score === 'number' && s.score < 0.6) fail(`assertion strength score=${s.score} < 0.6`);
 }
 
@@ -114,32 +128,54 @@ if (report) {
   const eg = report.evidenceGate || {};
   if (eg.exitCode !== 0) fail(`evidenceGate.exitCode=${eg.exitCode} (expected 0)`);
   if (Array.isArray(eg.failures) && eg.failures.length) fail(`evidenceGate.failures not empty (${eg.failures.length})`);
-  if (Array.isArray(eg.fakeSignals) && eg.fakeSignals.length) fail(`evidenceGate.fakeSignals not empty (${eg.fakeSignals.length})`);
+  if (Array.isArray(eg.fakeSignals) && eg.fakeSignals.length)
+    fail(`evidenceGate.fakeSignals not empty (${eg.fakeSignals.length})`);
   if (Array.isArray(eg.errors) && eg.errors.length) fail(`evidenceGate.errors not empty (${eg.errors.length})`);
   if (eg.accounting && eg.accounting.consistent === false) fail('evidenceGate.accounting.consistent=false');
-  if (eg.scope && (eg.scope.devFeedback === true || eg.scope.complete === false)) fail('evidenceGate.scope not complete/devFeedback');
+  if (eg.scope && (eg.scope.devFeedback === true || eg.scope.complete === false))
+    fail('evidenceGate.scope not complete/devFeedback');
   if (eg.audit && eg.audit.pass === false) fail('report evidenceGate.audit.pass=false');
-  if (!eg.audit || String(eg.audit.verdict || '').toUpperCase() !== 'PASS') fail('report evidenceGate.audit.verdict is not PASS');
+  if (!eg.audit || String(eg.audit.verdict || '').toUpperCase() !== 'PASS')
+    fail('report evidenceGate.audit.verdict is not PASS');
 }
 
 // 6) audit mechanical + record
 let mech = null;
 let record = null;
-try { if (existsNonEmpty(auditMechPath)) mech = readJson(auditMechPath); } catch (e) { fail(`bad audit-mechanical.json: ${e.message}`); }
-try { if (existsNonEmpty(auditRecordPath)) record = readJson(auditRecordPath); } catch (e) { fail(`bad audit-record.json: ${e.message}`); }
+try {
+  if (existsNonEmpty(auditMechPath)) mech = readJson(auditMechPath);
+} catch (e) {
+  fail(`bad audit-mechanical.json: ${e.message}`);
+}
+try {
+  if (existsNonEmpty(auditRecordPath)) record = readJson(auditRecordPath);
+} catch (e) {
+  fail(`bad audit-record.json: ${e.message}`);
+}
 if (mech) {
-  if (String(mech.verdict || '').toUpperCase() !== 'PASS') fail(`audit-mechanical.verdict=${mech.verdict} (expected PASS)`);
+  if (String(mech.verdict || '').toUpperCase() !== 'PASS')
+    fail(`audit-mechanical.verdict=${mech.verdict} (expected PASS)`);
   if (Array.isArray(mech.issues) && mech.issues.length) fail(`audit-mechanical issues=${mech.issues.length}`);
 }
 if (record) {
-  if (String(record.verdict || '').toUpperCase() !== 'PASS') fail(`audit-record.verdict=${record.verdict} (expected PASS)`);
+  if (String(record.verdict || '').toUpperCase() !== 'PASS')
+    fail(`audit-record.verdict=${record.verdict} (expected PASS)`);
   if (!record.contentSha256) fail('audit-record.contentSha256 missing (not sealed)');
-  if (mech && record.fingerprint && mech.fingerprint && JSON.stringify(record.fingerprint) !== JSON.stringify(mech.fingerprint)) {
+  if (
+    mech &&
+    record.fingerprint &&
+    mech.fingerprint &&
+    JSON.stringify(record.fingerprint) !== JSON.stringify(mech.fingerprint)
+  ) {
     fail('audit-record.fingerprint does not match audit-mechanical.fingerprint');
   }
   if (requireSemantic) {
     const auditor = String(record.auditor || '');
-    if (!auditor || /mechanical/i.test(auditor) || !/test-evidence-auditor|code-remote-evidence-auditor/i.test(auditor)) {
+    if (
+      !auditor ||
+      /mechanical/i.test(auditor) ||
+      !/test-evidence-auditor|code-remote-evidence-auditor/i.test(auditor)
+    ) {
       fail(`--require-semantic: audit-record.auditor="${auditor}" is not an independent semantic auditor`);
     }
     if (!existsNonEmpty(auditMdPath)) fail('--require-semantic: audit.md missing/empty');
@@ -150,37 +186,63 @@ if (record) {
 if (!skipFreshness && reportJsons.length) {
   const reportMtime = Math.max(...reportJsons.map((p) => fs.statSync(p).mtimeMs));
   let root = process.cwd();
-  try { root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim(); } catch { /* ignore */ }
-  const dirs = ['host/src', 'ios/CodeRemote', 'ios/CodeRemoteTests', 'ios/CodeRemoteUITests', 'e2e'].map((d) => path.join(root, d));
+  try {
+    root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
+  } catch {
+    /* ignore */
+  }
+  const dirs = ['host/src', 'ios/CodeRemote', 'ios/CodeRemoteTests', 'ios/CodeRemoteUITests', 'e2e'].map((d) =>
+    path.join(root, d),
+  );
   const exts = new Set(['.ts', '.swift', '.html', '.js', '.mjs']);
   const newer = [];
   const walk = (dir) => {
     let entries;
-    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    try {
+      entries = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
     for (const ent of entries) {
       const p = path.join(dir, ent.name);
-      if (ent.isDirectory()) { walk(p); continue; }
+      if (ent.isDirectory()) {
+        walk(p);
+        continue;
+      }
       if (!exts.has(path.extname(ent.name))) continue;
       try {
         if (fs.statSync(p).mtimeMs > reportMtime + 2000) newer.push(path.relative(root, p));
-      } catch { /* ignore */ }
+      } catch {
+        /* ignore */
+      }
     }
   };
   for (const d of dirs) walk(d);
   if (newer.length) {
-    fail(`STALE: ${newer.length} product/test source file(s) newer than report — rerun evaluation: ${newer.slice(0, 8).join(', ')}${newer.length > 8 ? ', …' : ''}`);
+    fail(
+      `STALE: ${newer.length} product/test source file(s) newer than report — rerun evaluation: ${newer.slice(0, 8).join(', ')}${newer.length > 8 ? ', …' : ''}`,
+    );
   }
 }
 
 const caseCount = Array.isArray(report?.cases) ? report.cases.length : 0;
-const passCount = Array.isArray(report?.cases) ? report.cases.filter((c) => String(c.verdict || '').toUpperCase() === 'PASS').length : 0;
+const passCount = Array.isArray(report?.cases)
+  ? report.cases.filter((c) => String(c.verdict || '').toUpperCase() === 'PASS').length
+  : 0;
 const screenshots = (() => {
   const p = path.join(td, 'runs', 'screenshots');
-  try { return fs.readdirSync(p).filter((n) => n.endsWith('.png')).length; } catch { return 0; }
+  try {
+    return fs.readdirSync(p).filter((n) => n.endsWith('.png')).length;
+  } catch {
+    return 0;
+  }
 })();
 const summary = `test-evaluation: ${failures.length ? 'INVALID' : 'OK'} | publishable=${report?.verdict?.publishable === true} | cases=${passCount}/${caseCount} | coverageUnclosed=${safeJson(coveragePath)?.summary?.unclosed ?? '?'} | strength=${safeJson(strengthPath)?.summary?.score ?? '?'} | audit=${record?.verdict ?? '?'}${requireSemantic ? ` (${record?.auditor ?? '?'})` : ' (mechanical ok)'} | screenshots=${screenshots}`;
 console.log(summary);
-if (warnings.length) { console.log('WARNINGS:'); for (const w of warnings) console.log(`  - ${w}`); }
+if (warnings.length) {
+  console.log('WARNINGS:');
+  for (const w of warnings) console.log(`  - ${w}`);
+}
 if (failures.length) {
   console.log('FAILURES:');
   for (const f of failures) console.log(`  - ${f}`);

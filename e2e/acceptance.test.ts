@@ -57,7 +57,9 @@ test('auth + pairing + device revoke over WebSocket', async () => {
 
     // Authenticated connection works
     const authed = await PhoneClient.connect({ url: host.wsUrl, token });
-    const list = await authed.request<{ claudeActive: unknown[]; terminal: unknown[]; claudeHistory: unknown[] }>('session.list');
+    const list = await authed.request<{ claudeActive: unknown[]; terminal: unknown[]; claudeHistory: unknown[] }>(
+      'session.list',
+    );
     assert.ok(Array.isArray(list.claudeHistory));
     const workspaces = await authed.request<{ home: string; recent: { path: string }[] }>('workspace.list');
     assert.ok(workspaces.recent.some((w) => w.path === workspace));
@@ -104,7 +106,9 @@ test('terminal session over WebSocket: create, input, resize, reconnect replay, 
       return text.includes('40 120');
     });
 
-    const list = await client.request<{ terminal: { sessionId: string; cols: number; rows: number; alive: boolean }[] }>('terminal.list');
+    const list = await client.request<{
+      terminal: { sessionId: string; cols: number; rows: number; alive: boolean }[];
+    }>('terminal.list');
     const info = list.terminal.find((t) => t.sessionId === sessionId);
     assert.ok(info);
     assert.equal(info.alive, true);
@@ -123,7 +127,9 @@ test('terminal session over WebSocket: create, input, resize, reconnect replay, 
       { sessionId, afterSeq: lastSeq },
     );
     assert.equal(attach.info.alive, true);
-    const full = await reconnected.request<{ chunks: { seq: number; data: string }[] }>('terminal.attach', { sessionId });
+    const full = await reconnected.request<{ chunks: { seq: number; data: string }[] }>('terminal.attach', {
+      sessionId,
+    });
     const fullText = full.chunks.map((c) => Buffer.from(c.data, 'base64').toString('utf8')).join('');
     assert.ok(fullText.includes('CODEREMOTE_WS_OK'));
     assert.ok(fullText.includes('40 120'));
@@ -143,14 +149,20 @@ test('terminal session over WebSocket: create, input, resize, reconnect replay, 
     assert.equal(hist.title, 'renamed shell');
     assert.equal(hist.cwd, workspace);
     assert.equal(hist.reason, 'closed');
-    const renamed = await reconnected.request<{ title: string }>('terminal.rename', { sessionId, title: 'history shell' });
+    const renamed = await reconnected.request<{ title: string }>('terminal.rename', {
+      sessionId,
+      title: 'history shell',
+    });
     assert.equal(renamed.title, 'history shell');
     const histAfterRename = await reconnected.request<any>('terminal.history');
     assert.equal(histAfterRename.history.find((h: any) => h.sessionId === sessionId).title, 'history shell');
     const deleted = await reconnected.request<{ deleted: boolean }>('terminal.history.delete', { sessionId });
     assert.equal(deleted.deleted, true);
     const histAfterDelete = await reconnected.request<any>('terminal.history');
-    assert.equal(histAfterDelete.history.some((h: any) => h.sessionId === sessionId), false);
+    assert.equal(
+      histAfterDelete.history.some((h: any) => h.sessionId === sessionId),
+      false,
+    );
     await reconnected.request('terminal.history.clear');
     const histAfterClear = await reconnected.request<any>('terminal.history');
     assert.equal(histAfterClear.history.length, 0);
@@ -181,7 +193,10 @@ test('Claude sessions: create, stream, history, resume, permission allow/deny, i
     assert.equal(resultMsg.message.isError, false);
     assert.ok(String(resultMsg.message.text).includes('OK'));
     const assistant = client.events.find(
-      (e) => e.event === 'claude.message' && (e.data as any).sessionId === sessionId && (e.data as any).message?.role === 'assistant',
+      (e) =>
+        e.event === 'claude.message' &&
+        (e.data as any).sessionId === sessionId &&
+        (e.data as any).message?.role === 'assistant',
     );
     assert.ok(assistant, 'assistant message event received');
 
@@ -214,7 +229,8 @@ test('Claude sessions: create, stream, history, resume, permission allow/deny, i
     const created = await client.request<{ sessionId: string }>('claude.create', {
       cwd,
       permissionMode: 'default',
-      prompt: 'Use the Write tool to create a file named perm-approve.txt in the current directory with content "ok". Do not use Bash. Then reply done.',
+      prompt:
+        'Use the Write tool to create a file named perm-approve.txt in the current directory with content "ok". Do not use Bash. Then reply done.',
     });
     const perm = await client.waitForEvent<any>(
       'claude.permissionRequest',
@@ -290,7 +306,9 @@ test('cloudflare quick tunnel: public URL serves /health and WebSocket pairing',
     if (/status 429|rate-limited/i.test(message)) {
       // Cloudflare rate-limits account-less quick tunnel provisioning (HTTP 429) on some
       // networks/egress IPs. The provider retried 3 times and printed actionable guidance.
-      t.diagnostic('Cloudflare quick tunnel provisioning is rate-limited (429) on this network; skipping live tunnel assertions.');
+      t.diagnostic(
+        'Cloudflare quick tunnel provisioning is rate-limited (429) on this network; skipping live tunnel assertions.',
+      );
       return;
     }
     throw err;

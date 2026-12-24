@@ -113,3 +113,5 @@
 - [x] 代码审查（`code-remote-reviewer`）Critical 0 / Major 3 / Minor 4 → 已修复 TUI 指纹 `altConfirmed` 复位与弱网锁存重试、test06 唯一输出标记与自匹配断言、夹具唯一路径/退出清理、HUD 退出文案与时长/`cellHeight`/文档差异；单测与 `test06` 复测通过（`review/r1.md` → `review/final.md`）。
 - [x] 证据门禁验收（`code-remote-acceptance-tester`）：`docs/plans/2026-12-23-terminal-swipe-scroll/test/acceptance/` 4/4 PASS，`verdict.publishable=true`，断言强度 1，审计 PASS，21 张截图齐全。
 - [x] 按逻辑拆分提交到分支 `worktree-terminal-swipe-scroll` 并推送；真机 L5 手感校准待真机连接后人工确认。
+
+- [x] 真机使用反馈修复（2026-12-24）：Claude TUI 首个下滚事件被吞 + 虚拟计数归零提前停止导致下滑停在底部之前——TUI 向最新拖动始终发送 SGR 65、归零补发 4 格下滚并隐藏胶囊、PgUp/PgDn 按 rows-4 同步、回底 burst 可取消并提高上限；夹具页上限 60 + 模拟首个下滚被吞 + 新增手势滑动回底断言（旧实现必失败），`test06_TerminalSwipeScroll` 通过；修复版真机包已构建（设备暂不可达待安装）。

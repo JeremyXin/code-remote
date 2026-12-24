@@ -202,3 +202,18 @@
 - **反馈**：SwiftUI 原生 overlay 顶部 HUD（`terminalHistoryHUD`，1.4s 淡出）与右下角「回到最新」（`terminalBackToLatestButton`，44pt，触觉+VoiceOver）；TUI 边界用屏幕中部 60% 文本指纹 260ms+320ms 两轮确认，`altConfirmed` 每次 reset 复位、新输出清除边界锁存以容忍弱网；点击回底 TUI 分 3 帧发送 24–72 格下滚。
 - **取舍**：拖动不自动收起键盘（避免 resize/SIGWINCH 触发 Claude TUI 重绘跳位）；HUD/胶囊为原生 overlay 不改变 WebView 尺寸；不实现终端内鼠标点击上报（Claude 内置 `Jump to bottom (click)` 暂不可点）；自然滚动方向与聊天页一致（手指下拖看更早、上推回最新）。
 - **验证**：iOS 单测 28/28；模拟器 UI 6/6 + 21 张截图；主题证据门禁验收 4/4 PASS、`publishable=true`（`docs/plans/2026-12-23-terminal-swipe-scroll/test/acceptance/`）；审查 Critical 0 / Major 3 已修复。
+
+
+## D-26 TUI 下滑提前停止修复：以下滚反馈而非虚拟计数判定底部（2026-12-24）
+
+- **现象**：真机在 Claude 终端历史中向下滑动（朝最新）时，偶尔还没到最底下就停住，必须点 PageDown 按钮才能到底。
+- **根因**：Claude TUI 的 SGR 滚轮事件不可逆等步长（实测上滚每格约 1 行，且一次上滚突发后的第一个下滚事件被吞掉，屏幕不变）；旧实现以虚拟 `altOffset` 归零同时停止发送下滚并隐藏胶囊（且上限 80 格），因此常在距底部 1 行以上时失去响应。
+- **修复**：TUI 模式读取 xterm 可见缓冲中的 Claude 提示文本 `Jump to bottom`（含中文兜底）判断是否仍在历史中，保留 260ms+320ms 指纹校验兜底；向下拖动不再以虚拟计数归零阻断，持续发送 SGR 65 直到提示消失；输出解析后去抖 90ms 复查并自动收起胶囊；PgUp/PgDn 同步该判定；「回到最新」burst 调整为最多 2000 格、每帧 20 格/24ms。
+- 验证：UI 夹具模拟首个下滚被吞并新增手势滑动回底断言，`test06_TerminalSwipeScroll` 通过；`design.md`/蓝图同步更新。
+
+
+## D-27 取消提示文本匹配，改用下滚补偿修复 TUI 提前停止（2026-12-24）
+
+- 复审 r2 指出 D-26 中「扫描可见缓冲 `Jump to bottom` 文本判定底部」存在误报风险：对话正文/草稿含同样字样会被当成仍在历史；`hintSupported` 粘滞会让同会话后续 `vim/less` 等无提示备用屏幕卡死；90ms 去抖在分块重绘时可能提前复位；回底 burst 不可取消且只按虚拟计数。
+- 最终实现（取代 D-26 的提示文本方案）：TUI 向最新方向拖动时**始终**发送 SGR `65`，不再以虚拟计数归零阻断；`altOffset` 归零瞬间补发 4 格下滚覆盖「首个下滚被吞」并隐藏胶囊，后续继续拖动仍会发送直至真实底部；PgUp/PgDn 按 `rows - 4` 行（24 行终端实测 20 行）同步偏移；回底 burst `min(2000, max(32, offset+24))` 分帧 20 格/24ms，触摸/键入/断线/退出/重入均可取消；边界锁存清理放回 `term.write` 前同步执行。
+- 测试夹具页上限提高到 60 并保留首个下滚被吞逻辑，新增 4 次手势滑动回底断言——旧实现必然停在 page 1 失败，新实现通过（`test06_TerminalSwipeScroll`）。全量验收复跑见 `test/acceptance/`。

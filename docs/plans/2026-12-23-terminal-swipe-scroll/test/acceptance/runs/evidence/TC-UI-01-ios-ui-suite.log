@@ -1,12 +1,12 @@
 Command line invocation:
-    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project CodeRemote.xcodeproj -scheme CodeRemote -destination "platform=iOS Simulator,id=2DCC0CC1-9F1C-48F3-9F31-27FCCE704C40" -derivedDataPath DerivedData "-only-testing:CodeRemoteUITests" -resultBundlePath /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/docs/acceptance/ios-ui-20261223-233822.xcresult -parallel-testing-enabled NO "TEST_RUNNER_CR_PAIRING_STRING=coderemote://pair?d=eyJ2IjoxLCJ1cmwiOiJ3czovLzEyNy4wLjAuMTo2MjY3OC93cyIsImNvZGUiOiJRODNKLU5MRDQiLCJtYWNoaW5lIjoic29uZ2ppYXlpbmRlTWFjQm9vay1Qcm8tMTMwNiIsIndvcmtzcGFjZSI6ImNyLXVpLXdvcmtzcGFjZSJ9" "CR_PAIRING_STRING=coderemote://pair?d=eyJ2IjoxLCJ1cmwiOiJ3czovLzEyNy4wLjAuMTo2MjY3OC93cyIsImNvZGUiOiJRODNKLU5MRDQiLCJtYWNoaW5lIjoic29uZ2ppYXlpbmRlTWFjQm9vay1Qcm8tMTMwNiIsIndvcmtzcGFjZSI6ImNyLXVpLXdvcmtzcGFjZSJ9"
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test -project CodeRemote.xcodeproj -scheme CodeRemote -destination "platform=iOS Simulator,id=2DCC0CC1-9F1C-48F3-9F31-27FCCE704C40" -derivedDataPath DerivedData "-only-testing:CodeRemoteUITests" -resultBundlePath /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/docs/acceptance/ios-ui-20261224-102228.xcresult -parallel-testing-enabled NO "TEST_RUNNER_CR_PAIRING_STRING=coderemote://pair?d=eyJ2IjoxLCJ1cmwiOiJ3czovLzEyNy4wLjAuMTo2NDIxNC93cyIsImNvZGUiOiJINzhRLUhFREciLCJtYWNoaW5lIjoic29uZ2ppYXlpbmRlTWFjQm9vay1Qcm8tMTMwNiIsIndvcmtzcGFjZSI6ImNyLXVpLXdvcmtzcGFjZSJ9" "CR_PAIRING_STRING=coderemote://pair?d=eyJ2IjoxLCJ1cmwiOiJ3czovLzEyNy4wLjAuMTo2NDIxNC93cyIsImNvZGUiOiJINzhRLUhFREciLCJtYWNoaW5lIjoic29uZ2ppYXlpbmRlTWFjQm9vay1Qcm8tMTMwNiIsIndvcmtzcGFjZSI6ImNyLXVpLXdvcmtzcGFjZSJ9"
 
 Build settings from command line:
-    CR_PAIRING_STRING = coderemote://pair?d=eyJ2IjoxLCJ1cmwiOiJ3czovLzEyNy4wLjAuMTo2MjY3OC93cyIsImNvZGUiOiJRODNKLU5MRDQiLCJtYWNoaW5lIjoic29uZ2ppYXlpbmRlTWFjQm9vay1Qcm8tMTMwNiIsIndvcmtzcGFjZSI6ImNyLXVpLXdvcmtzcGFjZSJ9
-    TEST_RUNNER_CR_PAIRING_STRING = coderemote://pair?d=eyJ2IjoxLCJ1cmwiOiJ3czovLzEyNy4wLjAuMTo2MjY3OC93cyIsImNvZGUiOiJRODNKLU5MRDQiLCJtYWNoaW5lIjoic29uZ2ppYXlpbmRlTWFjQm9vay1Qcm8tMTMwNiIsIndvcmtzcGFjZSI6ImNyLXVpLXdvcmtzcGFjZSJ9
+    CR_PAIRING_STRING = coderemote://pair?d=eyJ2IjoxLCJ1cmwiOiJ3czovLzEyNy4wLjAuMTo2NDIxNC93cyIsImNvZGUiOiJINzhRLUhFREciLCJtYWNoaW5lIjoic29uZ2ppYXlpbmRlTWFjQm9vay1Qcm8tMTMwNiIsIndvcmtzcGFjZSI6ImNyLXVpLXdvcmtzcGFjZSJ9
+    TEST_RUNNER_CR_PAIRING_STRING = coderemote://pair?d=eyJ2IjoxLCJ1cmwiOiJ3czovLzEyNy4wLjAuMTo2NDIxNC93cyIsImNvZGUiOiJINzhRLUhFREciLCJtYWNoaW5lIjoic29uZ2ppYXlpbmRlTWFjQm9vay1Qcm8tMTMwNiIsIndvcmtzcGFjZSI6ImNyLXVpLXdvcmtzcGFjZSJ9
 
 Writing result bundle at path:
-	/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/docs/acceptance/ios-ui-20261223-233822.xcresult
+	/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/docs/acceptance/ios-ui-20261224-102228.xcresult
 
 ComputePackagePrebuildTargetDependencyGraph
 
@@ -33,23 +33,31 @@ CreateBuildDescription
 
 ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
 
-ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/CodeRemote/Assets.xcassets
-
 ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/CodeRemote/Assets.xcassets
 
 ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/usr/bin/actool --version --output-format xml1
 
 ExecuteExternalTool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
 
-Build description signature: 4866815def67728b5f2cc95e20b316d6
-Build description path: /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/XCBuildData/4866815def67728b5f2cc95e20b316d6.xcbuilddata
+Build description signature: a54d86429c8731d8be09bb6949b13101
+Build description path: /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/XCBuildData/a54d86429c8731d8be09bb6949b13101.xcbuilddata
 ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
     cd /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/CodeRemote.xcodeproj
     /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -o /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/SDKStatCaches.noindex/iphonesimulator27.3-24C60-7039310f09529eea304b1d109e615e34.sdkstatcache
 
+Ld /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/__preview.dylib normal (in target 'CodeRemote' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator -F/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator -install_name @rpath/CodeRemote.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/CodeRemote_dependency_info.dat -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote.app-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote.app-Simulated.xcent.der -Xlinker -no_adhoc_codesign -o /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/__preview.dylib
+
 Ld /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote.debug.dylib normal (in target 'CodeRemote' from project 'CodeRemote')
     cd /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios
     /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator -F/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator -filelist /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/CodeRemote.LinkFileList -install_name @rpath/CodeRemote.debug.dylib -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/CodeRemote_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/CodeRemote_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/CodeRemote.swiftmodule -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -Xlinker -no_adhoc_codesign -o /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote.debug.dylib
+
+ProcessInfoPlistFile /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/Info.plist /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/CodeRemote/Info.plist (in target 'CodeRemote' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios
+    builtin-infoPlistUtility /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/CodeRemote/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/assetcatalog_generated_info.plist -o /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/Info.plist
 
 ConstructStubExecutorLinkFileList /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote-ExecutorLinkFileList-normal-arm64.txt (in target 'CodeRemote' from project 'CodeRemote')
     cd /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios
@@ -60,41 +68,33 @@ Ld /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe
     cd /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios
     /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator -F/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote-ExecutorLinkFileList-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote.app-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote.app-Simulated.xcent.der /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote
 
-Ld /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/__preview.dylib normal (in target 'CodeRemote' from project 'CodeRemote')
-    cd /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios
-    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator -F/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator -install_name @rpath/CodeRemote.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/CodeRemote_dependency_info.dat -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote.app-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote.app-Simulated.xcent.der -Xlinker -no_adhoc_codesign -o /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/__preview.dylib
-
-ExtractAppIntentsMetadata (in target 'CodeRemote' from project 'CodeRemote')
-    cd /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios
-    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name CodeRemote --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 17.0 --bundle-identifier dev.coderemote.app --output /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote --dependency-file /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/CodeRemote_dependency_info.dat --stringsdata-file /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/CodeRemote.SwiftFileList --metadata-file-list /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote.DependencyMetadataFileList --static-metadata-file-list /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote.DependencyStaticMetadataFileList --swift-const-vals-list /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/CodeRemote.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
-2026-12-23 23:38:30.340 appintentsmetadataprocessor[88047:52833064] Starting App Intents metadata extraction
-2026-12-23 23:38:30.352 appintentsmetadataprocessor[88047:52833064] warning: Metadata extraction skipped, no AppIntents.framework dependency found
-
-ProcessInfoPlistFile /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/Info.plist /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/CodeRemote/Info.plist (in target 'CodeRemote' from project 'CodeRemote')
-    cd /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios
-    builtin-infoPlistUtility /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/CodeRemote/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/assetcatalog_generated_info.plist -o /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/Info.plist
-
 CopySwiftLibs /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app (in target 'CodeRemote' from project 'CodeRemote')
     cd /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios
     builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote.debug.dylib --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/Frameworks --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/SystemExtensions --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
 
-Ld /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/CodeRemoteTests normal (in target 'CodeRemoteTests' from project 'CodeRemote')
+ExtractAppIntentsMetadata (in target 'CodeRemote' from project 'CodeRemote')
     cd /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios
-    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -filelist /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/CodeRemoteTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -bundle_loader /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote -Xlinker -object_path_lto -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/CodeRemoteTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/CodeRemoteTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/CodeRemoteTests.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/CodeRemoteTests
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name CodeRemote --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 17.0 --bundle-identifier dev.coderemote.app --output /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote --dependency-file /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/CodeRemote_dependency_info.dat --stringsdata-file /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/CodeRemote.SwiftFileList --metadata-file-list /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote.DependencyMetadataFileList --static-metadata-file-list /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/CodeRemote.DependencyStaticMetadataFileList --swift-const-vals-list /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemote.build/Objects-normal/arm64/CodeRemote.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-24 10:22:34.935 appintentsmetadataprocessor[41775:56474346] Starting App Intents metadata extraction
+2026-12-24 10:22:34.956 appintentsmetadataprocessor[41775:56474346] warning: Metadata extraction skipped, no AppIntents.framework dependency found
 
 ProcessInfoPlistFile /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/Info.plist /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/empty-CodeRemoteTests.plist (in target 'CodeRemoteTests' from project 'CodeRemote')
     cd /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios
     builtin-infoPlistUtility /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/empty-CodeRemoteTests.plist -producttype com.apple.product-type.bundle.unit-test -expandbuildsettings -format binary -platform iphonesimulator -o /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/Info.plist
 
-ExtractAppIntentsMetadata (in target 'CodeRemoteTests' from project 'CodeRemote')
+Ld /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/CodeRemoteTests normal (in target 'CodeRemoteTests' from project 'CodeRemote')
     cd /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios
-    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name CodeRemoteTests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 17.0 --bundle-identifier dev.coderemote.app.tests --output /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/CodeRemoteTests --dependency-file /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/CodeRemoteTests_dependency_info.dat --stringsdata-file /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/CodeRemoteTests.SwiftFileList --metadata-file-list /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/CodeRemoteTests.DependencyMetadataFileList --static-metadata-file-list /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/CodeRemoteTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/CodeRemoteTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
-2026-12-23 23:38:30.938 appintentsmetadataprocessor[88139:52833224] Starting App Intents metadata extraction
-2026-12-23 23:38:30.940 appintentsmetadataprocessor[88139:52833224] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -bundle -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator -L/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk/Developer/Library/Frameworks -filelist /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/CodeRemoteTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -bundle_loader /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote -Xlinker -object_path_lto -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/CodeRemoteTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/CodeRemoteTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/CodeRemoteTests.swiftmodule -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/CodeRemote.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/CodeRemoteTests
 
 CopySwiftLibs /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest (in target 'CodeRemoteTests' from project 'CodeRemote')
     cd /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios
     builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/CodeRemoteTests --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/Frameworks --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/PlugIns --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/SystemExtensions --scan-folder /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/Extensions --platform iphonesimulator --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+ExtractAppIntentsMetadata (in target 'CodeRemoteTests' from project 'CodeRemote')
+    cd /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name CodeRemoteTests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 17.0 --bundle-identifier dev.coderemote.app.tests --output /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest/CodeRemoteTests --dependency-file /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/CodeRemoteTests_dependency_info.dat --stringsdata-file /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/CodeRemoteTests.SwiftFileList --metadata-file-list /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/CodeRemoteTests.DependencyMetadataFileList --static-metadata-file-list /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/CodeRemoteTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteTests.build/Objects-normal/arm64/CodeRemoteTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-24 10:22:35.414 appintentsmetadataprocessor[41929:56474635] Starting App Intents metadata extraction
+2026-12-24 10:22:35.416 appintentsmetadataprocessor[41929:56474635] warning: Metadata extraction skipped, no AppIntents.framework dependency found
 
 CodeSign /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemote.app/PlugIns/CodeRemoteTests.xctest (in target 'CodeRemoteTests' from project 'CodeRemote')
     cd /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios
@@ -139,8 +139,8 @@ Ld /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe
 ExtractAppIntentsMetadata (in target 'CodeRemoteUITests' from project 'CodeRemote')
     cd /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios
     /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --module-name CodeRemoteUITests --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator27.3.sdk --xcode-version 27C47 --platform-family iOS --deployment-target 17.0 --bundle-identifier dev.coderemote.app.uitests --output /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest/CodeRemoteUITests --dependency-file /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/Objects-normal/arm64/CodeRemoteUITests_dependency_info.dat --stringsdata-file /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/Objects-normal/arm64/CodeRemoteUITests.SwiftFileList --metadata-file-list /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/CodeRemoteUITests.DependencyMetadataFileList --static-metadata-file-list /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/CodeRemoteUITests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/CodeRemote.build/Debug-iphonesimulator/CodeRemoteUITests.build/Objects-normal/arm64/CodeRemoteUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
-2026-12-23 23:38:31.867 appintentsmetadataprocessor[88328:52833645] Starting App Intents metadata extraction
-2026-12-23 23:38:31.873 appintentsmetadataprocessor[88328:52833645] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+2026-12-24 10:22:35.948 appintentsmetadataprocessor[42022:56474889] Starting App Intents metadata extraction
+2026-12-24 10:22:35.952 appintentsmetadataprocessor[42022:56474889] warning: Metadata extraction skipped, no AppIntents.framework dependency found
 
 CopySwiftLibs /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest (in target 'CodeRemoteUITests' from project 'CodeRemote')
     cd /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios
@@ -153,957 +153,983 @@ CodeSign /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal
     
     /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Products/Debug-iphonesimulator/CodeRemoteUITests-Runner.app/PlugIns/CodeRemoteUITests.xctest
 
-PruneExplicitPrecompiledModules /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/SDKExplicitPrecompiledModules
-
 PruneExplicitPrecompiledModules /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/ExplicitPrecompiledModules
 
 PruneExplicitPrecompiledModules /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
 
-2026-12-23 23:38:39.855474+0800 CodeRemoteUITests-Runner[88738:52835067] [Default] Running tests...
+PruneExplicitPrecompiledModules /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/SDKExplicitPrecompiledModules
+
+2026-12-24 10:22:42.047233+0800 CodeRemoteUITests-Runner[42491:56475962] [Default] Running tests...
     t =      nans Interface orientation changed to Portrait
-Test Suite 'All tests' started at 2026-12-23 23:38:48.923.
-Test Suite 'CodeRemoteUITests.xctest' started at 2026-12-23 23:38:48.936.
-Test Suite 'PairingFlowUITests' started at 2026-12-23 23:38:48.936.
+Test Suite 'All tests' started at 2026-12-24 10:22:48.185.
+Test Suite 'CodeRemoteUITests.xctest' started at 2026-12-24 10:22:48.191.
+Test Suite 'PairingFlowUITests' started at 2026-12-24 10:22:48.191.
 Test Case '-[CodeRemoteUITests.PairingFlowUITests test01_TerminalAndStandardKeyboard]' started.
-    t =     0.01s Start Test at 2026-12-23 23:38:48.949
-    t =     0.13s Set Up
-    t =     0.19s Open dev.coderemote.app
-    t =     0.19s     Launch dev.coderemote.app
-2026-12-23 23:38:49.735 xcodebuild[86924:52830541] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
-2026-12-23 23:38:49.735 xcodebuild[86924:52830541] [MT] IDELaunchParametersSnapshot: no debugger version
-objc[88738]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.3.64.0.XVrSxZ/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.3.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x1064f8310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.3.64.0.XVrSxZ/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.3.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10642c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
-objc[88738]: Class AXSpringBoardUtilities is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.3.64.0.XVrSxZ/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.3.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/SpringBoardUIServices.axbundle/SpringBoardUIServices (0x22dea1ea0) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.3.64.0.XVrSxZ/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.3.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/SpringBoardFoundation.axbundle/SpringBoardFoundation (0x10652c438). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
-    t =     3.78s         Setting up automation session
-    t =     9.07s         Wait for dev.coderemote.app to idle
-    t =    17.28s Waiting 25.0s for "活跃 Claude 会话" StaticText to exist
-    t =    18.31s     Checking `Expect predicate `existsNoRetry == 1` for object "活跃 Claude 会话" StaticText`
-    t =    18.32s         Checking existence of `"活跃 Claude 会话" StaticText`
-    t =    19.36s Added attachment named '01-session-list'
-    t =    19.36s Waiting 5.0s for "tabBar-terminals" Button to exist
-    t =    20.38s     Checking `Expect predicate `existsNoRetry == 1` for object "tabBar-terminals" Button`
-    t =    20.38s         Checking existence of `"tabBar-terminals" Button`
-    t =    20.47s Tap "tabBar-terminals" Button
-    t =    20.47s     Wait for dev.coderemote.app to idle
-    t =    20.47s     Find the "tabBar-terminals" Button
-    t =    20.56s     Check for interrupting elements affecting "tabBar-terminals" Button
-    t =    20.69s     Synthesize event
-    t =    21.05s     Wait for dev.coderemote.app to idle
-    t =    22.78s Waiting 8.0s for "addTerminalButton" Button to exist
-    t =    23.81s     Checking `Expect predicate `existsNoRetry == 1` for object "addTerminalButton" Button`
-    t =    23.81s         Checking existence of `"addTerminalButton" Button`
-    t =    23.87s Tap "addTerminalButton" Button
-    t =    23.87s     Wait for dev.coderemote.app to idle
-    t =    23.87s     Find the "addTerminalButton" Button
-    t =    23.90s     Check for interrupting elements affecting "addTerminalButton" Button
-    t =    23.94s     Synthesize event
-    t =    24.23s     Wait for dev.coderemote.app to idle
-    t =    25.17s Waiting 10.0s for "createTerminalButton" Button to exist
-    t =    26.20s     Checking `Expect predicate `existsNoRetry == 1` for object "createTerminalButton" Button`
-    t =    26.20s         Checking existence of `"createTerminalButton" Button`
-    t =    26.57s Tap "createTerminalButton" Button
-    t =    26.57s     Wait for dev.coderemote.app to idle
-    t =    26.57s     Find the "createTerminalButton" Button
-    t =    26.68s     Check for interrupting elements affecting "createTerminalButton" Button
-    t =    26.76s     Synthesize event
-    t =    27.07s     Wait for dev.coderemote.app to idle
-    t =    30.24s Waiting 15.0s for "key-esc" Button to exist
-    t =    31.28s     Checking `Expect predicate `existsNoRetry == 1` for object "key-esc" Button`
-    t =    31.28s         Checking existence of `"key-esc" Button`
-    t =    31.50s Waiting 10.0s for WebView (First Match) to exist
-    t =    32.52s     Checking `Expect predicate `existsNoRetry == 1` for object WebView (First Match)`
-    t =    32.52s         Checking existence of `WebView (First Match)`
-    t =    32.55s Waiting 15.0s for StaticText (First Match) to exist
-    t =    33.60s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
-    t =    33.61s         Checking existence of `StaticText (First Match)`
-    t =    33.93s         Capturing element debug description
-    t =    34.57s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
-    t =    34.58s         Checking existence of `StaticText (First Match)`
-    t =    34.72s         Capturing element debug description
-    t =    35.57s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
-    t =    35.57s         Checking existence of `StaticText (First Match)`
-    t =    36.20s         Capturing element debug description
-    t =    36.61s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
-    t =    36.61s         Checking existence of `StaticText (First Match)`
-    t =    36.67s         Capturing element debug description
-    t =    37.60s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
-    t =    37.60s         Checking existence of `StaticText (First Match)`
-    t =    37.84s Added attachment named '02-terminal'
-    t =    37.84s Waiting 5.0s for "showKeyboardButton" Button to exist
-    t =    38.90s     Checking `Expect predicate `existsNoRetry == 1` for object "showKeyboardButton" Button`
-    t =    38.91s         Checking existence of `"showKeyboardButton" Button`
-    t =    39.14s Tap WebView (First Match)[0.50, 0.35]
-    t =    39.14s     Wait for dev.coderemote.app to idle
-    t =    39.14s     Find the WebView (First Match)
-    t =    39.16s     Check for interrupting elements affecting WebView
-    t =    39.32s     Synthesize event
-    t =    39.32s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    39.34s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    39.36s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    39.68s     Wait for dev.coderemote.app to idle
-    t =    44.07s Waiting 8.0s for Keyboard (First Match) to exist
-    t =    45.14s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
-    t =    45.14s         Checking existence of `Keyboard (First Match)`
-    t =    45.27s Waiting 1.5s for "Continue" Button to exist
-    t =    46.34s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
-    t =    46.35s         Checking existence of `"Continue" Button`
-    t =    46.77s         Capturing element debug description
-    t =    46.77s     Checking existence of `"Continue" Button`
-    t =    46.84s Collecting debug information to assist test failure triage
-    t =    46.84s     Requesting snapshot of accessibility hierarchy for app with pid 90953
-    t =    47.16s Checking existence of `"Number-Plane" Key`
-    t =    47.19s Checking existence of `"123" Key`
-    t =    47.21s Checking existence of `"more" Key`
-    t =    47.24s Get number of matches for: Descendants matching type Key
-    t =    47.55s Added attachment named '03-terminal-keyboard'
-    t =    47.55s Type 'echo UI_KBD_OK
+    t =     0.00s Start Test at 2026-12-24 10:22:48.193
+    t =     0.10s Set Up
+    t =     0.15s Open dev.coderemote.app
+    t =     0.15s     Launch dev.coderemote.app
+2026-12-24 10:22:48.986 xcodebuild[41015:56472744] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 10:22:48.986 xcodebuild[41015:56472744] [MT] IDELaunchParametersSnapshot: no debugger version
+objc[42491]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.3.64.0.XVrSxZ/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.3.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x106664310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.3.64.0.XVrSxZ/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.3.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x106598398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+objc[42491]: Class AXSpringBoardUtilities is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.3.64.0.XVrSxZ/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.3.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/SpringBoardUIServices.axbundle/SpringBoardUIServices (0x22dea1ea0) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.3.64.0.XVrSxZ/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.3.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/SpringBoardFoundation.axbundle/SpringBoardFoundation (0x106698438). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =     3.30s         Setting up automation session
+    t =     7.12s         Wait for dev.coderemote.app to idle
+    t =    11.83s Waiting 25.0s for "活跃 Claude 会话" StaticText to exist
+    t =    12.86s     Checking `Expect predicate `existsNoRetry == 1` for object "活跃 Claude 会话" StaticText`
+    t =    12.87s         Checking existence of `"活跃 Claude 会话" StaticText`
+    t =    13.41s Added attachment named '01-session-list'
+    t =    13.42s Waiting 5.0s for "tabBar-terminals" Button to exist
+    t =    14.44s     Checking `Expect predicate `existsNoRetry == 1` for object "tabBar-terminals" Button`
+    t =    14.44s         Checking existence of `"tabBar-terminals" Button`
+    t =    14.51s Tap "tabBar-terminals" Button
+    t =    14.51s     Wait for dev.coderemote.app to idle
+    t =    14.51s     Find the "tabBar-terminals" Button
+    t =    14.60s     Check for interrupting elements affecting "tabBar-terminals" Button
+    t =    14.66s     Synthesize event
+    t =    14.99s     Wait for dev.coderemote.app to idle
+    t =    16.15s Waiting 8.0s for "addTerminalButton" Button to exist
+    t =    17.18s     Checking `Expect predicate `existsNoRetry == 1` for object "addTerminalButton" Button`
+    t =    17.18s         Checking existence of `"addTerminalButton" Button`
+    t =    17.23s Tap "addTerminalButton" Button
+    t =    17.23s     Wait for dev.coderemote.app to idle
+    t =    17.24s     Find the "addTerminalButton" Button
+    t =    17.27s     Check for interrupting elements affecting "addTerminalButton" Button
+    t =    17.30s     Synthesize event
+    t =    17.59s     Wait for dev.coderemote.app to idle
+    t =    18.08s Waiting 10.0s for "createTerminalButton" Button to exist
+    t =    19.11s     Checking `Expect predicate `existsNoRetry == 1` for object "createTerminalButton" Button`
+    t =    19.11s         Checking existence of `"createTerminalButton" Button`
+    t =    19.24s Tap "createTerminalButton" Button
+    t =    19.24s     Wait for dev.coderemote.app to idle
+    t =    19.24s     Find the "createTerminalButton" Button
+    t =    19.33s     Check for interrupting elements affecting "createTerminalButton" Button
+    t =    19.40s     Synthesize event
+    t =    19.70s     Wait for dev.coderemote.app to idle
+    t =    21.77s Waiting 15.0s for "key-esc" Button to exist
+    t =    22.79s     Checking `Expect predicate `existsNoRetry == 1` for object "key-esc" Button`
+    t =    22.79s         Checking existence of `"key-esc" Button`
+    t =    22.95s Waiting 10.0s for WebView (First Match) to exist
+    t =    23.98s     Checking `Expect predicate `existsNoRetry == 1` for object WebView (First Match)`
+    t =    23.98s         Checking existence of `WebView (First Match)`
+    t =    24.00s Waiting 15.0s for StaticText (First Match) to exist
+    t =    25.00s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    25.01s         Checking existence of `StaticText (First Match)`
+    t =    25.08s         Capturing element debug description
+    t =    26.01s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    26.06s         Checking existence of `StaticText (First Match)`
+    t =    26.56s         Capturing element debug description
+    t =    27.07s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    27.07s         Checking existence of `StaticText (First Match)`
+    t =    27.14s         Capturing element debug description
+    t =    28.08s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    28.08s         Checking existence of `StaticText (First Match)`
+    t =    28.49s Added attachment named '02-terminal'
+    t =    28.49s Waiting 5.0s for "showKeyboardButton" Button to exist
+    t =    29.51s     Checking `Expect predicate `existsNoRetry == 1` for object "showKeyboardButton" Button`
+    t =    29.54s         Checking existence of `"showKeyboardButton" Button`
+    t =    29.76s Tap WebView (First Match)[0.50, 0.35]
+    t =    29.76s     Wait for dev.coderemote.app to idle
+    t =    29.76s     Find the WebView (First Match)
+    t =    29.78s     Check for interrupting elements affecting WebView
+    t =    29.95s     Synthesize event
+    t =    29.95s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    29.97s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    29.99s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    30.32s     Wait for dev.coderemote.app to idle
+    t =    34.27s Waiting 8.0s for Keyboard (First Match) to exist
+    t =    35.30s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    35.30s         Checking existence of `Keyboard (First Match)`
+    t =    35.33s Waiting 1.5s for "Continue" Button to exist
+    t =    36.36s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
+    t =    36.36s         Checking existence of `"Continue" Button`
+    t =    36.52s         Capturing element debug description
+    t =    36.83s     Checking existence of `"Continue" Button`
+    t =    36.90s Collecting debug information to assist test failure triage
+    t =    36.90s     Requesting snapshot of accessibility hierarchy for app with pid 44197
+    t =    37.03s Checking existence of `"Number-Plane" Key`
+    t =    37.05s Checking existence of `"123" Key`
+    t =    37.06s Checking existence of `"more" Key`
+    t =    37.09s Get number of matches for: Descendants matching type Key
+    t =    37.23s Added attachment named '03-terminal-keyboard'
+    t =    37.23s Type 'echo UI_KBD_OK
 ' into Target Application 'dev.coderemote.app'
-    t =    47.55s     Wait for dev.coderemote.app to idle
-    t =    47.56s     Find the Target Application 'dev.coderemote.app'
-    t =    47.62s     Check for interrupting elements affecting "Code Remote" Application
-    t =    47.82s     Synthesize event
-    t =    47.89s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
-    t =    48.94s     Wait for dev.coderemote.app to idle
-    t =    49.61s Waiting 10.0s for StaticText (First Match) to exist
-    t =    50.65s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
-    t =    50.65s         Checking existence of `StaticText (First Match)`
-    t =    51.19s Added attachment named '04-terminal-echo'
-    t =    51.19s Waiting 3.0s for "extraKeysToggleButton" Button to exist
-    t =    52.20s     Checking `Expect predicate `existsNoRetry == 1` for object "extraKeysToggleButton" Button`
-    t =    52.22s         Checking existence of `"extraKeysToggleButton" Button`
-    t =    52.68s Tap "extraKeysToggleButton" Button
-    t =    52.68s     Wait for dev.coderemote.app to idle
-    t =    52.69s     Find the "extraKeysToggleButton" Button
-    t =    52.89s     Check for interrupting elements affecting "extraKeysToggleButton" Button
-    t =    53.11s     Synthesize event
-    t =    53.50s     Wait for dev.coderemote.app to idle
-    t =    55.62s Waiting 5.0s for "key-shiftTab" Button to exist
-    t =    56.65s     Checking `Expect predicate `existsNoRetry == 1` for object "key-shiftTab" Button`
-    t =    56.65s         Checking existence of `"key-shiftTab" Button`
-    t =    57.29s Checking existence of `"key-ctrlC" Button`
-    t =    57.51s Checking existence of `"key-ctrlL" Button`
-    t =    58.02s Added attachment named '14-terminal-shortcuts'
-    t =    58.03s Tap "extraKeysToggleButton" Button
-    t =    58.03s     Wait for dev.coderemote.app to idle
-    t =    58.03s     Find the "extraKeysToggleButton" Button
-    t =    58.16s     Check for interrupting elements affecting "extraKeysToggleButton" Button
-    t =    58.26s     Synthesize event
-    t =    58.78s     Wait for dev.coderemote.app to idle
-    t =    58.93s Type 'cat -v
+    t =    37.23s     Wait for dev.coderemote.app to idle
+    t =    37.23s     Find the Target Application 'dev.coderemote.app'
+    t =    37.28s     Check for interrupting elements affecting "Code Remote" Application
+    t =    37.33s     Synthesize event
+    t =    37.36s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    37.88s     Wait for dev.coderemote.app to idle
+    t =    38.12s Waiting 10.0s for StaticText (First Match) to exist
+    t =    39.12s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    39.12s         Checking existence of `StaticText (First Match)`
+    t =    39.39s Added attachment named '04-terminal-echo'
+    t =    39.39s Waiting 3.0s for "extraKeysToggleButton" Button to exist
+    t =    40.42s     Checking `Expect predicate `existsNoRetry == 1` for object "extraKeysToggleButton" Button`
+    t =    40.42s         Checking existence of `"extraKeysToggleButton" Button`
+    t =    40.52s Tap "extraKeysToggleButton" Button
+    t =    40.52s     Wait for dev.coderemote.app to idle
+    t =    40.52s     Find the "extraKeysToggleButton" Button
+    t =    40.59s     Check for interrupting elements affecting "extraKeysToggleButton" Button
+    t =    40.64s     Synthesize event
+    t =    40.94s     Wait for dev.coderemote.app to idle
+    t =    41.21s Waiting 5.0s for "key-shiftTab" Button to exist
+    t =    42.22s     Checking `Expect predicate `existsNoRetry == 1` for object "key-shiftTab" Button`
+    t =    42.22s         Checking existence of `"key-shiftTab" Button`
+    t =    42.35s Checking existence of `"key-ctrlC" Button`
+    t =    42.49s Checking existence of `"key-ctrlL" Button`
+    t =    42.72s Added attachment named '14-terminal-shortcuts'
+    t =    42.72s Tap "extraKeysToggleButton" Button
+    t =    42.72s     Wait for dev.coderemote.app to idle
+    t =    42.73s     Find the "extraKeysToggleButton" Button
+    t =    42.82s     Check for interrupting elements affecting "extraKeysToggleButton" Button
+    t =    42.89s     Synthesize event
+    t =    43.20s     Wait for dev.coderemote.app to idle
+    t =    43.20s Type 'cat -v
 ' into Target Application 'dev.coderemote.app'
-    t =    58.93s     Wait for dev.coderemote.app to idle
-    t =    58.93s     Find the Target Application 'dev.coderemote.app'
-    t =    59.02s     Check for interrupting elements affecting "Code Remote" Application
-    t =    59.14s     Synthesize event
-    t =    59.18s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
-    t =    59.67s     Wait for dev.coderemote.app to idle
-    t =    60.59s Waiting 3.0s for "key-⇧tab" Button to exist
-    t =    61.61s     Checking `Expect predicate `existsNoRetry == 1` for object "key-⇧tab" Button`
-    t =    61.61s         Checking existence of `"key-⇧tab" Button`
-    t =    61.86s Tap "key-⇧tab" Button
-    t =    61.86s     Wait for dev.coderemote.app to idle
-    t =    62.18s     Find the "key-⇧tab" Button
-    t =    62.26s     Check for interrupting elements affecting "key-⇧tab" Button
-    t =    62.32s     Synthesize event
-    t =    62.64s     Wait for dev.coderemote.app to idle
-    t =    62.64s Waiting 8.0s for StaticText (First Match) to exist
-    t =    63.65s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
-    t =    63.66s         Checking existence of `StaticText (First Match)`
-    t =    63.72s Waiting 3.0s for "ctrlToggleButton" Button to exist
-    t =    64.73s     Checking `Expect predicate `existsNoRetry == 1` for object "ctrlToggleButton" Button`
-    t =    64.75s         Checking existence of `"ctrlToggleButton" Button`
-    t =    64.98s Tap "ctrlToggleButton" Button
-    t =    64.98s     Wait for dev.coderemote.app to idle
-    t =    64.98s     Find the "ctrlToggleButton" Button
-    t =    65.07s     Check for interrupting elements affecting "ctrlToggleButton" Button
-    t =    65.15s     Synthesize event
-    t =    65.45s     Wait for dev.coderemote.app to idle
-    t =    65.72s Waiting 3.0s for "cancelCtrlButton" Button to exist
-    t =    66.75s     Checking `Expect predicate `existsNoRetry == 1` for object "cancelCtrlButton" Button`
-    t =    66.76s         Checking existence of `"cancelCtrlButton" Button`
-    t =    67.14s Added attachment named '15-terminal-ctrl-armed'
-    t =    67.14s Type 'd' into Target Application 'dev.coderemote.app'
-    t =    67.14s     Wait for dev.coderemote.app to idle
-    t =    67.15s     Find the Target Application 'dev.coderemote.app'
-    t =    67.19s     Check for interrupting elements affecting "Code Remote" Application
-    t =    67.24s     Synthesize event
-    t =    67.28s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
-    t =    67.57s     Wait for dev.coderemote.app to idle
-    t =    67.83s Waiting 5.0s for StaticText (First Match) to exist
-    t =    68.89s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
-    t =    68.90s         Checking existence of `StaticText (First Match)`
-    t =    69.31s Type 'echo CTRL_DONE
+    t =    43.20s     Wait for dev.coderemote.app to idle
+    t =    43.20s     Find the Target Application 'dev.coderemote.app'
+    t =    43.25s     Check for interrupting elements affecting "Code Remote" Application
+    t =    43.30s     Synthesize event
+    t =    43.34s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    43.71s     Wait for dev.coderemote.app to idle
+    t =    43.91s Waiting 3.0s for "key-⇧tab" Button to exist
+    t =    44.95s     Checking `Expect predicate `existsNoRetry == 1` for object "key-⇧tab" Button`
+    t =    44.95s         Checking existence of `"key-⇧tab" Button`
+    t =    45.15s Tap "key-⇧tab" Button
+    t =    45.15s     Wait for dev.coderemote.app to idle
+    t =    45.16s     Find the "key-⇧tab" Button
+    t =    45.36s     Check for interrupting elements affecting "key-⇧tab" Button
+    t =    45.42s     Synthesize event
+    t =    45.75s     Wait for dev.coderemote.app to idle
+    t =    45.75s Waiting 8.0s for StaticText (First Match) to exist
+    t =    46.78s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    46.78s         Checking existence of `StaticText (First Match)`
+    t =    46.83s Waiting 3.0s for "ctrlToggleButton" Button to exist
+    t =    47.85s     Checking `Expect predicate `existsNoRetry == 1` for object "ctrlToggleButton" Button`
+    t =    47.85s         Checking existence of `"ctrlToggleButton" Button`
+    t =    47.96s Tap "ctrlToggleButton" Button
+    t =    47.96s     Wait for dev.coderemote.app to idle
+    t =    47.96s     Find the "ctrlToggleButton" Button
+    t =    48.02s     Check for interrupting elements affecting "ctrlToggleButton" Button
+    t =    48.07s     Synthesize event
+    t =    48.36s     Wait for dev.coderemote.app to idle
+    t =    48.37s Waiting 3.0s for "cancelCtrlButton" Button to exist
+    t =    49.40s     Checking `Expect predicate `existsNoRetry == 1` for object "cancelCtrlButton" Button`
+    t =    49.40s         Checking existence of `"cancelCtrlButton" Button`
+    t =    49.64s Added attachment named '15-terminal-ctrl-armed'
+    t =    49.65s Type 'd' into Target Application 'dev.coderemote.app'
+    t =    49.65s     Wait for dev.coderemote.app to idle
+    t =    49.65s     Find the Target Application 'dev.coderemote.app'
+    t =    49.70s     Check for interrupting elements affecting "Code Remote" Application
+    t =    49.74s     Synthesize event
+    t =    49.78s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    50.05s     Wait for dev.coderemote.app to idle
+    t =    50.32s Waiting 5.0s for StaticText (First Match) to exist
+    t =    51.40s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    51.40s         Checking existence of `StaticText (First Match)`
+    t =    51.52s Type 'echo CTRL_DONE
 ' into Target Application 'dev.coderemote.app'
-    t =    69.31s     Wait for dev.coderemote.app to idle
-    t =    69.35s     Find the Target Application 'dev.coderemote.app'
-    t =    69.43s     Check for interrupting elements affecting "Code Remote" Application
-    t =    69.50s     Synthesize event
-    t =    69.59s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
-    t =    70.25s     Wait for dev.coderemote.app to idle
-    t =    70.33s Waiting 10.0s for StaticText (First Match) to exist
-    t =    71.39s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
-    t =    71.39s         Checking existence of `StaticText (First Match)`
-    t =    71.46s Waiting 3.0s for "dismissKeyboardButton" Button to exist
-    t =    72.49s     Checking `Expect predicate `existsNoRetry == 1` for object "dismissKeyboardButton" Button`
-    t =    72.49s         Checking existence of `"dismissKeyboardButton" Button`
-    t =    72.57s Tap "dismissKeyboardButton" Button
-    t =    72.57s     Wait for dev.coderemote.app to idle
-    t =    72.57s     Find the "dismissKeyboardButton" Button
-    t =    72.64s     Check for interrupting elements affecting "dismissKeyboardButton" Button
-    t =    72.69s     Synthesize event
-    t =    73.01s     Wait for dev.coderemote.app to idle
-    t =    73.06s Waiting 5.0s for "showKeyboardButton" Button to exist
-    t =    74.08s     Checking `Expect predicate `existsNoRetry == 1` for object "showKeyboardButton" Button`
-    t =    74.09s         Checking existence of `"showKeyboardButton" Button`
-    t =    74.17s Tap "showKeyboardButton" Button
-    t =    74.17s     Wait for dev.coderemote.app to idle
-    t =    74.17s     Find the "showKeyboardButton" Button
-    t =    74.24s     Check for interrupting elements affecting "showKeyboardButton" Button
-    t =    74.31s     Synthesize event
-    t =    74.61s     Wait for dev.coderemote.app to idle
-    t =    74.99s Waiting 8.0s for Keyboard (First Match) to exist
-    t =    76.00s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
-    t =    76.01s         Checking existence of `Keyboard (First Match)`
-    t =    76.02s Tear Down
-Test Case '-[CodeRemoteUITests.PairingFlowUITests test01_TerminalAndStandardKeyboard]' passed (77.148 seconds).
+    t =    51.52s     Wait for dev.coderemote.app to idle
+    t =    51.91s     Find the Target Application 'dev.coderemote.app'
+    t =    51.97s     Check for interrupting elements affecting "Code Remote" Application
+    t =    52.02s     Synthesize event
+    t =    52.05s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    52.56s     Wait for dev.coderemote.app to idle
+    t =    52.59s Waiting 10.0s for StaticText (First Match) to exist
+    t =    53.59s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    53.60s         Checking existence of `StaticText (First Match)`
+    t =    53.69s Waiting 3.0s for "dismissKeyboardButton" Button to exist
+    t =    54.71s     Checking `Expect predicate `existsNoRetry == 1` for object "dismissKeyboardButton" Button`
+    t =    54.71s         Checking existence of `"dismissKeyboardButton" Button`
+    t =    54.78s Tap "dismissKeyboardButton" Button
+    t =    54.78s     Wait for dev.coderemote.app to idle
+    t =    54.78s     Find the "dismissKeyboardButton" Button
+    t =    54.85s     Check for interrupting elements affecting "dismissKeyboardButton" Button
+    t =    54.90s     Synthesize event
+    t =    55.19s     Wait for dev.coderemote.app to idle
+    t =    55.50s Waiting 5.0s for "showKeyboardButton" Button to exist
+    t =    56.52s     Checking `Expect predicate `existsNoRetry == 1` for object "showKeyboardButton" Button`
+    t =    56.53s         Checking existence of `"showKeyboardButton" Button`
+    t =    56.62s Tap "showKeyboardButton" Button
+    t =    56.62s     Wait for dev.coderemote.app to idle
+    t =    56.63s     Find the "showKeyboardButton" Button
+    t =    56.72s     Check for interrupting elements affecting "showKeyboardButton" Button
+    t =    56.77s     Synthesize event
+    t =    57.06s     Wait for dev.coderemote.app to idle
+    t =    57.23s Waiting 8.0s for Keyboard (First Match) to exist
+    t =    58.26s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    58.26s         Checking existence of `Keyboard (First Match)`
+    t =    58.27s Tear Down
+Test Case '-[CodeRemoteUITests.PairingFlowUITests test01_TerminalAndStandardKeyboard]' passed (58.645 seconds).
 Test Case '-[CodeRemoteUITests.PairingFlowUITests test02_NewClaudeSessionKeyboardAndReply]' started.
-    t =     0.03s Start Test at 2026-12-23 23:40:06.132
-    t =     0.14s Set Up
-    t =     0.21s Open dev.coderemote.app
-    t =     0.21s     Launch dev.coderemote.app
-    t =     0.21s         Terminate dev.coderemote.app:90953
-2026-12-23 23:40:07.394 xcodebuild[86924:52830541] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
-2026-12-23 23:40:07.394 xcodebuild[86924:52830541] [MT] IDELaunchParametersSnapshot: no debugger version
-    t =     4.77s         Setting up automation session
-    t =    15.75s         Wait for dev.coderemote.app to idle
-    t =    24.56s Waiting 25.0s for "活跃 Claude 会话" StaticText to exist
-    t =    25.59s     Checking `Expect predicate `existsNoRetry == 1` for object "活跃 Claude 会话" StaticText`
-    t =    25.59s         Checking existence of `"活跃 Claude 会话" StaticText`
-    t =    26.17s Waiting 5.0s for "addSessionButton" Button to exist
-    t =    27.20s     Checking `Expect predicate `existsNoRetry == 1` for object "addSessionButton" Button`
-    t =    27.21s         Checking existence of `"addSessionButton" Button`
-    t =    27.31s Tap "addSessionButton" Button
-    t =    27.31s     Wait for dev.coderemote.app to idle
-    t =    27.32s     Find the "addSessionButton" Button
-    t =    27.41s     Check for interrupting elements affecting "addSessionButton" Button
-    t =    27.56s     Synthesize event
-    t =    28.04s     Wait for dev.coderemote.app to idle
-    t =    32.81s Waiting 10.0s for "promptField" TextView to exist
-    t =    33.84s     Checking `Expect predicate `existsNoRetry == 1` for object "promptField" TextView`
-    t =    33.84s         Checking existence of `"promptField" TextView`
-    t =    34.27s Tap "promptField" TextView
-    t =    34.27s     Wait for dev.coderemote.app to idle
-    t =    34.28s     Find the "promptField" TextView
-    t =    34.40s     Check for interrupting elements affecting "promptField" TextView
-    t =    34.52s     Synthesize event
-    t =    34.84s     Wait for dev.coderemote.app to idle
+    t =     0.00s Start Test at 2026-12-24 10:23:46.847
+    t =     0.13s Set Up
+    t =     0.13s Open dev.coderemote.app
+    t =     0.13s     Launch dev.coderemote.app
+    t =     0.14s         Terminate dev.coderemote.app:44197
+2026-12-24 10:23:48.074 xcodebuild[41015:56472744] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 10:23:48.075 xcodebuild[41015:56472744] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.47s         Setting up automation session
+    t =     7.53s         Wait for dev.coderemote.app to idle
+    t =    12.42s Waiting 25.0s for "活跃 Claude 会话" StaticText to exist
+    t =    13.44s     Checking `Expect predicate `existsNoRetry == 1` for object "活跃 Claude 会话" StaticText`
+    t =    13.45s         Checking existence of `"活跃 Claude 会话" StaticText`
+    t =    13.83s Waiting 5.0s for "addSessionButton" Button to exist
+    t =    14.85s     Checking `Expect predicate `existsNoRetry == 1` for object "addSessionButton" Button`
+    t =    14.85s         Checking existence of `"addSessionButton" Button`
+    t =    14.96s Tap "addSessionButton" Button
+    t =    14.96s     Wait for dev.coderemote.app to idle
+    t =    14.96s     Find the "addSessionButton" Button
+    t =    15.02s     Check for interrupting elements affecting "addSessionButton" Button
+    t =    15.09s     Synthesize event
+    t =    15.40s     Wait for dev.coderemote.app to idle
+    t =    16.29s Waiting 10.0s for "promptField" TextView to exist
+    t =    17.30s     Checking `Expect predicate `existsNoRetry == 1` for object "promptField" TextView`
+    t =    17.30s         Checking existence of `"promptField" TextView`
+    t =    17.44s Tap "promptField" TextView
+    t =    17.44s     Wait for dev.coderemote.app to idle
+    t =    17.44s     Find the "promptField" TextView
+    t =    17.54s     Check for interrupting elements affecting "promptField" TextView
+    t =    17.63s     Synthesize event
+    t =    17.93s     Wait for dev.coderemote.app to idle
 <unknown>:0: warning: -[CodeRemoteUITests.PairingFlowUITests test02_NewClaudeSessionKeyboardAndReply] : Invalid frame dimension (negative or non-finite).
-    t =    40.76s Waiting 6.0s for Keyboard (First Match) to exist
-    t =    41.78s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
-    t =    41.78s         Checking existence of `Keyboard (First Match)`
-    t =    41.91s Waiting 1.5s for "Continue" Button to exist
-    t =    42.93s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
-    t =    42.93s         Checking existence of `"Continue" Button`
-    t =    43.69s         Capturing element debug description
-    t =    43.70s     Checking existence of `"Continue" Button`
-    t =    43.87s Collecting debug information to assist test failure triage
-    t =    43.87s     Requesting snapshot of accessibility hierarchy for app with pid 2113
-    t =    44.19s Type 'Reply with exactly...' into "promptField" TextView
-    t =    44.19s     Wait for dev.coderemote.app to idle
-    t =    44.20s     Find the "promptField" TextView
-    t =    44.36s     Check for interrupting elements affecting "promptField" TextView
-    t =    44.70s     Synthesize event
-    t =    45.88s     Wait for dev.coderemote.app to idle
-    t =    46.97s Added attachment named '05-new-claude-session'
-    t =    46.97s Waiting 2.0s for "keyboardDoneButton" Button to exist
-    t =    47.99s     Checking `Expect predicate `existsNoRetry == 1` for object "keyboardDoneButton" Button`
-    t =    47.99s         Checking existence of `"keyboardDoneButton" Button`
-    t =    48.42s Tap "keyboardDoneButton" Button
-    t =    48.42s     Wait for dev.coderemote.app to idle
-    t =    48.73s     Find the "keyboardDoneButton" Button
-    t =    49.01s     Check for interrupting elements affecting "keyboardDoneButton" Button
-    t =    49.22s     Synthesize event
-    t =    49.59s     Wait for dev.coderemote.app to idle
-    t =    50.36s Tap "createClaudeButton" Button
-    t =    50.36s     Wait for dev.coderemote.app to idle
-    t =    50.38s     Find the "createClaudeButton" Button
-    t =    50.53s     Check for interrupting elements affecting "createClaudeButton" Button
-    t =    50.69s     Synthesize event
-    t =    51.11s     Wait for dev.coderemote.app to idle
-    t =    51.35s Waiting 15.0s for "chatInputField" TextField to exist
-    t =    52.37s     Checking `Expect predicate `existsNoRetry == 1` for object "chatInputField" TextField`
-    t =    52.37s         Checking existence of `"chatInputField" TextField`
-    t =    53.30s Waiting 90.0s for "PONG-OK" StaticText to exist
-    t =    54.31s     Checking `Expect predicate `existsNoRetry == 1` for object "PONG-OK" StaticText`
-    t =    54.31s         Checking existence of `"PONG-OK" StaticText`
-    t =    54.36s         Capturing element debug description
-    t =    55.38s     Checking `Expect predicate `existsNoRetry == 1` for object "PONG-OK" StaticText`
-    t =    55.38s         Checking existence of `"PONG-OK" StaticText`
-    t =    55.45s         Capturing element debug description
-    t =    56.36s     Checking `Expect predicate `existsNoRetry == 1` for object "PONG-OK" StaticText`
-    t =    56.37s         Checking existence of `"PONG-OK" StaticText`
-    t =    56.70s         Capturing element debug description
-    t =    57.32s     Checking `Expect predicate `existsNoRetry == 1` for object "PONG-OK" StaticText`
-    t =    57.32s         Checking existence of `"PONG-OK" StaticText`
-    t =    57.48s         Capturing element debug description
-    t =    58.38s     Checking `Expect predicate `existsNoRetry == 1` for object "PONG-OK" StaticText`
-    t =    58.38s         Checking existence of `"PONG-OK" StaticText`
-    t =    58.46s         Capturing element debug description
-    t =    59.38s     Checking `Expect predicate `existsNoRetry == 1` for object "PONG-OK" StaticText`
-    t =    59.40s         Checking existence of `"PONG-OK" StaticText`
-    t =    59.55s         Capturing element debug description
-    t =    60.37s     Checking `Expect predicate `existsNoRetry == 1` for object "PONG-OK" StaticText`
-    t =    60.37s         Checking existence of `"PONG-OK" StaticText`
-    t =    60.57s         Capturing element debug description
-    t =    61.38s     Checking `Expect predicate `existsNoRetry == 1` for object "PONG-OK" StaticText`
-    t =    61.39s         Checking existence of `"PONG-OK" StaticText`
-    t =    61.45s Checking existence of `StaticText (First Match)`
-    t =    61.48s Checking existence of `"jumpToLatestButton" Button`
-    t =    61.52s Checking existence of `"resultMarker" Any`
-    t =    61.54s Checking existence of `"工具结果" StaticText`
-    t =    61.82s Added attachment named '06-chat-reply'
-    t =    61.83s Tear Down
-Test Case '-[CodeRemoteUITests.PairingFlowUITests test02_NewClaudeSessionKeyboardAndReply]' passed (62.144 seconds).
+    t =    19.36s Waiting 6.0s for Keyboard (First Match) to exist
+    t =    20.43s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    20.45s         Checking existence of `Keyboard (First Match)`
+    t =    20.49s Waiting 1.5s for "Continue" Button to exist
+    t =    21.50s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
+    t =    21.51s         Checking existence of `"Continue" Button`
+    t =    22.09s         Capturing element debug description
+    t =    22.10s     Checking existence of `"Continue" Button`
+    t =    22.23s Collecting debug information to assist test failure triage
+    t =    22.23s     Requesting snapshot of accessibility hierarchy for app with pid 52821
+    t =    22.54s Type 'Reply with exactly...' into "promptField" TextView
+    t =    22.54s     Wait for dev.coderemote.app to idle
+    t =    22.54s     Find the "promptField" TextView
+    t =    22.71s     Check for interrupting elements affecting "promptField" TextView
+    t =    22.84s     Synthesize event
+    t =    23.94s     Wait for dev.coderemote.app to idle
+    t =    24.75s Added attachment named '05-new-claude-session'
+    t =    24.75s Waiting 2.0s for "keyboardDoneButton" Button to exist
+    t =    25.77s     Checking `Expect predicate `existsNoRetry == 1` for object "keyboardDoneButton" Button`
+    t =    25.77s         Checking existence of `"keyboardDoneButton" Button`
+    t =    25.99s Tap "keyboardDoneButton" Button
+    t =    25.99s     Wait for dev.coderemote.app to idle
+    t =    26.18s     Find the "keyboardDoneButton" Button
+    t =    26.32s     Check for interrupting elements affecting "keyboardDoneButton" Button
+    t =    26.42s     Synthesize event
+    t =    26.74s     Wait for dev.coderemote.app to idle
+    t =    27.05s Tap "createClaudeButton" Button
+    t =    27.05s     Wait for dev.coderemote.app to idle
+    t =    27.06s     Find the "createClaudeButton" Button
+    t =    27.17s     Check for interrupting elements affecting "createClaudeButton" Button
+    t =    27.25s     Synthesize event
+    t =    27.58s     Wait for dev.coderemote.app to idle
+    t =    28.08s Waiting 15.0s for "chatInputField" TextField to exist
+    t =    29.10s     Checking `Expect predicate `existsNoRetry == 1` for object "chatInputField" TextField`
+    t =    29.10s         Checking existence of `"chatInputField" TextField`
+    t =    29.38s Waiting 90.0s for "PONG-OK" StaticText to exist
+    t =    30.40s     Checking `Expect predicate `existsNoRetry == 1` for object "PONG-OK" StaticText`
+    t =    30.40s         Checking existence of `"PONG-OK" StaticText`
+    t =    30.44s         Capturing element debug description
+    t =    31.47s     Checking `Expect predicate `existsNoRetry == 1` for object "PONG-OK" StaticText`
+    t =    31.47s         Checking existence of `"PONG-OK" StaticText`
+    t =    31.50s         Capturing element debug description
+    t =    32.42s     Checking `Expect predicate `existsNoRetry == 1` for object "PONG-OK" StaticText`
+    t =    32.42s         Checking existence of `"PONG-OK" StaticText`
+    t =    32.46s         Capturing element debug description
+    t =    33.39s     Checking `Expect predicate `existsNoRetry == 1` for object "PONG-OK" StaticText`
+    t =    33.39s         Checking existence of `"PONG-OK" StaticText`
+    t =    33.42s         Capturing element debug description
+    t =    34.46s     Checking `Expect predicate `existsNoRetry == 1` for object "PONG-OK" StaticText`
+    t =    34.46s         Checking existence of `"PONG-OK" StaticText`
+    t =    34.48s         Capturing element debug description
+    t =    35.41s     Checking `Expect predicate `existsNoRetry == 1` for object "PONG-OK" StaticText`
+    t =    35.41s         Checking existence of `"PONG-OK" StaticText`
+    t =    35.44s         Capturing element debug description
+    t =    36.47s     Checking `Expect predicate `existsNoRetry == 1` for object "PONG-OK" StaticText`
+    t =    36.47s         Checking existence of `"PONG-OK" StaticText`
+    t =    36.52s Checking existence of `StaticText (First Match)`
+    t =    36.55s Checking existence of `"jumpToLatestButton" Button`
+    t =    36.57s Checking existence of `"resultMarker" Any`
+    t =    36.59s Checking existence of `"工具结果" StaticText`
+    t =    36.74s Added attachment named '06-chat-reply'
+    t =    36.75s Tear Down
+Test Case '-[CodeRemoteUITests.PairingFlowUITests test02_NewClaudeSessionKeyboardAndReply]' passed (37.091 seconds).
 Test Case '-[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval]' started.
-    t =     0.00s Start Test at 2026-12-23 23:41:08.251
-    t =     0.08s Set Up
-    t =     0.08s Open dev.coderemote.app
-    t =     0.08s     Launch dev.coderemote.app
-    t =     0.08s         Terminate dev.coderemote.app:2113
-2026-12-23 23:41:09.449 xcodebuild[86924:52830541] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
-2026-12-23 23:41:09.449 xcodebuild[86924:52830541] [MT] IDELaunchParametersSnapshot: no debugger version
-    t =     5.08s         Setting up automation session
-    t =    10.01s         Wait for dev.coderemote.app to idle
-    t =    19.65s Waiting 25.0s for "活跃 Claude 会话" StaticText to exist
-    t =    20.67s     Checking `Expect predicate `existsNoRetry == 1` for object "活跃 Claude 会话" StaticText`
-    t =    20.68s         Checking existence of `"活跃 Claude 会话" StaticText`
-    t =    21.29s Tap "addSessionButton" Button
-    t =    21.29s     Wait for dev.coderemote.app to idle
-    t =    21.29s     Find the "addSessionButton" Button
-    t =    21.40s     Check for interrupting elements affecting "addSessionButton" Button
-    t =    21.51s     Synthesize event
-    t =    21.87s     Wait for dev.coderemote.app to idle
-    t =    23.68s Waiting 10.0s for "promptField" TextView to exist
-    t =    24.70s     Checking `Expect predicate `existsNoRetry == 1` for object "promptField" TextView`
-    t =    24.70s         Checking existence of `"promptField" TextView`
-    t =    24.93s Tap "promptField" TextView
-    t =    24.93s     Wait for dev.coderemote.app to idle
-    t =    24.93s     Find the "promptField" TextView
-    t =    25.06s     Check for interrupting elements affecting "promptField" TextView
-    t =    25.26s     Synthesize event
-    t =    25.56s     Wait for dev.coderemote.app to idle
-<unknown>:0: warning: -[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval] : Invalid frame dimension (negative or non-finite).
-    t =    29.71s Waiting 1.5s for "Continue" Button to exist
-    t =    30.74s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
-    t =    30.75s         Checking existence of `"Continue" Button`
-    t =    31.36s         Capturing element debug description
-    t =    31.36s     Checking existence of `"Continue" Button`
-    t =    31.52s Collecting debug information to assist test failure triage
-    t =    31.52s     Requesting snapshot of accessibility hierarchy for app with pid 11020
-    t =    31.78s Type 'Use the Write tool...' into "promptField" TextView
-    t =    31.78s     Wait for dev.coderemote.app to idle
-    t =    31.78s     Find the "promptField" TextView
-    t =    31.99s     Check for interrupting elements affecting "promptField" TextView
-    t =    32.22s     Synthesize event
-    t =    35.09s     Wait for dev.coderemote.app to idle
-    t =    35.10s Tap "createClaudeButton" Button
-    t =    35.10s     Wait for dev.coderemote.app to idle
-    t =    35.10s     Find the "createClaudeButton" Button
-    t =    35.29s     Check for interrupting elements affecting "createClaudeButton" Button
-    t =    35.48s     Synthesize event
-    t =    35.88s     Wait for dev.coderemote.app to idle
-    t =    36.25s Waiting 15.0s for "chatInputField" TextField to exist
-    t =    37.27s     Checking `Expect predicate `existsNoRetry == 1` for object "chatInputField" TextField`
-    t =    37.27s         Checking existence of `"chatInputField" TextField`
-    t =    38.31s Waiting 90.0s for "allowPermissionButton" Button to exist
-    t =    39.34s     Checking `Expect predicate `existsNoRetry == 1` for object "allowPermissionButton" Button`
-    t =    39.34s         Checking existence of `"allowPermissionButton" Button`
-    t =    39.60s         Capturing element debug description
-    t =    40.32s     Checking `Expect predicate `existsNoRetry == 1` for object "allowPermissionButton" Button`
-    t =    40.34s         Checking existence of `"allowPermissionButton" Button`
-    t =    40.43s         Capturing element debug description
-    t =    41.35s     Checking `Expect predicate `existsNoRetry == 1` for object "allowPermissionButton" Button`
-    t =    41.35s         Checking existence of `"allowPermissionButton" Button`
-    t =    41.40s         Capturing element debug description
-    t =    42.32s     Checking `Expect predicate `existsNoRetry == 1` for object "allowPermissionButton" Button`
-    t =    42.32s         Checking existence of `"allowPermissionButton" Button`
-    t =    42.35s         Capturing element debug description
-    t =    43.38s     Checking `Expect predicate `existsNoRetry == 1` for object "allowPermissionButton" Button`
-    t =    43.38s         Checking existence of `"allowPermissionButton" Button`
-    t =    43.42s         Capturing element debug description
-    t =    44.33s     Checking `Expect predicate `existsNoRetry == 1` for object "allowPermissionButton" Button`
-    t =    44.34s         Checking existence of `"allowPermissionButton" Button`
-    t =    44.36s         Capturing element debug description
-    t =    45.39s     Checking `Expect predicate `existsNoRetry == 1` for object "allowPermissionButton" Button`
-    t =    45.39s         Checking existence of `"allowPermissionButton" Button`
-    t =    45.43s         Capturing element debug description
-    t =    46.36s     Checking `Expect predicate `existsNoRetry == 1` for object "allowPermissionButton" Button`
-    t =    46.40s         Checking existence of `"allowPermissionButton" Button`
-    t =    46.49s         Capturing element debug description
-    t =    47.32s     Checking `Expect predicate `existsNoRetry == 1` for object "allowPermissionButton" Button`
-    t =    47.32s         Checking existence of `"allowPermissionButton" Button`
-    t =    48.32s Added attachment named '07-permission-request'
-    t =    48.32s Tap "allowPermissionButton" Button
-    t =    48.33s     Wait for dev.coderemote.app to idle
-    t =    48.34s     Find the "allowPermissionButton" Button
-    t =    48.40s     Check for interrupting elements affecting "allowPermissionButton" Button
-    t =    48.64s     Synthesize event
-    t =    49.35s     Wait for dev.coderemote.app to idle
-    t =    49.54s Waiting 90.0s for "APPROVED-DONE" StaticText to exist
-    t =    50.56s     Checking `Expect predicate `existsNoRetry == 1` for object "APPROVED-DONE" StaticText`
-    t =    50.56s         Checking existence of `"APPROVED-DONE" StaticText`
-    t =    50.63s         Capturing element debug description
-    t =    51.55s     Checking `Expect predicate `existsNoRetry == 1` for object "APPROVED-DONE" StaticText`
-    t =    51.55s         Checking existence of `"APPROVED-DONE" StaticText`
-    t =    51.61s Checking existence of `"toolUseCard" Any`
-    t =    51.65s Checking existence of `"toolResultCard" Any`
-    t =    51.69s Checking existence of `"resultMarker" Any`
-    t =    51.73s Checking existence of `"工具结果" StaticText`
-    t =    51.77s Checking existence of `"工具结果（失败）" StaticText`
-    t =    51.80s Checking existence of `"Claude" StaticText`
-    t =    51.96s Added attachment named '08-permission-approved'
-    t =    51.96s Tear Down
-Test Case '-[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval]' passed (52.302 seconds).
-Test Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' started.
-    t =     0.00s Start Test at 2026-12-23 23:42:00.553
-    t =     0.08s Set Up
-    t =     0.08s Open dev.coderemote.app
-    t =     0.08s     Launch dev.coderemote.app
-    t =     0.08s         Terminate dev.coderemote.app:11020
-2026-12-23 23:42:01.736 xcodebuild[86924:52830541] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
-2026-12-23 23:42:01.736 xcodebuild[86924:52830541] [MT] IDELaunchParametersSnapshot: no debugger version
-    t =     6.27s         Setting up automation session
-    t =    14.98s         Wait for dev.coderemote.app to idle
-    t =    30.36s Waiting 25.0s for "活跃 Claude 会话" StaticText to exist
-    t =    31.38s     Checking `Expect predicate `existsNoRetry == 1` for object "活跃 Claude 会话" StaticText`
-    t =    31.39s         Checking existence of `"活跃 Claude 会话" StaticText`
-    t =    32.03s Waiting 5.0s for "tabBar-terminals" Button to exist
-    t =    33.06s     Checking `Expect predicate `existsNoRetry == 1` for object "tabBar-terminals" Button`
-    t =    33.09s         Checking existence of `"tabBar-terminals" Button`
-    t =    33.30s Tap "tabBar-terminals" Button
-    t =    33.30s     Wait for dev.coderemote.app to idle
-    t =    33.31s     Find the "tabBar-terminals" Button
-    t =    33.40s     Check for interrupting elements affecting "tabBar-terminals" Button
-    t =    33.54s     Synthesize event
-    t =    33.94s     Wait for dev.coderemote.app to idle
-    t =    35.48s Waiting 8.0s for "addTerminalButton" Button to exist
-    t =    36.49s     Checking `Expect predicate `existsNoRetry == 1` for object "addTerminalButton" Button`
-    t =    36.49s         Checking existence of `"addTerminalButton" Button`
-    t =    36.86s Tap "addTerminalButton" Button
-    t =    36.86s     Wait for dev.coderemote.app to idle
-    t =    36.86s     Find the "addTerminalButton" Button
-    t =    36.90s     Check for interrupting elements affecting "addTerminalButton" Button
-    t =    36.94s     Synthesize event
-    t =    37.25s     Wait for dev.coderemote.app to idle
-    t =    38.14s Waiting 10.0s for "browseDirectoryButton" Button to exist
-    t =    39.16s     Checking `Expect predicate `existsNoRetry == 1` for object "browseDirectoryButton" Button`
-    t =    39.16s         Checking existence of `"browseDirectoryButton" Button`
-    t =    39.29s Tap "browseDirectoryButton" Button
-    t =    39.29s     Wait for dev.coderemote.app to idle
-    t =    39.29s     Find the "browseDirectoryButton" Button
-    t =    39.36s     Check for interrupting elements affecting "browseDirectoryButton" Button
-    t =    39.44s     Synthesize event
-    t =    39.84s     Wait for dev.coderemote.app to idle
-    t =    40.43s Waiting 10.0s for "chooseDirectoryButton" Button to exist
-    t =    41.45s     Checking `Expect predicate `existsNoRetry == 1` for object "chooseDirectoryButton" Button`
-    t =    41.45s         Checking existence of `"chooseDirectoryButton" Button`
-    t =    41.53s Waiting 5.0s for "directoryParentButton" Button to exist
-    t =    42.56s     Checking `Expect predicate `existsNoRetry == 1` for object "directoryParentButton" Button`
-    t =    42.56s         Checking existence of `"directoryParentButton" Button`
-    t =    42.63s Tap "directoryParentButton" Button
-    t =    42.63s     Wait for dev.coderemote.app to idle
-    t =    42.64s     Find the "directoryParentButton" Button
-    t =    42.70s     Check for interrupting elements affecting "directoryParentButton" Button
-    t =    42.78s     Synthesize event
-    t =    43.08s     Wait for dev.coderemote.app to idle
-    t =    44.56s Added attachment named '16-terminal-directory-picker'
-    t =    44.56s Tap "chooseDirectoryButton" Button
-    t =    44.56s     Wait for dev.coderemote.app to idle
-    t =    44.56s     Find the "chooseDirectoryButton" Button
-    t =    44.65s     Check for interrupting elements affecting "chooseDirectoryButton" Button
-    t =    44.72s     Synthesize event
-    t =    45.06s     Wait for dev.coderemote.app to idle
-    t =    45.46s Waiting 10.0s for "createTerminalButton" Button to exist
-    t =    46.49s     Checking `Expect predicate `existsNoRetry == 1` for object "createTerminalButton" Button`
-    t =    46.50s         Checking existence of `"createTerminalButton" Button`
-    t =    46.58s Tap "createTerminalButton" Button
-    t =    46.58s     Wait for dev.coderemote.app to idle
-    t =    46.58s     Find the "createTerminalButton" Button
-    t =    46.65s     Check for interrupting elements affecting "createTerminalButton" Button
-    t =    46.71s     Synthesize event
-    t =    47.02s     Wait for dev.coderemote.app to idle
-    t =    52.43s Waiting 15.0s for "key-esc" Button to exist
-    t =    53.45s     Checking `Expect predicate `existsNoRetry == 1` for object "key-esc" Button`
-    t =    53.45s         Checking existence of `"key-esc" Button`
-    t =    53.67s Tap "terminalMenuButton" Button
-    t =    53.67s     Wait for dev.coderemote.app to idle
-    t =    53.67s     Find the "terminalMenuButton" Button
-    t =    53.72s     Check for interrupting elements affecting "terminalMenuButton" Button
-    t =    53.87s     Synthesize event
-    t =    54.22s     Wait for dev.coderemote.app to idle
-    t =    56.68s Waiting 5.0s for "renameTerminalMenuItem" Button to exist
-    t =    57.71s     Checking `Expect predicate `existsNoRetry == 1` for object "renameTerminalMenuItem" Button`
-    t =    57.74s         Checking existence of `"renameTerminalMenuItem" Button`
-    t =    58.61s Tap "renameTerminalMenuItem" Button
-    t =    58.61s     Wait for dev.coderemote.app to idle
-    t =    59.14s     Find the "renameTerminalMenuItem" Button
-    t =    59.35s     Check for interrupting elements affecting "renameTerminalMenuItem" Button
-    t =    59.53s     Synthesize event
-    t =    59.87s     Wait for dev.coderemote.app to idle
-    t =    67.73s Waiting 5.0s for "重命名终端" Alert to exist
-    t =    68.74s     Checking `Expect predicate `existsNoRetry == 1` for object "重命名终端" Alert`
-    t =    68.75s         Checking existence of `"重命名终端" Alert`
-    t =    69.37s Waiting 3.0s for TextField (First Match) to exist
-    t =    70.38s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
-    t =    70.38s         Checking existence of `TextField (First Match)`
-    t =    70.43s Tap TextField (First Match)
-    t =    70.43s     Wait for dev.coderemote.app to idle
-    t =    70.44s     Find the TextField (First Match)
-    t =    70.46s     Check for interrupting elements affecting "终端名称" TextField
-    t =    70.64s     Synthesize event
-    t =    70.99s     Wait for dev.coderemote.app to idle
-    t =    72.11s Find the "终端名称" TextField
-    t =    72.13s Type '' into "终端名称" TextField
-    t =    72.13s     Wait for dev.coderemote.app to idle
-    t =    72.14s     Find the "终端名称" TextField
-    t =    72.15s     Check for interrupting elements affecting "终端名称" TextField
-    t =    72.27s     Synthesize event
-    t =    72.56s     Wait for dev.coderemote.app to idle
-    t =    73.81s Type 'my-term' into "终端名称" TextField
-    t =    73.81s     Wait for dev.coderemote.app to idle
-    t =    73.96s     Find the "终端名称" TextField
-    t =    74.02s     Check for interrupting elements affecting "终端名称" TextField
-    t =    74.14s     Synthesize event
-    t =    74.47s     Wait for dev.coderemote.app to idle
-    t =    74.47s Waiting 2.0s for Keyboard (First Match) to exist
-    t =    75.50s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
-    t =    75.50s         Checking existence of `Keyboard (First Match)`
-    t =    76.01s Tap "保存" Button
-    t =    76.01s     Wait for dev.coderemote.app to idle
-    t =    76.32s     Find the "保存" Button
-    t =    76.50s     Check for interrupting elements affecting "保存" Button
-    t =    76.65s     Synthesize event
-    t =    76.97s     Wait for dev.coderemote.app to idle
-    t =    77.59s Waiting 10.0s for "my-term" NavigationBar to exist
-    t =    78.62s     Checking `Expect predicate `existsNoRetry == 1` for object "my-term" NavigationBar`
-    t =    78.62s         Checking existence of `"my-term" NavigationBar`
-    t =    79.02s Added attachment named '17-terminal-renamed'
-    t =    79.02s Tap "terminalMenuButton" Button
-    t =    79.02s     Wait for dev.coderemote.app to idle
-    t =    79.02s     Find the "terminalMenuButton" Button
-    t =    79.11s     Check for interrupting elements affecting "terminalMenuButton" Button
-    t =    79.18s     Synthesize event
-    t =    79.52s     Wait for dev.coderemote.app to idle
-    t =    80.57s Waiting 5.0s for "killTerminalButton" Button to exist
-    t =    81.58s     Checking `Expect predicate `existsNoRetry == 1` for object "killTerminalButton" Button`
-    t =    81.59s         Checking existence of `"killTerminalButton" Button`
-    t =    81.70s Tap "killTerminalButton" Button
-    t =    81.70s     Wait for dev.coderemote.app to idle
-    t =    81.70s     Find the "killTerminalButton" Button
-    t =    81.78s     Check for interrupting elements affecting "killTerminalButton" Button
-    t =    81.86s     Synthesize event
-    t =    82.19s     Wait for dev.coderemote.app to idle
-    t =    84.97s Waiting 12.0s for "reopenHistoryButton-0" Button to exist
-    t =    86.01s     Checking `Expect predicate `existsNoRetry == 1` for object "reopenHistoryButton-0" Button`
-    t =    86.01s         Checking existence of `"reopenHistoryButton-0" Button`
-    t =    86.82s         Capturing element debug description
-    t =    87.03s     Checking `Expect predicate `existsNoRetry == 1` for object "reopenHistoryButton-0" Button`
-    t =    87.03s         Checking existence of `"reopenHistoryButton-0" Button`
-    t =    87.42s Added attachment named '09-terminal-history'
-    t =    87.42s Tap "reopenHistoryButton-0" Button
-    t =    87.42s     Wait for dev.coderemote.app to idle
-    t =    87.43s     Find the "reopenHistoryButton-0" Button
-    t =    87.53s     Check for interrupting elements affecting "reopenHistoryButton-0" Button
-    t =    87.82s     Synthesize event
-    t =    88.60s     Wait for dev.coderemote.app to idle
-    t =    88.60s Waiting 15.0s for "key-esc" Button to exist
-    t =    89.62s     Checking `Expect predicate `existsNoRetry == 1` for object "key-esc" Button`
-    t =    89.63s         Checking existence of `"key-esc" Button`
-    t =    90.05s Waiting 4.0s for Button (First Match) to exist
-    t =    91.07s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
-    t =    91.15s         Checking existence of `Button (First Match)`
-    t =    91.36s Tap Button (First Match)
-    t =    91.36s     Wait for dev.coderemote.app to idle
-    t =    91.37s     Find the Button (First Match)
-    t =    91.41s     Check for interrupting elements affecting "BackButton" Button
-    t =    91.55s     Synthesize event
-    t =    92.26s     Wait for dev.coderemote.app to idle
-    t =    93.06s Waiting 10.0s for Button (First Match) to exist
-    t =    94.07s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
-    t =    94.07s         Checking existence of `Button (First Match)`
-    t =    94.30s Added attachment named '10-terminal-manager'
-    t =    94.31s Tear Down
-Test Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' passed (94.705 seconds).
-Test Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' started.
-    t =     0.00s Start Test at 2026-12-23 23:43:35.264
-    t =     0.08s Set Up
+    t =     0.00s Start Test at 2026-12-24 10:24:23.941
+    t =     0.09s Set Up
     t =     0.09s Open dev.coderemote.app
     t =     0.09s     Launch dev.coderemote.app
-    t =     0.09s         Terminate dev.coderemote.app:18555
-2026-12-23 23:43:36.461 xcodebuild[86924:52830541] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
-2026-12-23 23:43:36.462 xcodebuild[86924:52830541] [MT] IDELaunchParametersSnapshot: no debugger version
-    t =     3.25s         Setting up automation session
-    t =    11.85s         Wait for dev.coderemote.app to idle
-    t =    19.40s Waiting 25.0s for "活跃 Claude 会话" StaticText to exist
-    t =    20.41s     Checking `Expect predicate `existsNoRetry == 1` for object "活跃 Claude 会话" StaticText`
-    t =    20.42s         Checking existence of `"活跃 Claude 会话" StaticText`
-    t =    21.02s Waiting 5.0s for "tabBar-settings" Button to exist
-    t =    22.03s     Checking `Expect predicate `existsNoRetry == 1` for object "tabBar-settings" Button`
-    t =    22.03s         Checking existence of `"tabBar-settings" Button`
-    t =    22.17s Tap "tabBar-settings" Button
-    t =    22.17s     Wait for dev.coderemote.app to idle
-    t =    22.17s     Find the "tabBar-settings" Button
-    t =    22.27s     Check for interrupting elements affecting "tabBar-settings" Button
-    t =    22.49s     Synthesize event
-    t =    22.90s     Wait for dev.coderemote.app to idle
-    t =    25.29s Waiting 8.0s for "settingsAddMachineRow" Button to exist
-    t =    26.32s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsAddMachineRow" Button`
-    t =    26.33s         Checking existence of `"settingsAddMachineRow" Button`
-    t =    27.06s Checking existence of `"settingsTerminalHistoryRow" Button`
-    t =    27.14s Waiting 5.0s for "settingsTerminalHistoryRow" Button to exist
-    t =    28.15s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsTerminalHistoryRow" Button`
-    t =    28.15s         Checking existence of `"settingsTerminalHistoryRow" Button`
-    t =    28.26s Checking existence of `"settingsKeyboardRow" Button`
-    t =    28.61s Added attachment named '11-settings'
-    t =    28.61s Tap "settingsTerminalHistoryRow" Button
-    t =    28.61s     Wait for dev.coderemote.app to idle
-    t =    28.62s     Find the "settingsTerminalHistoryRow" Button
-    t =    28.70s     Check for interrupting elements affecting "settingsTerminalHistoryRow" Button
-    t =    29.06s     Synthesize event
-    t =    29.46s     Wait for dev.coderemote.app to idle
-    t =    30.91s Waiting 8.0s for "终端" NavigationBar to exist
-    t =    31.93s     Checking `Expect predicate `existsNoRetry == 1` for object "终端" NavigationBar`
-    t =    31.93s         Checking existence of `"终端" NavigationBar`
-    t =    32.22s Added attachment named '12-settings-terminal-history'
-    t =    32.22s Waiting 4.0s for Button (First Match) to exist
-    t =    33.24s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
-    t =    33.25s         Checking existence of `Button (First Match)`
-    t =    33.30s Tap Button (First Match)
-    t =    33.30s     Wait for dev.coderemote.app to idle
-    t =    33.30s     Find the Button (First Match)
-    t =    33.32s     Check for interrupting elements affecting "BackButton" Button
-    t =    33.38s     Synthesize event
-    t =    33.69s     Wait for dev.coderemote.app to idle
-    t =    34.09s Swipe up Target Application 'dev.coderemote.app'
-    t =    34.09s     Wait for dev.coderemote.app to idle
-    t =    34.12s     Find the Target Application 'dev.coderemote.app'
-    t =    34.17s     Check for interrupting elements affecting "Code Remote" Application
-    t =    34.22s     Synthesize event
-    t =    34.64s     Wait for dev.coderemote.app to idle
-    t =    35.37s Waiting 5.0s for "settingsPermissionRow" Button to exist
-    t =    36.38s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsPermissionRow" Button`
-    t =    36.43s         Checking existence of `"settingsPermissionRow" Button`
-    t =    36.79s Added attachment named '13-settings-more'
-    t =    36.79s Tear Down
-Test Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' passed (37.097 seconds).
+    t =     0.09s         Terminate dev.coderemote.app:52821
+2026-12-24 10:24:25.144 xcodebuild[41015:56472744] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 10:24:25.144 xcodebuild[41015:56472744] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     3.06s         Setting up automation session
+    t =     7.92s         Wait for dev.coderemote.app to idle
+    t =    12.83s Waiting 25.0s for "活跃 Claude 会话" StaticText to exist
+    t =    13.84s     Checking `Expect predicate `existsNoRetry == 1` for object "活跃 Claude 会话" StaticText`
+    t =    13.85s         Checking existence of `"活跃 Claude 会话" StaticText`
+    t =    14.19s Tap "addSessionButton" Button
+    t =    14.19s     Wait for dev.coderemote.app to idle
+    t =    14.20s     Find the "addSessionButton" Button
+    t =    14.26s     Check for interrupting elements affecting "addSessionButton" Button
+    t =    14.33s     Synthesize event
+    t =    14.68s     Wait for dev.coderemote.app to idle
+    t =    15.56s Waiting 10.0s for "promptField" TextView to exist
+    t =    16.58s     Checking `Expect predicate `existsNoRetry == 1` for object "promptField" TextView`
+    t =    16.58s         Checking existence of `"promptField" TextView`
+    t =    16.84s Tap "promptField" TextView
+    t =    16.84s     Wait for dev.coderemote.app to idle
+    t =    16.84s     Find the "promptField" TextView
+    t =    16.97s     Check for interrupting elements affecting "promptField" TextView
+    t =    17.08s     Synthesize event
+    t =    17.38s     Wait for dev.coderemote.app to idle
+<unknown>:0: warning: -[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval] : Invalid frame dimension (negative or non-finite).
+    t =    19.31s Waiting 1.5s for "Continue" Button to exist
+    t =    20.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
+    t =    20.32s         Checking existence of `"Continue" Button`
+    t =    20.57s         Capturing element debug description
+    t =    20.82s     Checking existence of `"Continue" Button`
+    t =    21.03s Collecting debug information to assist test failure triage
+    t =    21.03s     Requesting snapshot of accessibility hierarchy for app with pid 58458
+    t =    21.26s Type 'Use the Write tool...' into "promptField" TextView
+    t =    21.26s     Wait for dev.coderemote.app to idle
+    t =    21.27s     Find the "promptField" TextView
+    t =    21.39s     Check for interrupting elements affecting "promptField" TextView
+    t =    21.50s     Synthesize event
+    t =    24.31s     Wait for dev.coderemote.app to idle
+    t =    24.32s Tap "createClaudeButton" Button
+    t =    24.32s     Wait for dev.coderemote.app to idle
+    t =    24.32s     Find the "createClaudeButton" Button
+    t =    24.46s     Check for interrupting elements affecting "createClaudeButton" Button
+    t =    24.57s     Synthesize event
+    t =    24.89s     Wait for dev.coderemote.app to idle
+    t =    26.24s Waiting 15.0s for "chatInputField" TextField to exist
+    t =    27.26s     Checking `Expect predicate `existsNoRetry == 1` for object "chatInputField" TextField`
+    t =    27.27s         Checking existence of `"chatInputField" TextField`
+    t =    27.40s Waiting 90.0s for "allowPermissionButton" Button to exist
+    t =    28.42s     Checking `Expect predicate `existsNoRetry == 1` for object "allowPermissionButton" Button`
+    t =    28.43s         Checking existence of `"allowPermissionButton" Button`
+    t =    28.45s         Capturing element debug description
+    t =    29.46s     Checking `Expect predicate `existsNoRetry == 1` for object "allowPermissionButton" Button`
+    t =    29.46s         Checking existence of `"allowPermissionButton" Button`
+    t =    29.51s         Capturing element debug description
+    t =    30.43s     Checking `Expect predicate `existsNoRetry == 1` for object "allowPermissionButton" Button`
+    t =    30.43s         Checking existence of `"allowPermissionButton" Button`
+    t =    30.45s         Capturing element debug description
+    t =    31.47s     Checking `Expect predicate `existsNoRetry == 1` for object "allowPermissionButton" Button`
+    t =    31.47s         Checking existence of `"allowPermissionButton" Button`
+    t =    31.50s         Capturing element debug description
+    t =    32.41s     Checking `Expect predicate `existsNoRetry == 1` for object "allowPermissionButton" Button`
+    t =    32.41s         Checking existence of `"allowPermissionButton" Button`
+    t =    32.45s         Capturing element debug description
+    t =    33.48s     Checking `Expect predicate `existsNoRetry == 1` for object "allowPermissionButton" Button`
+    t =    33.48s         Checking existence of `"allowPermissionButton" Button`
+    t =    33.77s Added attachment named '07-permission-request'
+    t =    33.78s Tap "allowPermissionButton" Button
+    t =    33.78s     Wait for dev.coderemote.app to idle
+    t =    33.78s     Find the "allowPermissionButton" Button
+    t =    33.81s     Check for interrupting elements affecting "allowPermissionButton" Button
+    t =    33.85s     Synthesize event
+    t =    34.19s     Wait for dev.coderemote.app to idle
+    t =    34.19s Waiting 90.0s for "APPROVED-DONE" StaticText to exist
+    t =    35.22s     Checking `Expect predicate `existsNoRetry == 1` for object "APPROVED-DONE" StaticText`
+    t =    35.23s         Checking existence of `"APPROVED-DONE" StaticText`
+    t =    35.26s         Capturing element debug description
+    t =    36.20s     Checking `Expect predicate `existsNoRetry == 1` for object "APPROVED-DONE" StaticText`
+    t =    36.20s         Checking existence of `"APPROVED-DONE" StaticText`
+    t =    36.23s Checking existence of `"toolUseCard" Any`
+    t =    36.26s Checking existence of `"toolResultCard" Any`
+    t =    36.28s Checking existence of `"resultMarker" Any`
+    t =    36.30s Checking existence of `"工具结果" StaticText`
+    t =    36.33s Checking existence of `"工具结果（失败）" StaticText`
+    t =    36.35s Checking existence of `"Claude" StaticText`
+    t =    36.47s Added attachment named '08-permission-approved'
+    t =    36.48s Tear Down
+Test Case '-[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval]' passed (36.959 seconds).
+Test Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' started.
+    t =     0.00s Start Test at 2026-12-24 10:25:00.901
+    t =     0.11s Set Up
+    t =     0.12s Open dev.coderemote.app
+    t =     0.12s     Launch dev.coderemote.app
+    t =     0.12s         Terminate dev.coderemote.app:58458
+2026-12-24 10:25:02.105 xcodebuild[41015:56472744] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 10:25:02.105 xcodebuild[41015:56472744] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.04s         Setting up automation session
+    t =    10.79s         Wait for dev.coderemote.app to idle
+    t =    17.81s Waiting 25.0s for "活跃 Claude 会话" StaticText to exist
+    t =    18.83s     Checking `Expect predicate `existsNoRetry == 1` for object "活跃 Claude 会话" StaticText`
+    t =    18.84s         Checking existence of `"活跃 Claude 会话" StaticText`
+    t =    19.28s Waiting 5.0s for "tabBar-terminals" Button to exist
+    t =    20.31s     Checking `Expect predicate `existsNoRetry == 1` for object "tabBar-terminals" Button`
+    t =    20.31s         Checking existence of `"tabBar-terminals" Button`
+    t =    20.46s Tap "tabBar-terminals" Button
+    t =    20.46s     Wait for dev.coderemote.app to idle
+    t =    20.46s     Find the "tabBar-terminals" Button
+    t =    20.56s     Check for interrupting elements affecting "tabBar-terminals" Button
+    t =    20.70s     Synthesize event
+    t =    21.08s     Wait for dev.coderemote.app to idle
+    t =    22.97s Waiting 8.0s for "addTerminalButton" Button to exist
+    t =    23.99s     Checking `Expect predicate `existsNoRetry == 1` for object "addTerminalButton" Button`
+    t =    23.99s         Checking existence of `"addTerminalButton" Button`
+    t =    24.38s Tap "addTerminalButton" Button
+    t =    24.38s     Wait for dev.coderemote.app to idle
+    t =    24.38s     Find the "addTerminalButton" Button
+    t =    24.42s     Check for interrupting elements affecting "addTerminalButton" Button
+    t =    24.46s     Synthesize event
+    t =    24.77s     Wait for dev.coderemote.app to idle
+    t =    25.82s Waiting 10.0s for "browseDirectoryButton" Button to exist
+    t =    26.85s     Checking `Expect predicate `existsNoRetry == 1` for object "browseDirectoryButton" Button`
+    t =    26.85s         Checking existence of `"browseDirectoryButton" Button`
+    t =    27.29s Tap "browseDirectoryButton" Button
+    t =    27.29s     Wait for dev.coderemote.app to idle
+    t =    27.29s     Find the "browseDirectoryButton" Button
+    t =    27.40s     Check for interrupting elements affecting "browseDirectoryButton" Button
+    t =    27.51s     Synthesize event
+    t =    27.82s     Wait for dev.coderemote.app to idle
+    t =    28.10s Waiting 10.0s for "chooseDirectoryButton" Button to exist
+    t =    29.13s     Checking `Expect predicate `existsNoRetry == 1` for object "chooseDirectoryButton" Button`
+    t =    29.13s         Checking existence of `"chooseDirectoryButton" Button`
+    t =    29.24s Waiting 5.0s for "directoryParentButton" Button to exist
+    t =    30.25s     Checking `Expect predicate `existsNoRetry == 1` for object "directoryParentButton" Button`
+    t =    30.26s         Checking existence of `"directoryParentButton" Button`
+    t =    30.35s Tap "directoryParentButton" Button
+    t =    30.35s     Wait for dev.coderemote.app to idle
+    t =    30.36s     Find the "directoryParentButton" Button
+    t =    30.48s     Check for interrupting elements affecting "directoryParentButton" Button
+    t =    30.53s     Synthesize event
+    t =    30.83s     Wait for dev.coderemote.app to idle
+    t =    32.35s Added attachment named '16-terminal-directory-picker'
+    t =    32.35s Tap "chooseDirectoryButton" Button
+    t =    32.35s     Wait for dev.coderemote.app to idle
+    t =    32.35s     Find the "chooseDirectoryButton" Button
+    t =    32.44s     Check for interrupting elements affecting "chooseDirectoryButton" Button
+    t =    32.51s     Synthesize event
+    t =    32.82s     Wait for dev.coderemote.app to idle
+    t =    33.16s Waiting 10.0s for "createTerminalButton" Button to exist
+    t =    34.20s     Checking `Expect predicate `existsNoRetry == 1` for object "createTerminalButton" Button`
+    t =    34.20s         Checking existence of `"createTerminalButton" Button`
+    t =    34.27s Tap "createTerminalButton" Button
+    t =    34.27s     Wait for dev.coderemote.app to idle
+    t =    34.27s     Find the "createTerminalButton" Button
+    t =    34.34s     Check for interrupting elements affecting "createTerminalButton" Button
+    t =    34.40s     Synthesize event
+    t =    34.69s     Wait for dev.coderemote.app to idle
+    t =    39.22s Waiting 15.0s for "key-esc" Button to exist
+    t =    40.25s     Checking `Expect predicate `existsNoRetry == 1` for object "key-esc" Button`
+    t =    40.27s         Checking existence of `"key-esc" Button`
+    t =    40.55s Tap "terminalMenuButton" Button
+    t =    40.55s     Wait for dev.coderemote.app to idle
+    t =    40.55s     Find the "terminalMenuButton" Button
+    t =    40.59s     Check for interrupting elements affecting "terminalMenuButton" Button
+    t =    40.66s     Synthesize event
+    t =    40.97s     Wait for dev.coderemote.app to idle
+    t =    42.99s Waiting 5.0s for "renameTerminalMenuItem" Button to exist
+    t =    44.01s     Checking `Expect predicate `existsNoRetry == 1` for object "renameTerminalMenuItem" Button`
+    t =    44.02s         Checking existence of `"renameTerminalMenuItem" Button`
+    t =    44.75s Tap "renameTerminalMenuItem" Button
+    t =    44.75s     Wait for dev.coderemote.app to idle
+    t =    44.76s     Find the "renameTerminalMenuItem" Button
+    t =    44.83s     Check for interrupting elements affecting "renameTerminalMenuItem" Button
+    t =    44.90s     Synthesize event
+    t =    45.21s     Wait for dev.coderemote.app to idle
+    t =    48.23s Waiting 5.0s for "重命名终端" Alert to exist
+    t =    49.26s     Checking `Expect predicate `existsNoRetry == 1` for object "重命名终端" Alert`
+    t =    49.26s         Checking existence of `"重命名终端" Alert`
+    t =    49.49s Waiting 3.0s for TextField (First Match) to exist
+    t =    50.50s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    50.50s         Checking existence of `TextField (First Match)`
+    t =    50.51s Tap TextField (First Match)
+    t =    50.51s     Wait for dev.coderemote.app to idle
+    t =    50.52s     Find the TextField (First Match)
+    t =    50.53s     Check for interrupting elements affecting "终端名称" TextField
+    t =    50.60s     Synthesize event
+    t =    50.90s     Wait for dev.coderemote.app to idle
+    t =    51.65s Find the "终端名称" TextField
+    t =    51.67s Type '' into "终端名称" TextField
+    t =    51.67s     Wait for dev.coderemote.app to idle
+    t =    51.67s     Find the "终端名称" TextField
+    t =    51.69s     Check for interrupting elements affecting "终端名称" TextField
+    t =    51.77s     Synthesize event
+    t =    52.08s     Wait for dev.coderemote.app to idle
+    t =    52.37s Type 'my-term' into "终端名称" TextField
+    t =    52.37s     Wait for dev.coderemote.app to idle
+    t =    52.77s     Find the "终端名称" TextField
+    t =    52.79s     Check for interrupting elements affecting "终端名称" TextField
+    t =    52.87s     Synthesize event
+    t =    53.19s     Wait for dev.coderemote.app to idle
+    t =    53.20s Waiting 2.0s for Keyboard (First Match) to exist
+    t =    54.22s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    54.22s         Checking existence of `Keyboard (First Match)`
+    t =    54.74s Tap "保存" Button
+    t =    54.74s     Wait for dev.coderemote.app to idle
+    t =    55.02s     Find the "保存" Button
+    t =    55.12s     Check for interrupting elements affecting "保存" Button
+    t =    55.20s     Synthesize event
+    t =    55.50s     Wait for dev.coderemote.app to idle
+    t =    55.82s Waiting 10.0s for "my-term" NavigationBar to exist
+    t =    56.84s     Checking `Expect predicate `existsNoRetry == 1` for object "my-term" NavigationBar`
+    t =    56.84s         Checking existence of `"my-term" NavigationBar`
+    t =    57.11s Added attachment named '17-terminal-renamed'
+    t =    57.11s Tap "terminalMenuButton" Button
+    t =    57.11s     Wait for dev.coderemote.app to idle
+    t =    57.12s     Find the "terminalMenuButton" Button
+    t =    57.18s     Check for interrupting elements affecting "terminalMenuButton" Button
+    t =    57.23s     Synthesize event
+    t =    57.54s     Wait for dev.coderemote.app to idle
+    t =    58.45s Waiting 5.0s for "killTerminalButton" Button to exist
+    t =    59.47s     Checking `Expect predicate `existsNoRetry == 1` for object "killTerminalButton" Button`
+    t =    59.47s         Checking existence of `"killTerminalButton" Button`
+    t =    59.61s Tap "killTerminalButton" Button
+    t =    59.61s     Wait for dev.coderemote.app to idle
+    t =    59.61s     Find the "killTerminalButton" Button
+    t =    59.72s     Check for interrupting elements affecting "killTerminalButton" Button
+    t =    59.82s     Synthesize event
+    t =    60.14s     Wait for dev.coderemote.app to idle
+    t =    61.17s Waiting 12.0s for "reopenHistoryButton-0" Button to exist
+    t =    62.19s     Checking `Expect predicate `existsNoRetry == 1` for object "reopenHistoryButton-0" Button`
+    t =    62.19s         Checking existence of `"reopenHistoryButton-0" Button`
+    t =    62.43s Added attachment named '09-terminal-history'
+    t =    62.43s Tap "reopenHistoryButton-0" Button
+    t =    62.44s     Wait for dev.coderemote.app to idle
+    t =    62.44s     Find the "reopenHistoryButton-0" Button
+    t =    62.48s     Check for interrupting elements affecting "reopenHistoryButton-0" Button
+    t =    62.52s     Synthesize event
+    t =    62.81s     Wait for dev.coderemote.app to idle
+    t =    62.93s Waiting 15.0s for "key-esc" Button to exist
+    t =    63.95s     Checking `Expect predicate `existsNoRetry == 1` for object "key-esc" Button`
+    t =    63.96s         Checking existence of `"key-esc" Button`
+    t =    64.02s Waiting 4.0s for Button (First Match) to exist
+    t =    65.04s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    65.04s         Checking existence of `Button (First Match)`
+    t =    65.05s Tap Button (First Match)
+    t =    65.05s     Wait for dev.coderemote.app to idle
+    t =    65.06s     Find the Button (First Match)
+    t =    65.07s     Check for interrupting elements affecting "BackButton" Button
+    t =    65.10s     Synthesize event
+    t =    65.41s     Wait for dev.coderemote.app to idle
+    t =    65.77s Waiting 10.0s for Button (First Match) to exist
+    t =    66.80s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    66.80s         Checking existence of `Button (First Match)`
+    t =    66.94s Added attachment named '10-terminal-manager'
+    t =    66.94s Tear Down
+Test Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' passed (67.290 seconds).
+Test Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' started.
+    t =     0.00s Start Test at 2026-12-24 10:26:08.192
+    t =     0.06s Set Up
+    t =     0.07s Open dev.coderemote.app
+    t =     0.07s     Launch dev.coderemote.app
+    t =     0.07s         Terminate dev.coderemote.app:63672
+2026-12-24 10:26:09.399 xcodebuild[41015:56472744] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 10:26:09.400 xcodebuild[41015:56472744] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.64s         Setting up automation session
+    t =     5.45s         Wait for dev.coderemote.app to idle
+    t =     9.38s Waiting 25.0s for "活跃 Claude 会话" StaticText to exist
+    t =    10.40s     Checking `Expect predicate `existsNoRetry == 1` for object "活跃 Claude 会话" StaticText`
+    t =    10.40s         Checking existence of `"活跃 Claude 会话" StaticText`
+    t =    10.72s Waiting 5.0s for "tabBar-settings" Button to exist
+    t =    11.75s     Checking `Expect predicate `existsNoRetry == 1` for object "tabBar-settings" Button`
+    t =    11.75s         Checking existence of `"tabBar-settings" Button`
+    t =    11.83s Tap "tabBar-settings" Button
+    t =    11.83s     Wait for dev.coderemote.app to idle
+    t =    11.83s     Find the "tabBar-settings" Button
+    t =    11.90s     Check for interrupting elements affecting "tabBar-settings" Button
+    t =    11.95s     Synthesize event
+    t =    12.26s     Wait for dev.coderemote.app to idle
+    t =    12.94s Waiting 8.0s for "settingsAddMachineRow" Button to exist
+    t =    13.96s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsAddMachineRow" Button`
+    t =    13.96s         Checking existence of `"settingsAddMachineRow" Button`
+    t =    14.10s Checking existence of `"settingsTerminalHistoryRow" Button`
+    t =    14.15s Waiting 5.0s for "settingsTerminalHistoryRow" Button to exist
+    t =    15.17s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsTerminalHistoryRow" Button`
+    t =    15.17s         Checking existence of `"settingsTerminalHistoryRow" Button`
+    t =    15.23s Checking existence of `"settingsKeyboardRow" Button`
+    t =    15.39s Added attachment named '11-settings'
+    t =    15.39s Tap "settingsTerminalHistoryRow" Button
+    t =    15.39s     Wait for dev.coderemote.app to idle
+    t =    15.40s     Find the "settingsTerminalHistoryRow" Button
+    t =    15.45s     Check for interrupting elements affecting "settingsTerminalHistoryRow" Button
+    t =    15.49s     Synthesize event
+    t =    15.78s     Wait for dev.coderemote.app to idle
+    t =    16.23s Waiting 8.0s for "终端" NavigationBar to exist
+    t =    17.26s     Checking `Expect predicate `existsNoRetry == 1` for object "终端" NavigationBar`
+    t =    17.26s         Checking existence of `"终端" NavigationBar`
+    t =    17.52s Added attachment named '12-settings-terminal-history'
+    t =    17.52s Waiting 4.0s for Button (First Match) to exist
+    t =    18.54s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    18.54s         Checking existence of `Button (First Match)`
+    t =    18.55s Tap Button (First Match)
+    t =    18.55s     Wait for dev.coderemote.app to idle
+    t =    18.55s     Find the Button (First Match)
+    t =    18.57s     Check for interrupting elements affecting "BackButton" Button
+    t =    18.61s     Synthesize event
+    t =    18.93s     Wait for dev.coderemote.app to idle
+    t =    19.30s Swipe up Target Application 'dev.coderemote.app'
+    t =    19.30s     Wait for dev.coderemote.app to idle
+    t =    19.32s     Find the Target Application 'dev.coderemote.app'
+    t =    19.37s     Check for interrupting elements affecting "Code Remote" Application
+    t =    19.41s     Synthesize event
+    t =    19.83s     Wait for dev.coderemote.app to idle
+    t =    20.46s Waiting 5.0s for "settingsPermissionRow" Button to exist
+    t =    21.49s     Checking `Expect predicate `existsNoRetry == 1` for object "settingsPermissionRow" Button`
+    t =    21.49s         Checking existence of `"settingsPermissionRow" Button`
+    t =    21.68s Added attachment named '13-settings-more'
+    t =    21.69s Tear Down
+Test Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' passed (21.996 seconds).
 Test Case '-[CodeRemoteUITests.PairingFlowUITests test06_TerminalSwipeScroll]' started.
-    t =     0.01s Start Test at 2026-12-23 23:44:12.365
-    t =     0.07s Set Up
-    t =     0.08s Open dev.coderemote.app
-    t =     0.08s     Launch dev.coderemote.app
-    t =     0.08s         Terminate dev.coderemote.app:32413
-2026-12-23 23:44:13.592 xcodebuild[86924:52830541] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
-2026-12-23 23:44:13.594 xcodebuild[86924:52830541] [MT] IDELaunchParametersSnapshot: no debugger version
-    t =     3.53s         Setting up automation session
-    t =     9.19s         Wait for dev.coderemote.app to idle
-    t =    16.55s Waiting 25.0s for "活跃 Claude 会话" StaticText to exist
-    t =    17.60s     Checking `Expect predicate `existsNoRetry == 1` for object "活跃 Claude 会话" StaticText`
-    t =    17.61s         Checking existence of `"活跃 Claude 会话" StaticText`
-    t =    19.53s Waiting 5.0s for "tabBar-terminals" Button to exist
-    t =    20.54s     Checking `Expect predicate `existsNoRetry == 1` for object "tabBar-terminals" Button`
-    t =    20.55s         Checking existence of `"tabBar-terminals" Button`
-    t =    20.67s Tap "tabBar-terminals" Button
-    t =    20.67s     Wait for dev.coderemote.app to idle
-    t =    20.68s     Find the "tabBar-terminals" Button
-    t =    20.80s     Check for interrupting elements affecting "tabBar-terminals" Button
-    t =    21.49s     Synthesize event
-    t =    22.21s     Wait for dev.coderemote.app to idle
-    t =    26.66s Waiting 8.0s for "addTerminalButton" Button to exist
-    t =    27.67s     Checking `Expect predicate `existsNoRetry == 1` for object "addTerminalButton" Button`
-    t =    27.69s         Checking existence of `"addTerminalButton" Button`
-    t =    28.51s Tap "addTerminalButton" Button
-    t =    28.51s     Wait for dev.coderemote.app to idle
-    t =    28.53s     Find the "addTerminalButton" Button
-    t =    28.57s     Check for interrupting elements affecting "addTerminalButton" Button
-    t =    28.65s     Synthesize event
-    t =    29.01s     Wait for dev.coderemote.app to idle
-    t =    30.52s Waiting 10.0s for "createTerminalButton" Button to exist
-    t =    31.59s     Checking `Expect predicate `existsNoRetry == 1` for object "createTerminalButton" Button`
-    t =    31.70s         Checking existence of `"createTerminalButton" Button`
-    t =    32.36s Tap "createTerminalButton" Button
-    t =    32.36s     Wait for dev.coderemote.app to idle
-    t =    32.37s     Find the "createTerminalButton" Button
-    t =    32.51s     Check for interrupting elements affecting "createTerminalButton" Button
-    t =    32.62s     Synthesize event
-    t =    32.98s     Wait for dev.coderemote.app to idle
-    t =    33.27s Waiting 15.0s for "key-esc" Button to exist
-    t =    34.29s     Checking `Expect predicate `existsNoRetry == 1` for object "key-esc" Button`
-    t =    34.29s         Checking existence of `"key-esc" Button`
-    t =    36.14s Waiting 10.0s for WebView (First Match) to exist
-    t =    37.17s     Checking `Expect predicate `existsNoRetry == 1` for object WebView (First Match)`
-    t =    37.17s         Checking existence of `WebView (First Match)`
-    t =    37.23s Waiting 15.0s for StaticText (First Match) to exist
-    t =    38.24s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
-    t =    38.24s         Checking existence of `StaticText (First Match)`
-    t =    38.27s         Capturing element debug description
-    t =    39.26s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
-    t =    39.26s         Checking existence of `StaticText (First Match)`
-    t =    39.28s         Capturing element debug description
-    t =    40.30s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
-    t =    40.30s         Checking existence of `StaticText (First Match)`
-    t =    40.32s         Capturing element debug description
-    t =    41.24s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
-    t =    41.26s         Checking existence of `StaticText (First Match)`
-    t =    41.31s         Capturing element debug description
-    t =    42.23s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
-    t =    42.23s         Checking existence of `StaticText (First Match)`
-    t =    42.75s Press WebView (First Match)[0.50, 0.30] for 0.1 seconds, then drag to WebView (First Match)[0.50, 0.70] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
-    t =    42.75s     Wait for dev.coderemote.app to idle
-    t =    42.75s     Find the WebView (First Match)
-    t =    42.82s     Check for interrupting elements affecting WebView
-    t =    43.20s     Synthesize event
-    t =    43.20s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    43.23s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    43.25s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    43.27s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    43.30s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    44.22s     Wait for dev.coderemote.app to idle
-    t =    44.23s Waiting 2.0s for StaticText (First Match) to exist
-    t =    45.25s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
-    t =    45.26s         Checking existence of `StaticText (First Match)`
-    t =    45.41s Checking existence of `"terminalBackToLatestButton" Button`
-    t =    45.61s Checking existence of `Keyboard (First Match)`
-    t =    45.71s Tap WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.35]
-    t =    45.71s     Wait for dev.coderemote.app to idle
-    t =    45.71s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    45.73s     Check for interrupting elements affecting WebView
-    t =    45.80s     Synthesize event
-    t =    45.81s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    45.90s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    45.92s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    46.22s     Wait for dev.coderemote.app to idle
-    t =    52.34s Waiting 8.0s for Keyboard (First Match) to exist
-    t =    53.36s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
-    t =    53.37s         Checking existence of `Keyboard (First Match)`
-    t =    53.39s Waiting 1.5s for "Continue" Button to exist
-    t =    54.46s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
-    t =    54.51s         Checking existence of `"Continue" Button`
-    t =    54.99s         Capturing element debug description
-    t =    54.99s     Checking existence of `"Continue" Button`
-    t =    55.05s Collecting debug information to assist test failure triage
-    t =    55.05s     Requesting snapshot of accessibility hierarchy for app with pid 38005
-    t =    55.21s Type 'seq 100 220 | sed ...' into Target Application 'dev.coderemote.app'
-    t =    55.21s     Wait for dev.coderemote.app to idle
-    t =    55.21s     Find the Target Application 'dev.coderemote.app'
-    t =    55.26s     Check for interrupting elements affecting "Code Remote" Application
-    t =    55.35s     Synthesize event
-    t =    55.39s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
-    t =    56.21s     Wait for dev.coderemote.app to idle
-    t =    56.42s Waiting 10.0s for StaticText (First Match) to exist
-    t =    57.48s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
-    t =    57.48s         Checking existence of `StaticText (First Match)`
-    t =    57.60s Checking existence of `Keyboard (First Match)`
-    t =    57.74s Waiting 2.0s for "dismissKeyboardButton" Button to exist
-    t =    58.78s     Checking `Expect predicate `existsNoRetry == 1` for object "dismissKeyboardButton" Button`
-    t =    58.79s         Checking existence of `"dismissKeyboardButton" Button`
-    t =    59.31s Tap "dismissKeyboardButton" Button
-    t =    59.31s     Wait for dev.coderemote.app to idle
-    t =    59.31s     Find the "dismissKeyboardButton" Button
-    t =    59.40s     Check for interrupting elements affecting "dismissKeyboardButton" Button
-    t =    59.49s     Synthesize event
-    t =    59.98s     Wait for dev.coderemote.app to idle
-    t =    60.09s Waiting 4.0s for Keyboard (First Match) to not exist
-    t =    61.14s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
-    t =    61.14s         Checking existence of `Keyboard (First Match)`
-    t =    61.31s Waiting 3.0s for Keyboard (First Match) to not exist
-    t =    62.33s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
-    t =    62.33s         Checking existence of `Keyboard (First Match)`
-    t =    62.43s Checking existence of `"terminalBackToLatestButton" Button`
-    t =    62.62s Press WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.30] for 0.1 seconds, then drag to WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.75] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
-    t =    62.62s     Wait for dev.coderemote.app to idle
-    t =    62.62s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    62.65s     Check for interrupting elements affecting WebView
-    t =    62.92s     Synthesize event
-    t =    62.94s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    63.00s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    63.02s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    63.06s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    63.09s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    64.04s     Wait for dev.coderemote.app to idle
-    t =    64.04s Waiting 2.0s for StaticText (First Match) to exist
-    t =    65.08s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
-    t =    65.08s         Checking existence of `StaticText (First Match)`
-    t =    66.36s Added attachment named '18-terminal-swipe-history'
-    t =    66.36s Waiting 5.0s for "terminalBackToLatestButton" Button to exist
-    t =    67.41s     Checking `Expect predicate `existsNoRetry == 1` for object "terminalBackToLatestButton" Button`
-    t =    67.41s         Checking existence of `"terminalBackToLatestButton" Button`
-    t =    67.57s Checking existence of `Keyboard (First Match)`
-    t =    67.62s Tap "terminalBackToLatestButton" Button
-    t =    67.62s     Wait for dev.coderemote.app to idle
-    t =    67.62s     Find the "terminalBackToLatestButton" Button
-    t =    67.74s     Check for interrupting elements affecting "terminalBackToLatestButton" Button
-    t =    67.83s     Synthesize event
-    t =    68.14s     Wait for dev.coderemote.app to idle
-    t =    68.14s Waiting 5.0s for "terminalBackToLatestButton" Button to not exist
-    t =    69.20s     Checking `Expect predicate `existsNoRetry == 0` for object "terminalBackToLatestButton" Button`
-    t =    69.20s         Checking existence of `"terminalBackToLatestButton" Button`
-    t =    69.32s Waiting 5.0s for StaticText (First Match) to exist
-    t =    70.37s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
-    t =    70.38s         Checking existence of `StaticText (First Match)`
-    t =    70.58s Added attachment named '19-terminal-back-to-latest'
-    t =    70.58s Tap "extraKeysToggleButton" Button
-    t =    70.58s     Wait for dev.coderemote.app to idle
-    t =    70.59s     Find the "extraKeysToggleButton" Button
-    t =    70.67s     Check for interrupting elements affecting "extraKeysToggleButton" Button
-    t =    70.73s     Synthesize event
-    t =    71.04s     Wait for dev.coderemote.app to idle
-    t =    71.90s Waiting 5.0s for "key-PgUp" Button to exist
-    t =    72.96s     Checking `Expect predicate `existsNoRetry == 1` for object "key-PgUp" Button`
-    t =    73.02s         Checking existence of `"key-PgUp" Button`
-    t =    73.54s Checking existence of `"key-PgDn" Button`
-    t =    73.72s Checking existence of `StaticText (First Match)`
-    t =    73.77s Tap "extraKeysToggleButton" Button
-    t =    73.77s     Wait for dev.coderemote.app to idle
-    t =    73.78s     Find the "extraKeysToggleButton" Button
-    t =    73.98s     Check for interrupting elements affecting "extraKeysToggleButton" Button
-    t =    74.06s     Synthesize event
-    t =    74.41s     Wait for dev.coderemote.app to idle
-    t =    74.44s Tap WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.30]
-    t =    74.44s     Wait for dev.coderemote.app to idle
-    t =    74.44s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    74.48s     Check for interrupting elements affecting WebView
-    t =    74.55s     Synthesize event
-    t =    74.56s         Find the WebView at {{0.0, 116.0}, {402.0, 663.7}}
-    t =    74.61s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    74.64s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    74.94s     Wait for dev.coderemote.app to idle
-    t =    76.64s Waiting 8.0s for Keyboard (First Match) to exist
-    t =    77.69s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
-    t =    77.70s         Checking existence of `Keyboard (First Match)`
-    t =    77.74s Press WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.20] for 0.1 seconds, then drag to WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.70] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
-    t =    77.74s     Wait for dev.coderemote.app to idle
-    t =    77.75s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    77.83s     Check for interrupting elements affecting WebView
-    t =    77.92s     Synthesize event
-    t =    77.94s         Find the WebView at {{0.0, 116.0}, {402.0, 382.0}}
-    t =    77.98s         Find the WebView at {{0.0, 116.0}, {402.0, 382.0}}
-    t =    78.03s         Find the WebView at {{0.0, 116.0}, {402.0, 382.0}}
-    t =    78.07s         Find the WebView at {{0.0, 116.0}, {402.0, 382.0}}
-    t =    78.12s         Find the WebView at {{0.0, 116.0}, {402.0, 382.0}}
-    t =    78.85s     Wait for dev.coderemote.app to idle
-    t =    78.86s Waiting 5.0s for "terminalBackToLatestButton" Button to exist
-    t =    79.93s     Checking `Expect predicate `existsNoRetry == 1` for object "terminalBackToLatestButton" Button`
-    t =    79.96s         Checking existence of `"terminalBackToLatestButton" Button`
-    t =    80.26s Checking existence of `Keyboard (First Match)`
-    t =    80.56s Added attachment named '21-terminal-swipe-with-keyboard'
-    t =    80.57s Checking existence of `Keyboard (First Match)`
-    t =    80.62s Waiting 2.0s for "dismissKeyboardButton" Button to exist
-    t =    81.65s     Checking `Expect predicate `existsNoRetry == 1` for object "dismissKeyboardButton" Button`
-    t =    81.68s         Checking existence of `"dismissKeyboardButton" Button`
-    t =    82.30s Tap "dismissKeyboardButton" Button
-    t =    82.32s     Wait for dev.coderemote.app to idle
-    t =    82.32s     Find the "dismissKeyboardButton" Button
-    t =    82.51s     Check for interrupting elements affecting "dismissKeyboardButton" Button
-    t =    82.63s     Synthesize event
-    t =    83.11s     Wait for dev.coderemote.app to idle
-    t =    84.60s Waiting 4.0s for Keyboard (First Match) to not exist
-    t =    85.63s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
-    t =    85.63s         Checking existence of `Keyboard (First Match)`
-    t =    85.82s Waiting 3.0s for Keyboard (First Match) to not exist
-    t =    86.86s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
-    t =    86.86s         Checking existence of `Keyboard (First Match)`
-    t =    86.94s Checking existence of `"terminalBackToLatestButton" Button`
-    t =    87.09s Tap "terminalBackToLatestButton" Button
-    t =    87.09s     Wait for dev.coderemote.app to idle
-    t =    87.10s     Find the "terminalBackToLatestButton" Button
-    t =    87.25s     Check for interrupting elements affecting "terminalBackToLatestButton" Button
-    t =    87.34s     Synthesize event
-    t =    87.66s     Wait for dev.coderemote.app to idle
-    t =    87.66s Waiting 5.0s for "terminalBackToLatestButton" Button to not exist
-    t =    88.71s     Checking `Expect predicate `existsNoRetry == 0` for object "terminalBackToLatestButton" Button`
-    t =    88.72s         Checking existence of `"terminalBackToLatestButton" Button`
-    t =    88.85s Tap WebView at {{0.0, 116.0}, {402.0, 382.0}}[0.50, 0.35]
-    t =    88.85s     Wait for dev.coderemote.app to idle
-    t =    88.85s     Find the WebView at {{0.0, 116.0}, {402.0, 382.0}}
-    t =    88.87s     Check for interrupting elements affecting WebView
-    t =    88.94s     Synthesize event
-    t =    88.95s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    88.98s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    89.00s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =    89.31s     Wait for dev.coderemote.app to idle
-    t =    90.11s Waiting 8.0s for Keyboard (First Match) to exist
-    t =    91.17s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
-    t =    91.17s         Checking existence of `Keyboard (First Match)`
-    t =    91.23s Type 'echo 'bGV0IHBhZ2U9...' into Target Application 'dev.coderemote.app'
-    t =    91.23s     Wait for dev.coderemote.app to idle
-    t =    91.24s     Find the Target Application 'dev.coderemote.app'
-    t =    91.35s     Check for interrupting elements affecting "Code Remote" Application
-    t =    91.42s     Synthesize event
-    t =    91.47s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
-    t =   108.76s     Wait for dev.coderemote.app to idle
-    t =   108.79s Waiting 12.0s for StaticText (First Match) to exist
-    t =   109.84s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
-    t =   109.85s         Checking existence of `StaticText (First Match)`
-    t =   110.64s Checking existence of `Keyboard (First Match)`
-    t =   111.53s Waiting 2.0s for "dismissKeyboardButton" Button to exist
-    t =   112.59s     Checking `Expect predicate `existsNoRetry == 1` for object "dismissKeyboardButton" Button`
-    t =   112.59s         Checking existence of `"dismissKeyboardButton" Button`
-    t =   113.36s Tap "dismissKeyboardButton" Button
-    t =   113.37s     Wait for dev.coderemote.app to idle
-    t =   113.38s     Find the "dismissKeyboardButton" Button
-    t =   113.55s     Check for interrupting elements affecting "dismissKeyboardButton" Button
-    t =   113.72s     Synthesize event
-    t =   114.08s     Wait for dev.coderemote.app to idle
-    t =   114.38s Waiting 4.0s for Keyboard (First Match) to not exist
-    t =   115.44s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
-    t =   115.45s         Checking existence of `Keyboard (First Match)`
-    t =   115.55s Waiting 3.0s for Keyboard (First Match) to not exist
-    t =   116.58s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
-    t =   116.59s         Checking existence of `Keyboard (First Match)`
-    t =   116.71s Press WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.30] for 0.1 seconds, then drag to WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.75] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
-    t =   116.71s     Wait for dev.coderemote.app to idle
-    t =   116.72s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =   116.74s     Check for interrupting elements affecting WebView
-    t =   116.85s     Synthesize event
-    t =   116.87s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =   116.89s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =   116.92s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =   116.95s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =   116.97s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
-    t =   117.90s     Wait for dev.coderemote.app to idle
-    t =   117.91s Waiting 6.0s for "terminalBackToLatestButton" Button to exist
-    t =   118.95s     Checking `Expect predicate `existsNoRetry == 1` for object "terminalBackToLatestButton" Button`
-    t =   118.97s         Checking existence of `"terminalBackToLatestButton" Button`
-    t =   119.24s Checking existence of `Keyboard (First Match)`
-    t =   119.31s Waiting 6.0s for StaticText (First Match) to exist
-    t =   120.35s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
-    t =   120.35s         Checking existence of `StaticText (First Match)`
-    t =   121.01s Added attachment named '20-terminal-tui-swipe-history'
-    t =   121.02s Tap "terminalBackToLatestButton" Button
-    t =   121.02s     Wait for dev.coderemote.app to idle
-    t =   121.03s     Find the "terminalBackToLatestButton" Button
-    t =   121.36s     Check for interrupting elements affecting "terminalBackToLatestButton" Button
-    t =   121.60s     Synthesize event
-    t =   122.26s     Wait for dev.coderemote.app to idle
-    t =   122.33s Waiting 6.0s for "terminalBackToLatestButton" Button to not exist
-    t =   123.36s     Checking `Expect predicate `existsNoRetry == 0` for object "terminalBackToLatestButton" Button`
-    t =   123.37s         Checking existence of `"terminalBackToLatestButton" Button`
-    t =   123.68s Waiting 6.0s for StaticText (First Match) to exist
-    t =   124.71s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
-    t =   124.71s         Checking existence of `StaticText (First Match)`
-    t =   124.89s Tear Down
-Test Case '-[CodeRemoteUITests.PairingFlowUITests test06_TerminalSwipeScroll]' passed (126.476 seconds).
-Test Suite 'PairingFlowUITests' passed at 2026-12-23 23:46:18.850.
-	 Executed 6 tests, with 0 failures (0 unexpected) in 449.873 (449.913) seconds
-Test Suite 'CodeRemoteUITests.xctest' passed at 2026-12-23 23:46:18.880.
-	 Executed 6 tests, with 0 failures (0 unexpected) in 449.873 (449.944) seconds
-Test Suite 'All tests' passed at 2026-12-23 23:46:18.912.
-	 Executed 6 tests, with 0 failures (0 unexpected) in 449.873 (449.989) seconds
-2026-12-23 23:47:09.067 xcodebuild[86924:52830541] [MT] IDETestOperationsObserverDebug: 516.949 elapsed -- Testing started completed.
-2026-12-23 23:47:09.067 xcodebuild[86924:52830541] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
-2026-12-23 23:47:09.067 xcodebuild[86924:52830541] [MT] IDETestOperationsObserverDebug: 516.950 sec, +516.950 sec -- end
+    t =     0.00s Start Test at 2026-12-24 10:26:30.193
+    t =     0.06s Set Up
+    t =     0.07s Open dev.coderemote.app
+    t =     0.07s     Launch dev.coderemote.app
+    t =     0.07s         Terminate dev.coderemote.app:73888
+2026-12-24 10:26:31.357 xcodebuild[41015:56472744] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-24 10:26:31.358 xcodebuild[41015:56472744] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.98s         Setting up automation session
+    t =     5.57s         Wait for dev.coderemote.app to idle
+    t =     9.48s Waiting 25.0s for "活跃 Claude 会话" StaticText to exist
+    t =    10.50s     Checking `Expect predicate `existsNoRetry == 1` for object "活跃 Claude 会话" StaticText`
+    t =    10.50s         Checking existence of `"活跃 Claude 会话" StaticText`
+    t =    10.99s Waiting 5.0s for "tabBar-terminals" Button to exist
+    t =    12.01s     Checking `Expect predicate `existsNoRetry == 1` for object "tabBar-terminals" Button`
+    t =    12.01s         Checking existence of `"tabBar-terminals" Button`
+    t =    12.09s Tap "tabBar-terminals" Button
+    t =    12.09s     Wait for dev.coderemote.app to idle
+    t =    12.09s     Find the "tabBar-terminals" Button
+    t =    12.16s     Check for interrupting elements affecting "tabBar-terminals" Button
+    t =    12.23s     Synthesize event
+    t =    12.57s     Wait for dev.coderemote.app to idle
+    t =    13.41s Waiting 8.0s for "addTerminalButton" Button to exist
+    t =    14.43s     Checking `Expect predicate `existsNoRetry == 1` for object "addTerminalButton" Button`
+    t =    14.43s         Checking existence of `"addTerminalButton" Button`
+    t =    14.85s Tap "addTerminalButton" Button
+    t =    14.85s     Wait for dev.coderemote.app to idle
+    t =    14.85s     Find the "addTerminalButton" Button
+    t =    14.90s     Check for interrupting elements affecting "addTerminalButton" Button
+    t =    14.95s     Synthesize event
+    t =    15.25s     Wait for dev.coderemote.app to idle
+    t =    15.73s Waiting 10.0s for "createTerminalButton" Button to exist
+    t =    16.80s     Checking `Expect predicate `existsNoRetry == 1` for object "createTerminalButton" Button`
+    t =    16.87s         Checking existence of `"createTerminalButton" Button`
+    t =    17.61s Tap "createTerminalButton" Button
+    t =    17.61s     Wait for dev.coderemote.app to idle
+    t =    17.62s     Find the "createTerminalButton" Button
+    t =    17.72s     Check for interrupting elements affecting "createTerminalButton" Button
+    t =    17.82s     Synthesize event
+    t =    18.15s     Wait for dev.coderemote.app to idle
+    t =    18.64s Waiting 15.0s for "key-esc" Button to exist
+    t =    19.66s     Checking `Expect predicate `existsNoRetry == 1` for object "key-esc" Button`
+    t =    19.66s         Checking existence of `"key-esc" Button`
+    t =    24.01s Waiting 10.0s for WebView (First Match) to exist
+    t =    25.03s     Checking `Expect predicate `existsNoRetry == 1` for object WebView (First Match)`
+    t =    25.06s         Checking existence of `WebView (First Match)`
+    t =    25.21s Waiting 15.0s for StaticText (First Match) to exist
+    t =    26.23s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    26.23s         Checking existence of `StaticText (First Match)`
+    t =    26.26s         Capturing element debug description
+    t =    27.28s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    27.28s         Checking existence of `StaticText (First Match)`
+    t =    27.30s         Capturing element debug description
+    t =    28.21s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    28.21s         Checking existence of `StaticText (First Match)`
+    t =    28.44s         Capturing element debug description
+    t =    29.26s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    29.30s         Checking existence of `StaticText (First Match)`
+    t =    30.29s Press WebView (First Match)[0.50, 0.30] for 0.1 seconds, then drag to WebView (First Match)[0.50, 0.70] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    30.29s     Wait for dev.coderemote.app to idle
+    t =    30.30s     Find the WebView (First Match)
+    t =    30.36s     Check for interrupting elements affecting WebView
+    t =    30.87s     Synthesize event
+    t =    30.87s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    30.92s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    30.95s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    30.98s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    31.00s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    31.93s     Wait for dev.coderemote.app to idle
+    t =    31.94s Waiting 2.0s for StaticText (First Match) to exist
+    t =    32.98s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    32.98s         Checking existence of `StaticText (First Match)`
+    t =    33.08s Checking existence of `"terminalBackToLatestButton" Button`
+    t =    33.33s Checking existence of `Keyboard (First Match)`
+    t =    33.41s Tap WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.35]
+    t =    33.41s     Wait for dev.coderemote.app to idle
+    t =    33.41s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    33.44s     Check for interrupting elements affecting WebView
+    t =    33.53s     Synthesize event
+    t =    33.53s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    33.58s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    33.63s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    33.97s     Wait for dev.coderemote.app to idle
+    t =    40.18s Waiting 8.0s for Keyboard (First Match) to exist
+    t =    41.21s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    41.21s         Checking existence of `Keyboard (First Match)`
+    t =    41.29s Waiting 1.5s for "Continue" Button to exist
+    t =    42.32s     Checking `Expect predicate `existsNoRetry == 1` for object "Continue" Button`
+    t =    42.32s         Checking existence of `"Continue" Button`
+    t =    42.70s         Capturing element debug description
+    t =    42.79s     Checking existence of `"Continue" Button`
+    t =    42.87s Collecting debug information to assist test failure triage
+    t =    42.87s     Requesting snapshot of accessibility hierarchy for app with pid 77011
+    t =    43.02s Type 'seq 100 220 | sed ...' into Target Application 'dev.coderemote.app'
+    t =    43.02s     Wait for dev.coderemote.app to idle
+    t =    43.03s     Find the Target Application 'dev.coderemote.app'
+    t =    43.07s     Check for interrupting elements affecting "Code Remote" Application
+    t =    43.14s     Synthesize event
+    t =    43.18s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    43.99s     Wait for dev.coderemote.app to idle
+    t =    44.26s Waiting 10.0s for StaticText (First Match) to exist
+    t =    45.35s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    45.35s         Checking existence of `StaticText (First Match)`
+    t =    45.70s Checking existence of `Keyboard (First Match)`
+    t =    45.72s Waiting 2.0s for "dismissKeyboardButton" Button to exist
+    t =    46.75s     Checking `Expect predicate `existsNoRetry == 1` for object "dismissKeyboardButton" Button`
+    t =    46.75s         Checking existence of `"dismissKeyboardButton" Button`
+    t =    47.25s Tap "dismissKeyboardButton" Button
+    t =    47.25s     Wait for dev.coderemote.app to idle
+    t =    47.26s     Find the "dismissKeyboardButton" Button
+    t =    47.33s     Check for interrupting elements affecting "dismissKeyboardButton" Button
+    t =    47.41s     Synthesize event
+    t =    47.75s     Wait for dev.coderemote.app to idle
+    t =    48.89s Waiting 4.0s for Keyboard (First Match) to not exist
+    t =    49.93s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    49.93s         Checking existence of `Keyboard (First Match)`
+    t =    49.99s Waiting 3.0s for Keyboard (First Match) to not exist
+    t =    51.01s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    51.01s         Checking existence of `Keyboard (First Match)`
+    t =    51.06s Checking existence of `"terminalBackToLatestButton" Button`
+    t =    51.14s Press WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.30] for 0.1 seconds, then drag to WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.75] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    51.14s     Wait for dev.coderemote.app to idle
+    t =    51.14s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    51.16s     Check for interrupting elements affecting WebView
+    t =    51.21s     Synthesize event
+    t =    51.22s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    51.24s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    51.26s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    51.29s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    51.31s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    52.24s     Wait for dev.coderemote.app to idle
+    t =    52.24s Waiting 2.0s for StaticText (First Match) to exist
+    t =    53.27s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    53.27s         Checking existence of `StaticText (First Match)`
+    t =    53.49s Added attachment named '18-terminal-swipe-history'
+    t =    53.49s Waiting 5.0s for "terminalBackToLatestButton" Button to exist
+    t =    54.51s     Checking `Expect predicate `existsNoRetry == 1` for object "terminalBackToLatestButton" Button`
+    t =    54.51s         Checking existence of `"terminalBackToLatestButton" Button`
+    t =    54.72s Checking existence of `Keyboard (First Match)`
+    t =    54.77s Tap "terminalBackToLatestButton" Button
+    t =    54.77s     Wait for dev.coderemote.app to idle
+    t =    54.78s     Find the "terminalBackToLatestButton" Button
+    t =    54.87s     Check for interrupting elements affecting "terminalBackToLatestButton" Button
+    t =    54.92s     Synthesize event
+    t =    55.22s     Wait for dev.coderemote.app to idle
+    t =    55.22s Waiting 5.0s for "terminalBackToLatestButton" Button to not exist
+    t =    56.24s     Checking `Expect predicate `existsNoRetry == 0` for object "terminalBackToLatestButton" Button`
+    t =    56.24s         Checking existence of `"terminalBackToLatestButton" Button`
+    t =    56.31s Waiting 5.0s for StaticText (First Match) to exist
+    t =    57.31s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    57.31s         Checking existence of `StaticText (First Match)`
+    t =    57.48s Added attachment named '19-terminal-back-to-latest'
+    t =    57.48s Tap "extraKeysToggleButton" Button
+    t =    57.49s     Wait for dev.coderemote.app to idle
+    t =    57.49s     Find the "extraKeysToggleButton" Button
+    t =    57.56s     Check for interrupting elements affecting "extraKeysToggleButton" Button
+    t =    57.61s     Synthesize event
+    t =    57.92s     Wait for dev.coderemote.app to idle
+    t =    58.40s Waiting 5.0s for "key-PgUp" Button to exist
+    t =    59.42s     Checking `Expect predicate `existsNoRetry == 1` for object "key-PgUp" Button`
+    t =    59.42s         Checking existence of `"key-PgUp" Button`
+    t =    59.50s Checking existence of `"key-PgDn" Button`
+    t =    59.58s Checking existence of `StaticText (First Match)`
+    t =    59.60s Tap "extraKeysToggleButton" Button
+    t =    59.60s     Wait for dev.coderemote.app to idle
+    t =    59.61s     Find the "extraKeysToggleButton" Button
+    t =    59.69s     Check for interrupting elements affecting "extraKeysToggleButton" Button
+    t =    59.76s     Synthesize event
+    t =    60.07s     Wait for dev.coderemote.app to idle
+    t =    60.08s Tap WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.30]
+    t =    60.08s     Wait for dev.coderemote.app to idle
+    t =    60.08s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    60.10s     Check for interrupting elements affecting WebView
+    t =    60.15s     Synthesize event
+    t =    60.16s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    60.19s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    60.23s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    60.53s     Wait for dev.coderemote.app to idle
+    t =    61.35s Waiting 8.0s for Keyboard (First Match) to exist
+    t =    62.37s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    62.37s         Checking existence of `Keyboard (First Match)`
+    t =    62.39s Press WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.20] for 0.1 seconds, then drag to WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.70] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    62.39s     Wait for dev.coderemote.app to idle
+    t =    62.39s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    62.43s     Check for interrupting elements affecting WebView
+    t =    62.51s     Synthesize event
+    t =    62.51s         Find the WebView at {{0.0, 116.0}, {402.0, 382.0}}
+    t =    62.55s         Find the WebView at {{0.0, 116.0}, {402.0, 382.0}}
+    t =    62.59s         Find the WebView at {{0.0, 116.0}, {402.0, 382.0}}
+    t =    62.63s         Find the WebView at {{0.0, 116.0}, {402.0, 382.0}}
+    t =    62.67s         Find the WebView at {{0.0, 116.0}, {402.0, 382.0}}
+    t =    63.40s     Wait for dev.coderemote.app to idle
+    t =    63.40s Waiting 5.0s for "terminalBackToLatestButton" Button to exist
+    t =    64.41s     Checking `Expect predicate `existsNoRetry == 1` for object "terminalBackToLatestButton" Button`
+    t =    64.41s         Checking existence of `"terminalBackToLatestButton" Button`
+    t =    64.53s Checking existence of `Keyboard (First Match)`
+    t =    64.66s Added attachment named '21-terminal-swipe-with-keyboard'
+    t =    64.66s Checking existence of `Keyboard (First Match)`
+    t =    64.67s Waiting 2.0s for "dismissKeyboardButton" Button to exist
+    t =    65.71s     Checking `Expect predicate `existsNoRetry == 1` for object "dismissKeyboardButton" Button`
+    t =    65.71s         Checking existence of `"dismissKeyboardButton" Button`
+    t =    66.14s Tap "dismissKeyboardButton" Button
+    t =    66.14s     Wait for dev.coderemote.app to idle
+    t =    66.14s     Find the "dismissKeyboardButton" Button
+    t =    66.24s     Check for interrupting elements affecting "dismissKeyboardButton" Button
+    t =    66.29s     Synthesize event
+    t =    66.59s     Wait for dev.coderemote.app to idle
+    t =    66.70s Waiting 4.0s for Keyboard (First Match) to not exist
+    t =    67.73s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    67.74s         Checking existence of `Keyboard (First Match)`
+    t =    67.79s Waiting 3.0s for Keyboard (First Match) to not exist
+    t =    68.82s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    68.82s         Checking existence of `Keyboard (First Match)`
+    t =    68.86s Checking existence of `"terminalBackToLatestButton" Button`
+    t =    68.93s Tap "terminalBackToLatestButton" Button
+    t =    68.93s     Wait for dev.coderemote.app to idle
+    t =    68.93s     Find the "terminalBackToLatestButton" Button
+    t =    69.01s     Check for interrupting elements affecting "terminalBackToLatestButton" Button
+    t =    69.08s     Synthesize event
+    t =    69.38s     Wait for dev.coderemote.app to idle
+    t =    69.38s Waiting 5.0s for "terminalBackToLatestButton" Button to not exist
+    t =    70.42s     Checking `Expect predicate `existsNoRetry == 0` for object "terminalBackToLatestButton" Button`
+    t =    70.42s         Checking existence of `"terminalBackToLatestButton" Button`
+    t =    70.54s Tap WebView at {{0.0, 116.0}, {402.0, 382.0}}[0.50, 0.35]
+    t =    70.54s     Wait for dev.coderemote.app to idle
+    t =    70.54s     Find the WebView at {{0.0, 116.0}, {402.0, 382.0}}
+    t =    70.56s     Check for interrupting elements affecting WebView
+    t =    70.62s     Synthesize event
+    t =    70.63s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    70.65s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    70.67s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    70.98s     Wait for dev.coderemote.app to idle
+    t =    71.10s Waiting 8.0s for Keyboard (First Match) to exist
+    t =    72.13s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`
+    t =    72.13s         Checking existence of `Keyboard (First Match)`
+    t =    72.14s Type 'echo 'bGV0IHBhZ2U9...' into Target Application 'dev.coderemote.app'
+    t =    72.14s     Wait for dev.coderemote.app to idle
+    t =    72.15s     Find the Target Application 'dev.coderemote.app'
+    t =    72.23s     Check for interrupting elements affecting "Code Remote" Application
+    t =    72.28s     Synthesize event
+    t =    72.31s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'
+    t =    91.05s     Wait for dev.coderemote.app to idle
+    t =    91.07s Waiting 12.0s for StaticText (First Match) to exist
+    t =    92.15s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    92.16s         Checking existence of `StaticText (First Match)`
+    t =    92.62s Checking existence of `Keyboard (First Match)`
+    t =    93.08s Waiting 2.0s for "dismissKeyboardButton" Button to exist
+    t =    94.10s     Checking `Expect predicate `existsNoRetry == 1` for object "dismissKeyboardButton" Button`
+    t =    94.10s         Checking existence of `"dismissKeyboardButton" Button`
+    t =    94.83s Tap "dismissKeyboardButton" Button
+    t =    94.83s     Wait for dev.coderemote.app to idle
+    t =    94.84s     Find the "dismissKeyboardButton" Button
+    t =    95.09s     Check for interrupting elements affecting "dismissKeyboardButton" Button
+    t =    95.28s     Synthesize event
+    t =    95.64s     Wait for dev.coderemote.app to idle
+    t =    95.83s Waiting 4.0s for Keyboard (First Match) to not exist
+    t =    96.85s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    96.85s         Checking existence of `Keyboard (First Match)`
+    t =    96.95s Waiting 3.0s for Keyboard (First Match) to not exist
+    t =    97.97s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`
+    t =    97.98s         Checking existence of `Keyboard (First Match)`
+    t =    98.12s Press WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.30] for 0.1 seconds, then drag to WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.75] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    98.12s     Wait for dev.coderemote.app to idle
+    t =    98.12s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    98.14s     Check for interrupting elements affecting WebView
+    t =    98.23s     Synthesize event
+    t =    98.24s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    98.26s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    98.28s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    98.30s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    98.32s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =    99.24s     Wait for dev.coderemote.app to idle
+    t =    99.24s Waiting 6.0s for "terminalBackToLatestButton" Button to exist
+    t =   100.26s     Checking `Expect predicate `existsNoRetry == 1` for object "terminalBackToLatestButton" Button`
+    t =   100.26s         Checking existence of `"terminalBackToLatestButton" Button`
+    t =   100.52s Checking existence of `Keyboard (First Match)`
+    t =   100.65s Waiting 6.0s for StaticText (First Match) to exist
+    t =   101.67s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   101.68s         Checking existence of `StaticText (First Match)`
+    t =   102.09s Added attachment named '20-terminal-tui-swipe-history'
+    t =   102.10s Checking existence of `StaticText (First Match)`
+    t =   102.24s Press WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.80] for 0.1 seconds, then drag to WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.15] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   102.24s     Wait for dev.coderemote.app to idle
+    t =   102.25s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =   102.26s     Check for interrupting elements affecting WebView
+    t =   102.36s     Synthesize event
+    t =   102.36s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =   102.39s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =   102.41s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =   102.43s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =   102.45s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =   103.64s     Wait for dev.coderemote.app to idle
+    t =   103.65s Checking existence of `StaticText (First Match)`
+    t =   103.81s Press WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.80] for 0.1 seconds, then drag to WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.15] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   103.81s     Wait for dev.coderemote.app to idle
+    t =   103.81s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =   103.83s     Check for interrupting elements affecting WebView
+    t =   103.92s     Synthesize event
+    t =   103.92s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =   103.94s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =   103.96s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =   103.98s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =   104.00s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =   105.19s     Wait for dev.coderemote.app to idle
+    t =   105.19s Checking existence of `StaticText (First Match)`
+    t =   105.34s Checking existence of `StaticText (First Match)`
+    t =   105.51s Checking existence of `StaticText (First Match)`
+    t =   105.65s Waiting 6.0s for StaticText (First Match) to exist
+    t =   106.67s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   106.68s         Checking existence of `StaticText (First Match)`
+    t =   106.84s Waiting 6.0s for "terminalBackToLatestButton" Button to not exist
+    t =   107.87s     Checking `Expect predicate `existsNoRetry == 0` for object "terminalBackToLatestButton" Button`
+    t =   107.88s         Checking existence of `"terminalBackToLatestButton" Button`
+    t =   108.20s Press WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.30] for 0.1 seconds, then drag to WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.75] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =   108.20s     Wait for dev.coderemote.app to idle
+    t =   108.20s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =   108.22s     Check for interrupting elements affecting WebView
+    t =   108.31s     Synthesize event
+    t =   108.32s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =   108.33s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =   108.36s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =   108.37s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =   108.39s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}
+    t =   109.33s     Wait for dev.coderemote.app to idle
+    t =   109.33s Waiting 6.0s for "terminalBackToLatestButton" Button to exist
+    t =   110.36s     Checking `Expect predicate `existsNoRetry == 1` for object "terminalBackToLatestButton" Button`
+    t =   110.36s         Checking existence of `"terminalBackToLatestButton" Button`
+    t =   110.62s Tap "terminalBackToLatestButton" Button
+    t =   110.62s     Wait for dev.coderemote.app to idle
+    t =   110.62s     Find the "terminalBackToLatestButton" Button
+    t =   110.86s     Check for interrupting elements affecting "terminalBackToLatestButton" Button
+    t =   110.97s     Synthesize event
+    t =   111.35s     Wait for dev.coderemote.app to idle
+    t =   111.36s Waiting 6.0s for "terminalBackToLatestButton" Button to not exist
+    t =   112.38s     Checking `Expect predicate `existsNoRetry == 0` for object "terminalBackToLatestButton" Button`
+    t =   112.38s         Checking existence of `"terminalBackToLatestButton" Button`
+    t =   112.63s Waiting 6.0s for StaticText (First Match) to exist
+    t =   113.65s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   113.65s         Checking existence of `StaticText (First Match)`
+    t =   113.83s Tear Down
+Test Case '-[CodeRemoteUITests.PairingFlowUITests test06_TerminalSwipeScroll]' passed (114.234 seconds).
+Test Suite 'PairingFlowUITests' passed at 2026-12-24 10:28:24.429.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 336.216 (336.237) seconds
+Test Suite 'CodeRemoteUITests.xctest' passed at 2026-12-24 10:28:24.462.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 336.216 (336.270) seconds
+Test Suite 'All tests' passed at 2026-12-24 10:28:24.487.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 336.216 (336.302) seconds
+2026-12-24 10:28:45.745 xcodebuild[41015:56472744] [MT] IDETestOperationsObserverDebug: 369.703 elapsed -- Testing started completed.
+2026-12-24 10:28:45.745 xcodebuild[41015:56472744] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-24 10:28:45.745 xcodebuild[41015:56472744] [MT] IDETestOperationsObserverDebug: 369.703 sec, +369.703 sec -- end
 
 Test session results, code coverage, and logs:
-	/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/docs/acceptance/ios-ui-20261223-233822.xcresult
+	/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/docs/acceptance/ios-ui-20261224-102228.xcresult
 
 ** TEST SUCCEEDED **
 

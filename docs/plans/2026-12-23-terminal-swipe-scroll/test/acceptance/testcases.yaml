@@ -98,7 +98,7 @@ cases:
     title: "iOS 模拟器 UI 全量端到端：手指滑动翻历史（普通终端 + TUI 夹具）、HUD/回到最新、键盘开合与 5 条既有流程（21 张截图）"
     requirements: [REQ-1, REQ-2, REQ-3]
     covers: [CP-NORMAL-SCROLL, CP-TUI-SCROLL, CP-TAP-VS-DRAG, CP-BOUNDARY-EDGE, CP-STATE-HUD, CP-KEYBOARD-PANEL, CP-REGRESSION]
-    requirementStatement: "真实 Host + iPhone 17 模拟器完成 6 条 UI 用例：test01 键盘/⇧Tab/Ctrl 回归；test06 验证无历史边界 HUD 且不弹键盘/不显示胶囊、轻点聚焦、seq 历史拖动 HUD + 回到最新胶囊、PgUp/PgDn 与提示文案、键盘展开时拖动不收起键盘、备用屏幕 + SGR 鼠标夹具拖动收到滚轮 64 并渲染更早页、点回到最新发送滚轮 65 并回到最新页；test02–05 既有流程全部通过；产出 21 张整屏截图"
+    requirementStatement: "真实 Host + iPhone 17 模拟器完成 6 条 UI 用例：test01 键盘/⇧Tab/Ctrl 回归；test06 验证无历史边界 HUD 且不弹键盘/不显示胶囊、轻点聚焦、seq 历史拖动 HUD + 回到最新胶囊、PgUp/PgDn 与提示文案、键盘展开时拖动不收起键盘、备用屏幕 + SGR 鼠标夹具（模拟 Claude 首个下滚事件被吞）拖动收到滚轮 64 并渲染更早页、手势朝最新滑动在首个下滚被吞后仍到达真实底部且胶囊隐藏、再次进入历史后点回到最新发送滚轮 65 并回到最新页；test02–05 既有流程全部通过；产出 21 张整屏截图"
     verify:
       - id: ios-ui-suite
         type: code-remote
@@ -151,7 +151,7 @@ cases:
         - { id: start, type: start, label: 开始 }
         - { id: regression, type: service, label: "test01 键盘/⇧Tab/Ctrl 回归 + test02–05 既有流程", detail: "标准键盘/123 键/回显、会话回复、权限审批、终端历史/重命名、设置页", evidenceRefs: ["E-ios-ui-suite"] }
         - { id: shell, type: service, label: "test06 普通终端无历史边界 + seq 历史滑动 + 回到最新", detail: "HUD/胶囊/轻点聚焦/键盘状态/PgUp/PgDn", evidenceRefs: ["E-ios-ui-suite"] }
-        - { id: tui, type: service, label: "test06 TUI 夹具备用屏幕 + SGR 滚轮往返", detail: "发送 64 渲染更早页，点回到最新发送 65 回最新页", evidenceRefs: ["E-ios-ui-suite"] }
+        - { id: tui, type: service, label: "test06 TUI 夹具备用屏幕 + SGR 滚轮往返", detail: "发送 64 渲染更早页；模拟首个下滚被吞，手势滑动回底且胶囊隐藏；再次进入历史后点回到最新发送 65 回最新页", evidenceRefs: ["E-ios-ui-suite"] }
         - { id: end, type: end, label: 结束 }
       edges:
         - { from: start, to: regression }
@@ -166,7 +166,7 @@ cases:
     title: "滑动翻历史与 HUD/回到最新断言（复用 TC-UI-01 test06 取证）"
     requirements: [REQ-1, REQ-2]
     covers: [CP-NORMAL-SCROLL, CP-TUI-SCROLL, CP-TAP-VS-DRAG, CP-STATE-HUD]
-    requirementStatement: "拖动不弹键盘、HUD 出现并包含历史行数、胶囊出现并可回到最新、TUI 夹具收到 SGR 64/65 并在更早页/最新页之间切换"
+    requirementStatement: "拖动不弹键盘、HUD 出现并包含历史行数、胶囊出现并可回到最新、TUI 夹具收到 SGR 64/65 并在更早页/最新页之间切换；TUI 首个下滚被吞时手势朝最新滑动仍到达真实底部并隐藏胶囊，随后再次进入历史可由胶囊按钮回底"
     flow:
       direction: LR
       nodes:

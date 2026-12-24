@@ -29,15 +29,15 @@
 | 字段 | 取值 | 含义/边界 |
 | --- | --- | --- |
 | `history.mode` | `normal` / `tui` / `alt-keys` | normal：主屏幕本地 scrollback；tui：备用屏幕且 `term.modes.mouseTrackingMode !== 'none'`；alt-keys：备用屏幕无鼠标上报 |
-| `history.active` | bool | 是否离开底部（normal：`viewportY < baseY`；tui：已确认滚动且 `altOffset > 0`） |
+| `history.active` | bool | 是否离开底部（normal：`viewportY < baseY`；tui：`altActive`——首次上滚经 260/320ms 文本指纹确认；向最新拖动归零时补发下滚并复位；键入/断线/退出后复位） |
 | `history.linesFromBottom` | int ≥ 0 | normal 精确距底部行数；其他模式为 0 |
 | `history.scrolling` | bool | 手指拖动 / 惯性中，或 HUD 计时器尚未到期 |
 | `history.edge` | `none` / `top` / `empty` / `offline` / `exited` | `top` 已到最早内容；`empty` 无更早历史；`offline` 断线无法发送 TUI 输入；`exited` 会话已退出 |
 | SGR 滚轮序列 | `\x1b[<64;{col};{row}M` / `\x1b[<65;{col};{row}M` | `col = max(1, round(cols/2))`，`row = max(1, round(rows*0.4))`；32ms 合并，单帧最多 6 格 |
-| 回底发送量 | `min(72, max(24, altOffset + 12))` 格，分 3 帧 | TUI 发送下滚轮 `65`；alt-keys 发送 `\x1b[B` |
+| 回底发送量 | `min(2000, max(32, altOffset + 24))` 格，每帧 20 格 / 24ms | TUI 发送下滚轮 `65`；alt-keys 发送 `\x1b[B`；新增帧前检查仍处于起始模式 / 连接 / 退出状态（中断则停止）；归零方向拖动另补发 4 格下滚 |
 | 手势阈值 | 纵向 8pt、斜率 1.2×、左边缘 24pt、轻点 <350ms | 纵向锁定后 `preventDefault`；横向/边缘不拦截 |
 | 惯性 | 松手 \|v\| > 240 px/s、0.992/ms 衰减、≤450ms、TUI 上限 18 格、normal 上限 80 行 | Reduce Motion 下关闭惯性 |
-| HUD 文案（accessibilityLabel） | `正在浏览历史，距离最新还有 N 行` / `正在浏览终端历史` / `已到达最早的历史内容` / `当前没有更早的历史内容` / `连接已断开，暂无法滚动会话历史` / `终端会话已退出` | `scrolling == false` 时 `hudText == nil`；normal 在底部时 `hudText == nil` |
+| HUD 文案（accessibilityLabel） | `正在浏览历史，距离最新还有 N 行` / `正在浏览终端历史` / `已到达最早的历史内容` / `当前没有更早的历史内容` / `连接已断开，暂无法滚动会话历史` / `会话已退出，无法继续滚动会话历史` | `scrolling == false` 时 `hudText == nil`；normal 在底部时 `hudText == nil` |
 | 胶囊 `accessibilityIdentifier` | `terminalBackToLatestButton`（label `回到最新内容`，hint `滚动回终端底部最新输出`） | 仅 `active == true` 时显示；HUD 标识 `terminalHistoryHUD` |
 
 ## 4. 决策表
@@ -53,14 +53,15 @@
 | 普通终端无历史拖下 | `baseY == 0` | 不滚动；橡皮筋（Reduce Motion 关闭位移）；HUD「暂无更早历史」；不显示胶囊 |
 | 普通终端触顶拖下 | `viewportY == 0` 且 `baseY > 0` | 橡皮筋；HUD「已到最早内容」；保持胶囊 |
 | TUI 拖下（鼠标上报） | 备用屏幕 + mouseTracking | 节流发送 SGR `64`；指纹变化后 `active = true`；HUD「正在浏览历史」 |
-| TUI 拖上/回底 | 向最新方向 | 发送 SGR `65`；`altOffset` 归零则 `active = false`、HUD 与胶囊隐藏 |
+| TUI 拖上/回底 | 向最新方向 | 始终发送 SGR `65`，**不因虚拟 `altOffset` 归零而停止**；归零时补发 4 格下滚覆盖被吞事件并隐藏胶囊，后续拖动仍继续发送直至真实底部 |
+| TUI 首个下滚被吞 | 上滚突发后首个 SGR `65` 不改变屏幕（Claude TUI 实测） | 归零补发 4 格下滚并继续响应后续拖动，确保到达真实底部；夹具页上限 60 使旧实现必停留 page 1 |
 | TUI 无更早历史 | 首次上滚后屏幕中部 60% 指纹未变（两轮校验） | `altNoHistory = true`，胶囊不点亮；HUD「暂无更早历史」 |
 | TUI 已到最早 | 已确认滚过且再次上滚指纹未变 | `altAtTop = true`；HUD「已到最早内容」；胶囊保持 |
-| 点击「回到最新」 | 任意模式 active | normal：`term.scrollToBottom()`；TUI：连续下滚轮（24–72 格）；立即隐藏胶囊/HUD + 轻触觉 + VoiceOver 播报 |
+| 点击「回到最新」 | 任意模式 active | normal：`term.scrollToBottom()`；TUI：连续下滚轮 `min(2000, max(32, altOffset+24))` 格、每帧 20 格/24ms（触摸/键入/断线/退出/重入可取消）；立即隐藏胶囊/HUD + 轻触觉 + VoiceOver 播报 |
 | 断线时 TUI 拖动 | `isConnected == false` | 不发送输入；HUD「已断线，暂无法滚动会话历史」；不显示胶囊 |
 | 会话退出后 TUI 拖动 | `exited == true` | 不发送输入；HUD「终端会话已退出」；不显示胶囊 |
 | 会话退出后普通终端 | `exited == true`、normal 缓冲 | 仍可本地滚动回看残余输出与点击「回到最新」 |
-| PgUp / PgDn 按钮 | 点击「更多」面板 | 仍发送 `\x1b[5~` / `\x1b[6~`；TUI 下同步虚拟偏移与胶囊显隐 |
+| PgUp / PgDn 按钮 | 点击「更多」面板 | 仍发送 `\x1b[5~` / `\x1b[6~`；TUI 下按实测翻页步幅 `rows - 4` 同步虚拟偏移并复用指纹校验；PgDn 到底时补发下滚并隐藏胶囊 |
 | 键盘输入可见字符/回车 | 在 TUI 历史浏览中 | 同步清除历史态并隐藏胶囊/HUD |
 
 ## 5. 状态迁移
@@ -85,12 +86,12 @@
 | 覆盖项 | 类型 | 需求 | 用例 | 说明 |
 | --- | --- | --- | --- | --- |
 | CP-NORMAL-SCROLL | req | REQ-1 | TC-UI-01 | test06：`seq 1 120` 后拖动出现胶囊/HUD，轻点回到最新 |
-| CP-TUI-SCROLL | req | REQ-1 | TC-UI-01 | test06：Node 夹具进入备用屏幕 + 1000/1006 鼠标上报，验证收到 SGR 64/65 |
+| CP-TUI-SCROLL | req | REQ-1 | TC-UI-01 | test06：Node 夹具进入备用屏幕 + 1000/1006 鼠标上报并模拟 Claude「首个下滚事件被吞」；验证 SGR 64/65、手势滑动回底与胶囊按钮回底 |
 | CP-TAP-VS-DRAG | decision-table | REQ-1 | TC-UI-01 | test06：轻点弹键盘、拖动不弹、键盘展开时拖动不收起、无历史拖动不弹 |
 | CP-BOUNDARY-EDGE | boundary | REQ-2 | TC-IOS-UNIT-01, TC-UI-01 | 单测覆盖 top/empty/offline/exited 文案与未知字段兜底；test06 覆盖普通终端无历史边界与 TUI 滚轮往返；TUI 触顶与 offline/exited 运行态由代码审查与 L5 人工确认（见 notCovered） |
 | CP-STATE-HUD | state-transition | REQ-2 | TC-IOS-UNIT-01, TC-UI-01 | 单测覆盖 HUD 文案/显隐（含 TUI 拖动未确认时乐观显示「正在浏览历史」）；test06 覆盖 HUD 出现、胶囊显隐、TUI 往返 |
 | CP-KEYBOARD-PANEL | state-transition | REQ-3 | TC-UI-01 | test06 断言 PgUp/PgDn 保留与提示文案；test01 键盘/⇧Tab/Ctrl 回归 |
-| CP-REGRESSION | req | REQ-3 | TC-UI-01, TC-IOS-UNIT-01 | 全套 6 条 UI 用例 + 27 条 iOS 单测；21 张整屏截图 |
+| CP-REGRESSION | req | REQ-3 | TC-UI-01, TC-IOS-UNIT-01 | 全套 6 条 UI 用例 + 28 条 iOS 单测；21 张整屏截图 |
 | CP-DESIGN-DOCS | req | REQ-4 | —（notCovered） | 设计稿/原型/文档无运行时行为，人工验收与代码审查确认 |
 
 ## 7. 环境与数据
@@ -103,4 +104,5 @@
 
 - 覆盖边界：TUI 触顶（`已到最早内容`）与 `offline` / `exited` HUD 的**运行态触发**不在模拟器 UI 自动化断言内（HUD 文案与解析由 `TerminalScrollTests` 覆盖，状态机由代码审查与真机 L5 人工确认）；普通终端「暂无更早历史」边界与 TUI 滚轮往返（64/65）由 `test06` 覆盖。
 - UI 测试在模拟器负载高时可能变慢；`test06` 通过 `hideKeyboard` 重试与短超时保持稳定；HUD 1.4s 自动淡出，因此在拖动后立即断言 HUD 再执行其它较慢查询。
-- TUI 夹具只模拟备用屏幕 + SGR 鼠标上报 + 页切换，不替代真实 Claude Code TUI；真实 `.claude` 会话集成由真机 L5 人工确认。
+- TUI 夹具模拟备用屏幕 + SGR 鼠标上报 + 页切换 + 首个下滚事件被吞（与真实 Claude TUI 实测一致；页上限 60 保证旧虚拟计数实现在滑动回底时确定性停留 page 1），不替代真实 Claude Code TUI；真实 `.claude` 会话集成由真机 L5 人工确认。
+- 真机反馈修复（2026-12-24）：TUI 下滑应在真实底部才停止，不再因虚拟计数归零提前停；`test06` 覆盖「SGR 夹具滑动回底（首个下滚被吞、夹具页上限 60）」与「胶囊回底」两条路径。

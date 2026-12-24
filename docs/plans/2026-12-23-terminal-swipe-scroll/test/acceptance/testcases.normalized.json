@@ -4,7 +4,7 @@
   "configSha256": "01d13c8e3bf39a10489f282268fdb3a667d909c74605ca1e4b12b0be42ce3487",
   "resolvedEnv": "local",
   "sourceFile": "testcases.yaml",
-  "sourceSha256": "2f51b53c460c4cd4ce350ea59683a1a1de8a115ed5d79416028fbfb63f154d36",
+  "sourceSha256": "de72f1cb13d96af215f43296eca607d8e4569f350c125f3ec2a5bf5cacccb598",
   "protocol": "code-remote-acceptance-v1",
   "requirement": "终端手指上下滑动翻看历史（Claude TUI SGR 滚轮 / 普通终端本地 scrollback / 悬浮回到最新 / HUD 与边界）",
   "env": "local",
@@ -244,7 +244,7 @@
         "REQ-2",
         "REQ-3"
       ],
-      "requirementStatement": "真实 Host + iPhone 17 模拟器完成 6 条 UI 用例：test01 键盘/⇧Tab/Ctrl 回归；test06 验证无历史边界 HUD 且不弹键盘/不显示胶囊、轻点聚焦、seq 历史拖动 HUD + 回到最新胶囊、PgUp/PgDn 与提示文案、键盘展开时拖动不收起键盘、备用屏幕 + SGR 鼠标夹具拖动收到滚轮 64 并渲染更早页、点回到最新发送滚轮 65 并回到最新页；test02–05 既有流程全部通过；产出 21 张整屏截图",
+      "requirementStatement": "真实 Host + iPhone 17 模拟器完成 6 条 UI 用例：test01 键盘/⇧Tab/Ctrl 回归；test06 验证无历史边界 HUD 且不弹键盘/不显示胶囊、轻点聚焦、seq 历史拖动 HUD + 回到最新胶囊、PgUp/PgDn 与提示文案、键盘展开时拖动不收起键盘、备用屏幕 + SGR 鼠标夹具（模拟 Claude 首个下滚事件被吞）拖动收到滚轮 64 并渲染更早页、手势朝最新滑动在首个下滚被吞后仍到达真实底部且胶囊隐藏、再次进入历史后点回到最新发送滚轮 65 并回到最新页；test02–05 既有流程全部通过；产出 21 张整屏截图",
       "covers": [
         "CP-NORMAL-SCROLL",
         "CP-TUI-SCROLL",
@@ -342,7 +342,7 @@
             "id": "tui",
             "type": "service",
             "label": "test06 TUI 夹具备用屏幕 + SGR 滚轮往返",
-            "detail": "发送 64 渲染更早页，点回到最新发送 65 回最新页",
+            "detail": "发送 64 渲染更早页；模拟首个下滚被吞，手势滑动回底且胶囊隐藏；再次进入历史后点回到最新发送 65 回最新页",
             "evidenceRefs": [
               "E-ios-ui-suite"
             ]
@@ -382,7 +382,7 @@
         "REQ-1",
         "REQ-2"
       ],
-      "requirementStatement": "拖动不弹键盘、HUD 出现并包含历史行数、胶囊出现并可回到最新、TUI 夹具收到 SGR 64/65 并在更早页/最新页之间切换",
+      "requirementStatement": "拖动不弹键盘、HUD 出现并包含历史行数、胶囊出现并可回到最新、TUI 夹具收到 SGR 64/65 并在更早页/最新页之间切换；TUI 首个下滚被吞时手势朝最新滑动仍到达真实底部并隐藏胶囊，随后再次进入历史可由胶囊按钮回底",
       "usesRun": "TC-UI-01",
       "covers": [
         "CP-NORMAL-SCROLL",

@@ -1,7 +1,7 @@
 # 终端手指上下滑动翻看历史（Claude TUI SGR 滚轮 / 普通终端本地 scrollback / 悬浮回到最新 / HUD 与边界） 测试报告
 
 - 环境：local
-- 执行时间：2026-12-23T15:37:45.000Z ~ 2026-12-23T15:38:18.000Z
+- 执行时间：2026-12-24T02:22:02.000Z ~ 2026-12-24T02:22:27.000Z
 - 结论：4/4 PASS；机读断言由 validate-evidence.py 计算；断言强度 1；独立审计 PASS
 - publishable：`true`
 
@@ -28,7 +28,8 @@
 
 - 断言强度：score=1，低于阈值用例=无，0 击杀断言=0
 - 覆盖闭环：total=8 covered=7 registered=1 unclosed=0 reqCoverage=1
-- 独立审计：verdict=PASS pass=true auditor=audit-evidence.py --emit-record (mechanical) auditedAt=2026-12-23T23:49:21 reportFingerprint=2674cb7fe29a5b5cb98e1eded85180fc444a0ad4572887eaf6cd4131f17baf24
+- 独立审计：verdict=PASS pass=true auditor=audit-evidence.py --emit-record (mechanical) auditedAt=2026-12-24T10:29:22 reportFingerprint=0108b910adce8fc12717e61beb4b76bd5f46228e4e73337dddc01d0ddb4f91a1
+- 执行历史：共 3 轮
 
 ## 数据清理
 

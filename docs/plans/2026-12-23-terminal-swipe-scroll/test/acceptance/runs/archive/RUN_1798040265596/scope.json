@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-12-23T15:37:45.596Z",
+  "runId": "RUN_1798040265596",
+  "mode": "full",
+  "devFeedback": false,
+  "complete": true,
+  "execute": [
+    {
+      "id": "TC-IOS-UNIT-01",
+      "reason": "protected_critical_req:REQ-2"
+    },
+    {
+      "id": "TC-UI-01",
+      "reason": "protected_p0"
+    },
+    {
+      "id": "TC-UI-SWIPE",
+      "reason": "derived_usesRun"
+    },
+    {
+      "id": "TC-UI-KEYBOARD-REGRESSION",
+      "reason": "derived_usesRun"
+    }
+  ],
+  "skip": []
+}

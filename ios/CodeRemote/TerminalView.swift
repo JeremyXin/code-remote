@@ -287,175 +287,198 @@ struct TerminalView: View {
     }
 
     var body: some View {
+        terminalContent
+            .background(terminalBackground)
+            .navigationTitle(displayTitle.isEmpty ? "终端" : displayTitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbar { terminalToolbar }
+            .navigationDestination(isPresented: $showManager) {
+                TerminalManagerView()
+                    .environmentObject(model)
+            }
+            .sheet(isPresented: $showInfo) {
+                TerminalInfoSheet(controller: controller, title: displayTitle)
+                    .presentationDetents([.medium])
+            }
+            .alert("重命名终端", isPresented: $showRename) {
+                TextField("终端名称", text: $renameText)
+                    .accessibilityIdentifier("renameTerminalField")
+                Button("取消", role: .cancel) {}
+                Button("保存") { commitRename() }
+                    .disabled(renameText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            } message: {
+                Text("名称会同步到终端列表和历史记录。")
+            }
+            .onAppear {
+                controller.start(model: model)
+            }
+            .onDisappear {
+                controller.stop(model: model)
+            }
+    }
+
+    private var terminalContent: some View {
         VStack(spacing: 0) {
-            if controller.exited {
-                HStack(spacing: 6) {
-                    Image(systemName: "power")
-                        .foregroundStyle(.secondary)
-                    Text("终端会话已退出")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+            statusBanners
+            terminalWebView
+            bottomBars
+        }
+    }
+
+    @ViewBuilder
+    private var statusBanners: some View {
+        if controller.exited {
+            HStack(spacing: 6) {
+                Image(systemName: "power")
+                    .foregroundStyle(.secondary)
+                Text("终端会话已退出")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                Spacer()
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(Color(.secondarySystemBackground))
+        }
+        if let error = controller.errorMessage {
+            Text(error)
+                .font(.caption)
+                .foregroundStyle(.red)
+                .padding(8)
+        }
+    }
+
+    private var terminalWebView: some View {
+        TerminalWebView(
+            controller: controller,
+            isConnected: model.state.isConnected,
+            reduceMotion: reduceMotion,
+            onInput: { text in
+                send(text)
+            },
+            onResize: { cols, rows in
+                resize(cols: cols, rows: rows)
+            },
+            onReady: {
+                controller.pageReady(model: model)
+            },
+            onKeyboardVisibilityChange: { visible in
+                controller.keyboardVisible = visible
+            }
+        )
+        .background(terminalBackground)
+        .overlay { terminalOverlay }
+        .animation(
+            reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.26, dampingFraction: 1.0),
+            value: controller.history.active
+        )
+        .animation(
+            reduceMotion ? .easeOut(duration: 0.15) : .easeOut(duration: 0.22),
+            value: controller.history.hudText != nil
+        )
+        .sensoryFeedback(.selection, trigger: controller.history.edge) { _, newValue in
+            newValue == .top || newValue == .empty
+        }
+    }
+
+    private var terminalOverlay: some View {
+        ZStack {
+            if let hudText = controller.history.hudText {
+                VStack {
+                    historyHUD(hudText)
                     Spacer()
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(Color(.secondarySystemBackground))
+                .padding(.top, 10)
+                .frame(maxWidth: .infinity)
+                .allowsHitTesting(false)
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
             }
-            if let error = controller.errorMessage {
-                Text(error)
-                    .font(.caption)
-                    .foregroundStyle(.red)
-                    .padding(8)
-            }
-            TerminalWebView(
-                controller: controller,
-                isConnected: model.state.isConnected,
-                reduceMotion: reduceMotion,
-                onInput: { text in
-                    send(text)
-                },
-                onResize: { cols, rows in
-                    resize(cols: cols, rows: rows)
-                },
-                onReady: {
-                    controller.pageReady(model: model)
-                },
-                onKeyboardVisibilityChange: { visible in
-                    controller.keyboardVisible = visible
-                }
-            )
-            .background(terminalBackground)
-            .overlay {
-                ZStack {
-                    if let hudText = controller.history.hudText {
-                        VStack {
-                            historyHUD(hudText)
-                            Spacer()
-                        }
-                        .padding(.top, 10)
-                        .frame(maxWidth: .infinity)
-                        .allowsHitTesting(false)
-                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
-                    }
-                    if controller.history.active {
-                        VStack {
-                            Spacer()
-                            HStack {
-                                Spacer()
-                                backToLatestButton
-                            }
-                        }
-                        .padding(.trailing, 14)
-                        .padding(.bottom, 12)
-                        .transition(
-                            reduceMotion
-                                ? .opacity
-                                : .opacity.combined(with: .scale(scale: 0.94, anchor: .bottomTrailing))
-                        )
+            if controller.history.active {
+                VStack {
+                    Spacer()
+                    HStack {
+                        Spacer()
+                        backToLatestButton
                     }
                 }
-            }
-            .animation(
-                reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.26, dampingFraction: 1.0),
-                value: controller.history.active
-            )
-            .animation(
-                reduceMotion ? .easeOut(duration: 0.15) : .easeOut(duration: 0.22),
-                value: controller.history.hudText != nil
-            )
-            .sensoryFeedback(.selection, trigger: controller.history.edge) { _, newValue in
-                newValue == .top || newValue == .empty
-            }
-            if showKeyBar {
-                if showExtraKeys {
-                    extraKeysPanel
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
-                if controller.stickyCtrl {
-                    stickyCtrlBanner
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
-                keyBar
-            } else {
-                dismissOnlyBar
+                .padding(.trailing, 14)
+                .padding(.bottom, 12)
+                .transition(
+                    reduceMotion
+                        ? .opacity
+                        : .opacity.combined(with: .scale(scale: 0.94, anchor: .bottomTrailing))
+                )
             }
         }
-        .background(terminalBackground)
-        .navigationTitle(displayTitle.isEmpty ? "终端" : displayTitle)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(.visible, for: .navigationBar)
-        .toolbarColorScheme(.dark, for: .navigationBar)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button {
-                        controller.dismissKeyboard()
-                        renameText = displayTitle
-                        showRename = true
-                    } label: {
-                        Label("重命名终端…", systemImage: "pencil")
-                    }
-                    .accessibilityIdentifier("renameTerminalMenuItem")
+    }
 
-                    Button {
-                        controller.dismissKeyboard()
-                        showManager = true
-                    } label: {
-                        Label("管理终端会话…", systemImage: "list.bullet.rectangle")
-                    }
-                    .accessibilityIdentifier("manageTerminalsMenuItem")
+    @ViewBuilder
+    private var bottomBars: some View {
+        if showKeyBar {
+            if showExtraKeys {
+                extraKeysPanel
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+            if controller.stickyCtrl {
+                stickyCtrlBanner
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+            keyBar
+        } else {
+            dismissOnlyBar
+        }
+    }
 
-                    Button {
-                        controller.dismissKeyboard()
-                        showInfo = true
-                    } label: {
-                        Label("终端信息", systemImage: "info.circle")
-                    }
-                    .accessibilityIdentifier("terminalInfoMenuItem")
-
-                    Button {
-                        controller.dismissKeyboard()
-                        refit()
-                    } label: {
-                        Label("重置尺寸", systemImage: "arrow.clockwise")
-                    }
-
-                    Divider()
-
-                    Button(role: .destructive) {
-                        killAndDismiss()
-                    } label: {
-                        Label("结束终端会话", systemImage: "xmark.circle")
-                    }
-                    .accessibilityIdentifier("killTerminalButton")
+    @ToolbarContentBuilder
+    private var terminalToolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Menu {
+                Button {
+                    controller.dismissKeyboard()
+                    renameText = displayTitle
+                    showRename = true
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    Label("重命名终端…", systemImage: "pencil")
                 }
-                .accessibilityIdentifier("terminalMenuButton")
+                .accessibilityIdentifier("renameTerminalMenuItem")
+
+                Button {
+                    controller.dismissKeyboard()
+                    showManager = true
+                } label: {
+                    Label("管理终端会话…", systemImage: "list.bullet.rectangle")
+                }
+                .accessibilityIdentifier("manageTerminalsMenuItem")
+
+                Button {
+                    controller.dismissKeyboard()
+                    showInfo = true
+                } label: {
+                    Label("终端信息", systemImage: "info.circle")
+                }
+                .accessibilityIdentifier("terminalInfoMenuItem")
+
+                Button {
+                    controller.dismissKeyboard()
+                    refit()
+                } label: {
+                    Label("重置尺寸", systemImage: "arrow.clockwise")
+                }
+
+                Divider()
+
+                Button(role: .destructive) {
+                    killAndDismiss()
+                } label: {
+                    Label("结束终端会话", systemImage: "xmark.circle")
+                }
+                .accessibilityIdentifier("killTerminalButton")
+            } label: {
+                Image(systemName: "ellipsis.circle")
             }
-        }
-        .navigationDestination(isPresented: $showManager) {
-            TerminalManagerView()
-                .environmentObject(model)
-        }
-        .sheet(isPresented: $showInfo) {
-            TerminalInfoSheet(controller: controller, title: displayTitle)
-                .presentationDetents([.medium])
-        }
-        .alert("重命名终端", isPresented: $showRename) {
-            TextField("终端名称", text: $renameText)
-                .accessibilityIdentifier("renameTerminalField")
-            Button("取消", role: .cancel) {}
-            Button("保存") { commitRename() }
-                .disabled(renameText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-        } message: {
-            Text("名称会同步到终端列表和历史记录。")
-        }
-        .onAppear {
-            controller.start(model: model)
-        }
-        .onDisappear {
-            controller.stop(model: model)
+            .accessibilityIdentifier("terminalMenuButton")
         }
     }
 

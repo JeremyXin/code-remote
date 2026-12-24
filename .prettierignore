@@ -1,0 +1,6 @@
+node_modules/
+ios/
+docs/
+package-lock.json
+scripts/.build/
+*.xcresult

@@ -36,6 +36,7 @@
 		DF0D387325BC49778786F030 /* PairingFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 102DD8E2652049FBB7DAC497 /* PairingFlowUITests.swift */; };
 		E5AA6E8C43D68AA012F6C56E /* Geist-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5A4BEEA7CC58D75501674D77 /* Geist-SemiBold.ttf */; };
 		F2C15C2EF1EAAC7F019B4912 /* ContinuityModelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB724EF811A9CC7D84B5F58D /* ContinuityModelsTests.swift */; };
+		F573570A2A213206940E0E52 /* TerminalScrollTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C41196EFE72F61798745A84 /* TerminalScrollTests.swift */; };
 		F7B64C0E31B18740E14A8364 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87872B628673EEF00EC6650F /* Models.swift */; };
 		FB706F5B45DC195C367E5223 /* TerminalShortcutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0DA7EB8A8E154FE57E27B91 /* TerminalShortcutTests.swift */; };
 		FBFF1A15F0D97F77260F8AD0 /* ThemeTypographyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D83BEB8134C90F8E128873A9 /* ThemeTypographyTests.swift */; };
@@ -63,6 +64,7 @@
 		0FA4B5ECD2561821B047A958 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		102DD8E2652049FBB7DAC497 /* PairingFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingFlowUITests.swift; sourceTree = "<group>"; };
 		39679A7F6C218AD684A6A595 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		3C41196EFE72F61798745A84 /* TerminalScrollTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerminalScrollTests.swift; sourceTree = "<group>"; };
 		3EA0ADA72EE39EEEB53503D3 /* KeychainStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStoreTests.swift; sourceTree = "<group>"; };
 		5122E5A08871337296F8CDFF /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		538B042CD5369295C5019A08 /* ClaudeChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeChatView.swift; sourceTree = "<group>"; };
@@ -126,6 +128,7 @@
 				3EA0ADA72EE39EEEB53503D3 /* KeychainStoreTests.swift */,
 				E9101740D0BD7EAE4E34FEB8 /* MarkdownParserTests.swift */,
 				B1E3E8B5E4185A674280E496 /* ModelsTests.swift */,
+				3C41196EFE72F61798745A84 /* TerminalScrollTests.swift */,
 				E0DA7EB8A8E154FE57E27B91 /* TerminalShortcutTests.swift */,
 				D83BEB8134C90F8E128873A9 /* ThemeTypographyTests.swift */,
 			);
@@ -304,6 +307,7 @@
 				6FFBD62C8D77285D84E356C5 /* KeychainStoreTests.swift in Sources */,
 				47D344324EBB68DD578A7379 /* MarkdownParserTests.swift in Sources */,
 				8365CFBD8C9F80170C71400C /* ModelsTests.swift in Sources */,
+				F573570A2A213206940E0E52 /* TerminalScrollTests.swift in Sources */,
 				FB706F5B45DC195C367E5223 /* TerminalShortcutTests.swift in Sources */,
 				FBFF1A15F0D97F77260F8AD0 /* ThemeTypographyTests.swift in Sources */,
 			);
@@ -472,7 +476,7 @@
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
@@ -578,7 +582,7 @@
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;

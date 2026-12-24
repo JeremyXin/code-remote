@@ -102,3 +102,33 @@
 - [x] 代码审查（`code-remote-reviewer`）Critical 0 / Major 3：已修复（引导面板刷新 Task 可取消、连接/刷新中校验、移除 cwd+title 模糊匹配、应用托管徽标文字改用 `inkSecondary` 满足对比度），Host 测试补充 error code 与未创建终端断言。
 - [x] ngrok Host 已用最新代码重启；真机 iPhone 17 Pro 当前 `unavailable`（未连接），待连接后重新安装最新版本。
 - [x] 已提交：`310024d`（代码/测试）、`fbf6256`（文档/原型/截图，含本次进度更新）。
+
+
+## 本轮工作（2026-12-23 终端手指滑动翻看历史）
+
+- [x] 设计门禁：`code-remote-ui-designer` 产出 `docs/plans/2026-12-23-terminal-swipe-scroll/design/r1.md` + Route B 三列可点击原型 `design/prototype.html`（368×790、拖拽/回到最新/键盘/浅深色），用户确认「都按推荐来」后实现；定稿 `design.md`。
+- [x] 可行性：真实 Claude CLI v2.1.357 交互式 TUI 进入备用屏幕（`ESC[?1049h`）并开启 SGR 鼠标上报（`1000/1002/1003/1006`）；PTY 实测 SGR 滚轮 `ESC[<64;col;rowM` / `ESC[<65;col;rowM` 可滚动历史；普通 shell 走 xterm 本地 scrollback。
+- [x] 实现：`terminal.html` 触摸状态机（左边缘 24pt/横向放行、8pt+1.2× 纵向锁定、轻点<350ms 聚焦原生键盘、惯性/顶部橡皮筋/Reduce Motion）、normal/TUI/alt-keys 三模式、32ms 合并/单帧 6 格 SGR 滚轮、屏幕中部 60% 指纹边界、`scrollToBottom`/`notifyKeySent`/环境同步；`TerminalView.swift` 原生顶部 HUD（`terminalHistoryHUD`）与右下角「回到最新」胶囊（`terminalBackToLatestButton`）、`TerminalHistoryState`、触觉/VoiceOver/Reduce Motion、更多面板提示语；Host 零改动。
+- [x] 测试：`CodeRemoteTests` 28/28（新增 `TerminalScrollTests` 9 条）；新增 `test06_TerminalSwipeScroll`（无历史边界、轻点聚焦、seq 历史滑动+HUD/回到最新、PgUp/PgDn 与提示、键盘展开拖动、TUI 夹具 SGR 64/65 往返）；模拟器 UI 6/6 通过，21 张截图刷新（新增 18–21）。
+- [x] 代码审查（`code-remote-reviewer`）Critical 0 / Major 3 / Minor 4 → 已修复 TUI 指纹 `altConfirmed` 复位与弱网锁存重试、test06 唯一输出标记与自匹配断言、夹具唯一路径/退出清理、HUD 退出文案与时长/`cellHeight`/文档差异；单测与 `test06` 复测通过（`review/r1.md` → `review/final.md`）。
+- [x] 证据门禁验收（`code-remote-acceptance-tester`）：`docs/plans/2026-12-23-terminal-swipe-scroll/test/acceptance/` 4/4 PASS，`verdict.publishable=true`，断言强度 1，审计 PASS，21 张截图齐全。
+- [x] 按逻辑拆分提交到分支 `worktree-terminal-swipe-scroll` 并推送；真机 L5 手感校准待真机连接后人工确认。
+
+- [x] 真机使用反馈修复（2026-12-24）：Claude TUI 首个下滚事件被吞 + 虚拟计数归零提前停止导致下滑停在底部之前——TUI 向最新拖动始终发送 SGR 65、归零补发 4 格下滚并隐藏胶囊、PgUp/PgDn 按 rows-4 同步、回底 burst 可取消并提高上限；夹具页上限 60 + 模拟首个下滚被吞 + 新增手势滑动回底断言（旧实现必失败），`test06_TerminalSwipeScroll` 通过；修复版真机包已构建（设备暂不可达待安装）。
+
+
+## 质量沉淀（2026-12-24）
+
+- [x] 新增项目级 `PROJECT_CHECKLIST.md`：从本轮会话阅读、后台会话接管、终端手指滑动等真实迭代提炼（外部 TUI 实测、状态机取消/复位、唯一断言标记与 negative control、瞬时 UI/夹具稳定性、全量 UI 与截图恢复、SwiftUI/WebView 约束、审查/验收/提交/真机发布、提交前 10 问、外部事实速查）；已挂入 `CLAUDE.md`、`REVIEW.md`、`README.md`/`README.zh.md` 与 `code-remote-reviewer`。
+
+- [x] 代码审查能力升级（2026-12-24）：新增项目 skill `.claude/skills/code-remote-review/`（`/code-remote-review`：预检脚本 `collect-review-context.sh`、报告模板与 `validate-review-report.mjs` 完整性校验、standard/deep 流程、修复复审闭环）；升级 `code-remote-reviewer` subagent（必读 skill/checklist/design、deep 模式、报告合同禁止 stub、adversarial 测试质量审核）；接入 CLAUDE/REVIEW/README/PROJECT_CHECKLIST。
+
+- [x] 测试评测能力固化（2026-12-24）：新增项目 skill `.claude/skills/code-remote-test-evaluation/`（`/code-remote-test-evaluation`：改动面→必跑层预检 `collect-evaluation-context.sh`、`validate-test-evaluation.mjs` 产物/新鲜度/审计门禁、standard/deep 流程、失败分类闭环）与项目 subagent `code-remote-evidence-auditor`（独立语义审计）；升级 `code-remote-acceptance-tester` 输出合同（禁止 stub、断言/覆盖真实性）；接入 CLAUDE/ACCEPTANCE/PROJECT_CHECKLIST/README。
+
+- [x] 端到端交付 SOP 固化（2026-12-24）：新增项目 skill `.claude/skills/code-remote-delivery/`（`/code-remote-delivery`：改动分类与门禁矩阵、Stage 0–5、退出条件、失败路由、提交前清单、`delivery-status.sh` 只读阶段状态脚本）；`CLAUDE.md` 保留常驻硬门禁摘要并指向 SOP；README/PROJECT_CHECKLIST 接入。统一流程为设计门禁 → 实现自测 → `/code-remote-review` → `/code-remote-test-evaluation` → 文档与拆分提交。
+
+- [x] Swift/TypeScript 专项评审规范（2026-12-24）：检索业界实践（Swift 并发/swift-format、TypeScript strict/typescript-eslint/Node type stripping、Claude Code 验证技能链）后，新增 `code-remote-review/references/typescript.md` 与 `swift.md` 语言专项清单并接入 reviewer/skill/REVIEW/PROJECT_CHECKLIST；`tsconfig.json` 开启零报错基线选项 `noFallthroughCasesInSwitch` / `noImplicitOverride`；记录推荐工具演进（typescript-eslint type-checked、swift-format/SwiftLint、Swift 6 严格并发迁移）。
+
+- [x] 质量门禁落地（2026-12-24）：ESLint 9 + typescript-eslint 8 type-aware + Prettier 单一 formatter；`npm run verify`（typecheck/lint/format/strict-ts/unit）通过；`noUncheckedIndexedAccess`/`exactOptionalPropertyTypes` 预算 95（73/22）与 Swift targeted（7）/complete（18）预算脚本；`.github/workflows/ci.yml`（host-quality / ios-quality / acceptance-artifacts）、`.githooks/pre-commit` + `precommit-gate.sh`、PR 模板与迁移计划 `docs/plans/2026-12-24-quality-gates/README.md`。
+
+- [x] 质量迁移 Phase 2/3 清账完成（2026-12-24）：TS `noUncheckedIndexedAccess` 73→0、`exactOptionalPropertyTypes` 22→0 并开启；ESLint 所有正确性规则 error / `--max-warnings 0`（warnings 77→0，`eslint.config.js`）；Swift `targeted` 7→0、`complete` 18→0，`ios/project.yml` 切 `SWIFT_STRICT_CONCURRENCY: complete`，CI/`check:swift-concurrency` 默认 complete；`scripts/quality-baselines.json` 全 0；`npm run verify`（Host unit 26/26）与 `CodeRemoteTests` 28/28 通过；本机已 `npm run hooks:install`，GitHub `main` 分支保护已配置 required checks；迁移文档与语言审查清单已更新（D-34）。

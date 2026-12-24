@@ -193,3 +193,77 @@
 - 类型徽标：`ClaudeActiveSession.kind` 区分 `background / interactive / managed / unknown`，列表与终端管理页显示 `后台会话 / 终端交互 / 应用托管`（旧 Host 未知类型不显示）。
 - 行为：`background` 行点击 `>_` 直接 `claude attach <agentId>` 进终端；`interactive` 行弹出 `BackgroundConvertSheet`（复制命令、2 秒反馈、刷新并接管、未命中提示）；Host `terminal.openClaudeSession` 对 interactive 非 fork 返回 `background_required`，后台缺 `agentId` 返回 `bad_request`，`fork: true` 仅兼容旧 App。
 - 客户端错误映射 `HostError.userFacingMessage` 去除协议 code，三处入口共用 `BackgroundConvertSheet` 与 `ClaudeTerminalGuidance` 命令构造（单引号转义）。
+
+
+## D-25 终端手指滑动翻看历史（2026-12-23）
+
+- **背景**：Claude Code 交互式 TUI 进入备用屏幕（`ESC[?1049h`）并开启 SGR 鼠标上报，xterm.js 本地 scrollback 在 Claude 会话下为空，只有「更多」面板里的 PgUp/PgDn 按钮可翻历史；手指滑动需自定义手势并按缓冲模式分流。
+- **方案**：不新增 Host 协议/RPC；`terminal.html` 触摸状态机（轻点 <350ms/<8pt 聚焦原生键盘、纵向 ≥8pt 且 1.2× 斜率锁定、左边缘 24pt 与横向放行），normal 缓冲调用 `term.scrollLines`，Claude TUI 经 `terminal.input` 节流发送 SGR 滚轮（`ESC[<64/65;col;rowM`，32ms 合并、单帧 6 格），备用屏幕无鼠标回退方向键；惯性、顶部橡皮筋遵守 Reduce Motion。
+- **反馈**：SwiftUI 原生 overlay 顶部 HUD（`terminalHistoryHUD`，1.4s 淡出）与右下角「回到最新」（`terminalBackToLatestButton`，44pt，触觉+VoiceOver）；TUI 边界用屏幕中部 60% 文本指纹 260ms+320ms 两轮确认，`altConfirmed` 每次 reset 复位、新输出清除边界锁存以容忍弱网；点击回底 TUI 分 3 帧发送 24–72 格下滚。
+- **取舍**：拖动不自动收起键盘（避免 resize/SIGWINCH 触发 Claude TUI 重绘跳位）；HUD/胶囊为原生 overlay 不改变 WebView 尺寸；不实现终端内鼠标点击上报（Claude 内置 `Jump to bottom (click)` 暂不可点）；自然滚动方向与聊天页一致（手指下拖看更早、上推回最新）。
+- **验证**：iOS 单测 28/28；模拟器 UI 6/6 + 21 张截图；主题证据门禁验收 4/4 PASS、`publishable=true`（`docs/plans/2026-12-23-terminal-swipe-scroll/test/acceptance/`）；审查 Critical 0 / Major 3 已修复。
+
+
+## D-26 TUI 下滑提前停止修复：以下滚反馈而非虚拟计数判定底部（2026-12-24）
+
+- **现象**：真机在 Claude 终端历史中向下滑动（朝最新）时，偶尔还没到最底下就停住，必须点 PageDown 按钮才能到底。
+- **根因**：Claude TUI 的 SGR 滚轮事件不可逆等步长（实测上滚每格约 1 行，且一次上滚突发后的第一个下滚事件被吞掉，屏幕不变）；旧实现以虚拟 `altOffset` 归零同时停止发送下滚并隐藏胶囊（且上限 80 格），因此常在距底部 1 行以上时失去响应。
+- **修复**：TUI 模式读取 xterm 可见缓冲中的 Claude 提示文本 `Jump to bottom`（含中文兜底）判断是否仍在历史中，保留 260ms+320ms 指纹校验兜底；向下拖动不再以虚拟计数归零阻断，持续发送 SGR 65 直到提示消失；输出解析后去抖 90ms 复查并自动收起胶囊；PgUp/PgDn 同步该判定；「回到最新」burst 调整为最多 2000 格、每帧 20 格/24ms。
+- 验证：UI 夹具模拟首个下滚被吞并新增手势滑动回底断言，`test06_TerminalSwipeScroll` 通过；`design.md`/蓝图同步更新。
+
+
+## D-27 取消提示文本匹配，改用下滚补偿修复 TUI 提前停止（2026-12-24）
+
+- 复审 r2 指出 D-26 中「扫描可见缓冲 `Jump to bottom` 文本判定底部」存在误报风险：对话正文/草稿含同样字样会被当成仍在历史；`hintSupported` 粘滞会让同会话后续 `vim/less` 等无提示备用屏幕卡死；90ms 去抖在分块重绘时可能提前复位；回底 burst 不可取消且只按虚拟计数。
+- 最终实现（取代 D-26 的提示文本方案）：TUI 向最新方向拖动时**始终**发送 SGR `65`，不再以虚拟计数归零阻断；`altOffset` 归零瞬间补发 4 格下滚覆盖「首个下滚被吞」并隐藏胶囊，后续继续拖动仍会发送直至真实底部；PgUp/PgDn 按 `rows - 4` 行（24 行终端实测 20 行）同步偏移；回底 burst `min(2000, max(32, offset+24))` 分帧 20 格/24ms，触摸/键入/断线/退出/重入均可取消；边界锁存清理放回 `term.write` 前同步执行。
+- 测试夹具页上限提高到 60 并保留首个下滚被吞逻辑，新增 4 次手势滑动回底断言——旧实现必然停在 page 1 失败，新实现通过（`test06_TerminalSwipeScroll`）。全量验收复跑见 `test/acceptance/`。
+
+
+## D-28 沉淀项目级开发质量 Checklist（2026-12-24）
+
+- **背景**：2026-12-20 ~ 2026-12-24 的会话阅读、后台会话接管、终端手指滑动等迭代反复出现同类返工：假设外部 TUI 行为、虚拟计数/全屏文本匹配误判、测试自匹配与夹具不确定、单跑 UI 丢失截图、瞬时 UI 断言时机、Task/定时器不可取消、模糊回退/静默错误、覆盖声明与实际断言不一致、真机与网络操作问题。
+- **决策**：新增根目录 `PROJECT_CHECKLIST.md`（开发前/中/提交前 checklist + 提交前 10 问 + 已验证外部事实速查），作为 `REVIEW.md`（评审口径）与 `docs/testing/ACCEPTANCE.md`（证据门禁）之间的开发过程避坑层；`CLAUDE.md`（session start/end、review gate）、`REVIEW.md`、`README`/`README.zh` 与 `code-remote-reviewer` 均引用。
+- **维护**：每次代码审查/验收/真机反馈发现可复用教训，追加更新本清单并写新 `D-xx` 条目（append-only）；一次性环境故障不写入。
+
+
+## D-29 代码审查升级为项目 Skill + 报告合同 + 可校验门禁（2026-12-24）
+
+- **现状缺口**：项目原有 `REVIEW.md` + `code-remote-reviewer` subagent，但没有项目级 review skill/预检脚本/报告完整性校验；主会话手动派发，reviewer 两次返回「已完成」短句，完整发现只留在中间消息；报告未落盘模板不统一，测试断言 negative control、设计/Checklist 对照与 deep 复审流程依赖人工自觉。
+- **设计**：新增 `.claude/skills/code-remote-review/`——`SKILL.md`（`/code-remote-review`：范围→只读预检→派发 reviewer→报告校验→修复/复审闭环→PROJECT_CHECKLIST §7 提交门禁）、`scripts/collect-review-context.sh`（红旗：删除截图/协议不同步/新 Swift 未 xcodegen/UI 终端测试提醒/密钥/大文件/缺设计或 review）、`scripts/validate-review-report.mjs`（第一行计数、Top10 表≥10 行、Issues 分级、证据/失败场景、未执行、拒绝 stub）、`references/report-template.md`；升级 `code-remote-reviewer`（必读 skill/清单/设计、deep 模式、最终消息必须完整报告、adversarial 检查断言自匹配/negative control/夹具确定性/跨模式状态）。
+- **接入**：`CLAUDE.md` code review gate 改为先走 skill；`REVIEW.md` 增加审查流程与报告合同；`PROJECT_CHECKLIST.md` §5、`README`/`README.zh` 增加入口。
+
+
+## D-30 功能评测/验收固化为项目 Skill，与 code-review 组成统一门禁（2026-12-24）
+
+- **背景**：已有 `docs/testing/ACCEPTANCE.md` + `code-remote-acceptance-tester` + 全局 evidence-flow，但主会话手动拼命令、缺改动面→必跑层预检、缺产物/新鲜度校验；acceptance tester 也曾最终只回「已完成」；机械审计与独立语义审计边界靠人工记忆；改完产品后容易复跑不完整或误用旧报告。
+- **设计**：新增项目 skill `.claude/skills/code-remote-test-evaluation/`（`/code-remote-test-evaluation`）——`collect-evaluation-context.sh` 按改动面提示 L1–L4/L5 与主题产物现状/报告新鲜度/standard|deep；派发 `code-remote-acceptance-tester`；`validate-test-evaluation.mjs` 校验必需产物、validation/coverage/strength、`publishable=true`、审计指纹与 seal、产品源码不新于报告（否则 STALE）、`--require-semantic` 检查独立审计；deep/高风险改动派发 `code-remote-evidence-auditor`（包装全局 `test-evidence-auditor.md`）产出 `audit.md`+sealed record；失败按产品 bug/用例问题/环境 BLOCKED 修复重跑。
+- **统一门禁**：`code-remote-review`（代码质量/设计/测试强度）+ `code-remote-test-evaluation`（真实评测/证据）双门禁都通过才提交；接入 `CLAUDE.md`、`docs/testing/ACCEPTANCE.md`、`PROJECT_CHECKLIST.md`、`README`/`README.zh`、acceptance tester agent。
+
+
+## D-31 统一交付流程固化为「CLAUDE.md 常驻门禁 + code-remote-delivery SOP Skill」（2026-12-24）
+
+- **问题**：已有 `code-remote-review` 与 `code-remote-test-evaluation` 两个阶段 skill，但「什么时候走哪个门禁、例外情况（docs-only/hotfix/UI）、退出条件与失败路由」未收敛成统一 SOP，容易在各轮沟通中遗漏。
+- **决策：分层固化**：`CLAUDE.md` 只保留**常驻、每次会话必读的硬门禁摘要**与 skill 入口（必须按 delivery SOP 顺序；未过 review/evaluation 不得提交；docs-only 豁免需显式说明）；详细可执行 SOP 放入项目 skill `.claude/skills/code-remote-delivery/SKILL.md`（`/code-remote-delivery`）+ `references/sop-matrix.md`（改动类型×门禁×证据矩阵、Stage 0–5 退出条件、失败路由）+ `scripts/delivery-status.sh`（只读阶段判断）。不把全部细节塞进 CLAUDE.md（上下文膨胀/难维护），也不只放独立文档（无自动触发）。
+- **统一流程**：开工/分类 → UI 设计门禁（如涉及）→ 实现与自测 → `/code-remote-review`（完整报告校验 + `review/final.md`）→ `/code-remote-test-evaluation`（产物/新鲜度校验 + deep 语义审计）→ 文档与拆分提交。
+
+
+## D-32 Swift / TypeScript 语言专项评审规范与工具基线（2026-12-24）
+
+- **背景**：已有 `REVIEW.md` 通用 Top 10 与项目 checklist，但缺少按语言落地的审查细则；检索业界实践（WebKit Swift Guide、Apple Swift 6 strict concurrency、TypeScript/Node native TS 约束、typescript-eslint type-checked、ChainSafe/Swift 社区评审 skill、Claude Code 验证技能链）后补充。
+- **落地**：新增 `.claude/skills/code-remote-review/references/typescript.md`（无 `any`/无依据 `as`/`!`、Node 擦除语法与 `.ts` import、外部数据运行时校验、floating promises、错误/资源清理、exhaustive union、测试与工具演进）与 `swift.md`（`@MainActor`/actor reentrancy/Task 取消、强制解包/`try!`/`as!`、Codable 兼容、SwiftUI 状态与 body 副作用、WebKit JS 转义/消息校验、无障碍/Reduce Motion/键盘手势回归、strict concurrency 迁移路线）；接入 reviewer agent、`code-remote-review` skill、`REVIEW.md`、`PROJECT_CHECKLIST.md`。
+- **工具基线**：`tsconfig.json` 开启 `noFallthroughCasesInSwitch` 与 `noImplicitOverride`（实测零报错）；`noUncheckedIndexedAccess`(约 73 错)/`exactOptionalPropertyTypes`(约 22 错) 列入渐进迁移；推荐逐步引入 typescript-eslint type-checked 规则、Xcode 自带 `swift-format` 与 SwiftLint（先对改文件/后全仓基线），并从 `SWIFT_STRICT_CONCURRENCY: minimal` 向 targeted/complete 迁移。
+
+
+## D-33 质量门禁落地：typescript-eslint + Prettier + 严格类型预算 + CI/hook（2026-12-24）
+
+- **TypeScript**：引入 ESLint 9 + `typescript-eslint` 8 type-aware（`recommendedTypeChecked`，只做正确性）与 Prettier 单一 formatter；`npm run lint`/`format:check`；`tsc --noEmit` 独立 CI step。Phase 1 阻断 floating/misused promises、await-thenable、switch exhaustiveness、type imports、unused、host/src `no-explicit-any`（0 errors / ~77 迁移 warnings）；修复 RawData 字符串化、未使用变量等现存错误。
+- **渐进严格化**：`scripts/check-strict-ts.mjs` + `scripts/quality-baselines.json` 对 `noUncheckedIndexedAccess`(73)/`exactOptionalPropertyTypes`(22) 合并 95 个错误做只降不升预算；`scripts/swift-strict-concurrency-check.mjs` 对 Swift targeted（7 个唯一 warning，0 error）/complete（18 个唯一 warning，0 error）做预算。Phase 2/3 计划见 `docs/plans/2026-12-24-quality-gates/README.md`（修 HostClient/TerminalView 后切 targeted，再清 complete/Swift 6；TS 分目录清零并开启选项）。
+- **团队门禁**：`.github/workflows/ci.yml`（host-quality / ios-quality / acceptance-artifacts）、`.githooks/pre-commit` + `precommit-gate.sh`（运行时改动需 `review/final.md` 与有效验收产物）、`.github/pull_request_template.md`；分支保护 required checks 在仓库设置中启用。
+
+
+## D-34 质量迁移 Phase 2/3 清账完成：严格类型与 Swift complete 零基线（2026-12-24）
+
+- **清账结果**（取代 D-33 中待迁移数字）：`noUncheckedIndexedAccess` 73 → 0、`exactOptionalPropertyTypes` 22 → 0 并直接在 `tsconfig.json` 开启；ESLint warnings 77 → 0（所有正确性规则升为 error，`npm run lint` 为 `--max-warnings 0`）；Swift `targeted` 7 → 0、`complete` 18 → 0，`ios/project.yml` 切为 `SWIFT_STRICT_CONCURRENCY: complete`；`scripts/quality-baselines.json` 全部归 0；`npm run verify`（typecheck/lint/format/strict-ts/host unit 26）与 `CodeRemoteTests` 28/28 通过。
+- **主要修法**：TS 动态 JSON/磁盘/WS 帧改为 `unknown` + 运行时字段校验（`safeParseAgents`、`#load`、`#loadHistory`、`parseNgrokUrl`、`wsRawDataToString`、auth header 检查），可选字段显式 `| undefined`，SDK 边界条件构造；Swift 用 `Sendable` `PairEnvelope` 与 `@unchecked Sendable` `JSONBox` 包装（注释理由）、`QRScannerView` delegate `nonisolated` + `@MainActor render` 传不可变帧、`PairingView.hideKeyboard` `@MainActor`、PreferenceKey `static let`、`evaluateJavaScript` async。
+- **团队门禁**：本机已 `npm run hooks:install`（`core.hooksPath=.githooks`）；GitHub `main` 已通过 API 启用分支保护，required checks 为 `Host static + unit`、`iOS build + unit + concurrency budget`、`Committed acceptance evidence`，要求 PR（0 必需 approval）、strict、禁止 force push/删除、conversation resolution；CI iOS job 改用 `SWIFT_STRICT_CONCURRENCY=complete` 与 `--level complete`。
+- **后续可选**：Swift 6 language mode（`SWIFT_VERSION: "6.0"`）单独评估验证；`typescript-eslint` strictTypeChecked 评估；self-hosted 全量验收 workflow。

@@ -10,11 +10,17 @@ const CLOUDFLARED_URL = 'https://github.com/cloudflare/cloudflared/releases/late
 function assetName(): { file: string; archive: 'tgz' | 'bin'; npmPlatform: string } {
   const platform = process.platform;
   const arch = process.arch;
-  if (platform === 'darwin' && arch === 'arm64') return { file: 'cloudflared-darwin-arm64.tgz', archive: 'tgz', npmPlatform: 'darwin-arm64' };
-  if (platform === 'darwin' && arch === 'x64') return { file: 'cloudflared-darwin-amd64.tgz', archive: 'tgz', npmPlatform: 'darwin-x64' };
-  if (platform === 'linux' && arch === 'x64') return { file: 'cloudflared-linux-amd64', archive: 'bin', npmPlatform: 'linux-x64' };
-  if (platform === 'linux' && arch === 'arm64') return { file: 'cloudflared-linux-arm64', archive: 'bin', npmPlatform: 'linux-arm64' };
-  throw new TunnelSetupError(`cloudflared auto-download is not supported on ${platform}/${arch}. Install cloudflared manually and put it on PATH.`);
+  if (platform === 'darwin' && arch === 'arm64')
+    return { file: 'cloudflared-darwin-arm64.tgz', archive: 'tgz', npmPlatform: 'darwin-arm64' };
+  if (platform === 'darwin' && arch === 'x64')
+    return { file: 'cloudflared-darwin-amd64.tgz', archive: 'tgz', npmPlatform: 'darwin-x64' };
+  if (platform === 'linux' && arch === 'x64')
+    return { file: 'cloudflared-linux-amd64', archive: 'bin', npmPlatform: 'linux-x64' };
+  if (platform === 'linux' && arch === 'arm64')
+    return { file: 'cloudflared-linux-arm64', archive: 'bin', npmPlatform: 'linux-arm64' };
+  throw new TunnelSetupError(
+    `cloudflared auto-download is not supported on ${platform}/${arch}. Install cloudflared manually and put it on PATH.`,
+  );
 }
 
 async function downloadTo(url: string, dest: string, timeoutMs = 30_000): Promise<void> {
@@ -44,17 +50,24 @@ async function fetchCloudflaredFromNpm(npmPlatform: string, dest: string): Promi
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'coderemote-cf-'));
   try {
     const tgzName = await new Promise<string>((resolve, reject) => {
-      execFile('npm', ['pack', pkg, '--silent', '--pack-destination', tmpDir], { timeout: 120_000 }, (err, stdout, stderr) => {
-        if (err) reject(new Error(`npm pack ${pkg} failed: ${stderr || err.message}`));
-        else resolve(stdout.trim().split('\n').pop() || '');
-      });
+      execFile(
+        'npm',
+        ['pack', pkg, '--silent', '--pack-destination', tmpDir],
+        { timeout: 120_000 },
+        (err, stdout, stderr) => {
+          if (err) reject(new Error(`npm pack ${pkg} failed: ${stderr || err.message}`));
+          else resolve(stdout.trim().split('\n').pop() || '');
+        },
+      );
     });
     const tgzPath = path.join(tmpDir, tgzName);
     if (!tgzName || !fs.existsSync(tgzPath)) throw new Error(`npm pack ${pkg} produced no tarball`);
     const extractDir = path.join(tmpDir, 'extract');
     fs.mkdirSync(extractDir);
     await new Promise<void>((resolve, reject) => {
-      execFile('tar', ['-xzf', tgzPath, '-C', extractDir], (err) => (err ? reject(err) : resolve()));
+      execFile('tar', ['-xzf', tgzPath, '-C', extractDir], (err) =>
+        err ? reject(err instanceof Error ? err : new Error('command failed')) : resolve(),
+      );
     });
     const candidates = [
       path.join(extractDir, 'package', 'cloudflared'),
@@ -93,7 +106,9 @@ export async function ensureCloudflared(log: (msg: string) => void = () => {}): 
         const tgz = path.join(dir, asset.file);
         await downloadTo(url, tgz, 10_000);
         await new Promise<void>((resolve, reject) => {
-          execFile('tar', ['-xzf', tgz, '-C', dir], (err) => (err ? reject(err) : resolve()));
+          execFile('tar', ['-xzf', tgz, '-C', dir], (err) =>
+            err ? reject(err instanceof Error ? err : new Error('command failed')) : resolve(),
+          );
         });
         fs.rmSync(tgz, { force: true });
         fs.chmodSync(existing, 0o755);
@@ -132,7 +147,7 @@ export async function ensureCloudflared(log: (msg: string) => void = () => {}): 
 
 export function parseCloudflaredUrl(line: string): string | null {
   const m = /(https:\/\/[a-z0-9-]+\.trycloudflare\.com)/i.exec(line);
-  return m ? m[1] : null;
+  return m?.[1] ?? null;
 }
 
 function spawnCloudflared(bin: string, port: number): Promise<{ url: string; child: ReturnType<typeof spawn> }> {
@@ -149,7 +164,9 @@ function spawnCloudflared(bin: string, port: number): Promise<{ url: string; chi
       } catch {
         // ignore
       }
-      reject(new Error(`Timed out waiting for Cloudflare quick tunnel URL.\ncloudflared output:\n${stderrTail.slice(-800)}`));
+      reject(
+        new Error(`Timed out waiting for Cloudflare quick tunnel URL.\ncloudflared output:\n${stderrTail.slice(-800)}`),
+      );
     }, 45_000);
 
     const handleLine = (line: string) => {

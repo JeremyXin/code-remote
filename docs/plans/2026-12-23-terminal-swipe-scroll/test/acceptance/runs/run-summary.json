@@ -1,0 +1,38 @@
+{
+  "runId": "RUN_1798078922530",
+  "at": "2026-12-24T02:28:47.610Z",
+  "mode": "full",
+  "devFeedback": false,
+  "complete": true,
+  "execute": [
+    {
+      "id": "TC-IOS-UNIT-01",
+      "reason": "protected_critical_req:REQ-2"
+    },
+    {
+      "id": "TC-UI-01",
+      "reason": "protected_p0"
+    },
+    {
+      "id": "TC-UI-SWIPE",
+      "reason": "derived_usesRun"
+    },
+    {
+      "id": "TC-UI-KEYBOARD-REGRESSION",
+      "reason": "derived_usesRun"
+    }
+  ],
+  "skip": [],
+  "results": [
+    {
+      "id": "TC-UI-SWIPE",
+      "status": "DERIVED_USES_RUN",
+      "usesRun": "TC-UI-01"
+    },
+    {
+      "id": "TC-UI-KEYBOARD-REGRESSION",
+      "status": "DERIVED_USES_RUN",
+      "usesRun": "TC-UI-01"
+    }
+  ]
+}

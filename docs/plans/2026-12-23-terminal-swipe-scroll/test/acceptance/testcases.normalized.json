@@ -1,0 +1,592 @@
+{
+  "version": 2,
+  "configFile": ".claude/test-evidence.config.json",
+  "configSha256": "01d13c8e3bf39a10489f282268fdb3a667d909c74605ca1e4b12b0be42ce3487",
+  "resolvedEnv": "local",
+  "sourceFile": "testcases.yaml",
+  "sourceSha256": "de72f1cb13d96af215f43296eca607d8e4569f350c125f3ec2a5bf5cacccb598",
+  "protocol": "code-remote-acceptance-v1",
+  "requirement": "终端手指上下滑动翻看历史（Claude TUI SGR 滚轮 / 普通终端本地 scrollback / 悬浮回到最新 / HUD 与边界）",
+  "env": "local",
+  "reportName": "code-remote-terminal-swipe-scroll",
+  "carrier": "",
+  "baseUrl": "http://127.0.0.1",
+  "path": "/health",
+  "runId": "RUN",
+  "target": {
+    "platform": "macOS + iOS Simulator (iPhone 17)",
+    "workspace": "/tmp/cr-ui-workspace"
+  },
+  "storage": {},
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "title": "终端区纵向手指拖动翻看历史（normal 本地 scrollback / Claude TUI SGR 滚轮 / 轻点聚焦与拖动分离）",
+      "critical": true
+    },
+    {
+      "id": "REQ-2",
+      "title": "历史浏览反馈与边界：HUD 文案/1.4s 淡出、离开底部显示「回到最新」胶囊并一键回底、无历史/触顶/断线/退出处理",
+      "critical": true
+    },
+    {
+      "id": "REQ-3",
+      "title": "既有关键能力回归：键盘桥、PgUp/PgDn、更多面板提示、5 条既有 UI 流程与 iOS 单测",
+      "critical": true
+    },
+    {
+      "id": "REQ-4",
+      "title": "设计稿、可点击原型与主题文档产物（非运行时）"
+    }
+  ],
+  "notCovered": [
+    {
+      "item": "真机连接真实 Claude Code TUI 会话的手感校准（滚动步幅/惯性）与真机 L5 人工验收",
+      "reason": "需要 Apple Team 签名真机与真实外部 Claude 会话；自动化用备用屏幕 + SGR 鼠标上报夹具覆盖协议路径",
+      "requirements": [
+        "REQ-1",
+        "REQ-2"
+      ],
+      "owner": "人工验收 L5"
+    },
+    {
+      "item": "TUI 触顶（已到最早内容）、断线/退出的运行态 HUD 触发与真机手感（步幅/惯性/橡皮筋）",
+      "reason": "边界/断线/退出文案由 iOS 单测覆盖，TUI 边界状态机由代码审查与 L5 人工确认；模拟器 UI 自动化覆盖普通终端无历史边界与 TUI 滚轮往返",
+      "requirements": [
+        "REQ-1",
+        "REQ-2"
+      ],
+      "owner": "人工验收 L5"
+    },
+    {
+      "item": "设计稿/原型/README/决策记录等文档产物",
+      "reason": "文档类产物无运行时行为，由代码审查与人工评审确认",
+      "requirements": [
+        "REQ-4"
+      ],
+      "owner": "人工验收 L5"
+    }
+  ],
+  "data": {
+    "provision": [
+      "ios-ui adapter 启动临时真实 Host（独立临时 CODE_REMOTE_HOME、--tunnel none、随机端口）并创建 /tmp/cr-ui-workspace",
+      "test06 在工作区通过 terminal.input 写入一次性 Node 夹具 /tmp/cr-tui-fixture.js（备用屏幕 + SGR 鼠标上报，30s 自动退出），不触碰真实 ~/.claude 会话"
+    ],
+    "cleanup": [
+      "Host 由 run-ios-ui-tests.sh trap 清理；临时 HOME 独立；夹具进程 30s 自动退出"
+    ],
+    "retained": [
+      "docs/acceptance/screenshots/ 与 ios-ui-test.log 每次运行覆盖重建并复制到 runs/ 作为证据"
+    ]
+  },
+  "cleanup": {},
+  "sqlTemplates": {},
+  "logTemplates": {},
+  "contracts": [],
+  "contractsIndex": {},
+  "coveragePlan": [
+    {
+      "id": "CP-NORMAL-SCROLL",
+      "type": "req",
+      "requirement": "REQ-1",
+      "description": "普通 shell 本地 scrollback 拖动翻历史与回到最新"
+    },
+    {
+      "id": "CP-TUI-SCROLL",
+      "type": "req",
+      "requirement": "REQ-1",
+      "description": "备用屏幕 + SGR 鼠标上报夹具验证 SGR 64/65 滚轮与回底"
+    },
+    {
+      "id": "CP-TAP-VS-DRAG",
+      "type": "decision-table",
+      "requirement": "REQ-1",
+      "description": "轻点聚焦 / 纵向拖动 / 键盘展开拖动 / 无历史拖动 决策表"
+    },
+    {
+      "id": "CP-BOUNDARY-EDGE",
+      "type": "boundary",
+      "requirement": "REQ-2",
+      "description": "无历史/触顶/断线/退出边界与 HUD 文案"
+    },
+    {
+      "id": "CP-STATE-HUD",
+      "type": "state-transition",
+      "requirement": "REQ-2",
+      "description": "HUD 出现/淡出、胶囊显示/隐藏、TUI 往返状态迁移"
+    },
+    {
+      "id": "CP-KEYBOARD-PANEL",
+      "type": "state-transition",
+      "requirement": "REQ-3",
+      "description": "PgUp/PgDn 保留、更多面板提示与键盘回归"
+    },
+    {
+      "id": "CP-REGRESSION",
+      "type": "req",
+      "requirement": "REQ-3",
+      "description": "6 条 UI 用例 + 21 张截图 + iOS 单测全量回归"
+    },
+    {
+      "id": "CP-DESIGN-DOCS",
+      "type": "req",
+      "requirement": "REQ-4",
+      "description": "设计稿/原型/文档产物",
+      "notCovered": {
+        "reason": "文档类产物无运行时行为，由代码审查与人工验收确认",
+        "owner": "人工验收 L5"
+      }
+    }
+  ],
+  "coveragePolicy": {
+    "requiredTypes": [
+      "req",
+      "boundary",
+      "decision-table",
+      "state-transition"
+    ]
+  },
+  "assertionStrength": {
+    "threshold": 0.6
+  },
+  "adapters": {
+    "code-remote": "/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/.claude/adapters/code-remote.mjs"
+  },
+  "reportConfig": {
+    "payloadLayers": [],
+    "layerFields": {},
+    "flowRequired": true
+  },
+  "logHighlight": [],
+  "cases": [
+    {
+      "id": "TC-IOS-UNIT-01",
+      "scenario": "core",
+      "title": "iOS 单元测试：history 消息解析、HUD/边界文案与 JS 字符串转义（CodeRemoteTests）",
+      "priority": "P1",
+      "requirements": [
+        "REQ-2",
+        "REQ-3"
+      ],
+      "requirementStatement": "TerminalHistoryState 正确解析 normal/tui/alt-keys、active/linesFromBottom/scrolling/edge，HUD 文案与无障碍标签匹配设计，未知字段安全兜底；jsStringLiteral 可往返转义控制字符与中文；既有 19 条单测全部通过（合计 28 条）",
+      "covers": [
+        "CP-BOUNDARY-EDGE",
+        "CP-STATE-HUD"
+      ],
+      "legacy": false,
+      "verify": [
+        {
+          "id": "xcode-unit-tests",
+          "type": "code-remote",
+          "with": {
+            "kind": "xcode-test",
+            "onlyTesting": "CodeRemoteTests",
+            "timeoutMs": 300000
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.failed": 0,
+              "$.passed": ">=28",
+              "$.suiteStatus": "TEST SUCCEEDED"
+            },
+            "facts_contains": [
+              "TEST SUCCEEDED",
+              "TerminalScrollTests",
+              "TerminalShortcutTests"
+            ]
+          }
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "unit",
+            "type": "service",
+            "label": "xcodebuild test -only-testing:CodeRemoteTests",
+            "detail": "iOS Simulator 单元测试（含新增 TerminalScrollTests）",
+            "evidenceRefs": [
+              "E-xcode-unit-tests"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "unit"
+          },
+          {
+            "from": "unit",
+            "to": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-UI-01",
+      "scenario": "core",
+      "title": "iOS 模拟器 UI 全量端到端：手指滑动翻历史（普通终端 + TUI 夹具）、HUD/回到最新、键盘开合与 5 条既有流程（21 张截图）",
+      "priority": "P0",
+      "requirements": [
+        "REQ-1",
+        "REQ-2",
+        "REQ-3"
+      ],
+      "requirementStatement": "真实 Host + iPhone 17 模拟器完成 6 条 UI 用例：test01 键盘/⇧Tab/Ctrl 回归；test06 验证无历史边界 HUD 且不弹键盘/不显示胶囊、轻点聚焦、seq 历史拖动 HUD + 回到最新胶囊、PgUp/PgDn 与提示文案、键盘展开时拖动不收起键盘、备用屏幕 + SGR 鼠标夹具（模拟 Claude 首个下滚事件被吞）拖动收到滚轮 64 并渲染更早页、手势朝最新滑动在首个下滚被吞后仍到达真实底部且胶囊隐藏、再次进入历史后点回到最新发送滚轮 65 并回到最新页；test02–05 既有流程全部通过；产出 21 张整屏截图",
+      "covers": [
+        "CP-NORMAL-SCROLL",
+        "CP-TUI-SCROLL",
+        "CP-TAP-VS-DRAG",
+        "CP-BOUNDARY-EDGE",
+        "CP-STATE-HUD",
+        "CP-KEYBOARD-PANEL",
+        "CP-REGRESSION"
+      ],
+      "core": true,
+      "legacy": false,
+      "verify": [
+        {
+          "id": "ios-ui-suite",
+          "type": "code-remote",
+          "with": {
+            "kind": "ios-ui",
+            "workspace": "/tmp/cr-ui-workspace",
+            "timeoutMs": 1200000,
+            "expectScreenshots": [
+              "01-session-list.png",
+              "02-terminal.png",
+              "03-terminal-keyboard.png",
+              "04-terminal-echo.png",
+              "05-new-claude-session.png",
+              "06-chat-reply.png",
+              "07-permission-request.png",
+              "08-permission-approved.png",
+              "09-terminal-history.png",
+              "10-terminal-manager.png",
+              "11-settings.png",
+              "12-settings-terminal-history.png",
+              "13-settings-more.png",
+              "14-terminal-shortcuts.png",
+              "15-terminal-ctrl-armed.png",
+              "16-terminal-directory-picker.png",
+              "17-terminal-renamed.png",
+              "18-terminal-swipe-history.png",
+              "19-terminal-back-to-latest.png",
+              "20-terminal-tui-swipe-history.png",
+              "21-terminal-swipe-with-keyboard.png"
+            ]
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.passed": 6,
+              "$.failed": 0,
+              "$.suiteStatus": "TEST SUCCEEDED",
+              "$.screenshotCount": 21,
+              "$.allShotsOk": true,
+              "$.screenshotNames": {
+                "contains": "18-terminal-swipe-history.png"
+              }
+            },
+            "facts_contains": [
+              "TEST SUCCEEDED",
+              "test06_TerminalSwipeScroll",
+              "18-terminal-swipe-history.png",
+              "19-terminal-back-to-latest.png",
+              "20-terminal-tui-swipe-history.png",
+              "21-terminal-swipe-with-keyboard.png"
+            ]
+          }
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "regression",
+            "type": "service",
+            "label": "test01 键盘/⇧Tab/Ctrl 回归 + test02–05 既有流程",
+            "detail": "标准键盘/123 键/回显、会话回复、权限审批、终端历史/重命名、设置页",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "shell",
+            "type": "service",
+            "label": "test06 普通终端无历史边界 + seq 历史滑动 + 回到最新",
+            "detail": "HUD/胶囊/轻点聚焦/键盘状态/PgUp/PgDn",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "tui",
+            "type": "service",
+            "label": "test06 TUI 夹具备用屏幕 + SGR 滚轮往返",
+            "detail": "发送 64 渲染更早页；模拟首个下滚被吞，手势滑动回底且胶囊隐藏；再次进入历史后点回到最新发送 65 回最新页",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "regression"
+          },
+          {
+            "from": "regression",
+            "to": "shell"
+          },
+          {
+            "from": "shell",
+            "to": "tui"
+          },
+          {
+            "from": "tui",
+            "to": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-UI-SWIPE",
+      "scenario": "core",
+      "title": "滑动翻历史与 HUD/回到最新断言（复用 TC-UI-01 test06 取证）",
+      "priority": "P0",
+      "requirements": [
+        "REQ-1",
+        "REQ-2"
+      ],
+      "requirementStatement": "拖动不弹键盘、HUD 出现并包含历史行数、胶囊出现并可回到最新、TUI 夹具收到 SGR 64/65 并在更早页/最新页之间切换；TUI 首个下滚被吞时手势朝最新滑动仍到达真实底部并隐藏胶囊，随后再次进入历史可由胶囊按钮回底",
+      "usesRun": "TC-UI-01",
+      "covers": [
+        "CP-NORMAL-SCROLL",
+        "CP-TUI-SCROLL",
+        "CP-TAP-VS-DRAG",
+        "CP-STATE-HUD"
+      ],
+      "legacy": false,
+      "verify": [
+        {
+          "id": "ios-ui-suite",
+          "type": "code-remote",
+          "with": {
+            "kind": "ios-ui",
+            "workspace": "/tmp/cr-ui-workspace",
+            "timeoutMs": 1200000,
+            "expectScreenshots": [
+              "01-session-list.png",
+              "02-terminal.png",
+              "03-terminal-keyboard.png",
+              "04-terminal-echo.png",
+              "05-new-claude-session.png",
+              "06-chat-reply.png",
+              "07-permission-request.png",
+              "08-permission-approved.png",
+              "09-terminal-history.png",
+              "10-terminal-manager.png",
+              "11-settings.png",
+              "12-settings-terminal-history.png",
+              "13-settings-more.png",
+              "14-terminal-shortcuts.png",
+              "15-terminal-ctrl-armed.png",
+              "16-terminal-directory-picker.png",
+              "17-terminal-renamed.png",
+              "18-terminal-swipe-history.png",
+              "19-terminal-back-to-latest.png",
+              "20-terminal-tui-swipe-history.png",
+              "21-terminal-swipe-with-keyboard.png"
+            ]
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.passed": 6,
+              "$.failed": 0,
+              "$.suiteStatus": "TEST SUCCEEDED",
+              "$.screenshotCount": 21,
+              "$.allShotsOk": true,
+              "$.screenshotNames": {
+                "contains": "18-terminal-swipe-history.png"
+              }
+            },
+            "facts_contains": [
+              "TEST SUCCEEDED",
+              "test06_TerminalSwipeScroll",
+              "18-terminal-swipe-history.png",
+              "19-terminal-back-to-latest.png",
+              "20-terminal-tui-swipe-history.png",
+              "21-terminal-swipe-with-keyboard.png"
+            ]
+          }
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "ui",
+            "type": "service",
+            "label": "复用 TC-UI-01 test06_TerminalSwipeScroll 取证",
+            "detail": "test06 断言与截图 18–21",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "ui"
+          },
+          {
+            "from": "ui",
+            "to": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-UI-KEYBOARD-REGRESSION",
+      "scenario": "core",
+      "title": "既有键盘与终端面板回归（复用 TC-UI-01 取证）",
+      "priority": "P0",
+      "requirements": [
+        "REQ-3"
+      ],
+      "requirementStatement": "test01 轻点终端弹出标准键盘与 123/数字切换键、输入 echo 回显、⇧Tab 输出 ^[[Z、Ctrl+D 退出 cat；test06 断言 PgUp/PgDn 与「终端区上下滑动」提示仍在更多面板",
+      "usesRun": "TC-UI-01",
+      "covers": [
+        "CP-KEYBOARD-PANEL",
+        "CP-REGRESSION"
+      ],
+      "legacy": false,
+      "verify": [
+        {
+          "id": "ios-ui-suite",
+          "type": "code-remote",
+          "with": {
+            "kind": "ios-ui",
+            "workspace": "/tmp/cr-ui-workspace",
+            "timeoutMs": 1200000,
+            "expectScreenshots": [
+              "01-session-list.png",
+              "02-terminal.png",
+              "03-terminal-keyboard.png",
+              "04-terminal-echo.png",
+              "05-new-claude-session.png",
+              "06-chat-reply.png",
+              "07-permission-request.png",
+              "08-permission-approved.png",
+              "09-terminal-history.png",
+              "10-terminal-manager.png",
+              "11-settings.png",
+              "12-settings-terminal-history.png",
+              "13-settings-more.png",
+              "14-terminal-shortcuts.png",
+              "15-terminal-ctrl-armed.png",
+              "16-terminal-directory-picker.png",
+              "17-terminal-renamed.png",
+              "18-terminal-swipe-history.png",
+              "19-terminal-back-to-latest.png",
+              "20-terminal-tui-swipe-history.png",
+              "21-terminal-swipe-with-keyboard.png"
+            ]
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.passed": 6,
+              "$.failed": 0,
+              "$.suiteStatus": "TEST SUCCEEDED",
+              "$.screenshotCount": 21,
+              "$.allShotsOk": true,
+              "$.screenshotNames": {
+                "contains": "18-terminal-swipe-history.png"
+              }
+            },
+            "facts_contains": [
+              "TEST SUCCEEDED",
+              "test06_TerminalSwipeScroll",
+              "18-terminal-swipe-history.png",
+              "19-terminal-back-to-latest.png",
+              "20-terminal-tui-swipe-history.png",
+              "21-terminal-swipe-with-keyboard.png"
+            ]
+          }
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "ui",
+            "type": "service",
+            "label": "复用 TC-UI-01 test01/test06 取证",
+            "detail": "键盘桥、快捷键面板与截屏 02–04/14–15/18–21",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "ui"
+          },
+          {
+            "from": "ui",
+            "to": "end"
+          }
+        ]
+      }
+    }
+  ]
+}

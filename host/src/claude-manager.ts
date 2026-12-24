@@ -3,12 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { EventEmitter } from 'node:events';
-import {
-  query,
-  listSessions,
-  getSessionMessages,
-  forkSession,
-} from '@anthropic-ai/claude-agent-sdk';
+import { query, listSessions, getSessionMessages, forkSession } from '@anthropic-ai/claude-agent-sdk';
 import type {
   Options,
   PermissionResult,
@@ -47,7 +42,8 @@ class AsyncQueue<T> implements AsyncIterable<T> {
     if (this.#ended) return;
     this.#ended = true;
     while (this.#waiters.length) {
-      this.#waiters.shift()!({ value: undefined as unknown as T, done: true });
+      const resolve = this.#waiters.shift();
+      if (resolve) resolve({ value: undefined, done: true });
     }
   }
 
@@ -55,7 +51,7 @@ class AsyncQueue<T> implements AsyncIterable<T> {
     return {
       next: (): Promise<IteratorResult<T>> => {
         if (this.#items.length) {
-          return Promise.resolve({ value: this.#items.shift()!, done: false });
+          return Promise.resolve({ value: this.#items.shift() as T, done: false });
         }
         if (this.#ended) {
           return Promise.resolve({ value: undefined as unknown as T, done: true });
@@ -70,7 +66,7 @@ interface PendingPermission {
   requestId: string;
   toolName: string;
   input: Record<string, unknown>;
-  suggestions?: PermissionUpdate[];
+  suggestions?: PermissionUpdate[] | undefined;
   resolve: (result: PermissionResult) => void;
 }
 
@@ -80,7 +76,7 @@ interface ManagedSession {
   title: string;
   status: 'starting' | 'running' | 'idle' | 'interrupted' | 'exited' | 'error';
   permissionMode: PermissionMode;
-  model?: string;
+  model?: string | undefined;
   startedAt: number;
   query: Query | null;
   queue: AsyncQueue<SDKUserMessage>;
@@ -89,7 +85,7 @@ interface ManagedSession {
   turnActive: boolean;
   closed: boolean;
   abort: AbortController;
-  forkedFromSessionId?: string;
+  forkedFromSessionId?: string | undefined;
 }
 
 export interface ClaudeManagerOptions {
@@ -110,23 +106,31 @@ export interface ClaudeStatusEvent {
 
 export function safeParseAgents(raw: string): ClaudeActiveSessionInfo[] {
   try {
-    const parsed = JSON.parse(raw);
+    const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter((a) => a && typeof a.sessionId === 'string')
-      .map((a) => ({
-        sessionId: String(a.sessionId),
-        kind: 'claude' as const,
-        cwd: String(a.cwd ?? ''),
-        title: String(a.name || (a.cwd ? path.basename(String(a.cwd)) : 'claude')),
-        status: String(a.status ?? a.state ?? 'running'),
+    const result: ClaudeActiveSessionInfo[] = [];
+    for (const item of parsed as unknown[]) {
+      if (!item || typeof item !== 'object') continue;
+      const a = item as Record<string, unknown>;
+      if (typeof a.sessionId !== 'string') continue;
+      const cwd = typeof a.cwd === 'string' ? a.cwd : '';
+      const name = typeof a.name === 'string' ? a.name : '';
+      const status = typeof a.status === 'string' ? a.status : typeof a.state === 'string' ? a.state : 'running';
+      result.push({
+        sessionId: a.sessionId,
+        kind: 'claude',
+        cwd,
+        title: name || (cwd ? path.basename(cwd) : 'claude'),
+        status,
         managed: false,
-        source: 'cli' as const,
+        source: 'cli',
         startedAt: typeof a.startedAt === 'number' ? a.startedAt : undefined,
         agentId: typeof a.id === 'string' && a.id ? a.id : undefined,
         agentKind: a.kind === 'interactive' || a.kind === 'background' ? a.kind : undefined,
         pid: typeof a.pid === 'number' ? a.pid : undefined,
-      }));
+      });
+    }
+    return result;
   } catch {
     return [];
   }
@@ -173,7 +177,11 @@ function textFromToolResult(content: unknown): string {
 }
 
 /** Convert an Anthropic-style message content (string | block array) into normalized blocks + tool results. */
-export function normalizeContent(content: unknown): { blocks: NormalizedBlock[]; tools: NormalizedMessage[]; text: string } {
+export function normalizeContent(content: unknown): {
+  blocks: NormalizedBlock[];
+  tools: NormalizedMessage[];
+  text: string;
+} {
   const blocks: NormalizedBlock[] = [];
   const tools: NormalizedMessage[] = [];
   const textParts: string[] = [];
@@ -210,15 +218,15 @@ export function normalizeContent(content: unknown): { blocks: NormalizedBlock[];
       case 'tool_use':
         blocks.push({
           type: 'tool_use',
-          id: String(b.id ?? ''),
-          name: String(b.name ?? 'tool'),
+          id: typeof b.id === 'string' ? b.id : '',
+          name: typeof b.name === 'string' ? b.name : 'tool',
           input: b.input ?? {},
         });
         break;
       case 'tool_result':
         tools.push({
           role: 'tool',
-          toolUseId: String(b.tool_use_id ?? ''),
+          toolUseId: typeof b.tool_use_id === 'string' ? b.tool_use_id : '',
           content: textFromToolResult(b.content),
           isError: Boolean(b.is_error),
         });
@@ -314,7 +322,7 @@ export class ClaudeManager extends EventEmitter {
   async dialogueHistory(
     sessionId: string,
     cwd?: string,
-    opts: { before?: string; limit?: number } = {},
+    opts: { before?: string | undefined; limit?: number | undefined } = {},
   ): Promise<{
     messages: NormalizedMessage[];
     hasMore: boolean;
@@ -335,7 +343,7 @@ export class ClaudeManager extends EventEmitter {
   async #readDialogueHistory(
     sessionId: string,
     cwd: string | undefined,
-    opts: { before?: string; limit?: number },
+    opts: { before?: string | undefined; limit?: number | undefined },
   ): Promise<{
     messages: NormalizedMessage[];
     hasMore: boolean;
@@ -343,7 +351,7 @@ export class ClaudeManager extends EventEmitter {
     hiddenToolCount: number;
     sourceMessageCount: number;
   }> {
-    const raw = await this.#getSessionMessagesFn(sessionId, { dir: cwd });
+    const raw = await this.#getSessionMessagesFn(sessionId, cwd !== undefined ? { dir: cwd } : undefined);
     const limit = Math.max(1, Math.min(opts.limit ?? 20, 50));
     const entries: { uuid: string; message: NormalizedMessage }[] = [];
     let hiddenToolCount = 0;
@@ -382,23 +390,25 @@ export class ClaudeManager extends EventEmitter {
       if (entry.message.role === 'user' || groups.length === 0) {
         groups.push([entry]);
       } else {
-        groups[groups.length - 1].push(entry);
+        const lastGroup = groups[groups.length - 1];
+        if (lastGroup) lastGroup.push(entry);
       }
     }
     const page = groups.length > limit ? groups.slice(-limit) : groups;
     const hasMore = groups.length > page.length;
     const pageEntries = page.flat();
+    const firstGroup = page[0];
     return {
       messages: pageEntries.map((e) => e.message),
       hasMore,
-      nextBefore: hasMore && page.length ? page[0][0].uuid : null,
+      nextBefore: hasMore && firstGroup?.[0] ? firstGroup[0].uuid : null,
       hiddenToolCount,
       sourceMessageCount: raw.length,
     };
   }
 
   async #readHistory(sessionId: string, cwd?: string): Promise<NormalizedMessage[]> {
-    const raw = await this.#getSessionMessagesFn(sessionId, { dir: cwd });
+    const raw = await this.#getSessionMessagesFn(sessionId, cwd !== undefined ? { dir: cwd } : undefined);
     const out: NormalizedMessage[] = [];
     for (const m of raw) {
       const content = (m.message as { content?: unknown } | undefined)?.content;
@@ -416,10 +426,17 @@ export class ClaudeManager extends EventEmitter {
 
   // ---------- lifecycle ----------
 
-  create(opts: { cwd: string; prompt?: string; permissionMode?: PermissionMode; model?: string }): { sessionId: string } {
+  create(opts: {
+    cwd: string;
+    prompt?: string | undefined;
+    permissionMode?: PermissionMode | undefined;
+    model?: string | undefined;
+  }): {
+    sessionId: string;
+  } {
     const cwd = this.#validateCwd(opts.cwd);
     const sessionId = crypto.randomUUID();
-    const session = this.#startSession({
+    this.#startSession({
       sessionId,
       cwd,
       permissionMode: this.#normalizeMode(opts.permissionMode),
@@ -432,7 +449,11 @@ export class ClaudeManager extends EventEmitter {
     return { sessionId };
   }
 
-  async open(opts: { sessionId: string; cwd?: string; fork?: boolean }): Promise<{ sessionId: string; forked: boolean; sourceSessionId?: string }> {
+  async open(opts: {
+    sessionId: string;
+    cwd?: string | undefined;
+    fork?: boolean | undefined;
+  }): Promise<{ sessionId: string; forked: boolean; sourceSessionId?: string | undefined }> {
     const requested = opts.sessionId;
     if (!requested) throw new Error('sessionId is required');
     const existing = this.#sessions.get(requested);
@@ -492,7 +513,11 @@ export class ClaudeManager extends EventEmitter {
     return { sessionId: session.sessionId, forked: false };
   }
 
-  async openChecked(opts: { sessionId: string; cwd?: string; fork?: boolean }): Promise<{ sessionId: string; forked: boolean; sourceSessionId?: string }> {
+  async openChecked(opts: {
+    sessionId: string;
+    cwd?: string | undefined;
+    fork?: boolean | undefined;
+  }): Promise<{ sessionId: string; forked: boolean; sourceSessionId?: string | undefined }> {
     if (!this.#sessions.has(opts.sessionId)) {
       const agents = await this.listAgents();
       const busy = agents.find((a) => a.sessionId === opts.sessionId);
@@ -566,12 +591,17 @@ export class ClaudeManager extends EventEmitter {
     session.permissionMode = normalized;
     if (session.query) {
       try {
-        await session.query.setPermissionMode(normalized as unknown as Parameters<Query['setPermissionMode']>[0]);
+        await session.query.setPermissionMode(normalized);
       } catch (err) {
         this.emitEvent('claude.error', { sessionId, message: `setPermissionMode failed: ${(err as Error).message}` });
       }
     }
-    this.emitEvent('claude.status', { sessionId, status: session.status, title: session.title, cwd: session.cwd } satisfies ClaudeStatusEvent);
+    this.emitEvent('claude.status', {
+      sessionId,
+      status: session.status,
+      title: session.title,
+      cwd: session.cwd,
+    } satisfies ClaudeStatusEvent);
   }
 
   close(sessionId: string): void {
@@ -590,7 +620,12 @@ export class ClaudeManager extends EventEmitter {
     }
     session.query = null;
     this.#sessions.delete(sessionId);
-    this.emitEvent('claude.status', { sessionId, status: 'exited', title: session.title, cwd: session.cwd } satisfies ClaudeStatusEvent);
+    this.emitEvent('claude.status', {
+      sessionId,
+      status: 'exited',
+      title: session.title,
+      cwd: session.cwd,
+    } satisfies ClaudeStatusEvent);
   }
 
   pendingPermissions(sessionId: string): { requestId: string; toolName: string; input: unknown }[] {
@@ -612,10 +647,6 @@ export class ClaudeManager extends EventEmitter {
   }
 
   // ---------- internals ----------
-
-  #emit(event: string, data: unknown): void {
-    this.emit(event, data);
-  }
 
   emitEvent(event: string, data: unknown): void {
     this.emit('event', event, data);
@@ -665,10 +696,10 @@ export class ClaudeManager extends EventEmitter {
     sessionId: string;
     cwd: string;
     permissionMode: PermissionMode;
-    model?: string;
-    resumeId?: string;
-    fork?: boolean;
-    forkedFromSessionId?: string;
+    model?: string | undefined;
+    resumeId?: string | undefined;
+    fork?: boolean | undefined;
+    forkedFromSessionId?: string | undefined;
   }): ManagedSession {
     const session: ManagedSession = {
       sessionId: input.sessionId,
@@ -697,7 +728,7 @@ export class ClaudeManager extends EventEmitter {
 
     const options: Options = {
       cwd: input.cwd,
-      permissionMode: input.permissionMode as unknown as Options['permissionMode'],
+      permissionMode: input.permissionMode,
       includePartialMessages: true,
       settingSources: this.#settingSources,
       abortController: session.abort,
@@ -809,7 +840,8 @@ export class ClaudeManager extends EventEmitter {
         if (message.parent_tool_use_id) break;
         const { blocks } = normalizeContent(message.message?.content);
         if (blocks.length) {
-          const msgId = typeof (message as { uuid?: unknown }).uuid === 'string' ? (message as { uuid: string }).uuid : undefined;
+          const msgId =
+            typeof (message as { uuid?: unknown }).uuid === 'string' ? (message as { uuid: string }).uuid : undefined;
           this.emitEvent('claude.message', {
             sessionId,
             message: { role: 'assistant', blocks, ...(msgId ? { id: msgId } : {}) } satisfies NormalizedMessage,
@@ -830,7 +862,10 @@ export class ClaudeManager extends EventEmitter {
       case 'result': {
         const success = message.subtype === 'success';
         const resultText = 'result' in message && typeof message.result === 'string' ? message.result : undefined;
-        const costUsd = 'total_cost_usd' in message && typeof message.total_cost_usd === 'number' ? message.total_cost_usd : undefined;
+        const costUsd =
+          'total_cost_usd' in message && typeof message.total_cost_usd === 'number'
+            ? message.total_cost_usd
+            : undefined;
         this.emitEvent('claude.message', {
           sessionId,
           message: {

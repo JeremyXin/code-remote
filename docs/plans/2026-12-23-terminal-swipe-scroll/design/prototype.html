@@ -1,0 +1,1410 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Code Remote · 终端手势滑动翻看历史 · Route B 交互预览</title>
+<style>
+  @font-face {
+    font-family: Geist;
+    src: url('assets/chat-reading-fonts/Geist-Regular.ttf') format('truetype'),
+         url('../../2026-12-21-ui-visual-redesign/design/assets/chat-reading-fonts/Geist-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: Geist;
+    src: url('assets/chat-reading-fonts/Geist-Medium.ttf') format('truetype'),
+         url('../../2026-12-21-ui-visual-redesign/design/assets/chat-reading-fonts/Geist-Medium.ttf') format('truetype');
+    font-weight: 500;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: Geist;
+    src: url('assets/chat-reading-fonts/Geist-SemiBold.ttf') format('truetype'),
+         url('../../2026-12-21-ui-visual-redesign/design/assets/chat-reading-fonts/Geist-SemiBold.ttf') format('truetype');
+    font-weight: 600 800;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: GeistMono;
+    src: url('assets/chat-reading-fonts/GeistMono-Regular.ttf') format('truetype'),
+         url('../../2026-12-21-ui-visual-redesign/design/assets/chat-reading-fonts/GeistMono-Regular.ttf') format('truetype');
+    font-weight: 400 600;
+    font-display: swap;
+  }
+
+  :root {
+    --geist: "Geist", -apple-system, "PingFang SC", sans-serif;
+    --geist-mono: "GeistMono", ui-monospace, "SF Mono", Menlo, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --page-bg: #EFEFF1;
+    --page-ink: #111113;
+    --page-muted: #6C6C75;
+    --ctrl-bg: #FFFFFF;
+    --ctrl-bd: rgba(0, 0, 0, 0.08);
+    --accent: #C85934;
+    --accent-dark: #E06D46;
+  }
+  html[data-mode="dark"] {
+    --page-bg: #070709;
+    --page-ink: #F5F5F7;
+    --page-muted: #8E8E98;
+    --ctrl-bg: #151518;
+    --ctrl-bd: rgba(255, 255, 255, 0.10);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; overflow-x: hidden; }
+  body {
+    font-family: var(--geist);
+    background: var(--page-bg);
+    color: var(--page-ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition: background 0.25s var(--ease), color 0.2s;
+  }
+  button {
+    font: inherit; color: inherit; cursor: pointer; border: 0;
+    background: transparent; touch-action: manipulation;
+  }
+  button:disabled { opacity: 0.45; cursor: default; }
+  button:active:not(:disabled) { transform: scale(0.96); }
+  button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+  svg {
+    display: block; width: 16px; height: 16px; fill: none;
+    stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0;
+  }
+  button svg { pointer-events: none; }
+  [hidden] { display: none !important; }
+
+  /* TOP CONTROL BAR (Route B Prototype Shell) */
+  .top-bar {
+    max-width: 1320px; margin: 0 auto; padding: 20px 24px 12px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .top-bar h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.025em; margin: 0; }
+  .top-bar p { font-size: 12.5px; color: var(--page-muted); margin: 4px 0 0; line-height: 1.5; }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill-group {
+    display: inline-flex; padding: 3px; border-radius: 999px; background: var(--ctrl-bg);
+    border: 1px solid var(--ctrl-bd); gap: 2px;
+  }
+  .pill-group button {
+    font-family: inherit; font-size: 12px; font-weight: 500; color: var(--page-muted);
+    padding: 5.5px 12px; border-radius: 999px; transition: background 0.16s, color 0.16s;
+  }
+  .pill-group button.active { background: var(--page-ink); color: var(--page-bg); font-weight: 600; }
+
+  /* 3-COLUMN STAGE */
+  .compare {
+    max-width: 1320px; margin: 0 auto; padding: 6px 24px 48px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; justify-items: center;
+  }
+  .col { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 396px; }
+  .col-head { width: 100%; max-width: 368px; margin-bottom: 12px; padding: 0 2px; }
+  .col-head .tag {
+    display: inline-block; font-family: var(--geist-mono); font-size: 10px; font-weight: 500;
+    letter-spacing: 0.04em; padding: 3px 8px; border-radius: 6px; margin-bottom: 6px;
+    background: var(--ctrl-bg); border: 1px solid var(--ctrl-bd); color: var(--page-ink);
+  }
+  .col-head .tag.rec { background: #111113; color: #FFFFFF; border-color: transparent; }
+  html[data-mode="dark"] .col-head .tag.rec { background: #F5F5F7; color: #0B0B0D; }
+  .col-head h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+  .col-head p { margin: 3px 0 0; font-size: 12px; color: var(--page-muted); line-height: 1.5; }
+
+  /* IPHONE SHELL (368 x 790) */
+  .phone {
+    width: 368px; height: 790px; border-radius: 52px;
+    background: linear-gradient(145deg, #2B2C30, #111214 45%, #1D1E22);
+    padding: 9px;
+    box-shadow: 0 26px 64px rgba(0, 0, 0, 0.16), inset 0 0 0 1.5px rgba(255,255,255,0.16);
+    position: relative;
+  }
+  html[data-mode="dark"] .phone {
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72), inset 0 0 0 1.5px rgba(255,255,255,0.14);
+  }
+  .screen {
+    width: 100%; height: 100%; border-radius: 43px; overflow: hidden;
+    background: #0C0D10; color: #E6EDF3; position: relative; display: flex; flex-direction: column;
+    --term-bg: #0C0D10;
+    --term-chrome: #14161A;
+    --term-panel: #111316;
+    --key-top: #272B32;
+    --key-bottom: #1C1F25;
+    --key-rim: rgba(255, 255, 255, 0.11);
+    --term-accent: #E06D46;
+    --term-live: #22C55E;
+    --term-warn: #F59E0B;
+    --term-danger: #EF4444;
+  }
+  .island {
+    position: absolute; top: 11px; left: 50%; transform: translateX(-50%);
+    width: 106px; height: 29px; border-radius: 17px; background: #000; z-index: 40;
+  }
+  .sb {
+    height: 46px; padding: 14px 24px 0 26px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: #F3F3F6; flex-shrink: 0;
+    background: var(--term-bg);
+  }
+  .sb-r { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+  .batt { width: 22px; height: 11px; border: 1.4px solid currentColor; border-radius: 3px; padding: 1.4px; position: relative; }
+  .batt::after { content: ""; position: absolute; right: -3.2px; top: 2.3px; width: 2px; height: 4px; background: currentColor; border-radius: 0 1px 1px 0; }
+  .batt i { display: block; width: 82%; height: 100%; background: currentColor; border-radius: 1px; }
+
+  /* TERMINAL APP CHROME */
+  .app { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; background: var(--term-bg); }
+  .term-nav {
+    height: 48px; padding: 0 12px 6px; display: flex; align-items: center; justify-content: space-between;
+    background: var(--term-bg); border-bottom: 0.6px solid rgba(255, 255, 255, 0.08); flex-shrink: 0;
+  }
+  .nav-circle {
+    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(255, 255, 255, 0.08); border: 0.8px solid rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.92); transition: background 0.12s, transform 0.1s;
+  }
+  .nav-circle:hover { background: rgba(255, 255, 255, 0.14); }
+  .term-nav-title {
+    flex: 1; min-width: 0; text-align: center; padding: 0 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+  }
+  .term-nav-title strong {
+    font-size: 14.5px; font-weight: 600; letter-spacing: -0.02em; color: #F5F5F7;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px;
+  }
+  .term-nav-title span {
+    font-family: var(--geist-mono); font-size: 9.5px; color: rgba(255, 255, 255, 0.45);
+  }
+
+  /* STATE BANNERS (exited / offline / shell mode switcher) */
+  .state-banner {
+    display: flex; align-items: center; gap: 6px; padding: 6px 12px;
+    font-size: 11px; flex-shrink: 0;
+  }
+  .state-banner.exited { background: #1E2026; color: #9DA3AE; border-bottom: 0.6px solid rgba(255,255,255,0.08); }
+  .state-banner.offline { background: rgba(245, 158, 11, 0.14); color: #FBBF24; border-bottom: 0.6px solid rgba(245, 158, 11, 0.22); }
+  .state-banner svg { width: 13px; height: 13px; }
+
+  .shell-mode-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 5px 10px; background: #101216; border-bottom: 0.6px solid rgba(255,255,255,0.07);
+    flex-shrink: 0;
+  }
+  .shell-mode-bar .lbl { font-size: 10.5px; color: rgba(255,255,255,0.52); }
+  .mini-seg {
+    display: inline-flex; padding: 2px; border-radius: 999px;
+    background: rgba(255,255,255,0.06); border: 0.6px solid rgba(255,255,255,0.09); gap: 2px;
+  }
+  .mini-seg button {
+    font-size: 10.5px; font-weight: 500; padding: 3px 9px; border-radius: 999px;
+    color: rgba(255,255,255,0.62); transition: background 0.15s, color 0.15s;
+  }
+  .mini-seg button.active { background: #F5F5F7; color: #0B0B0D; font-weight: 600; }
+
+  /* TERMINAL INTERACTIVE STAGE */
+  .term-stage {
+    flex: 1; min-height: 0; position: relative; overflow: hidden;
+    background: var(--term-bg); touch-action: none; user-select: none; -webkit-user-select: none;
+    cursor: grab; display: flex; flex-direction: column;
+  }
+  .term-stage.dragging { cursor: grabbing; }
+  .term-viewport {
+    flex: 1; min-height: 0; overflow: hidden; position: relative;
+    padding: 8px 10px 8px;
+  }
+  .term-content {
+    font-family: var(--geist-mono); font-size: 11.5px; line-height: 18px;
+    color: #E2E7EE; will-change: transform;
+  }
+  .term-content.snap-back { transition: transform 0.24s var(--ease); }
+  .t-line {
+    white-space: pre-wrap; word-break: break-word; min-height: 18px;
+  }
+  .t-dim { color: #7C8492; }
+  .t-muted { color: #9DA6B4; }
+  .t-user { color: #FFFFFF; font-weight: 600; }
+  .t-user-bg {
+    background: rgba(255, 255, 255, 0.06); border-radius: 4px;
+    padding: 1px 5px; margin: 3px 0; display: block;
+  }
+  .t-tool { color: #93C5FD; }
+  .t-ok { color: #4ADE80; }
+  .t-add { color: #6EE7B7; background: rgba(34, 197, 94, 0.10); display: block; padding: 0 4px; border-radius: 2px; }
+  .t-del { color: #FCA5A5; background: rgba(239, 68, 68, 0.11); display: block; padding: 0 4px; border-radius: 2px; }
+  .t-accent { color: #E06D46; font-weight: 600; }
+  .t-prompt-dir {
+    background: #1D9BF0; color: #08131E; font-weight: 600;
+    padding: 0 5px; border-radius: 2px; margin-right: 4px;
+  }
+  .t-cursor {
+    display: inline-block; width: 7px; height: 13px; vertical-align: -2px;
+    background: #E06D46; animation: blink 1.1s steps(2, start) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* CLAUDE TUI PINNED FOOTER (Inside terminal buffer, authentic to Claude CLI) */
+  .tui-footer {
+    flex-shrink: 0; padding: 5px 10px 7px; background: var(--term-bg);
+    border-top: 0.75px solid rgba(255, 255, 255, 0.10);
+    font-family: var(--geist-mono); font-size: 11px; line-height: 1.5;
+  }
+  .tui-jump-hint {
+    display: inline-flex; align-items: center; gap: 4px;
+    color: #7E8796; font-size: 10.5px; padding: 1px 0 3px; cursor: pointer;
+  }
+  .tui-jump-hint:hover { color: #AAB3C2; }
+  .tui-input-line {
+    display: flex; align-items: center; gap: 5px; color: #F2F4F8; min-height: 18px;
+  }
+  .tui-input-line .caret-sym { color: #E06D46; font-weight: 600; }
+  .tui-status-line {
+    margin-top: 3px; font-size: 9.8px; color: #6E7685; display: flex; justify-content: space-between;
+  }
+
+  /* FLOATING TRANSIENT HUD (Top center, non-blocking) */
+  .term-hud {
+    position: absolute; top: 10px; left: 50%; transform: translate(-50%, -6px);
+    z-index: 18; pointer-events: none;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 11px; border-radius: 999px;
+    background: rgba(18, 20, 25, 0.84);
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    border: 0.8px solid rgba(255, 255, 255, 0.13);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+    font-size: 11.5px; font-weight: 500; font-variant-numeric: tabular-nums;
+    color: rgba(255, 255, 255, 0.86); white-space: nowrap; max-width: calc(100% - 28px);
+    opacity: 0; transition: opacity 0.2s var(--ease), transform 0.22s var(--ease);
+  }
+  .term-hud.show { opacity: 1; transform: translate(-50%, 0); }
+  .term-hud.edge { border-color: rgba(224, 109, 70, 0.35); color: #FDE5DC; }
+  .term-hud svg { width: 12px; height: 12px; opacity: 0.82; }
+
+  /* FLOATING "回到最新" CAPSULE (Bottom-right inside term-stage, >=44pt hit area) */
+  .back-latest-wrap {
+    position: absolute; right: 12px; bottom: 10px; z-index: 20;
+    opacity: 0; transform: translateY(8px) scale(0.96); pointer-events: none;
+    transition: opacity 0.2s var(--ease), transform 0.24s var(--ease);
+  }
+  .back-latest-wrap.show { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+  .back-latest-btn {
+    min-width: 44px; min-height: 44px; padding: 4px 2px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .back-latest-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 36px; padding: 0 13px; border-radius: 999px;
+    background: rgba(28, 31, 38, 0.90);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 0.8px solid rgba(255, 255, 255, 0.20);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.50);
+    color: rgba(255, 255, 255, 0.96);
+    font-size: 12.5px; font-weight: 600; letter-spacing: -0.01em;
+    transition: background 0.12s;
+  }
+  .back-latest-btn:active .back-latest-pill { background: rgba(44, 48, 58, 0.95); }
+  .back-latest-pill svg { width: 13px; height: 13px; stroke-width: 2.1; }
+
+  /* SUBTLE DRAG AFFORDANCE TRACK (Right edge scrollbar indicator during scroll) */
+  .scroll-track {
+    position: absolute; top: 8px; bottom: 8px; right: 3px; width: 3px;
+    pointer-events: none; z-index: 15; opacity: 0; transition: opacity 0.22s;
+  }
+  .scroll-track.show { opacity: 1; }
+  .scroll-thumb {
+    position: absolute; left: 0; width: 3px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.34); min-height: 22px;
+  }
+
+  /* EXTRA KEYS PANEL */
+  .extra-panel {
+    background: var(--term-panel); padding: 7px 10px 8px;
+    border-top: 0.6px solid rgba(255, 255, 255, 0.08); flex-shrink: 0;
+  }
+  .extra-hint {
+    display: flex; align-items: center; gap: 5px; margin-bottom: 7px;
+    font-size: 10.5px; font-weight: 500; color: rgba(255, 255, 255, 0.64);
+  }
+  .extra-hint svg { width: 11px; height: 11px; opacity: 0.72; }
+  .extra-row {
+    display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 1px;
+  }
+  .extra-row::-webkit-scrollbar { display: none; }
+  .extra-chip {
+    flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 1px;
+    padding: 5px 9px; border-radius: 8px;
+    background: linear-gradient(180deg, var(--key-top), var(--key-bottom));
+    border: 0.7px solid var(--key-rim);
+  }
+  .extra-chip strong { font-family: var(--geist-mono); font-size: 12px; font-weight: 600; color: #FFFFFF; line-height: 1.2; }
+  .extra-chip span { font-size: 8.8px; color: rgba(255, 255, 255, 0.55); line-height: 1.2; }
+  .extra-chip.highlight { border-color: rgba(224, 109, 70, 0.48); }
+
+  /* STICKY CTRL BANNER */
+  .ctrl-banner {
+    display: flex; align-items: center; gap: 6px; padding: 7px 11px;
+    background: var(--accent); color: #FFFFFF; font-size: 11px; font-weight: 500; flex-shrink: 0;
+  }
+  .ctrl-banner .msg { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ctrl-banner .cancel { font-weight: 600; padding: 2px 4px; }
+
+  /* HARDWARE KEYBAR */
+  .keybar {
+    display: flex; align-items: center; gap: 6px; padding: 7px 9px;
+    background: var(--term-chrome); border-top: 0.6px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+  }
+  .keybar.pad-home { padding-bottom: 18px; }
+  .keycap {
+    flex-shrink: 0; height: 32px; padding: 0 9px; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+    background: linear-gradient(180deg, var(--key-top), var(--key-bottom));
+    border: 0.8px solid var(--key-rim);
+    font-family: var(--geist-mono); font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, 0.92);
+  }
+  .keycap.kb-show { color: var(--term-accent); border-color: rgba(224, 109, 70, 0.46); }
+  .keycap.ctrl-armed { background: var(--accent); border-color: rgba(255, 255, 255, 0.25); color: #FFFFFF; font-weight: 600; }
+  .keycap.more-open { background: rgba(255, 255, 255, 0.20); color: #FFFFFF; }
+  .key-scroll {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .key-scroll::-webkit-scrollbar { display: none; }
+
+  /* REALISTIC DARK IOS SOFTWARE KEYBOARD */
+  .ios-kb {
+    background: #1C1C1F; padding: 7px 4px 20px; flex-shrink: 0;
+    border-top: 0.6px solid rgba(255, 255, 255, 0.08);
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .kb-row { display: flex; justify-content: center; gap: 4.5px; padding: 0 2px; }
+  .kb-k {
+    flex: 1; height: 36px; border-radius: 6px; background: #46464B; color: #FFFFFF;
+    font-size: 14px; font-weight: 400; display: grid; place-items: center;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+  }
+  .kb-k.fn { background: #2E2E33; font-size: 12px; font-weight: 500; flex: 1.35; }
+  .kb-k.space { flex: 4.2; font-size: 12px; color: rgba(255, 255, 255, 0.86); }
+  .kb-k.ret { background: #2E2E33; flex: 1.75; font-size: 12px; font-weight: 600; }
+  .kb-k:active { background: #636369; }
+
+  /* HOME INDICATOR & TOAST */
+  .home-indicator {
+    position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%);
+    width: 100px; height: 4px; border-radius: 4px;
+    background: rgba(255, 255, 255, 0.78); z-index: 45; pointer-events: none;
+  }
+  .toast {
+    position: absolute; left: 50%; bottom: 68px; transform: translateX(-50%); z-index: 50;
+    background: rgba(245, 245, 247, 0.94); color: #0B0B0D;
+    padding: 7px 12px; border-radius: 10px; font-size: 11px; font-weight: 500;
+    max-width: calc(100% - 32px); text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42); pointer-events: none;
+  }
+
+  @media (max-width: 1180px) { .compare { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 800px) {
+    .top-bar { padding: 16px 14px 10px; }
+    .compare { grid-template-columns: 1fr; padding: 6px 12px 40px; }
+    .phone { width: min(368px, 94vw); height: min(790px, 192vw); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 16"><path d="M3 12v2m5-6v6m5-10v10m5-14v14"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14m0 0-5.5-5.5M12 19l5.5-5.5"/></symbol>
+  <symbol id="i-arrows-v" viewBox="0 0 24 24"><path d="M12 4v16m0-16-3.5 3.5M12 4l3.5 3.5M12 20l-3.5-3.5M12 20l3.5-3.5"/></symbol>
+  <symbol id="i-kb-up" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="12" rx="2.5"/><path d="M6.5 9h1m3 0h1m3 0h1m3 0h.5M7 13h10"/><path d="M16.5 20.5 19 18l2.5 2.5"/></symbol>
+  <symbol id="i-kb-down" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="12" rx="2.5"/><path d="M6.5 8h1m3 0h1m3 0h1m3 0h.5M7 12h10"/><path d="M9.5 19l2.5 2.5 2.5-2.5"/></symbol>
+  <symbol id="i-chev-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-cmd" viewBox="0 0 24 24"><path d="M9 9V6.5a2.5 2.5 0 1 0-2.5 2.5H9Zm6 0V6.5a2.5 2.5 0 1 1 2.5 2.5H15Zm0 6v2.5a2.5 2.5 0 1 0 2.5-2.5H15Zm-6 0v2.5a2.5 2.5 0 1 1-2.5-2.5H9Zm0-6h6v6H9V9Z"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8m5.6-4.6a8 8 0 1 1-11.2 0"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.3 4.3 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0Z"/></symbol>
+  <symbol id="i-backspace" viewBox="0 0 24 24"><path d="M20 6H9l-6 6 6 6h11a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2Zm-9 3.5 5 5m0-5-5 5"/></symbol>
+</svg>
+
+<header class="top-bar">
+  <div>
+    <h1>终端手势滑动翻看历史 · Route B 交互预览</h1>
+    <p>手指上下拖动直接翻看 Claude 会话（SGR 鼠标滚轮）与普通 Shell 历史；轻点终端弹出键盘，离开底部悬浮「回到最新」</p>
+  </div>
+  <div class="controls">
+    <div class="pill-group" id="stateGroup" title="切换终端连接与退出状态">
+      <button data-state="normal" class="active">正常连接</button>
+      <button data-state="offline">断线中</button>
+      <button data-state="exited">已退出</button>
+    </div>
+    <div class="pill-group" id="modeGroup" title="切换页面浅色/深色外观">
+      <button data-mode="light" class="active">浅色</button>
+      <button data-mode="dark">深色</button>
+    </div>
+    <div class="pill-group"><button id="reset-demo">重置演示</button></div>
+  </div>
+</header>
+
+<main class="compare">
+  <div class="col">
+    <div class="col-head">
+      <span class="tag rec">Claude 终端 · 可拖动</span>
+      <h2>手指滑动翻看 Claude 上下文</h2>
+      <p>在终端区上下拖动（按住下拉看更早、上推回最新，带惯性）。拖动时顶部出现瞬时提示，离开底部悬浮「回到最新」胶囊。</p>
+    </div>
+    <div class="phone"><div class="island"></div><div class="screen" data-phone="claudeHistory"></div></div>
+  </div>
+
+  <div class="col">
+    <div class="col-head">
+      <span class="tag">回底与输入 · 可轻点/可拖动</span>
+      <h2>轻点弹键盘与键盘态继续滑动</h2>
+      <p>轻点终端唤起系统键盘，拖动绝不误触；键盘展开时仍可直接上下拖动看上方内容，不强制收起键盘（避免重绘跳位）。</p>
+    </div>
+    <div class="phone"><div class="island"></div><div class="screen" data-phone="claudeInput"></div></div>
+  </div>
+
+  <div class="col">
+    <div class="col-head">
+      <span class="tag">普通终端 · 边界与 PgUp 共存</span>
+      <h2>本地滚动、无历史边界与快捷键</h2>
+      <p>普通 Shell 走本地 scrollback，顶部精确显示距最新行数；可切换「无历史短屏」体验橡皮筋阻力，底部 PgUp/PgDn 同步联动。</p>
+    </div>
+    <div class="phone"><div class="island"></div><div class="screen" data-phone="shell"></div></div>
+  </div>
+</main>
+
+<script>
+const icon = (name) => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const CLAUDE_MODES = ['默认审批', '自动编辑', '仅规划'];
+
+// Shared Claude session transcript lines (rich realistic Chinese + code context)
+function createInitialClaudeLines() {
+  return [
+    { html: `<span class="t-accent">●</span> <span class="t-user">Claude Code v2.1.357</span> <span class="t-dim">· code-remote-fa</span>` },
+    { html: `<span class="t-dim">~/workspaces/code-remote · 已接入后台会话 (attach)</span>` },
+    { html: `` },
+    { html: `<span class="t-user-bg"><span class="t-accent">❯</span> <span class="t-user">在终端打开 Claude 会话后，翻上下文只能点更多里的 PgUp，能直接手指滑动吗？</span></span>` },
+    { html: `` },
+    { html: `<span class="t-tool">● Read</span><span class="t-dim">(ios/CodeRemote/web/terminal.html)</span>` },
+    { html: `<span class="t-dim">  └ 定位到 line 49：pointerdown 直接 post({type:'focus'})</span>` },
+    { html: `<span class="t-tool">● Read</span><span class="t-dim">(ios/CodeRemote/TerminalView.swift)</span>` },
+    { html: `<span class="t-dim">  └ line 739-741 已禁用 WKWebView.scrollView 根滚动</span>` },
+    { html: `` },
+    { html: `<span class="t-ok">●</span> 已完成 PTY 实测，确认可以通过手指滑动翻动 Claude 上下文：` },
+    { html: `  1. Claude CLI 进入备用屏幕 <span class="t-dim">(ESC[?1049h)</span> 并开启 SGR 鼠标上报，` },
+    { html: `     因此不能走 xterm.js 本地 scrollback。` },
+    { html: `  2. 向 PTY 发送 <span class="t-tool">ESC[&lt;64;col;rowM</span>（上滚）与 <span class="t-tool">ESC[&lt;65;col;rowM</span>（下滚），` },
+    { html: `     Claude TUI 会直接重绘历史对话内容。` },
+    { html: `  3. 普通 Shell 仍走 xterm 本地 <span class="t-tool">term.scrollLines()</span>，零网络开销。` },
+    { html: `` },
+    { html: `<span class="t-dim">--- ios/CodeRemote/web/terminal.html</span>` },
+    { html: `<span class="t-del">- termEl.addEventListener('pointerdown', () =&gt; post({type:'focus'}));</span>` },
+    { html: `<span class="t-add">+ // 8pt 迟滞：轻点聚焦键盘，纵向拖动分流为 SGR 滚轮或本地滚动</span>` },
+    { html: `<span class="t-add">+ termEl.addEventListener('touchstart', onTouchStart, { passive: true });</span>` },
+    { html: `<span class="t-add">+ termEl.addEventListener('touchmove', onTouchMove, { passive: false });</span>` },
+    { html: `` },
+    { html: `<span class="t-user-bg"><span class="t-accent">❯</span> <span class="t-user">轻点终端还是需要能弹出键盘，别和滑动冲突；另外回到底部要方便</span></span>` },
+    { html: `` },
+    { html: `<span class="t-ok">●</span> 手势拆分与回底控制方案如下：` },
+    { html: `  · <span class="t-user">轻点判定</span>：单指抬起且位移 &lt; 8pt、时长 &lt; 350ms 才聚焦隐藏输入框。` },
+    { html: `  · <span class="t-user">左边缘保护</span>：起点 x &lt; 24pt 放行给系统右滑返回手势。` },
+    { html: `  · <span class="t-user">节流与惯性</span>：每 32ms 合并单帧 SGR 滚轮，松手附轻量可打断惯性。` },
+    { html: `  · <span class="t-user">悬浮回底</span>：离开底部后右下角浮出原生「回到最新」胶囊（44pt 命中），` },
+    { html: `    替代当前不可点击的 Claude 内置 Jump to bottom 灰字提示。` },
+    { html: `` },
+    { html: `<span class="t-user-bg"><span class="t-accent">❯</span> <span class="t-user">键盘开着的时候上下滑，要不要自动收起键盘？</span></span>` },
+    { html: `` },
+    { html: `<span class="t-ok">●</span> 建议<span class="t-user">保持键盘当前状态不强制收起</span>：` },
+    { html: `  收起键盘会改变终端高度并触发 <span class="t-dim">terminal.resize (SIGWINCH)</span>，` },
+    { html: `  可能让 Claude TUI 整屏重绘并丢失当前阅读位置；` },
+    { html: `  需要更大视野时点左下角常驻的「收起键盘」按钮即可。` },
+    { html: `` },
+    { html: `<span class="t-dim">● 等待下一条指令 · 终端区可直接上下滑动翻看以上全部记录</span>` }
+  ];
+}
+
+function createShellLongLines() {
+  const lines = [
+    { html: `<span class="t-prompt-dir">cr-ui-workspace</span> <span class="t-user">npm run test:unit</span>` },
+    { html: `<span class="t-dim">▶ host/test/auth.test.ts</span>` },
+    { html: `  <span class="t-ok">✔</span> pair code expires after TTL (12ms)` },
+    { html: `  <span class="t-ok">✔</span> device token stored as sha256 only (6ms)` },
+    { html: `  <span class="t-ok">✔</span> revoke disconnects active ws immediately (18ms)` },
+    { html: `<span class="t-dim">▶ host/test/terminal.test.ts</span>` },
+    { html: `  <span class="t-ok">✔</span> ring buffer keeps latest 512 KiB with strict seq (24ms)` },
+    { html: `  <span class="t-ok">✔</span> attach(afterSeq) replays missing chunks without dupes (31ms)` },
+    { html: `  <span class="t-ok">✔</span> terminal history persists exitCode and rename (19ms)` },
+    { html: `  <span class="t-ok">✔</span> SGR wheel sequences forward unchanged via terminal.input (9ms)` },
+    { html: `<span class="t-dim">▶ host/test/session-continuity.test.ts</span>` },
+    { html: `  <span class="t-ok">✔</span> background session opens claude attach directly (15ms)` },
+    { html: `  <span class="t-ok">✔</span> interactive session rejects non-fork with background_required (11ms)` },
+    { html: `  <span class="t-ok">✔</span> workspace.browse hides dotfiles and enforces abs path (8ms)` },
+    { html: `<span class="t-dim">▶ host/test/dialogue-history.test.ts</span>` },
+    { html: `  <span class="t-ok">✔</span> filters tool_use / tool_result before pagination (22ms)` },
+    { html: `  <span class="t-ok">✔</span> strips harness task-notification pseudo user turns (14ms)` },
+    { html: `  <span class="t-ok">✔</span> keeps permission errors visible in dialogue view (10ms)` },
+    { html: `<span class="t-dim">ℹ tests 26 · pass 26 · fail 0 · duration 418ms</span>` },
+    { html: `` },
+    { html: `<span class="t-prompt-dir">cr-ui-workspace</span> <span class="t-user">xcodebuild test -only-testing:CodeRemoteTests</span>` },
+    { html: `<span class="t-dim">Testing started on iPhone 17 (iOS 27.3)</span>` },
+    { html: `  <span class="t-ok">✔</span> KeychainStoreTests.testSaveLoadDelete (0.012s)` },
+    { html: `  <span class="t-ok">✔</span> ModelsTests.testDecodeSessionListLegacy (0.004s)` },
+    { html: `  <span class="t-ok">✔</span> ContinuityModelsTests.testSessionKindBadges (0.003s)` },
+    { html: `  <span class="t-ok">✔</span> TerminalShortcutTests.testStickyCtrlControlChars (0.002s)` },
+    { html: `  <span class="t-ok">✔</span> TerminalShortcutTests.testShiftTabSequence (0.001s)` },
+    { html: `  <span class="t-ok">✔</span> MarkdownParserTests.testCodeBlockAndTable (0.008s)` },
+    { html: `  <span class="t-ok">✔</span> ThemeTypographyTests.testBundledGeistFonts (0.005s)` },
+    { html: `<span class="t-ok">** TEST SUCCEEDED **</span> <span class="t-dim">(19 tests, 0 failures)</span>` },
+    { html: `` },
+    { html: `<span class="t-prompt-dir">cr-ui-workspace</span> <span class="t-user">git status --short</span>` },
+    { html: `<span class="t-dim"> M ios/CodeRemote/TerminalView.swift</span>` },
+    { html: `<span class="t-dim"> M ios/CodeRemote/web/terminal.html</span>` },
+    { html: `<span class="t-dim">?? docs/plans/2026-12-23-terminal-swipe-scroll/</span>` },
+    { html: `` },
+    { html: `<span class="t-prompt-dir">cr-ui-workspace</span> <span class="t-user">seq 1 12 | sed 's/^/输出行 #/'</span>` }
+  ];
+  for (let i = 1; i <= 12; i++) {
+    lines.push({ html: `<span class="t-muted">输出行 #${String(i).padStart(2, '0')} · 本地 scrollback 零延迟跟随手指</span>` });
+  }
+  lines.push({ html: `<span class="t-prompt-dir">cr-ui-workspace</span> <span class="t-cursor"></span>` });
+  return lines;
+}
+
+function createShellEmptyLines() {
+  return [
+    { html: `<span class="t-dim">Last login: Wed Dec 23 15:30:12 on ttys004</span>` },
+    { html: `<span class="t-prompt-dir">cr-ui-workspace</span> <span class="t-cursor"></span>` }
+  ];
+}
+
+let globalState = 'normal'; // 'normal' | 'offline' | 'exited'
+let sharedClaudeLines = createInitialClaudeLines();
+let claudeModeIdx = 0;
+
+function makePhoneState(opts) {
+  return {
+    key: opts.key,
+    kind: opts.kind, // 'claude' | 'shell'
+    title: opts.title,
+    subtitle: opts.subtitle,
+    shellVariant: opts.shellVariant || 'long', // 'long' | 'empty'
+    scrollLinesFromBottom: opts.initialOffset || 0, // 0 = at latest bottom; >0 = browsing history
+    keyboardVisible: !!opts.keyboardVisible,
+    kbNumbers: false,
+    kbUpper: false,
+    stickyCtrl: false,
+    showExtraKeys: !!opts.showExtraKeys,
+    draft: opts.draft || '',
+    hudText: opts.initialHud || '',
+    hudEdge: false,
+    hudVisible: !!opts.initialHud,
+    hudTimer: null,
+    trackVisible: false,
+    trackTimer: null,
+    toast: '',
+    toastTimer: null,
+    rubberY: 0,
+    momentumRaf: null,
+    velocity: 0
+  };
+}
+
+const phones = {
+  claudeHistory: makePhoneState({
+    key: 'claudeHistory',
+    kind: 'claude',
+    title: 'code-remote-fa',
+    subtitle: 'Claude TUI · SGR 滚轮',
+    initialOffset: 15,
+    initialHud: '正在浏览历史',
+    keyboardVisible: false,
+    showExtraKeys: false
+  }),
+  claudeInput: makePhoneState({
+    key: 'claudeInput',
+    kind: 'claude',
+    title: 'code-remote-fa',
+    subtitle: 'Claude TUI · 键盘已展开',
+    initialOffset: 0,
+    keyboardVisible: true,
+    showExtraKeys: false,
+    draft: '继续补充 XCUITest 断言'
+  }),
+  shell: makePhoneState({
+    key: 'shell',
+    kind: 'shell',
+    title: 'cr-ui-workspace',
+    subtitle: 'zsh · 本地 5000 行缓冲',
+    shellVariant: 'long',
+    initialOffset: 18,
+    initialHud: '历史 · 距最新 18 行',
+    keyboardVisible: false,
+    showExtraKeys: true
+  })
+};
+
+const LINE_HEIGHT = 18;
+
+function getLines(p) {
+  if (p.kind === 'claude') return sharedClaudeLines;
+  return p.shellVariant === 'long' ? createShellLongLines() : createShellEmptyLines();
+}
+
+function getVisibleLineCount(p) {
+  // Estimate visible lines based on open panels/keyboard inside 368x790 phone
+  let h = 588;
+  if (globalState !== 'normal') h -= 27;
+  if (p.kind === 'shell') h -= 32;
+  if (p.kind === 'claude') h -= (p.scrollLinesFromBottom > 0 ? 74 : 56);
+  if (p.showExtraKeys) h -= 78;
+  if (p.stickyCtrl) h -= 30;
+  if (p.keyboardVisible) h -= 196;
+  return Math.max(5, Math.floor((h - 16) / LINE_HEIGHT));
+}
+
+function getMaxScrollPx(p) {
+  const root = document.querySelector(`[data-phone="${p.key}"]`);
+  const viewport = root && root.querySelector(`[data-viewport="${p.key}"]`);
+  const content = root && root.querySelector(`[data-content="${p.key}"]`);
+  if (viewport && content && viewport.clientHeight > 0) {
+    return Math.max(0, content.scrollHeight - (viewport.clientHeight - 16));
+  }
+  const total = getLines(p).length;
+  const visible = getVisibleLineCount(p);
+  return Math.max(0, (total - visible) * LINE_HEIGHT);
+}
+
+function getMaxOffset(p) {
+  const maxPx = getMaxScrollPx(p);
+  return maxPx <= 0 ? 0 : Math.ceil(maxPx / LINE_HEIGHT);
+}
+
+function rubberband(overshoot, dim = 180, c = 0.32) {
+  const val = (overshoot * dim * c) / (dim + c * Math.abs(overshoot));
+  return Math.max(-18, Math.min(18, val));
+}
+
+function showToast(p, text) {
+  p.toast = text;
+  clearTimeout(p.toastTimer);
+  updateOverlays(p);
+  p.toastTimer = setTimeout(() => {
+    p.toast = '';
+    updateOverlays(p);
+  }, 2100);
+}
+
+function showHud(p, text, edge = false, holdMs = 1400) {
+  p.hudText = text;
+  p.hudEdge = edge;
+  p.hudVisible = true;
+  clearTimeout(p.hudTimer);
+  updateOverlays(p);
+  p.hudTimer = setTimeout(() => {
+    p.hudVisible = false;
+    updateOverlays(p);
+  }, holdMs);
+}
+
+function showTrackBriefly(p) {
+  p.trackVisible = true;
+  clearTimeout(p.trackTimer);
+  updateScrollPosition(p);
+  p.trackTimer = setTimeout(() => {
+    p.trackVisible = false;
+    updateScrollPosition(p);
+  }, 900);
+}
+
+function stopMomentum(p) {
+  if (p.momentumRaf) {
+    cancelAnimationFrame(p.momentumRaf);
+    p.momentumRaf = null;
+  }
+  p.velocity = 0;
+}
+
+function clampOffset(p) {
+  const max = getMaxOffset(p);
+  if (p.scrollLinesFromBottom > max) p.scrollLinesFromBottom = max;
+  if (p.scrollLinesFromBottom < 0) p.scrollLinesFromBottom = 0;
+}
+
+function canScrollTui(p) {
+  if (p.kind !== 'claude') return true;
+  if (globalState === 'offline') {
+    showHud(p, '已断线，暂无法滚动会话历史', true, 1600);
+    return false;
+  }
+  if (globalState === 'exited') {
+    showHud(p, '会话已退出，无法继续滚动', true, 1400);
+    return false;
+  }
+  return true;
+}
+
+function applyScrollDeltaLines(p, deltaLines, fromPageKey = false) {
+  // deltaLines > 0 => scroll toward earlier history (increase scrollLinesFromBottom)
+  // deltaLines < 0 => scroll toward latest bottom (decrease scrollLinesFromBottom)
+  if (!canScrollTui(p)) return { hitEdge: 'blocked' };
+
+  const max = getMaxOffset(p);
+  if (max === 0) {
+    if (deltaLines > 0) {
+      showHud(p, '暂无更早历史', true, 1200);
+      return { hitEdge: 'empty' };
+    }
+    return { hitEdge: 'bottom' };
+  }
+
+  const prev = p.scrollLinesFromBottom;
+  const next = Math.max(0, Math.min(max, prev + deltaLines));
+  p.scrollLinesFromBottom = next;
+
+  const crossedToBottom = prev > 0 && next === 0;
+
+  if (next >= max && deltaLines > 0) {
+    if (!fromPageKey) showHud(p, '已到最早内容', true, 1200);
+    showTrackBriefly(p);
+    updateOverlays(p);
+    updateScrollPosition(p);
+    return { hitEdge: 'top' };
+  }
+
+  if (next === 0) {
+    if (crossedToBottom) {
+      p.hudVisible = false;
+      clearTimeout(p.hudTimer);
+    }
+    updateOverlays(p);
+    updateScrollPosition(p);
+    return { hitEdge: 'bottom' };
+  }
+
+  if (!fromPageKey) {
+    const label = p.kind === 'claude' ? '正在浏览历史' : `历史 · 距最新 ${Math.round(next)} 行`;
+    showHud(p, label, false, 1400);
+  }
+  showTrackBriefly(p);
+  updateOverlays(p);
+  updateScrollPosition(p);
+  return { hitEdge: 'none' };
+}
+
+function scrollToLatest(p) {
+  stopMomentum(p);
+  if (p.kind === 'claude' && !canScrollTui(p)) return;
+  p.scrollLinesFromBottom = 0;
+  p.hudVisible = false;
+  clearTimeout(p.hudTimer);
+  renderPhone(p.key);
+  showToast(p, p.kind === 'claude' ? '已回到最新（发送下滚轮回底）' : '已回到底部最新输出');
+}
+
+function sendClaudeDraft(p) {
+  if (globalState !== 'normal') {
+    showToast(p, globalState === 'offline' ? '已断线，暂无法发送输入' : '终端会话已退出');
+    return;
+  }
+  const text = (p.draft || '').trim() || '查看最新测试结果';
+  sharedClaudeLines.push({ html: `` });
+  sharedClaudeLines.push({ html: `<span class="t-user-bg"><span class="t-accent">❯</span> <span class="t-user">${escapeHtml(text)}</span></span>` });
+  sharedClaudeLines.push({ html: `<span class="t-ok">●</span> 已收到指令，正在执行并更新最新输出…` });
+  p.draft = '';
+  p.scrollLinesFromBottom = 0;
+  // Sync Col 1 & Col 2 content; keep Col 1 browsing history if it was reading earlier context!
+  renderPhone('claudeHistory');
+  renderPhone('claudeInput');
+  showToast(p, '已发送并自动回到最新');
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function renderKeybarHTML(p) {
+  const keys = ['⇧tab', 'esc', 'tab', '^C', '^D', '↑', '↓', '←', '→', '|', '~', '-'];
+  const extraKeys = [
+    ['⇧Tab', '切换模式'], ['^C', '中断'], ['^D', '退出/EOF'], ['^Z', '挂起'],
+    ['^L', '清屏'], ['^R', '历史搜索'], ['^U', '清行'], ['^W', '删词'],
+    ['^A', '行首'], ['^E', '行尾'], ['Home', '行首'], ['End', '行尾'],
+    ['PgUp', '上翻页'], ['PgDn', '下翻页']
+  ];
+
+  const extraHTML = p.showExtraKeys ? `
+    <div class="extra-panel">
+      <div class="extra-hint">${icon('cmd')}<span>常用快捷键 · 终端区上下滑动可直接翻看历史</span></div>
+      <div class="extra-row">
+        ${extraKeys.map(([k, h]) => `
+          <button class="extra-chip ${k === 'PgUp' || k === 'PgDn' ? 'highlight' : ''}" data-extrakey="${p.key}:${k}" aria-label="${k} ${h}">
+            <strong>${k}</strong><span>${h}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>` : '';
+
+  const ctrlHTML = p.stickyCtrl ? `
+    <div class="ctrl-banner">
+      <span class="msg">Ctrl 已按下 · 按一个键发送组合键（C 中断 / D 退出 / L 清屏）</span>
+      <button class="cancel" data-cancel-ctrl="${p.key}">取消</button>
+    </div>` : '';
+
+  const keybarHTML = `
+    <div class="keybar ${p.keyboardVisible ? '' : 'pad-home'}">
+      <button class="keycap ${p.keyboardVisible ? '' : 'kb-show'}" data-toggle-kb="${p.key}" aria-label="${p.keyboardVisible ? '收起键盘' : '显示键盘'}">
+        ${icon(p.keyboardVisible ? 'kb-down' : 'kb-up')}
+      </button>
+      <div class="key-scroll">
+        ${keys.map(k => `<button class="keycap" data-key="${p.key}:${k}">${k}</button>`).join('')}
+      </div>
+      <button class="keycap ${p.stickyCtrl ? 'ctrl-armed' : ''}" data-toggle-ctrl="${p.key}" aria-label="Ctrl 组合键">Ctrl</button>
+      <button class="keycap ${p.showExtraKeys ? 'more-open' : ''}" data-toggle-extra="${p.key}" aria-label="${p.showExtraKeys ? '收起更多快捷键' : '更多快捷键'}">
+        <span>${p.showExtraKeys ? '收起' : '更多'}</span>${icon(p.showExtraKeys ? 'chev-down' : 'chev-up')}
+      </button>
+    </div>`;
+
+  return extraHTML + ctrlHTML + keybarHTML;
+}
+
+function renderKeyboardHTML(p) {
+  if (!p.keyboardVisible) return '';
+  const fmt = (arr) => p.kbUpper && !p.kbNumbers ? arr.map(c => c.toUpperCase()) : arr;
+  const r1 = p.kbNumbers ? ['1','2','3','4','5','6','7','8','9','0'] : fmt(['q','w','e','r','t','y','u','i','o','p']);
+  const r2 = p.kbNumbers ? ['-','/',':',';','(',')','¥','&','@','"'] : fmt(['a','s','d','f','g','h','j','k','l']);
+  const r3 = p.kbNumbers ? ['.',',','?','!','\'','_','~'] : fmt(['z','x','c','v','b','n','m']);
+
+  return `
+    <div class="ios-kb" role="group" aria-label="iOS 系统键盘">
+      <div class="kb-row">${r1.map(c => `<button class="kb-k" data-kbchar="${p.key}:${c}">${c}</button>`).join('')}</div>
+      <div class="kb-row" style="padding:0 12px">${r2.map(c => `<button class="kb-k" data-kbchar="${p.key}:${c}">${c}</button>`).join('')}</div>
+      <div class="kb-row">
+        <button class="kb-k fn" data-kbshift="${p.key}" style="${p.kbUpper && !p.kbNumbers ? 'background:#F5F5F7;color:#0B0B0D' : ''}">${p.kbNumbers ? '#+=' : '⇧'}</button>
+        ${r3.map(c => `<button class="kb-k" data-kbchar="${p.key}:${c}">${c}</button>`).join('')}
+        <button class="kb-k fn" data-kbbsp="${p.key}" aria-label="退格">${icon('backspace')}</button>
+      </div>
+      <div class="kb-row">
+        <button class="kb-k fn" data-kbmode="${p.key}">${p.kbNumbers ? 'ABC' : '123'}</button>
+        <button class="kb-k space" data-kbchar="${p.key}: ">空格</button>
+        <button class="kb-k ret" data-kbenter="${p.key}">换行</button>
+      </div>
+    </div>`;
+}
+
+function renderPhone(phoneKey) {
+  const p = phones[phoneKey];
+  const root = document.querySelector(`[data-phone="${phoneKey}"]`);
+  if (!root) return;
+
+  const lines = getLines(p);
+  const stateBanner = globalState === 'exited'
+    ? `<div class="state-banner exited">${icon('power')}<span>终端会话已退出</span></div>`
+    : globalState === 'offline'
+      ? `<div class="state-banner offline">${icon('warn')}<span>连接已断开 · 普通终端仍可本地翻看历史</span></div>`
+      : '';
+
+  const shellSwitcher = p.kind === 'shell' ? `
+    <div class="shell-mode-bar">
+      <span class="lbl">模拟输出长度</span>
+      <div class="mini-seg">
+        <button class="${p.shellVariant === 'long' ? 'active' : ''}" data-shell-var="${p.key}:long">有历史 (48行)</button>
+        <button class="${p.shellVariant === 'empty' ? 'active' : ''}" data-shell-var="${p.key}:empty">无历史短屏</button>
+      </div>
+    </div>` : '';
+
+  const showBackLatest = p.scrollLinesFromBottom > 0 && !(p.kind === 'claude' && globalState === 'exited');
+
+  const tuiFooterHTML = p.kind === 'claude' ? `
+    <div class="tui-footer">
+      <div class="tui-jump-hint" data-claudehint="${p.key}" ${p.scrollLinesFromBottom > 0 ? '' : 'hidden'}>Jump to bottom (click) ↓</div>
+      <div class="tui-input-line"><span class="caret-sym">❯</span><span>${escapeHtml(p.draft)}</span><span class="t-cursor"></span></div>
+      <div class="tui-status-line"><span>模式：${CLAUDE_MODES[claudeModeIdx]} · ⇧tab 切换</span></div>
+    </div>` : '';
+
+  root.innerHTML = `
+    <div class="sb"><span>15:32</span><div class="sb-r">${icon('signal')}<span>5G</span><span class="batt"><i></i></span></div></div>
+    <div class="app">
+      <div class="term-nav">
+        <button class="nav-circle" data-nav-back="${p.key}" aria-label="返回">${icon('back')}</button>
+        <div class="term-nav-title">
+          <strong>${p.title}</strong>
+          <span>${p.subtitle}</span>
+        </div>
+        <button class="nav-circle" data-nav-menu="${p.key}" aria-label="终端菜单">${icon('more')}</button>
+      </div>
+      ${stateBanner}
+      ${shellSwitcher}
+      <div class="term-stage" data-stage="${p.key}">
+        <div class="term-hud ${p.hudVisible ? 'show' : ''} ${p.hudEdge ? 'edge' : ''}" data-hud="${p.key}">
+          ${icon('arrows-v')}<span data-hud-text="${p.key}">${p.hudText}</span>
+        </div>
+        <div class="term-viewport" data-viewport="${p.key}">
+          <div class="term-content" data-content="${p.key}">
+            ${lines.map(l => `<div class="t-line">${l.html || '&nbsp;'}</div>`).join('')}
+          </div>
+          <div class="scroll-track ${p.trackVisible ? 'show' : ''}" data-track="${p.key}">
+            <div class="scroll-thumb" data-thumb="${p.key}"></div>
+          </div>
+        </div>
+        ${tuiFooterHTML}
+        <div class="back-latest-wrap ${showBackLatest ? 'show' : ''}" data-backwrap="${p.key}">
+          <button class="back-latest-btn" data-back-latest="${p.key}" aria-label="回到最新内容">
+            <span class="back-latest-pill">${icon('arrow-down')}<span>回到最新</span></span>
+          </button>
+        </div>
+      </div>
+      ${renderKeybarHTML(p)}
+      ${renderKeyboardHTML(p)}
+    </div>
+    <div class="home-indicator" aria-hidden="true"></div>
+    <div class="toast" data-toast="${p.key}" ${p.toast ? '' : 'hidden'}>${p.toast}</div>
+  `;
+
+  bindStageGestures(p);
+  clampOffset(p);
+  updateOverlays(p);
+  updateScrollPosition(p);
+}
+
+function updateScrollPosition(p) {
+  const root = document.querySelector(`[data-phone="${p.key}"]`);
+  if (!root) return;
+  const viewport = root.querySelector(`[data-viewport="${p.key}"]`);
+  const content = root.querySelector(`[data-content="${p.key}"]`);
+  const track = root.querySelector(`[data-track="${p.key}"]`);
+  const thumb = root.querySelector(`[data-thumb="${p.key}"]`);
+  if (!viewport || !content) return;
+
+  const contentH = content.scrollHeight;
+  const viewH = viewport.clientHeight - 16;
+  const maxScrollPx = Math.max(0, contentH - viewH);
+  const offsetPx = Math.min(maxScrollPx, p.scrollLinesFromBottom * LINE_HEIGHT);
+  // At bottom (offsetPx === 0): shift content UP by maxScrollPx so latest lines sit at bottom.
+  // Scrolling toward earlier history (offsetPx > 0): shift content DOWN toward 0.
+  const translateY = -(maxScrollPx - offsetPx) + p.rubberY;
+  content.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, 0)`;
+
+  if (track && thumb) {
+    track.classList.toggle('show', p.trackVisible && maxScrollPx > 0);
+    if (maxScrollPx > 0) {
+      const trackH = track.clientHeight || viewH;
+      const thumbH = Math.max(24, (viewH / contentH) * trackH);
+      const progressFromTop = 1 - (offsetPx / maxScrollPx);
+      const top = progressFromTop * (trackH - thumbH);
+      thumb.style.height = `${thumbH.toFixed(1)}px`;
+      thumb.style.top = `${top.toFixed(1)}px`;
+    }
+  }
+}
+
+function updateOverlays(p) {
+  const root = document.querySelector(`[data-phone="${p.key}"]`);
+  if (!root) return;
+  const hud = root.querySelector(`[data-hud="${p.key}"]`);
+  const hudText = root.querySelector(`[data-hud-text="${p.key}"]`);
+  const backWrap = root.querySelector(`[data-backwrap="${p.key}"]`);
+  const toastEl = root.querySelector(`[data-toast="${p.key}"]`);
+  if (hud && hudText) {
+    hudText.textContent = p.hudText;
+    hud.classList.toggle('show', p.hudVisible);
+    hud.classList.toggle('edge', p.hudEdge);
+  }
+  if (backWrap) {
+    const show = p.scrollLinesFromBottom > 0 && !(p.kind === 'claude' && globalState === 'exited');
+    backWrap.classList.toggle('show', show);
+  }
+  const jumpHint = root.querySelector(`[data-claudehint="${p.key}"]`);
+  if (jumpHint) {
+    jumpHint.hidden = !(p.scrollLinesFromBottom > 0);
+  }
+  if (toastEl) {
+    toastEl.textContent = p.toast;
+    toastEl.hidden = !p.toast;
+  }
+}
+
+function bindStageGestures(p) {
+  const root = document.querySelector(`[data-phone="${p.key}"]`);
+  if (!root) return;
+  const stage = root.querySelector(`[data-stage="${p.key}"]`);
+  const content = root.querySelector(`[data-content="${p.key}"]`);
+  if (!stage || !content) return;
+
+  let activeId = null;
+  let startX = 0, startY = 0, lastY = 0, startTime = 0;
+  let mode = 'idle'; // 'idle' | 'vertical' | 'horizontal' | 'edge-back'
+  let pixelAccum = 0;
+  let overshootAccum = 0;
+  let samples = [];
+
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button') || e.target.closest('[data-claudehint]')) return;
+    if (activeId !== null) return;
+    stopMomentum(p);
+    content.classList.remove('snap-back');
+
+    const rect = stage.getBoundingClientRect();
+    const localX = e.clientX - rect.left;
+    activeId = e.pointerId;
+    startX = e.clientX;
+    startY = e.clientY;
+    lastY = e.clientY;
+    startTime = performance.now();
+    pixelAccum = 0;
+    overshootAccum = 0;
+    samples = [{ y: e.clientY, t: startTime }];
+
+    if (localX < 24) {
+      mode = 'edge-back';
+      return;
+    }
+    mode = 'idle';
+    stage.setPointerCapture(e.pointerId);
+  });
+
+  stage.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== activeId || mode === 'edge-back') return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    const stepY = e.clientY - lastY;
+    lastY = e.clientY;
+    const now = performance.now();
+
+    if (mode === 'idle') {
+      if (Math.abs(dy) >= 8 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+        mode = 'vertical';
+        stage.classList.add('dragging');
+      } else if (Math.abs(dx) >= 8 && Math.abs(dx) >= Math.abs(dy) * 1.2) {
+        mode = 'horizontal';
+        return;
+      } else {
+        return;
+      }
+    }
+    if (mode !== 'vertical') return;
+
+    e.preventDefault();
+    samples.push({ y: e.clientY, t: now });
+    while (samples.length > 2 && now - samples[0].t > 85) samples.shift();
+
+    // iOS natural touch scrolling: dragging finger DOWN (stepY > 0) pulls earlier history down into view (+linesFromBottom).
+    // Dragging finger UP (stepY < 0) pushes content up toward latest bottom (-linesFromBottom).
+    const max = getMaxOffset(p);
+    if ((max === 0 && stepY > 0) || (p.scrollLinesFromBottom >= max && stepY > 0) || (p.scrollLinesFromBottom <= 0 && stepY < 0)) {
+      if (!reduceMotion()) {
+        overshootAccum += stepY;
+        p.rubberY = rubberband(overshootAccum);
+        updateScrollPosition(p);
+      }
+      if (max === 0 && stepY > 0 && Math.abs(overshootAccum) > 10) {
+        showHud(p, '暂无更早历史', true, 1200);
+      } else if (max > 0 && p.scrollLinesFromBottom >= max && stepY > 0 && Math.abs(overshootAccum) > 10) {
+        showHud(p, '已到最早内容', true, 1200);
+      }
+      return;
+    }
+
+    if (p.rubberY !== 0) {
+      overshootAccum = 0;
+      p.rubberY = 0;
+    }
+
+    pixelAccum += stepY;
+    const stepPx = p.kind === 'claude' ? 16 : 15;
+    if (Math.abs(pixelAccum) >= stepPx) {
+      const wholeLines = Math.trunc(pixelAccum / stepPx);
+      pixelAccum -= wholeLines * stepPx;
+      applyScrollDeltaLines(p, wholeLines, false);
+    }
+  });
+
+  function finishPointer(e) {
+    if (e.pointerId !== activeId) return;
+    const prevMode = mode;
+    const elapsed = performance.now() - startTime;
+    const totalDx = Math.abs(e.clientX - startX);
+    const totalDy = Math.abs(e.clientY - startY);
+    activeId = null;
+    mode = 'idle';
+    stage.classList.remove('dragging');
+
+    if (p.rubberY !== 0) {
+      p.rubberY = 0;
+      content.classList.add('snap-back');
+      updateScrollPosition(p);
+      setTimeout(() => content.classList.remove('snap-back'), 260);
+    }
+
+    if (prevMode === 'edge-back') {
+      if (e.clientX - startX > 36) showToast(p, '左边缘右滑：保留系统返回手势');
+      return;
+    }
+
+    // Tap -> focus keyboard (without interfering with drags)
+    if (prevMode === 'idle' && totalDx < 8 && totalDy < 8 && elapsed < 350) {
+      if (!p.keyboardVisible) {
+        p.keyboardVisible = true;
+        renderPhone(p.key);
+        showToast(p, '轻点终端：已唤起系统标准键盘');
+      } else {
+        showToast(p, '键盘已聚焦，可直接输入');
+      }
+      return;
+    }
+
+    // Momentum projection after fast vertical flick
+    if (prevMode === 'vertical' && !reduceMotion() && samples.length >= 2) {
+      const first = samples[0];
+      const last = samples[samples.length - 1];
+      const dt = Math.max(12, last.t - first.t);
+      const velocityPxPerSec = ((last.y - first.y) / dt) * 1000;
+      if (Math.abs(velocityPxPerSec) > 240) {
+        launchMomentum(p, velocityPxPerSec);
+      }
+    }
+  }
+
+  stage.addEventListener('pointerup', finishPointer);
+  stage.addEventListener('pointercancel', finishPointer);
+
+  // Desktop mouse wheel convenience (maps directly onto same scroll handler)
+  stage.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    stopMomentum(p);
+    // Wheel up (deltaY < 0) => earlier history (+); wheel down (deltaY > 0) => latest (-)
+    const lines = Math.sign(-e.deltaY) * Math.max(1, Math.min(4, Math.round(Math.abs(e.deltaY) / 28)));
+    if (lines !== 0) applyScrollDeltaLines(p, lines, false);
+  }, { passive: false });
+}
+
+function launchMomentum(p, initialVelocity) {
+  stopMomentum(p);
+  let v = initialVelocity; // px/s
+  let lastT = performance.now();
+  const startedAt = lastT;
+  let accum = 0;
+  let stepsSent = 0;
+  const maxSteps = p.kind === 'claude' ? 18 : 40;
+  const stepPx = p.kind === 'claude' ? 18 : 15;
+
+  function tick(now) {
+    const dt = Math.min(34, now - lastT);
+    lastT = now;
+    v *= Math.pow(0.992, dt);
+    if (Math.abs(v) < 48 || now - startedAt > 450 || stepsSent >= maxSteps) {
+      p.momentumRaf = null;
+      return;
+    }
+    accum += (v * dt) / 1000;
+    if (Math.abs(accum) >= stepPx) {
+      const whole = Math.trunc(accum / stepPx);
+      accum -= whole * stepPx;
+      stepsSent += Math.abs(whole);
+      const res = applyScrollDeltaLines(p, whole, false);
+      if (res.hitEdge !== 'none') {
+        p.momentumRaf = null;
+        return;
+      }
+    }
+    p.momentumRaf = requestAnimationFrame(tick);
+  }
+  p.momentumRaf = requestAnimationFrame(tick);
+}
+
+function renderAll() {
+  Object.keys(phones).forEach(renderPhone);
+}
+
+// Delegated button interactions inside all 3 phones
+document.addEventListener('click', (e) => {
+  const backLatest = e.target.closest('[data-back-latest]');
+  if (backLatest) {
+    scrollToLatest(phones[backLatest.dataset.backLatest]);
+    return;
+  }
+  const claudeHint = e.target.closest('[data-claudehint]');
+  if (claudeHint) {
+    showToast(phones[claudeHint.dataset.claudehint], 'Claude 内置灰字不可点，请点击右下角「回到最新」');
+    return;
+  }
+  const toggleKb = e.target.closest('[data-toggle-kb]');
+  if (toggleKb) {
+    const p = phones[toggleKb.dataset.toggleKb];
+    p.keyboardVisible = !p.keyboardVisible;
+    renderPhone(p.key);
+    return;
+  }
+  const toggleCtrl = e.target.closest('[data-toggle-ctrl]');
+  if (toggleCtrl) {
+    const p = phones[toggleCtrl.dataset.toggleCtrl];
+    p.stickyCtrl = !p.stickyCtrl;
+    renderPhone(p.key);
+    return;
+  }
+  const cancelCtrl = e.target.closest('[data-cancel-ctrl]');
+  if (cancelCtrl) {
+    const p = phones[cancelCtrl.dataset.cancelCtrl];
+    p.stickyCtrl = false;
+    renderPhone(p.key);
+    return;
+  }
+  const toggleExtra = e.target.closest('[data-toggle-extra]');
+  if (toggleExtra) {
+    const p = phones[toggleExtra.dataset.toggleExtra];
+    p.showExtraKeys = !p.showExtraKeys;
+    renderPhone(p.key);
+    return;
+  }
+  const shellVar = e.target.closest('[data-shell-var]');
+  if (shellVar) {
+    const [key, variant] = shellVar.dataset.shellVar.split(':');
+    const p = phones[key];
+    stopMomentum(p);
+    p.shellVariant = variant;
+    p.scrollLinesFromBottom = variant === 'long' ? 14 : 0;
+    p.hudVisible = variant === 'long';
+    p.hudEdge = false;
+    p.hudText = variant === 'long' ? '历史 · 距最新 14 行' : '';
+    renderPhone(key);
+    if (variant === 'empty') showToast(p, '已切换为短输出：向下拖动试试橡皮筋边界');
+    return;
+  }
+  const keyBtn = e.target.closest('[data-key]');
+  if (keyBtn) {
+    const [key, label] = keyBtn.dataset.key.split(':');
+    const p = phones[key];
+    if (label === '⇧tab' && p.kind === 'claude') {
+      claudeModeIdx = (claudeModeIdx + 1) % CLAUDE_MODES.length;
+      renderPhone('claudeHistory');
+      renderPhone('claudeInput');
+      showToast(p, `已发送 ⇧Tab：切换为「${CLAUDE_MODES[claudeModeIdx]}」`);
+    } else {
+      showToast(p, `已发送按键：${label}`);
+    }
+    return;
+  }
+  const extraBtn = e.target.closest('[data-extrakey]');
+  if (extraBtn) {
+    const [key, label] = extraBtn.dataset.extrakey.split(':');
+    const p = phones[key];
+    if (label === 'PgUp') {
+      applyScrollDeltaLines(p, 8, true);
+      showToast(p, 'PgUp 上翻一页（与手指滑动同步）');
+    } else if (label === 'PgDn') {
+      applyScrollDeltaLines(p, -8, true);
+      showToast(p, p.scrollLinesFromBottom === 0 ? 'PgDn 已回到最新' : 'PgDn 下翻一页');
+    } else if (label === '⇧Tab' && p.kind === 'claude') {
+      claudeModeIdx = (claudeModeIdx + 1) % CLAUDE_MODES.length;
+      renderPhone('claudeHistory');
+      renderPhone('claudeInput');
+      showToast(p, `已切换模式：${CLAUDE_MODES[claudeModeIdx]}`);
+    } else {
+      showToast(p, `已发送快捷键：${label}`);
+    }
+    return;
+  }
+  const kbChar = e.target.closest('[data-kbchar]');
+  if (kbChar) {
+    const idx = kbChar.dataset.kbchar.indexOf(':');
+    const key = kbChar.dataset.kbchar.slice(0, idx);
+    const ch = kbChar.dataset.kbchar.slice(idx + 1);
+    const p = phones[key];
+    if (p.stickyCtrl) {
+      p.stickyCtrl = false;
+      renderPhone(key);
+      showToast(p, `已发送组合键：Ctrl+${ch.toUpperCase()}`);
+      return;
+    }
+    if (p.kind === 'claude') {
+      p.draft += ch;
+      if (p.scrollLinesFromBottom > 0) p.scrollLinesFromBottom = 0;
+      renderPhone(key);
+    } else {
+      showToast(p, `已输入：${ch === ' ' ? '空格' : ch}`);
+    }
+    return;
+  }
+  const kbBsp = e.target.closest('[data-kbbsp]');
+  if (kbBsp) {
+    const p = phones[kbBsp.dataset.kbbsp];
+    if (p.draft.length > 0) {
+      p.draft = p.draft.slice(0, -1);
+      renderPhone(p.key);
+    }
+    return;
+  }
+  const kbShift = e.target.closest('[data-kbshift]');
+  if (kbShift) {
+    const p = phones[kbShift.dataset.kbshift];
+    if (!p.kbNumbers) {
+      p.kbUpper = !p.kbUpper;
+      renderPhone(p.key);
+    } else {
+      showToast(p, '符号切换键（演示）');
+    }
+    return;
+  }
+  const kbMode = e.target.closest('[data-kbmode]');
+  if (kbMode) {
+    const p = phones[kbMode.dataset.kbmode];
+    p.kbNumbers = !p.kbNumbers;
+    renderPhone(p.key);
+    return;
+  }
+  const kbEnter = e.target.closest('[data-kbenter]');
+  if (kbEnter) {
+    const p = phones[kbEnter.dataset.kbenter];
+    if (p.kind === 'claude') sendClaudeDraft(p);
+    else showToast(p, '已发送回车执行命令');
+    return;
+  }
+  const navBack = e.target.closest('[data-nav-back]');
+  if (navBack) { showToast(phones[navBack.dataset.navBack], '返回终端列表（演示）'); return; }
+  const navMenu = e.target.closest('[data-nav-menu]');
+  if (navMenu) { showToast(phones[navMenu.dataset.navMenu], '终端菜单：重命名 / 管理 / 信息 / 重置尺寸'); return; }
+});
+
+// Top bar controls
+document.querySelectorAll('#stateGroup button').forEach(btn => btn.addEventListener('click', () => {
+  globalState = btn.dataset.state;
+  document.querySelectorAll('#stateGroup button').forEach(b => b.classList.toggle('active', b === btn));
+  renderAll();
+}));
+
+document.querySelectorAll('#modeGroup button').forEach(btn => btn.addEventListener('click', () => {
+  document.documentElement.dataset.mode = btn.dataset.mode;
+  document.querySelectorAll('#modeGroup button').forEach(b => b.classList.toggle('active', b === btn));
+}));
+
+document.getElementById('reset-demo').addEventListener('click', () => {
+  globalState = 'normal';
+  claudeModeIdx = 0;
+  sharedClaudeLines = createInitialClaudeLines();
+  document.querySelectorAll('#stateGroup button').forEach(b => b.classList.toggle('active', b.dataset.state === 'normal'));
+  Object.values(phones).forEach(stopMomentum);
+  Object.assign(phones.claudeHistory, makePhoneState({
+    key: 'claudeHistory', kind: 'claude', title: 'code-remote-fa', subtitle: 'Claude TUI · SGR 滚轮',
+    initialOffset: 15, initialHud: '正在浏览历史', keyboardVisible: false, showExtraKeys: false
+  }));
+  Object.assign(phones.claudeInput, makePhoneState({
+    key: 'claudeInput', kind: 'claude', title: 'code-remote-fa', subtitle: 'Claude TUI · 键盘已展开',
+    initialOffset: 0, keyboardVisible: true, showExtraKeys: false, draft: '继续补充 XCUITest 断言'
+  }));
+  Object.assign(phones.shell, makePhoneState({
+    key: 'shell', kind: 'shell', title: 'cr-ui-workspace', subtitle: 'zsh · 本地 5000 行缓冲',
+    shellVariant: 'long', initialOffset: 18, initialHud: '历史 · 距最新 18 行', keyboardVisible: false, showExtraKeys: true
+  }));
+  renderAll();
+});
+
+renderAll();
+</script>
+</body>
+</html>

@@ -317,4 +317,160 @@ final class PairingFlowUITests: XCTestCase {
         XCTAssertTrue(permissionRow.waitForExistence(timeout: 5), "default permission mode entry should exist")
         attachScreenshot(app, name: "13-settings-more")
     }
+
+    private func dragTerminal(_ webView: XCUIElement, from startY: CGFloat, to endY: CGFloat) {
+        let start = webView.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: startY))
+        let end = webView.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: endY))
+        start.press(forDuration: 0.05, thenDragTo: end)
+    }
+
+    @discardableResult
+    private func hideKeyboard(_ app: XCUIApplication) -> Bool {
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.exists else { return true }
+        let dismiss = app.buttons["dismissKeyboardButton"]
+        for _ in 0..<2 {
+            if dismiss.waitForExistence(timeout: 2) {
+                Thread.sleep(forTimeInterval: 0.35)
+                dismiss.tap()
+            }
+            if keyboard.waitForNonExistence(timeout: 4) { return true }
+        }
+        return false
+    }
+
+    private func waitForHistoryHUD(_ app: XCUIApplication, labelContains text: String, timeout: TimeInterval = 2) -> Bool {
+        let element = app.staticTexts.matching(
+            NSPredicate(format: "identifier == 'terminalHistoryHUD' AND label CONTAINS %@", text)
+        ).firstMatch
+        return element.waitForExistence(timeout: timeout)
+    }
+
+    private func openFreshTerminal(_ app: XCUIApplication) throws -> XCUIElement {
+        let terminalsTab = app.buttons["tabBar-terminals"]
+        XCTAssertTrue(terminalsTab.waitForExistence(timeout: 5), "floating tab bar should exist")
+        terminalsTab.tap()
+
+        let addTerminal = app.buttons["addTerminalButton"]
+        XCTAssertTrue(addTerminal.waitForExistence(timeout: 8), "terminal manager should open")
+        addTerminal.tap()
+        let createTerminal = app.buttons["createTerminalButton"]
+        XCTAssertTrue(createTerminal.waitForExistence(timeout: 10))
+        createTerminal.tap()
+
+        XCTAssertTrue(app.buttons["key-esc"].waitForExistence(timeout: 15), "terminal view should open")
+        let webView = app.webViews.firstMatch
+        XCTAssertTrue(webView.waitForExistence(timeout: 10), "terminal web view should exist")
+        let prompt = webView.staticTexts.containing(NSPredicate(format: "label CONTAINS 'cr-ui-workspace'")).firstMatch
+        XCTAssertTrue(prompt.waitForExistence(timeout: 15), "shell prompt should be rendered by xterm")
+        return webView
+    }
+
+    func test06_TerminalSwipeScroll() throws {
+        let app = try launchPaired()
+        let webView = try openFreshTerminal(app)
+        let keyboard = app.keyboards.firstMatch
+        let backToLatest = app.buttons["terminalBackToLatestButton"]
+
+        // Fresh short shell has no history: dragging down hits the boundary without a pill or keyboard.
+        dragTerminal(webView, from: 0.3, to: 0.7)
+        XCTAssertTrue(
+            waitForHistoryHUD(app, labelContains: "没有更早的历史内容"),
+            "no-history drag should show the no-history HUD"
+        )
+        XCTAssertFalse(backToLatest.exists, "no-history drag must not show back-to-latest")
+        XCTAssertFalse(keyboard.exists, "no-history drag must not open the keyboard")
+
+        // Tapping the terminal still focuses the native keyboard (tap vs drag split).
+        webView.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)).tap()
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 8), "tapping terminal should still open the keyboard")
+        dismissKeyboardIntroIfNeeded(app)
+
+        // Generate normal scrollback output with a marker absent from the echoed command line.
+        app.typeText("seq 100 220 | sed 's/^/ROW /'\n")
+        let lastLine = webView.staticTexts.containing(NSPredicate(format: "label CONTAINS 'ROW 220'")).firstMatch
+        XCTAssertTrue(lastLine.waitForExistence(timeout: 10), "seq output should render")
+        XCTAssertTrue(hideKeyboard(app), "keyboard should hide")
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: 3), "keyboard should hide")
+        XCTAssertFalse(backToLatest.exists, "back-to-latest should be hidden at the bottom")
+
+        // Finger drag down pulls earlier history into view without summoning the keyboard.
+        dragTerminal(webView, from: 0.3, to: 0.75)
+        // The HUD is transient (1.4s after scrolling stops), so assert it before slower queries.
+        XCTAssertTrue(
+            waitForHistoryHUD(app, labelContains: "距离最新"),
+            "history HUD should show distance from latest while browsing"
+        )
+        attachScreenshot(app, name: "18-terminal-swipe-history")
+        XCTAssertTrue(backToLatest.waitForExistence(timeout: 5), "browsing shell history should show back-to-latest")
+        XCTAssertFalse(keyboard.exists, "dragging history must not open the keyboard")
+
+        // One tap returns to the latest output.
+        backToLatest.tap()
+        XCTAssertTrue(backToLatest.waitForNonExistence(timeout: 5), "back-to-latest should hide after returning")
+        XCTAssertTrue(lastLine.waitForExistence(timeout: 5), "latest output should be visible again")
+        attachScreenshot(app, name: "19-terminal-back-to-latest")
+
+        // PgUp/PgDn remain in the "更多" panel alongside the updated swipe hint.
+        app.buttons["extraKeysToggleButton"].tap()
+        XCTAssertTrue(app.buttons["key-PgUp"].waitForExistence(timeout: 5), "PgUp should remain in extra keys")
+        XCTAssertTrue(app.buttons["key-PgDn"].exists, "PgDn should remain in extra keys")
+        XCTAssertTrue(
+            app.staticTexts.containing(NSPredicate(format: "label CONTAINS '终端区上下滑动'")).firstMatch.exists,
+            "extra keys panel should mention swipe scrolling"
+        )
+        app.buttons["extraKeysToggleButton"].tap()
+
+        // With the keyboard open, dragging still browses history and keeps the keyboard.
+        webView.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 8), "keyboard should open after tap")
+        dragTerminal(webView, from: 0.2, to: 0.7)
+        XCTAssertTrue(backToLatest.waitForExistence(timeout: 5), "dragging with keyboard up should show back-to-latest")
+        XCTAssertTrue(keyboard.exists, "dragging with the keyboard up must not dismiss it")
+        attachScreenshot(app, name: "21-terminal-swipe-with-keyboard")
+        XCTAssertTrue(hideKeyboard(app), "keyboard should hide")
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: 3), "keyboard should hide")
+        if backToLatest.exists {
+            backToLatest.tap()
+            XCTAssertTrue(backToLatest.waitForNonExistence(timeout: 5))
+        }
+
+        // Deterministic TUI fixture: alternate screen + SGR mouse reporting (like Claude Code).
+        webView.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)).tap()
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 8), "keyboard should open to type the fixture command")
+        let fixturePath = "/tmp/cr-tui-fixture-\(UUID().uuidString.prefix(8)).js"
+        let fixtureScript = #"""
+        let page=0,b='',sw=false;const fs=require('fs');function draw(){let s='\x1b[2J\x1b[H';for(let i=0;i<20;i++)s+='PAGE '+page+' LINE '+i+'\r\n';s+=(page?'Jump to bottom (click) \u2193':'Latest TUI_LATEST')+'\r\n';process.stdout.write(s)}
+        process.stdin.setRawMode(true);process.stdin.resume();process.stdin.on('data',d=>{b+=d.toString();const re=/\x1b\[<(64|65);\d+;\d+M/g;let m;while((m=re.exec(b))){if(m[1]==='64'){sw=true;page=Math.min(60,page+1);draw()}else{if(sw){sw=false;continue}page=Math.max(0,page-1);draw()}}b=''});process.on('SIGWINCH',draw);process.stdout.write('\x1b[?1049h\x1b[?1000h\x1b[?1006h');draw();setTimeout(()=>{process.stdout.write('\x1b[?1000l\x1b[?1006l\x1b[?1049l');try{fs.unlinkSync(__filename)}catch(e){}process.exit(0)},30000);
+        """#
+        let b64 = Data(fixtureScript.utf8).base64EncodedString()
+        app.typeText("echo '\(b64)' | base64 -D > \(fixturePath) && node \(fixturePath)\n")
+        let latestMarker = webView.staticTexts.containing(NSPredicate(format: "label CONTAINS 'TUI_LATEST'")).firstMatch
+        XCTAssertTrue(latestMarker.waitForExistence(timeout: 12), "TUI fixture should render its latest page")
+        XCTAssertTrue(hideKeyboard(app), "keyboard should hide")
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: 3), "keyboard should hide")
+
+        // Dragging in the alternate-screen + mouse-reporting TUI sends SGR wheel up.
+        dragTerminal(webView, from: 0.3, to: 0.75)
+        XCTAssertTrue(backToLatest.waitForExistence(timeout: 6), "TUI history swipe should show back-to-latest")
+        XCTAssertFalse(keyboard.exists, "TUI drag must not open the keyboard")
+        let jumpHint = webView.staticTexts.containing(NSPredicate(format: "label CONTAINS 'Jump to bottom'")).firstMatch
+        XCTAssertTrue(jumpHint.waitForExistence(timeout: 6), "TUI fixture should render an earlier page after wheel-up")
+        attachScreenshot(app, name: "20-terminal-tui-swipe-history")
+
+        // Swiping back toward latest must reach the real bottom even though Claude swallows the
+        // first wheel-down after an up burst (the fixture mimics that asymmetry).
+        for _ in 0..<5 where !latestMarker.exists {
+            dragTerminal(webView, from: 0.8, to: 0.15)
+        }
+        XCTAssertTrue(latestMarker.waitForExistence(timeout: 6), "swiping toward latest should reach the latest TUI page")
+        XCTAssertTrue(backToLatest.waitForNonExistence(timeout: 6), "pill should hide once TUI reaches the bottom")
+
+        // Native back-to-latest sends a wheel-down burst and returns to the latest TUI page.
+        dragTerminal(webView, from: 0.3, to: 0.75)
+        XCTAssertTrue(backToLatest.waitForExistence(timeout: 6), "second TUI swipe should show back-to-latest")
+        backToLatest.tap()
+        XCTAssertTrue(backToLatest.waitForNonExistence(timeout: 6), "back-to-latest should hide after TUI return")
+        XCTAssertTrue(latestMarker.waitForExistence(timeout: 6), "TUI should return to its latest page")
+    }
 }

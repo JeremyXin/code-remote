@@ -28,7 +28,7 @@ test('pairing code is single-use', () => {
   store.redeemPairingCode(code, 'iPhone', 'dev-1');
   assert.throws(
     () => store.redeemPairingCode(code, 'iPhone', 'dev-2'),
-    (err: unknown) => err instanceof AuthError && (err as AuthError).code === 'code_used',
+    (err: unknown) => err instanceof AuthError && err.code === 'code_used',
   );
   assert.equal(store.verifyToken(store.listDevices().length ? 'bad-token' : 'bad'), null);
 });
@@ -40,7 +40,7 @@ test('pairing code expires', () => {
   now += 1001;
   assert.throws(
     () => store.redeemPairingCode(code, 'iPhone', 'dev-1'),
-    (err: unknown) => err instanceof AuthError && (err as AuthError).code === 'code_expired',
+    (err: unknown) => err instanceof AuthError && err.code === 'code_expired',
   );
 });
 
@@ -52,7 +52,7 @@ test('pairing code locks after max failed attempts', () => {
   }
   assert.throws(
     () => store.redeemPairingCode(code, 'iPhone', 'dev-1'),
-    (err: unknown) => err instanceof AuthError && (err as AuthError).code === 'code_locked',
+    (err: unknown) => err instanceof AuthError && err.code === 'code_locked',
   );
 });
 

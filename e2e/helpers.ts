@@ -77,9 +77,9 @@ export function spawnHost(
       if (pairingLine && readyLine) {
         resolved = true;
         clearTimeout(timer);
-        const pairingString = pairingLine[1].trim();
+        const pairingString = pairingLine[1]?.trim() ?? '';
         const pairing = decodePairingPayload(pairingString);
-        const ready = JSON.parse(readyLine[1]);
+        const ready = JSON.parse(readyLine[1] ?? '{}');
         resolve({
           child,
           home,

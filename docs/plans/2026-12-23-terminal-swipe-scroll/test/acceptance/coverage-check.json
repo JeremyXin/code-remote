@@ -1,0 +1,172 @@
+{
+  "dir": "/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/docs/plans/2026-12-23-terminal-swipe-scroll/test/acceptance",
+  "generatedAt": "2026-12-24T10:29:04",
+  "items": [
+    {
+      "id": "CP-NORMAL-SCROLL",
+      "type": "req",
+      "requirement": "REQ-1",
+      "description": "普通 shell 本地 scrollback 拖动翻历史与回到最新",
+      "coveredBy": [
+        "TC-UI-01",
+        "TC-UI-SWIPE"
+      ],
+      "coversReferencedBy": [
+        "TC-UI-01",
+        "TC-UI-SWIPE"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-TUI-SCROLL",
+      "type": "req",
+      "requirement": "REQ-1",
+      "description": "备用屏幕 + SGR 鼠标上报夹具验证 SGR 64/65 滚轮与回底",
+      "coveredBy": [
+        "TC-UI-01",
+        "TC-UI-SWIPE"
+      ],
+      "coversReferencedBy": [
+        "TC-UI-01",
+        "TC-UI-SWIPE"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-TAP-VS-DRAG",
+      "type": "decision-table",
+      "requirement": "REQ-1",
+      "description": "轻点聚焦 / 纵向拖动 / 键盘展开拖动 / 无历史拖动 决策表",
+      "coveredBy": [
+        "TC-UI-01",
+        "TC-UI-SWIPE"
+      ],
+      "coversReferencedBy": [
+        "TC-UI-01",
+        "TC-UI-SWIPE"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-BOUNDARY-EDGE",
+      "type": "boundary",
+      "requirement": "REQ-2",
+      "description": "无历史/触顶/断线/退出边界与 HUD 文案",
+      "coveredBy": [
+        "TC-IOS-UNIT-01",
+        "TC-UI-01"
+      ],
+      "coversReferencedBy": [
+        "TC-IOS-UNIT-01",
+        "TC-UI-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-STATE-HUD",
+      "type": "state-transition",
+      "requirement": "REQ-2",
+      "description": "HUD 出现/淡出、胶囊显示/隐藏、TUI 往返状态迁移",
+      "coveredBy": [
+        "TC-IOS-UNIT-01",
+        "TC-UI-01",
+        "TC-UI-SWIPE"
+      ],
+      "coversReferencedBy": [
+        "TC-IOS-UNIT-01",
+        "TC-UI-01",
+        "TC-UI-SWIPE"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-KEYBOARD-PANEL",
+      "type": "state-transition",
+      "requirement": "REQ-3",
+      "description": "PgUp/PgDn 保留、更多面板提示与键盘回归",
+      "coveredBy": [
+        "TC-UI-01",
+        "TC-UI-KEYBOARD-REGRESSION"
+      ],
+      "coversReferencedBy": [
+        "TC-UI-01",
+        "TC-UI-KEYBOARD-REGRESSION"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-REGRESSION",
+      "type": "req",
+      "requirement": "REQ-3",
+      "description": "6 条 UI 用例 + 21 张截图 + iOS 单测全量回归",
+      "coveredBy": [
+        "TC-UI-01",
+        "TC-UI-KEYBOARD-REGRESSION"
+      ],
+      "coversReferencedBy": [
+        "TC-UI-01",
+        "TC-UI-KEYBOARD-REGRESSION"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-DESIGN-DOCS",
+      "type": "req",
+      "requirement": "REQ-4",
+      "description": "设计稿/原型/文档产物",
+      "coveredBy": [],
+      "coversReferencedBy": [],
+      "notCovered": {
+        "reason": "文档类产物无运行时行为，由代码审查与人工验收确认",
+        "owner": "人工验收 L5"
+      },
+      "status": "registered"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-2",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-3",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-4",
+      "inCoveragePlan": true,
+      "covered": true
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "covered": 7,
+    "registered": 1,
+    "unclosed": 0,
+    "unclosedItems": [],
+    "requirementCoverage": 1.0,
+    "missingRequiredTypes": []
+  },
+  "blueprint": {
+    "file": "terminal-swipe-scroll-test-blueprint.md",
+    "present": true,
+    "missingSections": []
+  },
+  "errors": [],
+  "warnings": [],
+  "exitCode": 0
+}

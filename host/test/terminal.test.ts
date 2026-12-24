@@ -43,14 +43,21 @@ test('terminal: create, echo output, seq monotonic, attach replay', async () => 
   tm.write(info.sessionId, Buffer.from('echo CODEREMOTE_OK\n', 'utf8').toString('base64'));
   await waitForOutput(tm, info.sessionId, 'CODEREMOTE_OK');
   assert.ok(seqs.length >= 1);
-  for (let i = 1; i < seqs.length; i++) assert.ok(seqs[i] > seqs[i - 1], 'seq must be strictly increasing');
+  let prevSeq = seqs[0];
+  assert.ok(prevSeq !== undefined);
+  for (const seq of seqs.slice(1)) {
+    assert.ok(seq > prevSeq, 'seq must be strictly increasing');
+    prevSeq = seq;
+  }
 
   const full = tm.attach(info.sessionId);
   assert.ok(full.chunks.length >= 1);
   const fullText = full.chunks.map((c) => Buffer.from(c.data, 'base64').toString('utf8')).join('');
   assert.ok(fullText.includes('CODEREMOTE_OK'));
 
-  const lastSeq = full.chunks[full.chunks.length - 1].seq;
+  const lastChunk = full.chunks.at(-1);
+  assert.ok(lastChunk);
+  const lastSeq = lastChunk.seq;
   const none = tm.attach(info.sessionId, lastSeq);
   assert.deepEqual(none.chunks, []);
 
@@ -95,8 +102,10 @@ test('terminal: process exit emits exit event and marks dead', async () => {
   assert.throws(() => tm.write(info.sessionId, Buffer.from('x').toString('base64')));
   const history = tm.listHistory();
   assert.equal(history.length, 1);
-  assert.equal(history[0].reason, 'exited');
-  assert.equal(history[0].exitCode, 7);
+  const record = history[0];
+  assert.ok(record);
+  assert.equal(record.reason, 'exited');
+  assert.equal(record.exitCode, 7);
   tm.disposeAll();
 });
 
@@ -110,16 +119,20 @@ test('terminal history: persisted on kill, rename live/history, delete/clear, ho
   tm.remove(info.sessionId);
   const history = tm.listHistory();
   assert.equal(history.length, 1);
-  assert.equal(history[0].sessionId, info.sessionId);
-  assert.equal(history[0].title, 'build shell');
-  assert.equal(history[0].reason, 'closed');
-  assert.equal(history[0].shell.length > 0, true);
+  const record = history[0];
+  assert.ok(record);
+  assert.equal(record.sessionId, info.sessionId);
+  assert.equal(record.title, 'build shell');
+  assert.equal(record.reason, 'closed');
+  assert.equal(record.shell.length > 0, true);
 
   // Reload from disk with a fresh manager (simulates host restart)
   const tm2 = new TerminalManager({ historyFile: file });
   assert.equal(tm2.listHistory().length, 1);
   assert.equal(tm2.rename(info.sessionId, 'renamed history').title, 'renamed history');
-  assert.equal(tm2.listHistory()[0].title, 'renamed history');
+  const renamedRecord = tm2.listHistory()[0];
+  assert.ok(renamedRecord);
+  assert.equal(renamedRecord.title, 'renamed history');
 
   // A live terminal killed on shutdown is recorded as host-restart
   const live = tm2.create({ cwd: os.tmpdir() });

@@ -147,8 +147,11 @@ xcodebuild test -project CodeRemote.xcodeproj -scheme CodeRemote \
 | [`CLAUDE.md`](CLAUDE.md) | Contributor guide: architecture, commands, pitfalls, Apple design rules, workflow |
 | [`PROGRESS.md`](PROGRESS.md) | Current status, test baseline, next steps (read at session start, update before ending) |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Append-only decision log (the “why” behind non-obvious choices and pitfalls) |
-| [`REVIEW.md`](REVIEW.md) | Review rules + high-risk Top 10 checklist; review subagent `code-remote-reviewer` |
-| [`docs/testing/ACCEPTANCE.md`](docs/testing/ACCEPTANCE.md) | Acceptance standard (L0–L5 layers, evidence formats, pass gates) |
+| [`REVIEW.md`](REVIEW.md) | Review rules + high-risk Top 10 checklist; entry: `/code-remote-review` skill + `code-remote-reviewer` subagent |
+| [`PROJECT_CHECKLIST.md`](PROJECT_CHECKLIST.md) | Project-level quality checklist distilled from real rework: state machines, test assertions, UI/device pitfalls and a pre-commit 10-question gate |
+| [`docs/testing/ACCEPTANCE.md`](docs/testing/ACCEPTANCE.md) | Acceptance standard (L0–L5 layers, evidence formats, pass gates); entry: `/code-remote-test-evaluation` skill |
+| `.claude/skills/code-remote-review/`, `.claude/skills/code-remote-test-evaluation/` | Project skills: code review and real test-evaluation/acceptance gates (preflight scripts + artifact validation + independent audit) |
+| `.claude/skills/code-remote-delivery/` | Project skill: end-to-end delivery SOP (`/code-remote-delivery`: classify change → design gate → implement → review → evaluation → commit; gate exits and failure routing) |
 | [`docs/plans/README.md`](docs/plans/README.md) | Topic directory convention `docs/plans/<YYYY-MM-DD>-<slug>/` |
 | `docs/research/`, `docs/superpowers/` | Research on CodeMote & OSS alternatives; v1 design and plan (historical, read-only) |
 | `docs/acceptance/` | Simulator acceptance log and screenshots |

@@ -167,6 +167,17 @@ python3 $S/audit-evidence.py --dir $TD --check-fresh
   `audit-evidence.py --dir $TD --seal-record` → `gen-report-from-runs.mjs` → `enrich-report-screenshots.mjs` → `check-report.mjs --strict` → `render-report.mjs --strict` → `audit-evidence.py --check-fresh`。
 - preflight 的 `http_health` 在未启动 Host 时为 WARN（exit 2）属预期；要求 `preflight.json` 存在且 `blockedAdapters` 为空。执行 `ios-ui` 前可停掉占用 `docs/acceptance/` 的演示 Host（脚本自己启动临时 Host，随机端口、`--tunnel none`）。`npm test` 的 ngrok 用例要求先停掉占用 ngrok 静态域名的演示 Host。
 
+
+
+### 项目 Skill 入口：`/code-remote-test-evaluation`
+
+主会话统一通过项目 skill `.claude/skills/code-remote-test-evaluation/SKILL.md` 触发验收（也可在提交前按 `CLAUDE.md` 调用）：
+1. `bash .claude/skills/code-remote-test-evaluation/scripts/collect-evaluation-context.sh --topic <topic>`：按改动面提示必跑层、主题产物现状、报告是否过期、推荐 `standard|deep`；
+2. 派发 `code-remote-acceptance-tester` 执行 §6 固定命令序（真实重跑、不复用旧 runs）；
+3. 主会话运行 `node .claude/skills/code-remote-test-evaluation/scripts/validate-test-evaluation.mjs "$TD" [--require-semantic]` 与 `audit-evidence.py --check-fresh` 校验产物/新鲜度（拒绝只回「已完成」的口头结论）；
+4. `deep` 场景（鉴权/协议/PTY/终端手势、状态机/重连、失败修复、大改动或用户要求）额外派发项目 subagent `code-remote-evidence-auditor`（遵循全局 `test-evidence-auditor.md`）产出独立 `audit.md`/`audit-record.json`，再以 `--require-semantic` 校验；
+5. 失败/断言不足/报告不新鲜按「产品 bug / 用例问题 / 环境 BLOCKED」分类修复后从第 1 步重跑，禁止手改证据。
+
 ## 7. 通过标准（门禁）
 
 全部满足才算验收通过（报告 `verdict.publishable=true`）：
@@ -176,7 +187,8 @@ python3 $S/audit-evidence.py --dir $TD --check-fresh
 3. `eval-assertion-strength.py` 无 `casesBelowThreshold`；
 4. `check-report.mjs --strict` 与 `render-report.mjs --strict` 退出 0；
 5. `audit-evidence.py --emit-record PASS` 成功且 `--check-fresh` 退出 0；
-6. 报告目录产出：`*-test-report.{json,md,html}`（HTML 内嵌截图）、`audit-record.json`。
+6. 报告目录产出：`*-test-report.{json,md,html}`（HTML 内嵌截图）、`audit-record.json`；
+7. `node .claude/skills/code-remote-test-evaluation/scripts/validate-test-evaluation.mjs "$TD"` 退出 0（`--require-semantic` 用于 deep 语义审计）；报告需对应当前产品/测试源码（无更新源码未评测）。
 
 **处置规则**：Critical/Major 断言失败 → 修复实现或测试后重跑全流程（不要手改证据）；环境不可用 → 用例 `BLOCKED` 且登记 owner，不可发布；纯人工项（L5）→ `notCovered` 登记并在 `PROGRESS.md` 记录待人工确认。
 
@@ -195,8 +207,9 @@ python3 $S/audit-evidence.py --dir $TD --check-fresh
 | 角色 | 职责 |
 |---|---|
 | 主会话 / 开发者 | 实现功能与测试代码、维护 `testcases.yaml` 与蓝图、修复失败、提交前调用 `code-remote-reviewer` |
+| 项目 skill `code-remote-test-evaluation`（主会话执行） | 预检改动面/必跑层、派发 tester 与 auditor、校验产物与新鲜度、驱动失败修复重跑与最终提交门禁 |
 | `code-remote-acceptance-tester`（项目 subagent） | 按本文件执行验收：整理 REQ/用例、跑固定命令序、产出证据与报告，只写主题测试目录，不改产品代码/测试代码，不修失败 |
-| `test-evidence-auditor`（全局 skill 职责，独立只读） | 对报告做机械+语义审计，签发 `audit.md` / `audit-record.json`；不重跑用例、不改证据 |
+| `code-remote-evidence-auditor`（项目 subagent 包装）/ `test-evidence-auditor`（全局职责，独立只读） | 按全局审计角色对报告做机械+语义审计，签发 `audit.md` / `audit-record.json`；不重跑用例、不改证据 |
 
 ## 9. 已知环境限制
 

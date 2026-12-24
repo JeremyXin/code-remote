@@ -49,7 +49,7 @@ function runCommand(cmd, args, { cwd, timeoutMs, env } = {}) {
   const timedOut = Boolean(r.error && r.error.code === 'ETIMEDOUT');
   const error = r.error ? String(r.error.message || r.error) : null;
   return {
-    exitCode: typeof r.status === 'number' ? r.status : (error ? 1 : 0),
+    exitCode: typeof r.status === 'number' ? r.status : error ? 1 : 0,
     error: timedOut ? `TIMEOUT after ${timeoutMs}ms` : error,
     timedOut,
     raw,
@@ -127,7 +127,9 @@ function copyScreenshots(repoRoot, runsDir, expectNames) {
 
 function readdirPngs(dir) {
   try {
-    return readdirSync(dir).filter((f) => f.endsWith('.png')).sort();
+    return readdirSync(dir)
+      .filter((f) => f.endsWith('.png'))
+      .sort();
   } catch {
     return [];
   }
@@ -160,7 +162,9 @@ export default {
     if (kind === 'artifact') {
       return runArtifact({ w, repoRoot });
     }
-    throw new Error(`code-remote adapter: unsupported kind ${JSON.stringify(kind)} (expected node-test|xcode-test|ios-ui|artifact)`);
+    throw new Error(
+      `code-remote adapter: unsupported kind ${JSON.stringify(kind)} (expected node-test|xcode-test|ios-ui|artifact)`,
+    );
   },
 
   async smoke() {
@@ -253,10 +257,14 @@ function runXcodeTest({ w, repoRoot, runsDir, caseId, verifyId }) {
   }
   const args = [
     'test',
-    '-project', 'CodeRemote.xcodeproj',
-    '-scheme', 'CodeRemote',
-    '-destination', `platform=iOS Simulator,id=${udid}`,
-    '-derivedDataPath', 'DerivedData',
+    '-project',
+    'CodeRemote.xcodeproj',
+    '-scheme',
+    'CodeRemote',
+    '-destination',
+    `platform=iOS Simulator,id=${udid}`,
+    '-derivedDataPath',
+    'DerivedData',
     '-only-testing:' + onlyTesting,
   ];
   const timeoutMs = Number(w.timeoutMs || 360000);
@@ -328,7 +336,9 @@ function runIosUi({ w, repoRoot, runsDir, caseId, verifyId }) {
   const allShotsOk = missingShots.length === 0 && screenshots.length > 0;
   const ok = statusCode === 0 && res.exitCode === 0 && testSucceeded && tc.failed === 0 && tc.passed > 0 && allShotsOk;
   const summary = `IOS_UI exit=${res.exitCode} status=${statusCode} suite=${testSucceeded ? 'TEST SUCCEEDED' : 'NOT_SUCCEEDED'} passed=${tc.passed} failed=${tc.failed} screenshots=${screenshots.length} missingScreenshots=${missingShots.length}`;
-  const shotLines = screenshots.map((s) => `${s.name} ${s.width || '?'}x${s.height || '?'} sha256=${s.sha256.slice(0, 16)}`);
+  const shotLines = screenshots.map(
+    (s) => `${s.name} ${s.width || '?'}x${s.height || '?'} sha256=${s.sha256.slice(0, 16)}`,
+  );
   const text = [
     summary,
     ...tc.lines,

@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Fast pre-commit gates (install once with: npm run hooks:install)
+set -euo pipefail
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+
+staged="$(git diff --cached --name-only --diff-filter=ACMR)"
+[[ -z "$staged" ]] && exit 0
+
+if printf '%s\n' "$staged" | grep -qE '\.(ts|mjs|js)$|^(package\.json|tsconfig\.json|eslint\.config\.js|\.prettierrc\.json)$'; then
+  npm run typecheck
+  npm run lint
+  npm run format:check
+fi
+
+bash .claude/skills/code-remote-delivery/scripts/precommit-gate.sh

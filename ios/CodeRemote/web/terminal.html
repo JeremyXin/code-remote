@@ -6,7 +6,7 @@
   <link rel="stylesheet" href="xterm.css">
   <style>
     html, body { height: 100%; margin: 0; background: #0d1117; overflow: hidden; }
-    #term { height: 100%; width: 100%; padding: 6px; box-sizing: border-box; }
+    #term { height: 100%; width: 100%; padding: 6px; box-sizing: border-box; touch-action: none; will-change: transform; }
     .xterm .xterm-viewport { overflow-y: auto !important; }
   </style>
 </head>
@@ -32,6 +32,8 @@
     term.loadAddon(fit);
     term.open(document.getElementById('term'));
 
+    const termEl = document.getElementById('term');
+
     function post(msg) {
       try { window.webkit.messageHandlers.term.postMessage(msg); } catch (e) {}
     }
@@ -42,11 +44,6 @@
       try { fit.fit(); } catch (e) {}
       notifyResize();
     }
-
-    // On iOS the keyboard is owned by a native hidden text field (so the system keyboard with
-    // the 123/ABC switch appears). Tapping anywhere in the terminal asks Swift to focus it.
-    const termEl = document.getElementById('term');
-    termEl.addEventListener('pointerdown', function () { post({ type: 'focus' }); }, { passive: true });
 
     // Keep xterm's own offscreen textarea from stealing first responder inside WKWebView.
     function blockWebTextarea() {
@@ -61,19 +58,770 @@
     }
     blockWebTextarea();
 
+    // MARK: - Finger swipe scrolling
+    // Claude Code's interactive TUI uses the alternate screen with SGR mouse reporting, so xterm's
+    // local scrollback is empty there; vertical drags synthesize SGR wheel events over terminal.input.
+    // Normal terminals (shell) scroll xterm's own scrollback directly. A tap (no drag) still focuses
+    // the native hidden keyboard field; dragging never summons the keyboard.
+
+    let reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    let connected = true;
+    let exited = false;
+
+    let dragActive = false;
+    let inertiaActive = false;
+    let inertiaRaf = null;
+    let inertiaUnits = 0;
+    let inertiaMaxUnits = 0;
+
+    let hudEdge = 'none';
+    let hudFadeTimer = null;
+    let lastPublished = '';
+    let publishTimer = null;
+
+    let altOffset = 0;
+    let altActive = false;
+    let altConfirmed = false;
+    let altAtTop = false;
+    let altNoHistory = false;
+    let altLastDir = 0;
+    let altFpBefore = '';
+    let altCheckTimer = null;
+    let altRecheckTimer = null;
+    let bottomBurstTimer = null;
+
+    let pendingWheel = [];
+    let inputFlushTimer = null;
+
+    let pixelAccum = 0;
+    let rubberAccum = 0;
+    let rubberResetTimer = null;
+    let gesture = null;
+
+    function scrollMode() {
+      if (term.buffer.active.type !== 'alternate') return 'normal';
+      let tracking = false;
+      try {
+        tracking = !!(term.modes && term.modes.mouseTrackingMode && term.modes.mouseTrackingMode !== 'none');
+      } catch (e) {}
+      if (!tracking) {
+        try {
+          const cms = term._core && term._core.coreMouseService;
+          tracking = !!(cms && cms.areMouseEventsActive);
+        } catch (e) {}
+      }
+      return tracking ? 'tui' : 'alt-keys';
+    }
+
+    function cellHeight() {
+      try {
+        const screen = term.element && term.element.querySelector('.xterm-screen');
+        if (screen && term.rows > 0) {
+          const h = screen.clientHeight / term.rows;
+          if (h > 6) return Math.max(14, Math.min(20, h));
+        }
+      } catch (e) {}
+      return 16;
+    }
+
+    function wheelSequence(dir, count) {
+      const col = Math.max(1, Math.round(term.cols / 2));
+      const row = Math.max(1, Math.round(term.rows * 0.4));
+      const code = dir > 0 ? 64 : 65;
+      return ('\x1b[<' + code + ';' + col + ';' + row + 'M').repeat(count);
+    }
+
+    function sendInputDirect(data) {
+      if (data) post({ type: 'input', data: data });
+    }
+
+    function desiredHistoryState() {
+      const mode = scrollMode();
+      let active = false;
+      let lines = 0;
+      if (mode === 'normal') {
+        const buf = term.buffer.active;
+        active = buf.viewportY < buf.baseY;
+        lines = buf.baseY - buf.viewportY;
+      } else {
+        active = altActive;
+      }
+      const scrolling = dragActive || inertiaActive || hudEdge !== 'none' || hudFadeTimer !== null;
+      return {
+        type: 'history',
+        active: active,
+        mode: mode,
+        linesFromBottom: lines,
+        scrolling: scrolling,
+        edge: hudEdge
+      };
+    }
+
+    function flushHistory() {
+      if (publishTimer) { clearTimeout(publishTimer); publishTimer = null; }
+      const state = desiredHistoryState();
+      const key = JSON.stringify(state);
+      if (key === lastPublished) return;
+      lastPublished = key;
+      post(state);
+    }
+
+    function publishHistory(immediate) {
+      if (immediate) { flushHistory(); return; }
+      if (publishTimer) return;
+      publishTimer = setTimeout(flushHistory, 32);
+    }
+
+    function scheduleHudFade(ms) {
+      if (hudFadeTimer) clearTimeout(hudFadeTimer);
+      hudFadeTimer = setTimeout(function () {
+        hudFadeTimer = null;
+        hudEdge = 'none';
+        publishHistory(true);
+      }, ms || 1400);
+    }
+
+    function noteScroll() {
+      hudEdge = 'none';
+      scheduleHudFade(1400);
+      publishHistory(false);
+    }
+
+    function noteEdge(edge) {
+      hudEdge = edge;
+      const duration = edge === 'offline' ? 1600 : (edge === 'exited' ? 1400 : 1200);
+      scheduleHudFade(duration);
+      publishHistory(true);
+    }
+
+    function clearHudAndPublish() {
+      if (hudFadeTimer) { clearTimeout(hudFadeTimer); hudFadeTimer = null; }
+      hudEdge = 'none';
+      publishHistory(true);
+    }
+
+    // MARK: Rubber-band overscroll at the earliest-history boundary
+
+    function rubberband(overshoot) {
+      const x = Math.max(-160, Math.min(160, overshoot));
+      const d = 180;
+      const raw = (x * d * 0.32) / (d + 0.32 * Math.abs(x));
+      return Math.max(-18, Math.min(18, raw));
+    }
+
+    function applyRubber(stepY) {
+      if (reduceMotion) return;
+      if (rubberResetTimer) { clearTimeout(rubberResetTimer); rubberResetTimer = null; }
+      rubberAccum += stepY;
+      const y = rubberband(rubberAccum);
+      termEl.style.transition = 'none';
+      termEl.style.transform = 'translateY(' + y.toFixed(2) + 'px)';
+    }
+
+    function resetRubber(animated) {
+      if (rubberResetTimer) { clearTimeout(rubberResetTimer); rubberResetTimer = null; }
+      rubberAccum = 0;
+      if (reduceMotion || !animated || !termEl.style.transform) {
+        termEl.style.transition = '';
+        termEl.style.transform = '';
+        return;
+      }
+      termEl.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+      termEl.style.transform = 'translateY(0)';
+      rubberResetTimer = setTimeout(function () {
+        rubberResetTimer = null;
+        termEl.style.transition = '';
+        termEl.style.transform = '';
+      }, 260);
+    }
+
+    // MARK: Normal-buffer scrolling (local scrollback, zero network)
+
+    function scrollNormal(whole, rawStepY) {
+      const buf = term.buffer.active;
+      const base = buf.baseY;
+      const ydisp = buf.viewportY;
+      if (whole > 0) {
+        if (base <= 0) {
+          applyRubber(rawStepY);
+          noteEdge('empty');
+          return { hitEdge: 'empty' };
+        }
+        if (ydisp <= 0) {
+          applyRubber(rawStepY);
+          noteEdge('top');
+          return { hitEdge: 'top' };
+        }
+        resetRubber(false);
+        term.scrollLines(-Math.min(whole, ydisp));
+        noteScroll();
+        return { hitEdge: 'none' };
+      }
+      if (whole < 0) {
+        const room = base - ydisp;
+        if (room <= 0) return { hitEdge: 'bottom' };
+        resetRubber(false);
+        term.scrollLines(Math.min(-whole, room));
+        if (term.buffer.active.viewportY >= term.buffer.active.baseY) {
+          clearHudAndPublish();
+        } else {
+          noteScroll();
+        }
+        return { hitEdge: 'none' };
+      }
+      return { hitEdge: 'none' };
+    }
+
+    // MARK: Alternate-screen scrolling (Claude TUI: SGR wheel; plain alt screen: arrow keys)
+
+    function screenFingerprint() {
+      const buf = term.buffer.active;
+      const rows = term.rows;
+      if (!rows || rows <= 0 || !buf) return '';
+      const start = Math.max(0, Math.floor(rows * 0.2));
+      const end = Math.min(buf.length, Math.max(start + 1, Math.floor(rows * 0.8)));
+      let out = '';
+      for (let i = start; i < end; i++) {
+        const line = buf.getLine(i);
+        out += (line ? line.translateToString(true) : '') + '\n';
+      }
+      return out;
+    }
+
+    function clearAltTimers() {
+      if (altCheckTimer) { clearTimeout(altCheckTimer); altCheckTimer = null; }
+      if (altRecheckTimer) { clearTimeout(altRecheckTimer); altRecheckTimer = null; }
+    }
+
+    function resetAltState() {
+      altOffset = 0;
+      altActive = false;
+      altConfirmed = false;
+      altAtTop = false;
+      altNoHistory = false;
+      altLastDir = 0;
+      altFpBefore = '';
+      clearAltTimers();
+      clearWheelQueue();
+    }
+
+    function cancelBottomBurst() {
+      if (bottomBurstTimer) { clearTimeout(bottomBurstTimer); bottomBurstTimer = null; }
+    }
+
+    function startAltCheckWindow() {
+      if (altRecheckTimer) { clearTimeout(altRecheckTimer); altRecheckTimer = null; }
+      if (!altCheckTimer) altFpBefore = screenFingerprint();
+      else clearTimeout(altCheckTimer);
+      altCheckTimer = setTimeout(runAltCheck, 260);
+    }
+
+    function altFingerprintChanged(fpNow) {
+      altFpBefore = fpNow;
+      altAtTop = false;
+      altNoHistory = false;
+      if (altLastDir < 0) {
+        if (altActive || altOffset > 0) {
+          altActive = true;
+          noteScroll();
+          publishHistory(true);
+        }
+        return;
+      }
+      altConfirmed = true;
+      if (altOffset > 0) {
+        altActive = true;
+        noteScroll();
+        publishHistory(true);
+      }
+    }
+
+    function runAltCheck() {
+      altCheckTimer = null;
+      if (scrollMode() === 'normal') return;
+      const fpNow = screenFingerprint();
+      if (fpNow !== altFpBefore) {
+        altFingerprintChanged(fpNow);
+        return;
+      }
+      // Give slow tunnel round-trips one more window before declaring a boundary.
+      if (!altRecheckTimer) {
+        altRecheckTimer = setTimeout(function () {
+          altRecheckTimer = null;
+          if (scrollMode() === 'normal') return;
+          const fp2 = screenFingerprint();
+          if (fp2 !== altFpBefore) {
+            altFingerprintChanged(fp2);
+            return;
+          }
+          if (altLastDir > 0) {
+            if (altConfirmed && altActive) {
+              altAtTop = true;
+              noteEdge('top');
+            } else {
+              altNoHistory = true;
+              altOffset = 0;
+              altActive = false;
+              altConfirmed = false;
+              noteEdge('empty');
+            }
+          } else if (altLastDir < 0) {
+            altOffset = 0;
+            altActive = false;
+            clearHudAndPublish();
+          }
+        }, 320);
+      }
+    }
+
+    function enqueueWheel(dir, count) {
+      if (count <= 0) return;
+      pendingWheel.push({ dir: dir, count: count });
+      if (!inputFlushTimer) inputFlushTimer = setTimeout(flushWheelQueue, 32);
+    }
+
+    function clearWheelQueue() {
+      pendingWheel = [];
+      if (inputFlushTimer) { clearTimeout(inputFlushTimer); inputFlushTimer = null; }
+    }
+
+    function flushWheelQueue() {
+      inputFlushTimer = null;
+      if (!pendingWheel.length) return;
+      const mode = scrollMode();
+      let out = '';
+      let budget = 6;
+      const remaining = [];
+      for (let i = 0; i < pendingWheel.length; i++) {
+        const item = pendingWheel[i];
+        if (budget <= 0) { remaining.push(item); continue; }
+        const take = Math.min(item.count, budget);
+        budget -= take;
+        if (mode === 'tui') out += wheelSequence(item.dir, take);
+        else if (mode === 'alt-keys') out += (item.dir > 0 ? '\x1b[A' : '\x1b[B').repeat(take);
+        if (take < item.count) remaining.push({ dir: item.dir, count: item.count - take });
+      }
+      pendingWheel = remaining;
+      if (out) sendInputDirect(out);
+      if (pendingWheel.length) inputFlushTimer = setTimeout(flushWheelQueue, 32);
+    }
+
+    function scrollAlt(whole, mode, rawStepY) {
+      if (exited) {
+        noteEdge('exited');
+        return { hitEdge: 'exited' };
+      }
+      if (!connected) {
+        noteEdge('offline');
+        return { hitEdge: 'offline' };
+      }
+      const dir = whole > 0 ? 1 : -1;
+      const count = Math.abs(whole);
+      const isTui = mode === 'tui';
+      if (dir > 0) {
+        if (altNoHistory) {
+          applyRubber(rawStepY);
+          noteEdge('empty');
+          return { hitEdge: 'empty' };
+        }
+        if (altAtTop) {
+          applyRubber(rawStepY);
+          noteEdge('top');
+          return { hitEdge: 'top' };
+        }
+      } else if (!isTui && altOffset === 0) {
+        return { hitEdge: 'bottom' };
+      }
+      resetRubber(false);
+      const before = altOffset;
+      if (dir > 0) altOffset = Math.min(2000, altOffset + count);
+      else {
+        altOffset = Math.max(0, altOffset - count);
+        altAtTop = false;
+      }
+      altLastDir = dir;
+      enqueueWheel(dir, count);
+
+      if (isTui) {
+        // Claude's wheel steps are not reliably invertible: the first wheel-down after an up burst
+        // is swallowed, and PageUp/PgDn move about one screen. Keep sending wheel-down events while
+        // dragging down even if the virtual counter hits zero, and add a compensating burst on the
+        // transition so we reach the real bottom instead of stopping one notch early.
+        if (dir > 0) {
+          startAltCheckWindow();
+          if (altConfirmed) altActive = true;
+          noteScroll();
+          publishHistory(true);
+        } else {
+          const hitZero = altOffset === 0 && before > 0 && (altActive || altConfirmed);
+          if (hitZero) {
+            enqueueWheel(-1, 4);
+            altActive = false;
+            clearHudAndPublish();
+          } else if (altActive) {
+            startAltCheckWindow();
+            noteScroll();
+            publishHistory(true);
+          } else {
+            startAltCheckWindow();
+            publishHistory(false);
+          }
+        }
+      } else {
+        altActive = altOffset > 0;
+        if (altOffset <= 0) {
+          altOffset = 0;
+          altActive = false;
+          clearHudAndPublish();
+        } else {
+          noteScroll();
+          publishHistory(true);
+        }
+      }
+      return { hitEdge: 'none' };
+    }
+
+    // MARK: Gesture → scroll pipeline
+
+    function handleVerticalDelta(deltaPx) {
+      const mode = scrollMode();
+      if (mode === 'normal' && (altOffset !== 0 || altActive || altConfirmed)) resetAltState();
+      const stepPx = mode === 'normal' ? cellHeight() : Math.max(18, Math.round(cellHeight() * 1.4));
+      pixelAccum += deltaPx;
+      if (Math.abs(pixelAccum) < stepPx) return;
+      let whole = Math.trunc(pixelAccum / stepPx);
+      if (whole === 0) return;
+      pixelAccum -= whole * stepPx;
+      const res = mode === 'normal' ? scrollNormal(whole, deltaPx) : scrollAlt(whole, mode, deltaPx);
+      if (inertiaActive) {
+        inertiaUnits += Math.abs(whole);
+        if ((res && res.hitEdge && res.hitEdge !== 'none') || inertiaUnits >= inertiaMaxUnits) {
+          inertiaActive = false;
+        }
+      }
+    }
+
+    function stopInertia() {
+      inertiaActive = false;
+      if (inertiaRaf) { cancelAnimationFrame(inertiaRaf); inertiaRaf = null; }
+      inertiaUnits = 0;
+    }
+
+    function startInertia(initialVelocity) {
+      stopInertia();
+      inertiaActive = true;
+      inertiaMaxUnits = scrollMode() === 'normal' ? 80 : 18;
+      let v = initialVelocity;
+      let lastT = performance.now();
+      const startedAt = lastT;
+      function tick(now) {
+        if (!inertiaActive) { inertiaRaf = null; return; }
+        const dt = Math.min(34, Math.max(1, now - lastT));
+        lastT = now;
+        v *= Math.pow(0.992, dt);
+        if (Math.abs(v) < 45 || now - startedAt > 450 || inertiaUnits >= inertiaMaxUnits) {
+          inertiaActive = false;
+          inertiaRaf = null;
+          resetRubber(true);
+          scheduleHudFade(1400);
+          publishHistory(true);
+          return;
+        }
+        handleVerticalDelta((v * dt) / 1000);
+        if (!inertiaActive) {
+          inertiaRaf = null;
+          resetRubber(true);
+          scheduleHudFade(1400);
+          publishHistory(true);
+          return;
+        }
+        inertiaRaf = requestAnimationFrame(tick);
+      }
+      inertiaRaf = requestAnimationFrame(tick);
+    }
+
+    function onTouchStart(e) {
+      if (e.touches.length !== 1) {
+        if (gesture) { gesture = null; dragActive = false; resetRubber(true); publishHistory(true); }
+        stopInertia();
+        cancelBottomBurst();
+        return;
+      }
+      stopInertia();
+      cancelBottomBurst();
+      if (rubberResetTimer) { clearTimeout(rubberResetTimer); rubberResetTimer = null; }
+      if (rubberAccum !== 0) resetRubber(true);
+      const t = e.touches[0];
+      const rect = termEl.getBoundingClientRect();
+      const localX = t.clientX - rect.left;
+      const now = performance.now();
+      gesture = {
+        startX: t.clientX,
+        startY: t.clientY,
+        lastX: t.clientX,
+        lastY: t.clientY,
+        startTime: now,
+        mode: localX < 24 ? 'edge-back' : 'idle',
+        samples: [{ y: t.clientY, t: now }]
+      };
+      pixelAccum = 0;
+    }
+
+    function onTouchMove(e) {
+      if (!gesture) return;
+      if (e.touches.length !== 1) {
+        gesture = null;
+        dragActive = false;
+        resetRubber(true);
+        publishHistory(true);
+        return;
+      }
+      const t = e.touches[0];
+      const g = gesture;
+      const dx = t.clientX - g.startX;
+      const dy = t.clientY - g.startY;
+      if (g.mode === 'edge-back') return;
+      if (g.mode === 'idle') {
+        if (Math.abs(dy) >= 8 && Math.abs(dy) > Math.abs(dx) * 1.2) {
+          g.mode = 'vertical';
+          dragActive = true;
+          scheduleHudFade(1400);
+          publishHistory(true);
+        } else if (Math.abs(dx) >= 8 && Math.abs(dx) >= Math.abs(dy) * 1.2) {
+          g.mode = 'horizontal';
+          return;
+        } else {
+          return;
+        }
+      }
+      if (g.mode !== 'vertical') return;
+      if (e.cancelable) e.preventDefault();
+      const now = performance.now();
+      const stepY = t.clientY - g.lastY;
+      g.lastX = t.clientX;
+      g.lastY = t.clientY;
+      g.samples.push({ y: t.clientY, t: now });
+      while (g.samples.length > 2 && now - g.samples[0].t > 85) g.samples.shift();
+      if (stepY !== 0) handleVerticalDelta(stepY);
+    }
+
+    function onTouchEnd(e) {
+      if (!gesture) return;
+      const g = gesture;
+      gesture = null;
+      const t = e.changedTouches && e.changedTouches[0];
+      const endX = t ? t.clientX : g.lastX;
+      const endY = t ? t.clientY : g.lastY;
+      const totalDx = Math.abs(endX - g.startX);
+      const totalDy = Math.abs(endY - g.startY);
+      const elapsed = performance.now() - g.startTime;
+
+      if (g.mode === 'vertical') {
+        dragActive = false;
+        resetRubber(true);
+        let velocity = 0;
+        if (!reduceMotion && g.samples.length >= 2) {
+          const first = g.samples[0];
+          const last = g.samples[g.samples.length - 1];
+          const dt = Math.max(12, last.t - first.t);
+          if (performance.now() - last.t < 100) {
+            velocity = ((last.y - first.y) / dt) * 1000;
+          }
+        }
+        if (Math.abs(velocity) > 240) startInertia(velocity);
+        scheduleHudFade(1400);
+        publishHistory(true);
+        return;
+      }
+      if (g.mode === 'idle' && totalDx < 8 && totalDy < 8 && elapsed < 350) {
+        post({ type: 'focus' });
+      }
+    }
+
+    function onTouchCancel() {
+      if (!gesture) return;
+      gesture = null;
+      dragActive = false;
+      resetRubber(true);
+      scheduleHudFade(1400);
+      publishHistory(true);
+    }
+
+    termEl.addEventListener('touchstart', onTouchStart, { passive: false });
+    termEl.addEventListener('touchmove', onTouchMove, { passive: false });
+    termEl.addEventListener('touchend', onTouchEnd, { passive: false });
+    termEl.addEventListener('touchcancel', onTouchCancel, { passive: false });
+    // Desktop mouse wheel convenience (touch devices use the gesture state machine above).
+    termEl.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      stopInertia();
+      const lines = Math.sign(-e.deltaY) * Math.max(1, Math.min(4, Math.round(Math.abs(e.deltaY) / 28)));
+      if (lines === 0) return;
+      dragActive = true;
+      scheduleHudFade(1400);
+      handleVerticalDelta(lines * (scrollMode() === 'normal' ? cellHeight() : Math.max(18, Math.round(cellHeight() * 1.4))));
+      dragActive = false;
+      publishHistory(false);
+    }, { passive: false });
+
+    term.onScroll(function () {
+      if (scrollMode() === 'normal') {
+        if (altOffset !== 0 || altActive || altConfirmed) resetAltState();
+        publishHistory(false);
+      }
+    });
+
+    // MARK: - Public bridge
+
+    function scrollToBottom() {
+      stopInertia();
+      cancelBottomBurst();
+      const mode = scrollMode();
+      if (mode === 'normal') {
+        term.scrollToBottom();
+        clearHudAndPublish();
+        return;
+      }
+      if (exited) return;
+      if (!connected) {
+        noteEdge('offline');
+        return;
+      }
+      const total = Math.min(2000, Math.max(32, altOffset + 24));
+      const startMode = mode;
+      clearWheelQueue();
+      const per = 20;
+      let remaining = total;
+      const sendChunk = function () {
+        bottomBurstTimer = null;
+        if (remaining <= 0) return;
+        if (!connected || exited || scrollMode() !== startMode) return;
+        const take = Math.min(per, remaining);
+        if (startMode === 'tui') sendInputDirect(wheelSequence(-1, take));
+        else sendInputDirect('\x1b[B'.repeat(take));
+        remaining -= take;
+        if (remaining > 0) bottomBurstTimer = setTimeout(sendChunk, 24);
+      };
+      sendChunk();
+      resetAltState();
+      clearHudAndPublish();
+    }
+
+    function notifyKeySent(seq) {
+      if (typeof seq !== 'string' || !seq) return;
+      stopInertia();
+      cancelBottomBurst();
+      const mode = scrollMode();
+      if (mode === 'normal') return;
+      const pageStep = Math.max(1, term.rows - 4);
+      if (seq === '\x1b[5~') {
+        altOffset = Math.min(2000, altOffset + (mode === 'tui' ? pageStep : 6));
+        altActive = true;
+        altAtTop = false;
+        altNoHistory = false;
+        altLastDir = 1;
+        if (mode === 'tui') startAltCheckWindow();
+        noteScroll();
+        publishHistory(true);
+        return;
+      }
+      if (seq === '\x1b[6~') {
+        if (mode === 'tui' && !altActive && altOffset === 0) {
+          // Already at latest: PageDown just forwards the key without showing browsing UI.
+          return;
+        }
+        const wasActive = altActive || altOffset > 0;
+        altOffset = Math.max(0, altOffset - (mode === 'tui' ? pageStep : 6));
+        altAtTop = false;
+        if (mode === 'tui') {
+          if (wasActive) {
+            altLastDir = -1;
+            if (altOffset === 0) {
+              enqueueWheel(-1, 4);
+              altActive = false;
+              clearHudAndPublish();
+            } else {
+              startAltCheckWindow();
+              noteScroll();
+              publishHistory(true);
+            }
+          }
+        } else {
+          altActive = altOffset > 0;
+          if (altOffset === 0) {
+            resetAltState();
+            clearHudAndPublish();
+          } else {
+            noteScroll();
+            publishHistory(true);
+          }
+        }
+        return;
+      }
+      if (seq.charCodeAt(0) === 0x1b) return;
+      if (seq === '\r' || /[^\x00-\x1f\x7f]/.test(seq)) {
+        if (altOffset > 0 || altActive || altConfirmed || altNoHistory || altAtTop || altCheckTimer || altRecheckTimer) {
+          resetAltState();
+          clearHudAndPublish();
+        }
+      }
+    }
+
+    function setReduceMotion(value) {
+      reduceMotion = !!value;
+      if (reduceMotion) {
+        stopInertia();
+        resetRubber(false);
+      }
+    }
+
+    function setConnected(value) {
+      connected = !!value;
+      if (!connected) {
+        clearWheelQueue();
+        cancelBottomBurst();
+        if (scrollMode() !== 'normal' && (altOffset > 0 || altActive || altConfirmed)) {
+          resetAltState();
+          clearHudAndPublish();
+        }
+      }
+    }
+
+    function setExited(value) {
+      exited = !!value;
+      if (exited) {
+        stopInertia();
+        clearWheelQueue();
+        cancelBottomBurst();
+        if (scrollMode() !== 'normal') {
+          resetAltState();
+          clearHudAndPublish();
+        }
+      }
+    }
+
     window.crTerm = {
       writeB64(b64) {
         const bin = atob(b64);
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         term.write(bytes);
+        // Fresh output may mean a slow tunnel finally delivered history (or new history appeared):
+        // clear boundary latches so the next drag can retry instead of staying stuck at the edge.
+        if (altNoHistory) altNoHistory = false;
+        if (altAtTop) altAtTop = false;
       },
       textB64(text) {
         window.crTerm.writeB64(btoa(unescape(encodeURIComponent(text))));
       },
       clear() { term.clear(); },
       focus() { post({ type: 'focus' }); },
-      fit() { doFit(); }
+      fit() { doFit(); },
+      scrollToBottom() { scrollToBottom(); },
+      notifyKeySent(seq) { notifyKeySent(seq); },
+      setReduceMotion(enabled) { setReduceMotion(enabled); },
+      setConnected(enabled) { setConnected(enabled); },
+      setExited(enabled) { setExited(enabled); }
     };
 
     term.onData(data => post({ type: 'input', data }));

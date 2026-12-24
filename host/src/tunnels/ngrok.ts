@@ -14,7 +14,10 @@ function ngrokZipUrl(): string {
     'linux-arm64': 'https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-linux-arm64.zip',
   };
   const url = map[key];
-  if (!url) throw new TunnelSetupError(`Automatic ngrok download is not supported on ${key}. Install ngrok manually: https://ngrok.com/download`);
+  if (!url)
+    throw new TunnelSetupError(
+      `Automatic ngrok download is not supported on ${key}. Install ngrok manually: https://ngrok.com/download`,
+    );
   return url;
 }
 
@@ -46,7 +49,9 @@ async function ensureNgrok(log: (msg: string) => void): Promise<string> {
   const { pipeline } = await import('node:stream/promises');
   await pipeline(Readable.fromWeb(res.body as never), fs.createWriteStream(zipPath));
   await new Promise<void>((resolve, reject) => {
-    execFile('unzip', ['-o', zipPath, '-d', dir], (err) => (err ? reject(err) : resolve()));
+    execFile('unzip', ['-o', zipPath, '-d', dir], (err) =>
+      err ? reject(err instanceof Error ? err : new Error('command failed')) : resolve(),
+    );
   });
   fs.rmSync(zipPath, { force: true });
   fs.chmodSync(local, 0o755);
@@ -64,13 +69,16 @@ function hasNgrokConfig(): boolean {
 
 export function parseNgrokUrl(line: string): string | null {
   try {
-    const parsed = JSON.parse(line);
-    if (parsed && typeof parsed.url === 'string' && /^https?:\/\//.test(parsed.url)) return parsed.url;
+    const parsed: unknown = JSON.parse(line);
+    if (parsed && typeof parsed === 'object') {
+      const url = (parsed as { url?: unknown }).url;
+      if (typeof url === 'string' && /^https?:\/\//.test(url)) return url;
+    }
   } catch {
     // non-JSON log line
   }
   const m = /url=(https:\/\/[^\s]+)/.exec(line);
-  return m ? m[1] : null;
+  return m?.[1] ?? null;
 }
 
 export const ngrokTunnel: TunnelProvider = {
@@ -139,8 +147,16 @@ export const ngrokTunnel: TunnelProvider = {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
-        try { child.kill('SIGTERM'); } catch { /* ignore */ }
-        reject(new TunnelSetupError(`Failed to start ngrok: ${err.message}. Is the ngrok CLI installed? (brew install ngrok/ngrok/ngrok)`));
+        try {
+          child.kill('SIGTERM');
+        } catch {
+          /* ignore */
+        }
+        reject(
+          new TunnelSetupError(
+            `Failed to start ngrok: ${err.message}. Is the ngrok CLI installed? (brew install ngrok/ngrok/ngrok)`,
+          ),
+        );
       });
       child.on('exit', (code) => {
         if (settled) return;

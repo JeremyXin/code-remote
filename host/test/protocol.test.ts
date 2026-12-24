@@ -1,12 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  encodePairingPayload,
-  decodePairingPayload,
-  b64encode,
-  b64decode,
-  PROTOCOL_VERSION,
-} from '../src/protocol.ts';
+import { encodePairingPayload, decodePairingPayload, b64encode, b64decode, PROTOCOL_VERSION } from '../src/protocol.ts';
 import { RingBuffer } from '../src/terminal-manager.ts';
 import { parseCloudflaredUrl } from '../src/tunnels/cloudflare.ts';
 import { parseNgrokUrl } from '../src/tunnels/ngrok.ts';
@@ -26,6 +20,7 @@ test('pairing payload roundtrip through coderemote:// URI', () => {
   assert.deepEqual(decodePairingPayload(encoded), payload);
   // Pasting only the raw base64 token also works.
   const raw = encoded.split('d=')[1];
+  assert.ok(raw);
   assert.deepEqual(decodePairingPayload(raw), payload);
 });
 
@@ -46,8 +41,14 @@ test('RingBuffer seq starts at 1 and afterSeq boundary', () => {
   const c3 = rb.push(Buffer.from('c'));
   assert.deepEqual([c1.seq, c2.seq, c3.seq], [1, 2, 3]);
   assert.equal(rb.lastSeq, 3);
-  assert.deepEqual(rb.since(0).map((c) => c.seq), [1, 2, 3]);
-  assert.deepEqual(rb.since(2).map((c) => c.seq), [3]);
+  assert.deepEqual(
+    rb.since(0).map((c) => c.seq),
+    [1, 2, 3],
+  );
+  assert.deepEqual(
+    rb.since(2).map((c) => c.seq),
+    [3],
+  );
   assert.deepEqual(rb.since(3), []);
   assert.deepEqual(rb.since(99), []);
 });
@@ -59,8 +60,10 @@ test('RingBuffer evicts old chunks beyond maxBytes but keeps newest', () => {
   rb.push(Buffer.from('789'));
   const chunks = rb.all();
   assert.equal(chunks.length, 1);
-  assert.equal(chunks[0].seq, 3);
-  assert.equal(chunks[0].data.toString(), '789');
+  const chunk = chunks[0];
+  assert.ok(chunk);
+  assert.equal(chunk.seq, 3);
+  assert.equal(chunk.data.toString(), '789');
 });
 
 test('tunnel URL parsers', () => {

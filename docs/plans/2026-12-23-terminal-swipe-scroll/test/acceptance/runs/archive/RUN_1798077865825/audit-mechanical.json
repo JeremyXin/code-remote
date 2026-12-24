@@ -1,0 +1,24 @@
+{
+  "dir": "/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/docs/plans/2026-12-23-terminal-swipe-scroll/test/acceptance",
+  "checkedAt": "2026-12-24T10:14:08",
+  "fingerprint": {
+    "report": "b61d0e64a9ab966f97079f875ff3b07588c2e1befcd0a532623a2f8b1f1010e9",
+    "validation": "c06ca249dc75219606a15cdd073e2cafc61d8e355c84e40e66129e69722fa75a",
+    "runs": {
+      "TC-IOS-UNIT-01-start.json": "6f97560c36192f83b61c20a756a29070dfd826974f05601a8a3b985a9239fbab",
+      "TC-IOS-UNIT-01-xcode-unit-tests.json": "f225b52e074520928177783a443ff4e03e49e729ec0166103cec4df295427359",
+      "TC-IOS-UNIT-01.json": "ad2c5bed53264d52f13caa7eaf40385d53153464fb03d9028ad929d4b39ba490",
+      "TC-UI-01-ios-ui-suite.json": "f198e96fce201b21400c0c575425faaf2d7df23b0fd2eca81a13a8ae49c04054",
+      "TC-UI-01-start.json": "43f5c117739ee09f93b6ba4966d409f191b7be437b11d34a93c077838499f62a",
+      "TC-UI-01.json": "ec32adac107036b24bb4a8de8d8e1c117958cdac768accf24e390a58c46d405d"
+    },
+    "snapshot": "acdcb86ed6bb5d43f4124a69c3bb63baa19a9fd866eb6d4a88dbdf76f91e1396",
+    "source": "de72f1cb13d96af215f43296eca607d8e4569f350c125f3ec2a5bf5cacccb598",
+    "contracts": {},
+    "strength": "4ad915078a117e59b2b7116086e1ff0515ab81bddaad5222ea6ac2dc722e93ae",
+    "coverage": "38c5c9208b25055a014c7a99a08965fce27168f092da3cb748561203f62b3afe",
+    "scope": "f7303799f65f0fe8c08264ff30abd68b011ffc5af40d3e47054099a0e9d54b31"
+  },
+  "verdict": "PASS",
+  "issues": []
+}

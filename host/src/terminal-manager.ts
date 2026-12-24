@@ -53,7 +53,8 @@ export class RingBuffer {
     this.#chunks.push(chunk);
     this.#bytes += data.length;
     while (this.#bytes > this.#maxBytes && this.#chunks.length > 1) {
-      const removed = this.#chunks.shift()!;
+      const removed = this.#chunks.shift();
+      if (!removed) break;
       this.#bytes -= removed.data.length;
     }
     return chunk;
@@ -81,7 +82,7 @@ export interface TerminalOutputEvent {
 export interface TerminalExitEvent {
   sessionId: string;
   exitCode: number;
-  signal?: number;
+  signal?: number | undefined;
 }
 
 interface SessionRecord {
@@ -94,14 +95,17 @@ interface SessionRecord {
   rows: number;
   createdAt: number;
   alive: boolean;
-  exitCode?: number;
-  signal?: number;
+  exitCode?: number | undefined;
+  signal?: number | undefined;
   buffer: RingBuffer;
   historyRecorded: boolean;
 }
 
 function sanitizeTitle(title: string): string {
-  return title.replace(/[\r\n\t]/g, ' ').trim().slice(0, 80);
+  return title
+    .replace(/[\r\n\t]/g, ' ')
+    .trim()
+    .slice(0, 80);
 }
 
 function stringEnv(): Record<string, string> {
@@ -124,7 +128,14 @@ export class TerminalManager extends EventEmitter {
     this.#loadHistory();
   }
 
-  create(opts: { cwd?: string; shell?: string; cols?: number; rows?: number; title?: string; initialCommand?: string }): TerminalInfo {
+  create(opts: {
+    cwd?: string | undefined;
+    shell?: string | undefined;
+    cols?: number | undefined;
+    rows?: number | undefined;
+    title?: string | undefined;
+    initialCommand?: string | undefined;
+  }): TerminalInfo {
     const cwd = opts.cwd && opts.cwd.trim() ? path.resolve(opts.cwd) : process.cwd();
     let stat: fs.Stats;
     try {
@@ -336,22 +347,30 @@ export class TerminalManager extends EventEmitter {
   #loadHistory(): void {
     if (!this.#historyFile) return;
     try {
-      const parsed = JSON.parse(fs.readFileSync(this.#historyFile, 'utf8'));
+      const parsed: unknown = JSON.parse(fs.readFileSync(this.#historyFile, 'utf8'));
       if (!Array.isArray(parsed)) return;
-      this.#history = parsed
-        .filter((h) => h && typeof h.sessionId === 'string' && typeof h.cwd === 'string')
-        .map((h) => ({
-          sessionId: String(h.sessionId),
-          kind: 'terminal' as const,
-          title: String(h.title ?? 'shell'),
-          cwd: String(h.cwd),
-          shell: String(h.shell ?? ''),
-          createdAt: Number(h.createdAt ?? 0),
-          closedAt: Number(h.closedAt ?? 0),
+      const entries: TerminalHistoryInfo[] = [];
+      for (const item of parsed as unknown[]) {
+        if (!item || typeof item !== 'object') continue;
+        const h = item as Record<string, unknown>;
+        if (typeof h.sessionId !== 'string' || typeof h.cwd !== 'string') continue;
+        const reason =
+          typeof h.reason === 'string' && ['exited', 'closed', 'host-restart'].includes(h.reason)
+            ? (h.reason as TerminalHistoryInfo['reason'])
+            : 'closed';
+        entries.push({
+          sessionId: h.sessionId,
+          kind: 'terminal',
+          title: typeof h.title === 'string' && h.title ? h.title : 'shell',
+          cwd: h.cwd,
+          shell: typeof h.shell === 'string' ? h.shell : '',
+          createdAt: typeof h.createdAt === 'number' ? h.createdAt : 0,
+          closedAt: typeof h.closedAt === 'number' ? h.closedAt : 0,
           ...(typeof h.exitCode === 'number' ? { exitCode: h.exitCode } : {}),
-          reason: (['exited', 'closed', 'host-restart'].includes(h.reason) ? h.reason : 'closed') as TerminalHistoryInfo['reason'],
-        }))
-        .slice(0, this.#maxHistory);
+          reason,
+        });
+      }
+      this.#history = entries.slice(0, this.#maxHistory);
     } catch {
       this.#history = [];
     }

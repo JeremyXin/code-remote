@@ -1,4 +1,11 @@
 import WebSocket from 'ws';
+import type { RawData } from 'ws';
+
+function rawDataToString(data: RawData): string {
+  if (Buffer.isBuffer(data)) return data.toString('utf8');
+  if (Array.isArray(data)) return Buffer.concat(data).toString('utf8');
+  return Buffer.from(data).toString('utf8');
+}
 
 export interface PhoneEvent {
   event: string;
@@ -28,7 +35,7 @@ export class PhoneClient {
 
   private constructor(ws: WebSocket) {
     this.ws = ws;
-    ws.on('message', (raw) => this.#onMessage(raw.toString()));
+    ws.on('message', (raw) => this.#onMessage(rawDataToString(raw)));
     ws.on('close', () => {
       for (const p of this.#pending.values()) p.reject(new Error('connection closed'));
       this.#pending.clear();
@@ -67,7 +74,7 @@ export class PhoneClient {
         else {
           const err = frame.error as { code?: string; message?: string } | undefined;
           const e = new Error(err?.message || 'request failed') as Error & { code?: string };
-          e.code = err?.code;
+          if (err?.code) e.code = err.code;
           pending.reject(e);
         }
       }
@@ -78,6 +85,7 @@ export class PhoneClient {
       this.events.push(ev);
       for (let i = this.#waiters.length - 1; i >= 0; i--) {
         const w = this.#waiters[i];
+        if (!w) continue;
         if (w.name === ev.event && w.predicate(ev.data)) {
           clearTimeout(w.timer);
           this.#waiters.splice(i, 1);
@@ -141,7 +149,12 @@ export interface PairingInfo {
   port: number;
 }
 
-export async function pairPhone(wsUrl: string, code: string, deviceName = 'TestPhone', deviceId?: string): Promise<{ client: PhoneClient; token: string; deviceId: string }> {
+export async function pairPhone(
+  wsUrl: string,
+  code: string,
+  deviceName = 'TestPhone',
+  deviceId?: string,
+): Promise<{ client: PhoneClient; token: string; deviceId: string }> {
   const client = await PhoneClient.connect({ url: wsUrl });
   const finalDeviceId = deviceId || `device-${Math.random().toString(36).slice(2, 10)}`;
   const result = await client.request<{ token: string; deviceId: string; machine: string }>('pair', {

@@ -22,7 +22,7 @@ export function decodePairingPayload(input: string): PairingPayload {
   const marker = 'd=';
   const idx = encoded.indexOf(marker);
   if (idx >= 0) encoded = encoded.slice(idx + marker.length);
-  encoded = encoded.split('&')[0];
+  encoded = encoded.split('&')[0] ?? '';
   const json = Buffer.from(encoded, 'base64url').toString('utf8');
   const parsed = JSON.parse(json) as Partial<PairingPayload>;
   if (!parsed.url || !parsed.code) throw new Error('invalid pairing payload');
@@ -59,10 +59,17 @@ export type NormalizedBlock =
   | { type: 'tool_use'; id: string; name: string; input: unknown };
 
 export type NormalizedMessage =
-  | { role: 'user'; text: string; id?: string }
-  | { role: 'assistant'; blocks: NormalizedBlock[]; id?: string }
-  | { role: 'tool'; toolUseId: string; content: string; isError?: boolean }
-  | { role: 'result'; subtype: string; isError: boolean; durationMs?: number; costUsd?: number; text?: string };
+  | { role: 'user'; text: string; id?: string | undefined }
+  | { role: 'assistant'; blocks: NormalizedBlock[]; id?: string | undefined }
+  | { role: 'tool'; toolUseId: string; content: string; isError?: boolean | undefined }
+  | {
+      role: 'result';
+      subtype: string;
+      isError: boolean;
+      durationMs?: number | undefined;
+      costUsd?: number | undefined;
+      text?: string | undefined;
+    };
 
 export interface ClaudeActiveSessionInfo {
   sessionId: string;
@@ -72,13 +79,13 @@ export interface ClaudeActiveSessionInfo {
   status: string;
   managed: boolean;
   source: 'host' | 'cli';
-  startedAt?: number;
+  startedAt?: number | undefined;
   /** Short agent id from `claude agents --json` (used by `claude attach`). */
-  agentId?: string;
-  agentKind?: 'interactive' | 'background';
-  pid?: number;
+  agentId?: string | undefined;
+  agentKind?: 'interactive' | 'background' | undefined;
+  pid?: number | undefined;
   /** Original session id when this managed session was forked from another session. */
-  forkedFromSessionId?: string;
+  forkedFromSessionId?: string | undefined;
 }
 
 export interface WorkspaceBrowseEntry {
@@ -95,10 +102,10 @@ export interface WorkspaceBrowseResponse {
 
 export interface ClaudeHistorySessionInfo {
   sessionId: string;
-  cwd?: string;
+  cwd?: string | undefined;
   title: string;
   lastModified: number;
-  fileSize?: number;
+  fileSize?: number | undefined;
 }
 
 export interface TerminalInfo {
@@ -110,7 +117,7 @@ export interface TerminalInfo {
   createdAt: number;
   cols: number;
   rows: number;
-  exitCode?: number;
+  exitCode?: number | undefined;
 }
 
 export interface TerminalHistoryInfo {
@@ -121,7 +128,7 @@ export interface TerminalHistoryInfo {
   shell: string;
   createdAt: number;
   closedAt: number;
-  exitCode?: number;
+  exitCode?: number | undefined;
   reason: 'exited' | 'closed' | 'host-restart';
 }
 

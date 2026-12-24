@@ -54,8 +54,29 @@ export class AuthStore {
   #load(): DeviceRecord[] {
     // Always read from disk so `coderemote devices revoke` in another process takes effect immediately.
     try {
-      const raw = JSON.parse(fs.readFileSync(this.#file, 'utf8'));
-      return Array.isArray(raw) ? (raw as DeviceRecord[]) : [];
+      const raw: unknown = JSON.parse(fs.readFileSync(this.#file, 'utf8'));
+      if (!Array.isArray(raw)) return [];
+      const records: DeviceRecord[] = [];
+      for (const item of raw as unknown[]) {
+        if (!item || typeof item !== 'object') continue;
+        const r = item as Record<string, unknown>;
+        if (
+          typeof r.deviceId === 'string' &&
+          typeof r.name === 'string' &&
+          typeof r.tokenHash === 'string' &&
+          typeof r.createdAt === 'number' &&
+          typeof r.lastSeenAt === 'number'
+        ) {
+          records.push({
+            deviceId: r.deviceId,
+            name: r.name,
+            tokenHash: r.tokenHash,
+            createdAt: r.createdAt,
+            lastSeenAt: r.lastSeenAt,
+          });
+        }
+      }
+      return records;
     } catch {
       return [];
     }
@@ -90,11 +111,19 @@ export class AuthStore {
 
   redeemPairingCode(codeInput: string, deviceName: string, deviceId: string): { token: string; device: PublicDevice } {
     const p = this.#pairing;
-    if (!p) throw new AuthError('no_pairing_code', 'No active pairing code. Press Enter in the host terminal to generate one.');
+    if (!p)
+      throw new AuthError(
+        'no_pairing_code',
+        'No active pairing code. Press Enter in the host terminal to generate one.',
+      );
     if (p.redeemed) throw new AuthError('code_used', 'This pairing code has already been used.');
-    if (p.locked || p.failures >= this.#maxAttempts) throw new AuthError('code_locked', 'Too many failed attempts. Generate a new pairing code.');
-    if (this.#now() > p.expiresAt) throw new AuthError('code_expired', 'Pairing code expired. Generate a new one on the host.');
-    const normalized = String(codeInput || '').trim().toUpperCase();
+    if (p.locked || p.failures >= this.#maxAttempts)
+      throw new AuthError('code_locked', 'Too many failed attempts. Generate a new pairing code.');
+    if (this.#now() > p.expiresAt)
+      throw new AuthError('code_expired', 'Pairing code expired. Generate a new one on the host.');
+    const normalized = String(codeInput || '')
+      .trim()
+      .toUpperCase();
     if (normalized !== p.code) {
       p.failures += 1;
       if (p.failures >= this.#maxAttempts) p.locked = true;

@@ -115,3 +115,8 @@
 - [x] 按逻辑拆分提交到分支 `worktree-terminal-swipe-scroll` 并推送；真机 L5 手感校准待真机连接后人工确认。
 
 - [x] 真机使用反馈修复（2026-12-24）：Claude TUI 首个下滚事件被吞 + 虚拟计数归零提前停止导致下滑停在底部之前——TUI 向最新拖动始终发送 SGR 65、归零补发 4 格下滚并隐藏胶囊、PgUp/PgDn 按 rows-4 同步、回底 burst 可取消并提高上限；夹具页上限 60 + 模拟首个下滚被吞 + 新增手势滑动回底断言（旧实现必失败），`test06_TerminalSwipeScroll` 通过；修复版真机包已构建（设备暂不可达待安装）。
+
+
+## 质量沉淀（2026-12-24）
+
+- [x] 新增项目级 `PROJECT_CHECKLIST.md`：从本轮会话阅读、后台会话接管、终端手指滑动等真实迭代提炼（外部 TUI 实测、状态机取消/复位、唯一断言标记与 negative control、瞬时 UI/夹具稳定性、全量 UI 与截图恢复、SwiftUI/WebView 约束、审查/验收/提交/真机发布、提交前 10 问、外部事实速查）；已挂入 `CLAUDE.md`、`REVIEW.md`、`README.md`/`README.zh.md` 与 `code-remote-reviewer`。

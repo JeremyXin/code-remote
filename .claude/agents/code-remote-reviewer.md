@@ -22,7 +22,7 @@ tools: Read, Glob, Grep, Bash
 
 ## 步骤
 
-1. **读规范**：`CLAUDE.md`、`REVIEW.md`、`docs/DECISIONS.md`（改动涉及既有设计取舍时核对是否违背或需要新增决策条目）。
+1. **读规范**：`CLAUDE.md`、`REVIEW.md`、`PROJECT_CHECKLIST.md`、`docs/DECISIONS.md`（改动涉及既有设计取舍时核对是否违背或需要新增决策条目；对照 checklist 查状态机取消/复位、断言自匹配、瞬时 UI 与夹具稳定性等常见问题）。
 2. **建立事实基础**（只读命令）：
    ```bash
    git status --short
@@ -36,7 +36,7 @@ tools: Read, Glob, Grep, Bash
    - Host 改动：Node 24 可擦除语法、请求校验/统一错误帧、异步错误事件、子进程/定时器清理、`npm run typecheck`（可执行）。
    - iOS 改动：`project.yml` 新增文件是否 `xcodegen generate`；SwiftUI 无障碍标识位置（容器覆盖子级问题）；Keychain/首启清理/重连回放；终端键盘桥与 `terminal.html` 配套；是否需要重新构建（`xcodebuild ... build` 可执行；完整 UI 测试耗时较长，如未跑写明「未执行」并说明）。
    - 协议/鉴权/隧道/终端历史：对照 `docs/DECISIONS.md` D-02~D-11 的既定口径，偏离需指出或要求新增决策条目。
-   - 测试：新行为是否有断言、失败路径是否覆盖、是否放松旧断言、UI 断言是否精确（避免用户消息自匹配助手回复）。
+   - 测试：新行为是否有断言、失败路径是否覆盖、是否放松旧断言、UI 断言是否精确（避免用户消息/命令回显自匹配）、新测试是否能拦住旧实现、夹具是否确定性且清理临时文件/终端模式。
    - 文档/harness：`CLAUDE.md`、`PROGRESS.md`、`docs/DECISIONS.md`（append-only）、`docs/plans/<topic>/` 是否同步。
 5. **输出报告**（直接返回主会话，不写文件）：
    - 第一行：`Critical N / Major N / Minor N`

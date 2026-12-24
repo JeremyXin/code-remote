@@ -88,6 +88,7 @@
     let altFpBefore = '';
     let altCheckTimer = null;
     let altRecheckTimer = null;
+    let bottomBurstTimer = null;
 
     let pendingWheel = [];
     let inputFlushTimer = null;
@@ -143,7 +144,7 @@
         active = buf.viewportY < buf.baseY;
         lines = buf.baseY - buf.viewportY;
       } else {
-        active = altActive && altOffset > 0;
+        active = altActive;
       }
       const scrolling = dragActive || inertiaActive || hudEdge !== 'none' || hudFadeTimer !== null;
       return {
@@ -301,6 +302,11 @@
       altLastDir = 0;
       altFpBefore = '';
       clearAltTimers();
+      clearWheelQueue();
+    }
+
+    function cancelBottomBurst() {
+      if (bottomBurstTimer) { clearTimeout(bottomBurstTimer); bottomBurstTimer = null; }
     }
 
     function startAltCheckWindow() {
@@ -310,19 +316,32 @@
       altCheckTimer = setTimeout(runAltCheck, 260);
     }
 
+    function altFingerprintChanged(fpNow) {
+      altFpBefore = fpNow;
+      altAtTop = false;
+      altNoHistory = false;
+      if (altLastDir < 0) {
+        if (altActive || altOffset > 0) {
+          altActive = true;
+          noteScroll();
+          publishHistory(true);
+        }
+        return;
+      }
+      altConfirmed = true;
+      if (altOffset > 0) {
+        altActive = true;
+        noteScroll();
+        publishHistory(true);
+      }
+    }
+
     function runAltCheck() {
       altCheckTimer = null;
       if (scrollMode() === 'normal') return;
       const fpNow = screenFingerprint();
       if (fpNow !== altFpBefore) {
-        altFpBefore = fpNow;
-        altConfirmed = true;
-        altAtTop = false;
-        altNoHistory = false;
-        if (altOffset > 0) {
-          altActive = true;
-          publishHistory(true);
-        }
+        altFingerprintChanged(fpNow);
         return;
       }
       // Give slow tunnel round-trips one more window before declaring a boundary.
@@ -332,24 +351,18 @@
           if (scrollMode() === 'normal') return;
           const fp2 = screenFingerprint();
           if (fp2 !== altFpBefore) {
-            altFpBefore = fp2;
-            altConfirmed = true;
-            altAtTop = false;
-            altNoHistory = false;
-            if (altOffset > 0) {
-              altActive = true;
-              publishHistory(true);
-            }
+            altFingerprintChanged(fp2);
             return;
           }
           if (altLastDir > 0) {
-            if (altConfirmed && altOffset > 0 && altActive) {
+            if (altConfirmed && altActive) {
               altAtTop = true;
               noteEdge('top');
             } else {
               altNoHistory = true;
               altOffset = 0;
               altActive = false;
+              altConfirmed = false;
               noteEdge('empty');
             }
           } else if (altLastDir < 0) {
@@ -404,6 +417,7 @@
       }
       const dir = whole > 0 ? 1 : -1;
       const count = Math.abs(whole);
+      const isTui = mode === 'tui';
       if (dir > 0) {
         if (altNoHistory) {
           applyRubber(rawStepY);
@@ -415,11 +429,12 @@
           noteEdge('top');
           return { hitEdge: 'top' };
         }
-      } else if (altOffset === 0) {
+      } else if (!isTui && altOffset === 0) {
         return { hitEdge: 'bottom' };
       }
       resetRubber(false);
-      if (dir > 0) altOffset = Math.min(80, altOffset + count);
+      const before = altOffset;
+      if (dir > 0) altOffset = Math.min(2000, altOffset + count);
       else {
         altOffset = Math.max(0, altOffset - count);
         altAtTop = false;
@@ -427,19 +442,41 @@
       altLastDir = dir;
       enqueueWheel(dir, count);
 
-      if (mode === 'tui') {
-        startAltCheckWindow();
-        if (altConfirmed && dir > 0) altActive = true;
+      if (isTui) {
+        // Claude's wheel steps are not reliably invertible: the first wheel-down after an up burst
+        // is swallowed, and PageUp/PgDn move about one screen. Keep sending wheel-down events while
+        // dragging down even if the virtual counter hits zero, and add a compensating burst on the
+        // transition so we reach the real bottom instead of stopping one notch early.
+        if (dir > 0) {
+          startAltCheckWindow();
+          if (altConfirmed) altActive = true;
+          noteScroll();
+          publishHistory(true);
+        } else {
+          const hitZero = altOffset === 0 && before > 0 && (altActive || altConfirmed);
+          if (hitZero) {
+            enqueueWheel(-1, 4);
+            altActive = false;
+            clearHudAndPublish();
+          } else if (altActive) {
+            startAltCheckWindow();
+            noteScroll();
+            publishHistory(true);
+          } else {
+            startAltCheckWindow();
+            publishHistory(false);
+          }
+        }
       } else {
         altActive = altOffset > 0;
-      }
-      if (altOffset <= 0) {
-        altOffset = 0;
-        altActive = false;
-        clearHudAndPublish();
-      } else {
-        noteScroll();
-        if (altActive) publishHistory(true);
+        if (altOffset <= 0) {
+          altOffset = 0;
+          altActive = false;
+          clearHudAndPublish();
+        } else {
+          noteScroll();
+          publishHistory(true);
+        }
       }
       return { hitEdge: 'none' };
     }
@@ -507,9 +544,11 @@
       if (e.touches.length !== 1) {
         if (gesture) { gesture = null; dragActive = false; resetRubber(true); publishHistory(true); }
         stopInertia();
+        cancelBottomBurst();
         return;
       }
       stopInertia();
+      cancelBottomBurst();
       if (rubberResetTimer) { clearTimeout(rubberResetTimer); rubberResetTimer = null; }
       if (rubberAccum !== 0) resetRubber(true);
       const t = e.touches[0];
@@ -636,6 +675,7 @@
 
     function scrollToBottom() {
       stopInertia();
+      cancelBottomBurst();
       const mode = scrollMode();
       if (mode === 'normal') {
         term.scrollToBottom();
@@ -647,21 +687,20 @@
         noteEdge('offline');
         return;
       }
-      const total = Math.min(72, Math.max(24, altOffset + 12));
+      const total = Math.min(2000, Math.max(32, altOffset + 24));
       const startMode = mode;
       clearWheelQueue();
-      const per = Math.ceil(total / 3);
+      const per = 20;
       let remaining = total;
-      let frames = 0;
       const sendChunk = function () {
-        if (remaining <= 0 || frames >= 3) return;
+        bottomBurstTimer = null;
+        if (remaining <= 0) return;
         if (!connected || exited || scrollMode() !== startMode) return;
         const take = Math.min(per, remaining);
         if (startMode === 'tui') sendInputDirect(wheelSequence(-1, take));
         else sendInputDirect('\x1b[B'.repeat(take));
         remaining -= take;
-        frames++;
-        if (remaining > 0) setTimeout(sendChunk, 32);
+        if (remaining > 0) bottomBurstTimer = setTimeout(sendChunk, 24);
       };
       sendChunk();
       resetAltState();
@@ -671,27 +710,51 @@
     function notifyKeySent(seq) {
       if (typeof seq !== 'string' || !seq) return;
       stopInertia();
+      cancelBottomBurst();
       const mode = scrollMode();
       if (mode === 'normal') return;
+      const pageStep = Math.max(1, term.rows - 4);
       if (seq === '\x1b[5~') {
-        altOffset = Math.min(80, altOffset + 6);
+        altOffset = Math.min(2000, altOffset + (mode === 'tui' ? pageStep : 6));
         altActive = true;
         altAtTop = false;
         altNoHistory = false;
         altLastDir = 1;
+        if (mode === 'tui') startAltCheckWindow();
         noteScroll();
         publishHistory(true);
         return;
       }
       if (seq === '\x1b[6~') {
-        altOffset = Math.max(0, altOffset - 6);
-        altActive = altOffset > 0;
-        if (altOffset === 0) {
-          resetAltState();
-          clearHudAndPublish();
+        if (mode === 'tui' && !altActive && altOffset === 0) {
+          // Already at latest: PageDown just forwards the key without showing browsing UI.
+          return;
+        }
+        const wasActive = altActive || altOffset > 0;
+        altOffset = Math.max(0, altOffset - (mode === 'tui' ? pageStep : 6));
+        altAtTop = false;
+        if (mode === 'tui') {
+          if (wasActive) {
+            altLastDir = -1;
+            if (altOffset === 0) {
+              enqueueWheel(-1, 4);
+              altActive = false;
+              clearHudAndPublish();
+            } else {
+              startAltCheckWindow();
+              noteScroll();
+              publishHistory(true);
+            }
+          }
         } else {
-          noteScroll();
-          publishHistory(true);
+          altActive = altOffset > 0;
+          if (altOffset === 0) {
+            resetAltState();
+            clearHudAndPublish();
+          } else {
+            noteScroll();
+            publishHistory(true);
+          }
         }
         return;
       }
@@ -716,6 +779,7 @@
       connected = !!value;
       if (!connected) {
         clearWheelQueue();
+        cancelBottomBurst();
         if (scrollMode() !== 'normal' && (altOffset > 0 || altActive || altConfirmed)) {
           resetAltState();
           clearHudAndPublish();
@@ -728,6 +792,7 @@
       if (exited) {
         stopInertia();
         clearWheelQueue();
+        cancelBottomBurst();
         if (scrollMode() !== 'normal') {
           resetAltState();
           clearHudAndPublish();

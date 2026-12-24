@@ -1,72 +1,61 @@
-# 质量门禁与渐进迁移计划（typescript-eslint / Prettier / CI / hooks / 严格类型）
+# 质量门禁与渐进迁移（Phase 1–3 清账完成）
 
-> 日期：2026-12-24 · 状态：**Phase 1 已落地**（工具链 + 基线 + 预算脚本 + CI + hook + PR 模板）
-> 目标：把一次性项目约定升级为团队级、可执行、可渐进演进的强制门禁：`code-review` + `test-evaluation` 门禁接入 PR/CI/hook，同时不因历史债阻塞交付。
+> 日期：2026-12-24 · 状态：**Phase 1 基建 + Phase 2/3 清账已完成**（TS 严格选项开启、ESLint 零警告、Swift `complete` 零并发警告、CI/hook/分支保护已接入）
+> 目标：把项目质量约定升级为团队级、可执行、可渐进演进的强制门禁，且当前历史债已清零，后续默认零容忍。
 
-## 1. 已落地（Phase 1）
+## 1. 当前工具链与门禁
 
-### TypeScript：类型感知 lint + 单一 formatter + 独立 typecheck
+### TypeScript
+- **独立类型检查**：`npm run typecheck`（`tsc --noEmit`，CI 单独 step；Node 直接跑 `.ts` 只剥离类型不算类型检查）。
+- **ESLint 9 + typescript-eslint 8（type-aware）**：`eslint.config.js`（`projectService`），`npm run lint` 使用 `--max-warnings 0`；ESLint 只做正确性，不做格式。
+  - 全部为 **error**：`no-floating-promises`、`no-misused-promises`、`await-thenable`、`switch-exhaustiveness-check`、`consistent-type-imports`、`no-unused-vars`、`no-explicit-any`、`no-unsafe-assignment/member-access/argument/call/return`、`no-non-null-assertion`、`no-unnecessary-type-assertion`、`prefer-promise-reject-errors`、`no-unused-private-class-members` 等。
+  - 测试/e2e 仅对 `no-explicit-any`、`no-unsafe-*`、`no-non-null-assertion`、顶层 `node:test` `no-floating-promises` 放宽；类型感知正确性规则保持 error。
+- **Prettier 单一 formatter**：`.prettierrc.json` + `.prettierignore`；`npm run format` / `npm run format:check` 覆盖 `host/**/*.ts`、`e2e/**/*.ts`、`scripts/**/*.mjs`、`.claude/**/*.mjs`、`eslint.config.js`、`package.json`、`tsconfig.json`（不格式化 `docs/`、`ios/`、`package-lock.json`）。
+- **严格编译选项（全部已开启）**：`strict`、`noUncheckedIndexedAccess`、`exactOptionalPropertyTypes`、`noFallthroughCasesInSwitch`、`noImplicitOverride`、`erasableSyntaxOnly`、`verbatimModuleSyntax`；`scripts/check-strict-ts.mjs` + `scripts/quality-baselines.json` 预算保持只降不升（当前全部 0）。
+- **本轮清账**：`noUncheckedIndexedAccess` 73 → 0（host/src → e2e → host/test 分批，每批 `--update` 锁低）；`exactOptionalPropertyTypes` 22 → 0（可选字段显式 `| undefined`、SDK 边界条件构造）；ESLint warnings 77 → 0（动态 JSON 解析改为 `unknown` + 运行时字段校验/类型守卫，WebSocket `RawData` 显式解码，`prefer-promise-reject-errors` 包装 Error，移除死代码/不必要断言）。
 
-- **Prettier 单一 formatter**：`.prettierrc.json`（`printWidth: 120`、单引号、尾逗号、分号、2 空格）与 `.prettierignore`；`npm run format` / `npm run format:check` 覆盖 `host/**/*.ts`、`e2e/**/*.ts`、`scripts/**/*.mjs`、`.claude/**/*.mjs`、`eslint.config.js`、`package.json`、`tsconfig.json`。已一次性格式化现有 TS/JS（不格式化 `docs/`、`ios/`、`package-lock.json`）。
-- **ESLint flat config（`eslint.config.js`）**：ESLint 9 + `typescript-eslint` 8 `recommendedTypeChecked`（`projectService` type-aware）；ESLint 只做正确性规则，不做格式（格式唯一交给 Prettier）。
-  - Phase 1 作为 **error（阻断）**：`no-floating-promises`、`no-misused-promises`、`await-thenable`、`switch-exhaustiveness-check`（允许 default 兜底已知外部扩展）、`consistent-type-imports`、`no-unused-vars`、`host/src` 的 `no-explicit-any`。
-  - Phase 1 作为 **warn（可见但暂不阻断）**：`no-unsafe-assignment/member-access/argument/call/return`、`no-non-null-assertion`、`no-unnecessary-type-assertion`、`prefer-promise-reject-errors`（当前 0 errors / ~77 warnings，主要是 `[String: Any]`/transcript 动态 JSON 边界）。
-  - 测试/e2e 放宽 `no-explicit-any`/`no-unsafe-*`/`no-floating-promises`（node:test 顶层调用返回 Promise 属正常），保留类型感知正确性规则。
-- **独立 `tsc --noEmit`**：`npm run typecheck`；CI 单独 step（Node 直接运行 `.ts` 只剥离类型，不算类型检查）。
-- **严格选项渐进预算**：
-  - 已开启零报错：`noFallthroughCasesInSwitch`、`noImplicitOverride`。
-  - 预算脚本 `scripts/check-strict-ts.mjs` 运行 `tsc --noEmit --noUncheckedIndexedAccess --exactOptionalPropertyTypes` 并与 `scripts/quality-baselines.json` 比较；**只允许下降，报错增加即 CI 失败**；改进后用 `node scripts/check-strict-ts.mjs --update` 锁低基线。
-  - 当前基线（2026-12-24）：`noUncheckedIndexedAccess` 73（host/src 16、host/test 51、e2e 6）、`exactOptionalPropertyTypes` 22（host/src 20、tests/e2e 2）、合并 95。
-- **修复的现存 lint 错误**：`server.ts`/`phone-client.ts` WebSocket RawData 处理改为显式 Buffer/ArrayBuffer/Buffer[]（避免 `[object Object]`）、`claude-manager.ts` 非字符串字段安全取值、移除未使用变量、`import()` 类型改顶层 `import type`。
+### Swift / SwiftUI / WebKit
+- **`SWIFT_STRICT_CONCURRENCY: complete`**（`ios/project.yml`，Swift 5 language mode 下完整并发检查）；`scripts/swift-strict-concurrency-check.mjs` 默认 `--level complete`，预算保持只降不升（targeted 7 → 0、complete 18 → 0）。
+- **本轮清账**：
+  - `HostClient.pair`：引入 `Sendable` 的 `PairEnvelope` 解析一次配对响应，消除 `[String: Any]` 跨任务组隔离边界；请求响应队列用 `@unchecked Sendable` 的 `JSONBox` 包装并注释理由。
+  - `TerminalView.refit`：改用 `try? await webView.evaluateJavaScript` 异步 API。
+  - `QRScannerView`：相机 delegate 方法 `nonisolated`；帧交给 `@MainActor` 的 `render`（`SampleBufferBox: @unchecked Sendable` 传递不可变 CMSampleBuffer）；`AVCaptureSession` 标注 `nonisolated(unsafe)` 并注释（主线程配置一次、sessionQueue 串行 start/stop）；权限回调改用 `Task { @MainActor }`。
+  - `PairingView.hideKeyboard()` 标注 `@MainActor`；`ClaudeChatView` PreferenceKey 默认值改 `static let`；移除未使用私有方法等。
+- **未切换 Swift 6 language mode**：当前 `SWIFT_VERSION: "5.0"` + `complete` 检查（0 warnings / 0 errors）。后续迁移评估仅剩 `SWIFT_VERSION: "6.0"`（需单独验证 SDK/第三方 API 兼容性），先保持现配置避免阻塞交付。
 
-### Swift：严格并发预算（不阻塞现有构建）
+### CI / PR / 本地 hooks（团队强制门禁）
+- **`.github/workflows/ci.yml`**：
+  - `host-quality`（ubuntu + Node 24）：`npm ci` → `typecheck` → `lint`（`--max-warnings 0`）→ `format:check` → `check:strict-ts` → `test:unit`。
+  - `ios-quality`（macos-15）：`xcodegen generate` → `SWIFT_STRICT_CONCURRENCY=complete` 构建 + `swift-strict-concurrency-check --level complete` → 自动挑选可用 iPhone 模拟器跑 `CodeRemoteTests`。
+  - `acceptance-artifacts`（ubuntu）：遍历 `docs/plans/*/test/acceptance/` 运行 `validate-test-evaluation.mjs --skip-freshness`，保证已提交验收证据完整且 `publishable=true`。
+- **分支保护（已通过 GitHub API 在 `main` 启用）**：
+  - Required status checks（strict）：`Host static + unit`、`iOS build + unit + concurrency budget`、`Committed acceptance evidence`；
+  - 要求 PR 合并（0 个必需 approval，避免单人仓库阻塞）、禁止 force push/删除、要求 conversation resolution；`enforce_admins=false` 保留管理员应急能力（团队可按需改 true）。
+- **本地 hooks（已执行 `npm run hooks:install`，`core.hooksPath=.githooks`）**：
+  - `.githooks/pre-commit`：TS/JS/JSON/eslint/prettier 改动时先跑 `typecheck + lint + format:check`；再运行 `.claude/skills/code-remote-delivery/scripts/precommit-gate.sh`。
+  - `precommit-gate.sh`：暂存运行时文件（`host/src/`、`ios/CodeRemote/`、`e2e/`）时，要求工作区主题存在 `review/final.md` 且 `test/acceptance/` 通过 `validate-test-evaluation.mjs`；纯工具/文档基础设施提交可用 `CR_SKIP_DELIVERY_GATE=1`（PR 说明），紧急 `--no-verify`。
+- **PR 模板**：`.github/pull_request_template.md` 强制勾选 design/review/test-evaluation/deep audit 证据与例外说明。
 
-- 当前 `project.yml` 仍为 `SWIFT_STRICT_CONCURRENCY: minimal`；CI 以 `SWIFT_STRICT_CONCURRENCY=targeted` 构建并用 `scripts/swift-strict-concurrency-check.mjs --log ... --level targeted` 对照 `scripts/quality-baselines.json` 预算。
-- 实测基线（Xcode 27.3 / iOS Simulator 27.3，2026-12-24）：
-  - `targeted`：0 errors，**7 个唯一 warning 位置**：`HostClient.swift` 6 处（`[String: Any]`/`Any` 跨并发边界 Sendable）+ `TerminalView.swift` 1 处（`evaluateJavaScript` 建议 async 版本）。
-  - `complete`：0 errors，**18 个唯一 warning 位置**（按文件：`QRScannerView` 7、`HostClient` 7、`PairingView` 2、`ClaudeChatView` 1、`TerminalView` 1）；多为 `@MainActor`/Sendable/AVCapture delegate 隔离。
-- 预算脚本只允许下降；`--update` 锁低基线（禁止上调）。
-
-### CI、hooks、PR 门禁
-
-- `.github/workflows/ci.yml`：
-  - `host-quality`（ubuntu + Node 24）：`npm ci` → `typecheck` → `lint` → `format:check` → `check:strict-ts` → `test:unit`。
-  - `ios-quality`（macos-15）：`xcodegen generate` → `SWIFT_STRICT_CONCURRENCY=targeted` 构建 + 并发预算 ratchet → 自动挑选可用 iPhone 模拟器跑 `CodeRemoteTests`。
-  - `acceptance-artifacts`（ubuntu）：对每个主题 `docs/plans/*/test/acceptance/` 运行 `validate-test-evaluation.mjs --skip-freshness`，确保已提交验收证据仍完整、publishable、pipeline 生成。
-- 本地 git hook：
-  - `.githooks/pre-commit`：涉及 TS/JS/JSON/eslint/prettier 变更时运行 `typecheck + lint + format:check`；再运行 `precommit-gate.sh`。
-  - `precommit-gate.sh`：暂存了运行时产品文件（`host/src/`、`ios/CodeRemote/`、`e2e/`）时，要求工作区对应主题存在 `review/final.md` 且 `test/acceptance/` 通过 `validate-test-evaluation.mjs`（不存在/过期则阻断）；纯工具/文档基础设施提交可显式 `CR_SKIP_DELIVERY_GATE=1 git commit ...` 或紧急 `--no-verify`，必须在 PR 说明原因。
-  - 安装一次：`npm run hooks:install`（设置 `core.hooksPath=.githooks`）。
-- PR 模板 `.github/pull_request_template.md`：要求勾选 design/review/test-evaluation/deep audit 证据与例外说明。
-- 推荐分支保护（GitHub Settings → Branches，需仓库管理员配置）：保护 `main`，Required status checks = `Host static + unit`、`iOS build + unit + concurrency budget`、`Committed acceptance evidence`；Require PR review / 禁止直接 push main。
-
-## 2. Phase 2（下一步 1–2 个迭代）：清账并提高阻断等级
-
-1. **Swift targeted → 零告警**：修 `HostClient.swift` 6 处（为 `pair()` 响应/非隔离 delegate→MainActor 传递引入明确 `Sendable` 值类型或受控 `@unchecked Sendable` 包装并注释）与 `TerminalView.swift` 1 处（改 `await webView.evaluateJavaScript` async 版本）；把 `project.yml` 改为 `SWIFT_STRICT_CONCURRENCY: targeted` 并把基线锁为 0。
-2. **TS `noUncheckedIndexedAccess` 清零**：顺序 `host/src`（16 处，先修 protocol/claude-manager/tunnels/index/server）→ `e2e`（6）→ `host/test`（51）；每修完一批运行 `npm run check:strict-ts` 并 `--update` 锁低基线；为 0 时直接在 `tsconfig.json` 开启该选项，预算只保留 0。
-3. **TS `exactOptionalPropertyTypes`**：主要影响 `claude-manager.ts`/`server.ts` 可选字段，按「协议/事件类型补 `| undefined` 或显式省略」清理 22 处 → 开启。
-4. **收紧 ESLint 类型感知**：把 `host/src` 的 `no-unsafe-*`、`no-non-null-assertion`、`prefer-promise-reject-errors` 从 warn 升为 error（边界用类型守卫/规范类型替代）；`no-explicit-any` 仍禁止；任何 `eslint-disable` 必须带原因+issue。
-5. **验收全量 CI（self-hosted）**：在具备 Xcode + Claude CLI + ngrok 的 self-hosted macOS runner 上增加可选 workflow（`workflow_dispatch` / label `full-acceptance`），运行 `code-remote-test-evaluation` 同等命令（全量 XCUITest + 21 截图 + evidence-flow 审计）；hosted CI 保持快速检查。
-
-## 3. Phase 3（长期）：完成 Swift 6 并发准备
-
-- 按模块修复 `complete` 18 处警告：`QRScannerView`（AVCapture delegate `@Sendable`/隔离标注、`sessionQueue` 生命周期）→ `HostClient`（WS receive/send 非隔离边界）→ `PairingView`（`UIApplication.shared` 主线程）→ `ClaudeChatView`（全局可变默认值改 `static let`/actor 隔离）→ `TerminalView`。每次修完运行 `node scripts/swift-strict-concurrency-check.mjs --log <complete-build.log> --level complete --update` 锁低预算。
-- 清零后 `project.yml` 切到 `SWIFT_STRICT_CONCURRENCY: complete`，再评估切换 Swift 6 language mode（`SWIFT_VERSION: 6.0`）；在切换前新代码按 `references/swift.md` 主动标注 `@MainActor`/Sendable 与取消路径。
-- TS 侧引入全量 `typescript-eslint` strictTypeChecked 或等价规则，并把 `npm run verify` 作为 PR 必跑命令。
-
-## 4. 命令速查
+## 2. 命令速查
 
 ```bash
-npm run verify                      # typecheck + lint + format:check + strict-ts budget + host unit
+npm run verify                      # typecheck + lint(--max-warnings 0) + format:check + strict-ts(0) + host unit(26)
 npm run lint / npm run lint:fix     # ESLint 类型感知（format 由 Prettier 负责）
 npm run format / npm run format:check
-npm run check:strict-ts             # TS 严格选项预算 ratchet
-npm run check:swift-concurrency     # 需在 macOS/Xcode 运行（默认 targeted）
-npm run hooks:install               # 安装 .githooks/pre-commit
+npm run check:strict-ts             # TS 严格选项预算 ratchet（当前 0/0/0）
+npm run check:swift-concurrency     # 默认 complete（需 Xcode；当前 0 warnings）
+npm run hooks:install               # 安装 .githooks/pre-commit（已在本机执行）
 bash .claude/skills/code-remote-delivery/scripts/delivery-status.sh --topic <topic>
 ```
 
-## 5. 约束
+## 3. 后续（可选）
+
+- 评估 `SWIFT_VERSION: "6.0"`（Swift 6 language mode）切换，逐项验证 SDK/第三方 API 兼容性。
+- `typescript-eslint` 升级到 `strictTypeChecked` 并评估 `no-unnecessary-condition`、`only-throw-error` 等更严格规则；Lint 规则保持只用单一 formatter。
+- 可选 self-hosted macOS runner：`workflow_dispatch`/label `full-acceptance` 跑全量 XCUITest + 21 截图 + evidence-flow 自动审计（需要 Xcode + Claude CLI + ngrok 配置）。
+- 每次清账新增能力：只允许 `--update` 锁低基线，禁止上调；新增 `eslint-disable` / `@ts-expect-error` / Swift 并发逃逸（`@unchecked Sendable`、`nonisolated(unsafe)`、`Task.detached`）必须写明理由。
+
+## 4. 约束
 
 - 不得通过上调 `scripts/quality-baselines.json` 绕过 CI；预算只允许下降（`--update` 仅用于锁低改进）。
 - 新增 `eslint-disable` / `@ts-expect-error` / Swift 并发逃逸（`@unchecked Sendable`、`nonisolated(unsafe)`、`Task.detached`）必须在代码或 PR 说明理由。

@@ -1,7 +1,7 @@
 # Swift / SwiftUI / WebKit 专项审查清单（Code Remote）
 
 > 适用：`ios/CodeRemote/**/*.swift`、`ios/CodeRemote/web/terminal.html`、`ios/CodeRemoteTests/`、`ios/CodeRemoteUITests/`。配合 `REVIEW.md` Top 10 与 `PROJECT_CHECKLIST.md` 使用；由 `code-remote-reviewer` 在 Swift/WebView 改动时必读。
-> 本项目基线：iOS 17+，`SWIFT_VERSION: "5.0"`，`SWIFT_STRICT_CONCURRENCY: minimal`（尚未迁移 Swift 6 完整严格并发），无 SPM 依赖，`project.yml` + `xcodegen generate`，终端用 WKWebView + 原生隐藏 `UITextField` 键盘桥。
+> 本项目基线：iOS 17+，`SWIFT_VERSION: "5.0"`，`SWIFT_STRICT_CONCURRENCY: complete`（完整严格并发检查，0 warnings；尚未切换 Swift 6 language mode），无 SPM 依赖，`project.yml` + `xcodegen generate`，终端用 WKWebView + 原生隐藏 `UITextField` 键盘桥。
 
 ## 1. 并发与 Actor 隔离
 
@@ -10,7 +10,7 @@
 - [ ] **结构化并发优先**：视图生命周期任务用 `.task {}`（自动取消）；手动 `Task {}` 必须被持有并可取消（如 `refreshTask`/`copyResetTask`/`listenTask`/`pingTask`/`reconnectTask`），在 `onDisappear`/`stop`/`deinit`/新请求/用户取消时 `cancel()`；取消后不得把 `CancellationError` 展示给用户。
 - [ ] **`Task.detached` 默认禁止**：如确需使用，注释说明为何不继承 actor/task-local context；不要用 `Task.detached` 解决编译警告。
 - [ ] **隔离逃逸需理由**：`nonisolated` 仅用于纯函数/确实不碰隔离状态（如 `jsStringLiteral`、URLSession delegate 跳回 MainActor）；`@unchecked Sendable`、`nonisolated(unsafe)`、`@preconcurrency` 必须注释理由与安全论证。
-- [ ] **未来迁移 Swift 6 strict concurrency**：新代码主动标注 `@MainActor`/`Sendable`、避免捕获非 Sendable 状态跨边界；当前 `minimal` 下编译器不会报的竞态靠 review 发现；不要在新代码里继续扩散隐式跨线程访问。
+- [ ] **Swift 严格并发已开启（`complete`）**：新代码主动标注 `@MainActor`/`Sendable`、避免捕获非 Sendable 状态跨边界；当前为 Swift 5 language mode + complete 检查（0 warnings），后续评估 `SWIFT_VERSION: 6.0`；不要在新代码里继续扩散隐式跨线程访问或上调并发基线。
 - [ ] **continuation/回调恰好恢复一次**：`withCheckedContinuation`、Delegate、Combine 回调不得重复 resume/丢回调；取消/关闭路径必须 resolve/reject 挂起操作。
 
 ## 2. 错误处理与模型解码
@@ -52,7 +52,7 @@
 - [ ] **XCTest/XCUITest**：测试名描述行为；异步等待用 `waitForExistence`/expectation 不用裸 sleep（除非等动画/系统键盘并加注释）；断言唯一标记、负断言可失败、测试能拦住旧实现；UI 测试标识稳定、叶子控件。
 - [ ] **全量 UI 与截图**：共享键盘/手势/导航改动跑 `./e2e/run-ios-ui-tests.sh` 全量并核对 21 张截图同次生成；`test01`（键盘/⇧Tab/Ctrl）与相关用例必须回归；单跑测试后要恢复/重跑全量截图。
 - [ ] **工程文件**：新增/删除 Swift 文件运行 `xcodegen generate` 并提交 `project.pbxproj`；不引入 SPM；不传 `CODE_SIGNING_ALLOWED=NO`；模拟器/真机构建命令区分；真机安装用 `devicectl`。
-- [ ] **工具现状与建议**：Xcode 27.3 自带 `xcrun swift-format`（如 `swift format lint --recursive ios/CodeRemote`），但本项目尚未建立格式基线，先对新/改文件人工保持一致风格；`npm run check:swift-concurrency` / CI `ios-quality` 以 `SWIFT_STRICT_CONCURRENCY=targeted` 构建并对照 `scripts/quality-baselines.json` 只降不升预算（当前基线 targeted 7 个唯一 warning、complete 18 个），新代码不得增加并发警告；逐步修账后将 `project.yml` 切 targeted/complete 并评估 Swift 6。
+- [ ] **工具现状与建议**：Xcode 27.3 自带 `xcrun swift-format`（如 `swift format lint --recursive ios/CodeRemote`），但本项目尚未建立格式基线，先对新/改文件人工保持一致风格；`npm run check:swift-concurrency` / CI `ios-quality` 以 `SWIFT_STRICT_CONCURRENCY=complete` 构建并对照 `scripts/quality-baselines.json` 只降不升预算（当前 targeted 与 complete 基线均为 0），新代码不得增加并发警告；Swift 6 language mode 评估列为后续可选事项。
 
 ## 7. Review 问题模板（Swift 改动）
 

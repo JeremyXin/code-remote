@@ -47,16 +47,16 @@ jobs:
         run: brew install xcodegen
       - name: Generate Xcode project
         run: cd ios && xcodegen generate
-      - name: Build with targeted strict concurrency
+      - name: Build with complete strict concurrency
         shell: bash
         run: |
           set -o pipefail
           cd ios
           xcodebuild -project CodeRemote.xcodeproj -scheme CodeRemote -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath DerivedData \
-            build SWIFT_STRICT_CONCURRENCY=targeted 2>&1 | tee /tmp/swift-targeted.log
+            build SWIFT_STRICT_CONCURRENCY=complete 2>&1 | tee /tmp/swift-complete.log
       - name: Swift strict-concurrency warning budget (ratchet)
-        run: node scripts/swift-strict-concurrency-check.mjs --log /tmp/swift-targeted.log --level targeted
+        run: node scripts/swift-strict-concurrency-check.mjs --log /tmp/swift-complete.log --level complete
       - name: iOS unit tests (CodeRemoteTests)
         shell: bash
         run: |

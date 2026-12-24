@@ -1,7 +1,7 @@
 # TypeScript / Node 专项审查清单（Code Remote）
 
 > 适用：`host/src/**/*.ts`、`host/test/**/*.ts`、`e2e/**/*.ts`、`scripts/**/*.mjs`。配合 `REVIEW.md` Top 10 与 `PROJECT_CHECKLIST.md` 使用；由 `code-remote-reviewer` 在 TS 改动时必读。
-> 本项目基线：Node >= 22.18 直接运行 `.ts`（无 build step，native type stripping），`tsconfig.json` 启用 `strict / noEmit / allowImportingTsExtensions / erasableSyntaxOnly / verbatimModuleSyntax / types:["node"]`，并已开启 `noFallthroughCasesInSwitch`、`noImplicitOverride`（zero-error 基线）。
+> 本项目基线：Node >= 22.18 直接运行 `.ts`（无 build step，native type stripping），`tsconfig.json` 启用 `strict / noEmit / allowImportingTsExtensions / erasableSyntaxOnly / verbatimModuleSyntax / types:["node"]`，并已开启 `noFallthroughCasesInSwitch`、`noImplicitOverride`、`noUncheckedIndexedAccess`、`exactOptionalPropertyTypes`（全部 zero-error 基线）。
 
 ## 1. 类型纪律（Type Discipline）
 
@@ -11,7 +11,8 @@
 - [ ] **抑制注释**：`@ts-ignore` 禁用（如确需用 `@ts-expect-error` 必须写明具体错误与原因/issue）；不得新增无注释的 `as any`/`as unknown as T`。
 - [ ] **闭合联合穷尽处理**：对 `protocol.ts` 的请求/事件/会话类型等闭合 union，`switch`/`if` 链应穷尽；新增变体时未处理路径应编译失败（`never` helper/`assertNever`），不要用静默 `default` 吞掉新变体。
 - [ ] **优先 `satisfies` / `as const`**：对象字面量需要校验结构但不丢失字面量类型时用 `satisfies`；不要用 `as` 提升/放宽类型。
-- [ ] **`exactOptionalPropertyTypes`**（可选增强，当前约 22 处报错）与 **`noUncheckedIndexedAccess`**（当前约 73 处报错）已评估：迁移前新代码应避免依赖 `undefined` 隐式假设，数组/Map 访问显式判空。
+- [ ] **`exactOptionalPropertyTypes`** 与 **`noUncheckedIndexedAccess`** 已开启（0 错误）：可选字段声明按需显式 `| undefined`，数组/Map/正则分组访问显式判空或 `??` 兜底；新代码不得通过上调基线绕过。
+- [ ] **类型感知 lint 零警告**：`npm run lint` 使用 `--max-warnings 0`，`no-unsafe-*`、`no-non-null-assertion`、`no-unnecessary-type-assertion`、`prefer-promise-reject-errors`、`no-unused-private-class-members` 均为 error；测试/e2e 仅放宽 `any`/unsafe/非空断言等测试夹具规则。
 
 ## 2. Node 原生 TypeScript 与模块边界
 
@@ -49,6 +50,6 @@
 
 ## 6. 工具与业界实践（当前项目）
 
-- 已有：`strict: true`、`tsc --noEmit` 独立 CI step、Node native type stripping 兼容选项；已开启零错误选项 `noFallthroughCasesInSwitch` / `noImplicitOverride`；ESLint 9 + typescript-eslint 8 type-aware（`npm run lint`，Phase 1 规则见 `eslint.config.js`）与 Prettier（`npm run format:check`）；`npm run check:strict-ts` 对 noUncheckedIndexedAccess/exactOptionalPropertyTypes 做只降不升预算（基线见 `scripts/quality-baselines.json`）。
-- 推荐逐步引入：**typescript-eslint 类型感知规则**（`no-floating-promises`、`no-misused-promises`、`no-explicit-any`、`no-unsafe-*`、`switch-exhaustiveness-check`、`consistent-type-imports`）或 Biome（注意 Biome 对 missing-await 覆盖弱于 typescript-eslint）；只让 lint 管类型/正确性，格式交给单一 formatter，CI 单独跑 `tsc --noEmit`（type stripping/构建成功不等于类型检查通过）。
+- 已有：`strict: true`、`tsc --noEmit` 独立 CI step、Node native type stripping 兼容选项；已开启 `noFallthroughCasesInSwitch` / `noImplicitOverride` / `noUncheckedIndexedAccess` / `exactOptionalPropertyTypes`；ESLint 9 + typescript-eslint 8 type-aware（`npm run lint`，`--max-warnings 0`，所有正确性规则 error，见 `eslint.config.js`）与 Prettier（`npm run format:check`）；`npm run check:strict-ts` 对严格选项做只降不升预算（当前全部 0，基线见 `scripts/quality-baselines.json`）。
+- 可选后续：升级 `strictTypeChecked` 并评估 `no-unnecessary-condition`、`only-throw-error` 等更严格规则；Lint 只做正确性，格式交给单一 formatter，CI 单独跑 `tsc --noEmit`（type stripping/构建成功不等于类型检查通过）。
 - 评审提示：报告发现时说明「哪行、什么输入会触发、运行时后果、最小修复」；对 `as any`/`@ts-expect-error` 等抑制代码要求附理由。

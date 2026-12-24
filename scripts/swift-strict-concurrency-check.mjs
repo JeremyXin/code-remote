@@ -17,7 +17,7 @@ const valueOf = (flag) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const update = args.includes('--update');
-const level = valueOf('--level') || 'targeted';
+const level = valueOf('--level') || 'complete';
 const logArg = valueOf('--log');
 if (!['targeted', 'complete'].includes(level)) {
   console.error('Usage: --level targeted|complete');

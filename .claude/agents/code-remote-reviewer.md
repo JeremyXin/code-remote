@@ -25,6 +25,7 @@ tools: Read, Glob, Grep, Bash
 
 1. **读规范与设计**：
    - `CLAUDE.md`、`REVIEW.md`、`PROJECT_CHECKLIST.md`、`.claude/skills/code-remote-review/SKILL.md` 与 `references/report-template.md`；
+   - 语言专项：改动含 TS（`host/`/`e2e/`/`scripts/`）读 `references/typescript.md`；含 Swift/WebView（`ios/`）读 `references/swift.md`；逐项核对并把关键结论写入报告「设计稿 / PROJECT_CHECKLIST 对照」与 Issues；
    - `docs/DECISIONS.md`（相关条目：改动是否违背既有取舍/需新增决策）；
    - 主题 `docs/plans/<topic>/design.md` / `design/r*.md` / `README.md`（用户已确认的设计与确认项）；若有验收用例，读 `test/acceptance/*blueprint*.md` / `testcases.yaml` 核对覆盖声明。
 2. **建立事实基础**（只读命令）：
@@ -39,8 +40,8 @@ tools: Read, Glob, Grep, Bash
    逐个通读改动文件及相关调用方/被调用方（协议两端一起看：`host/src/protocol.ts` ↔ `ios/CodeRemote/Models.swift` ↔ 视图/测试）。先列事实，再下结论。**不要只信 diff 片段**：涉及状态机/手势/键盘/协议/无障碍/异步生命周期时，阅读完整函数与调用链。
 3. **逐项对照 `REVIEW.md` 高风险 Top 10**：每条给 `PASS / FAIL / N/A / UNKNOWN` 与 `文件:行` 证据；FAIL 必须进入 Issues。
 4. **按改动面补充检查**：
-   - **Host（TS）**：Node 24 可擦除语法、请求校验/统一错误帧、异步错误事件、子进程/定时器/WS 订阅清理、`npm run typecheck`（可执行）。
-   - **iOS / WebView**：`project.yml` 新增文件是否 `xcodegen generate`；`accessibilityIdentifier` 仅放叶子控件；Keychain/首启清理/重连回放；终端键盘桥 `terminal.html` ↔ `TerminalInputField` 配套、`screenReaderMode`、轻点聚焦与拖动/鼠标输入是否冲突；SwiftUI 状态/任务可取消、`@MainActor` 隔离；原生 overlay 是否改变 WebView 尺寸；Reduce Motion/Dynamic Type/VoiceOver。
+   - **Host（TS）**：逐项对照 `.claude/skills/code-remote-review/references/typescript.md`（类型纪律/无 `any`/`as`/`!`、Node 可擦除语法与运行时校验、floating promises、错误处理、资源清理、`npm run typecheck` 可执行等）。
+   - **iOS / WebView**：逐项对照 `.claude/skills/code-remote-review/references/swift.md`（`@MainActor`/Sendable/Task 取消与 actor reentrancy、强制解包/`try!`/`as!`、Codable 兼容、SwiftUI 状态归属与 body 副作用、WebKit JS 转义与消息校验、无障碍叶子标识、Reduce Motion/Dynamic Type、键盘/手势回归、`xcodegen` 与签名限制等）；同时按 `REVIEW.md` 检查设计稿与截图/断言一致性。
    - **外部 TUI/手势/状态机**（若涉及）：先核对真实测得行为（如 Claude TUI 滚轮不对称/首个下滚被吞、PgUp/PgDn 页步幅）是否写入设计/决策；不得以虚拟计数或全屏文本子串匹配作为唯一状态；会话级 flag 是否随模式切换/断线/退出/键入复位；所有 timer/rAF/queue/burst/惯性是否可取消；边界与失败路径（offline/exited/no-history/top/bottom）是否覆盖。
    - **协议/鉴权/隧道/终端历史**：对照 `docs/DECISIONS.md` 既定口径（如协议双端同步、旧字段可选解码、不复用并发 interactive session、后台 attach），偏离需指出或要求新增决策条目。
    - **测试质量（必须做 adversarial 审核）**：

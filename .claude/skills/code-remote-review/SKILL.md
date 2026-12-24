@@ -19,6 +19,7 @@ description: Code Remote 项目级代码审查工作流。提交前使用：先�
 2. `PROJECT_CHECKLIST.md`：提交前 10 问与真实返工教训。
 3. `CLAUDE.md`、`docs/DECISIONS.md`（相关条目，确认不违背既有决策）。
 4. 主题设计：`docs/plans/<topic>/design.md`（或 `design/r*.md`）、`README.md`、已确认的用户选择。
+5. 语言专项（改动含对应源码时）：`references/typescript.md`（host/e2e/scripts）与/或 `references/swift.md`（ios Swift/WebView 桥/UI 测试）。
 5. 若本次改动涉及 UI/交互/验收：同时看 `docs/testing/ACCEPTANCE.md` 与主题 `test/acceptance/` 覆盖声明。
 
 ## 1. 确定范围与预检（只读、确定性）
@@ -41,6 +42,7 @@ description: Code Remote 项目级代码审查工作流。提交前使用：先�
 - 工作目录、审查范围（`git diff <base>` + 未跟踪文件）、主题目录与设计稿路径、用户已确认项；
 - 预检输出要点与已知红旗；
 - 模式 `standard` / `deep`；
+- 涉及 TS 改动时附 `references/typescript.md`，涉及 Swift/WebView 改动时附 `references/swift.md` 要求 reviewer 逐项核对；
 - 明确要求：**最终回复必须是完整结构化报告**（模板见 `.claude/skills/code-remote-review/references/report-template.md`），第一行为 `Critical N / Major N / Minor N`，不得只回「已完成/审查结束」。
 
 ### deep 模式触发条件（任一命中）

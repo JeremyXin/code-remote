@@ -245,3 +245,10 @@
 - **问题**：已有 `code-remote-review` 与 `code-remote-test-evaluation` 两个阶段 skill，但「什么时候走哪个门禁、例外情况（docs-only/hotfix/UI）、退出条件与失败路由」未收敛成统一 SOP，容易在各轮沟通中遗漏。
 - **决策：分层固化**：`CLAUDE.md` 只保留**常驻、每次会话必读的硬门禁摘要**与 skill 入口（必须按 delivery SOP 顺序；未过 review/evaluation 不得提交；docs-only 豁免需显式说明）；详细可执行 SOP 放入项目 skill `.claude/skills/code-remote-delivery/SKILL.md`（`/code-remote-delivery`）+ `references/sop-matrix.md`（改动类型×门禁×证据矩阵、Stage 0–5 退出条件、失败路由）+ `scripts/delivery-status.sh`（只读阶段判断）。不把全部细节塞进 CLAUDE.md（上下文膨胀/难维护），也不只放独立文档（无自动触发）。
 - **统一流程**：开工/分类 → UI 设计门禁（如涉及）→ 实现与自测 → `/code-remote-review`（完整报告校验 + `review/final.md`）→ `/code-remote-test-evaluation`（产物/新鲜度校验 + deep 语义审计）→ 文档与拆分提交。
+
+
+## D-32 Swift / TypeScript 语言专项评审规范与工具基线（2026-12-24）
+
+- **背景**：已有 `REVIEW.md` 通用 Top 10 与项目 checklist，但缺少按语言落地的审查细则；检索业界实践（WebKit Swift Guide、Apple Swift 6 strict concurrency、TypeScript/Node native TS 约束、typescript-eslint type-checked、ChainSafe/Swift 社区评审 skill、Claude Code 验证技能链）后补充。
+- **落地**：新增 `.claude/skills/code-remote-review/references/typescript.md`（无 `any`/无依据 `as`/`!`、Node 擦除语法与 `.ts` import、外部数据运行时校验、floating promises、错误/资源清理、exhaustive union、测试与工具演进）与 `swift.md`（`@MainActor`/actor reentrancy/Task 取消、强制解包/`try!`/`as!`、Codable 兼容、SwiftUI 状态与 body 副作用、WebKit JS 转义/消息校验、无障碍/Reduce Motion/键盘手势回归、strict concurrency 迁移路线）；接入 reviewer agent、`code-remote-review` skill、`REVIEW.md`、`PROJECT_CHECKLIST.md`。
+- **工具基线**：`tsconfig.json` 开启 `noFallthroughCasesInSwitch` 与 `noImplicitOverride`（实测零报错）；`noUncheckedIndexedAccess`(约 73 错)/`exactOptionalPropertyTypes`(约 22 错) 列入渐进迁移；推荐逐步引入 typescript-eslint type-checked 规则、Xcode 自带 `swift-format` 与 SwiftLint（先对改文件/后全仓基线），并从 `SWIFT_STRICT_CONCURRENCY: minimal` 向 targeted/complete 迁移。

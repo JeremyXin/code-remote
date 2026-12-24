@@ -440,8 +440,8 @@ final class PairingFlowUITests: XCTestCase {
         XCTAssertTrue(keyboard.waitForExistence(timeout: 8), "keyboard should open to type the fixture command")
         let fixturePath = "/tmp/cr-tui-fixture-\(UUID().uuidString.prefix(8)).js"
         let fixtureScript = #"""
-        let page=0,b='';const fs=require('fs');function draw(){let s='\x1b[2J\x1b[H';for(let i=0;i<20;i++)s+='PAGE '+page+' LINE '+i+'\r\n';s+=(page?'Jump to bottom (click) \u2193':'Latest TUI_LATEST')+'\r\n';process.stdout.write(s)}
-        process.stdin.setRawMode(true);process.stdin.resume();process.stdin.on('data',d=>{b+=d.toString();const re=/\x1b\[<(64|65);\d+;\d+M/g;let m;while((m=re.exec(b))){page=Math.max(0,Math.min(20,page+(m[1]==='64'?1:-1)));draw()}b=''});process.on('SIGWINCH',draw);process.stdout.write('\x1b[?1049h\x1b[?1000h\x1b[?1006h');draw();setTimeout(()=>{process.stdout.write('\x1b[?1000l\x1b[?1006l\x1b[?1049l');try{fs.unlinkSync(__filename)}catch(e){}process.exit(0)},30000);
+        let page=0,b='',sw=false;const fs=require('fs');function draw(){let s='\x1b[2J\x1b[H';for(let i=0;i<20;i++)s+='PAGE '+page+' LINE '+i+'\r\n';s+=(page?'Jump to bottom (click) \u2193':'Latest TUI_LATEST')+'\r\n';process.stdout.write(s)}
+        process.stdin.setRawMode(true);process.stdin.resume();process.stdin.on('data',d=>{b+=d.toString();const re=/\x1b\[<(64|65);\d+;\d+M/g;let m;while((m=re.exec(b))){if(m[1]==='64'){sw=true;page=Math.min(60,page+1);draw()}else{if(sw){sw=false;continue}page=Math.max(0,page-1);draw()}}b=''});process.on('SIGWINCH',draw);process.stdout.write('\x1b[?1049h\x1b[?1000h\x1b[?1006h');draw();setTimeout(()=>{process.stdout.write('\x1b[?1000l\x1b[?1006l\x1b[?1049l');try{fs.unlinkSync(__filename)}catch(e){}process.exit(0)},30000);
         """#
         let b64 = Data(fixtureScript.utf8).base64EncodedString()
         app.typeText("echo '\(b64)' | base64 -D > \(fixturePath) && node \(fixturePath)\n")
@@ -458,7 +458,17 @@ final class PairingFlowUITests: XCTestCase {
         XCTAssertTrue(jumpHint.waitForExistence(timeout: 6), "TUI fixture should render an earlier page after wheel-up")
         attachScreenshot(app, name: "20-terminal-tui-swipe-history")
 
-        // Native back-to-latest sends SGR wheel down and returns to the latest TUI page.
+        // Swiping back toward latest must reach the real bottom even though Claude swallows the
+        // first wheel-down after an up burst (the fixture mimics that asymmetry).
+        for _ in 0..<5 where !latestMarker.exists {
+            dragTerminal(webView, from: 0.8, to: 0.15)
+        }
+        XCTAssertTrue(latestMarker.waitForExistence(timeout: 6), "swiping toward latest should reach the latest TUI page")
+        XCTAssertTrue(backToLatest.waitForNonExistence(timeout: 6), "pill should hide once TUI reaches the bottom")
+
+        // Native back-to-latest sends a wheel-down burst and returns to the latest TUI page.
+        dragTerminal(webView, from: 0.3, to: 0.75)
+        XCTAssertTrue(backToLatest.waitForExistence(timeout: 6), "second TUI swipe should show back-to-latest")
         backToLatest.tap()
         XCTAssertTrue(backToLatest.waitForNonExistence(timeout: 6), "back-to-latest should hide after TUI return")
         XCTAssertTrue(latestMarker.waitForExistence(timeout: 6), "TUI should return to its latest page")

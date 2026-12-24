@@ -147,7 +147,7 @@ xcodebuild test -project CodeRemote.xcodeproj -scheme CodeRemote \
 | [`CLAUDE.md`](CLAUDE.md) | Contributor guide: architecture, commands, pitfalls, Apple design rules, workflow |
 | [`PROGRESS.md`](PROGRESS.md) | Current status, test baseline, next steps (read at session start, update before ending) |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Append-only decision log (the “why” behind non-obvious choices and pitfalls) |
-| [`REVIEW.md`](REVIEW.md) | Review rules + high-risk Top 10 checklist; review subagent `code-remote-reviewer` |
+| [`REVIEW.md`](REVIEW.md) | Review rules + high-risk Top 10 checklist; entry: `/code-remote-review` skill + `code-remote-reviewer` subagent |
 | [`PROJECT_CHECKLIST.md`](PROJECT_CHECKLIST.md) | Project-level quality checklist distilled from real rework: state machines, test assertions, UI/device pitfalls and a pre-commit 10-question gate |
 | [`docs/testing/ACCEPTANCE.md`](docs/testing/ACCEPTANCE.md) | Acceptance standard (L0–L5 layers, evidence formats, pass gates) |
 | [`docs/plans/README.md`](docs/plans/README.md) | Topic directory convention `docs/plans/<YYYY-MM-DD>-<slug>/` |

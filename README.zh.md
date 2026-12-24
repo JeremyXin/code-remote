@@ -147,7 +147,7 @@ xcodebuild test -project CodeRemote.xcodeproj -scheme CodeRemote \
 | [`CLAUDE.md`](CLAUDE.md) | 协作指南：架构、命令、关键坑点、Apple 设计规范、工作流 |
 | [`PROGRESS.md`](PROGRESS.md) | 当前进度、测试基线、下一步（会话开始读、结束更新） |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | append-only 决策记录（非显而易见选择与踩坑的 why） |
-| [`REVIEW.md`](REVIEW.md) | 审查口径与高风险 Top 10 checklist；审查 subagent `code-remote-reviewer` |
+| [`REVIEW.md`](REVIEW.md) | 审查口径与高风险 Top 10 checklist；审查入口：`/code-remote-review` skill + `code-remote-reviewer` subagent |
 | [`PROJECT_CHECKLIST.md`](PROJECT_CHECKLIST.md) | 项目级开发质量 checklist：真实返工教训、状态机/测试断言/UI/发布自检与提交前 10 问 |
 | [`docs/testing/ACCEPTANCE.md`](docs/testing/ACCEPTANCE.md) | 验收标准（L0–L5 分层、证据形式、通过门禁） |
 | [`docs/plans/README.md`](docs/plans/README.md) | 主题目录规范 `docs/plans/<YYYY-MM-DD>-<slug>/` |

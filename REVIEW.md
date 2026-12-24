@@ -1,7 +1,7 @@
 # Review instructions（Code Remote）
 
 > 这里只写「评审时该盯什么」。「怎么写代码/怎么跑」在 `CLAUDE.md`，「开发过程避坑与提交前自检」在 `PROJECT_CHECKLIST.md`，这里不重复；冲突时以 `CLAUDE.md` 与代码事实为准并更新本文件。
-> 审查入口：项目 subagent `.claude/agents/code-remote-reviewer.md`（提交前调用）。
+> 审查入口：项目 skill `.claude/skills/code-remote-review/SKILL.md`（`/code-remote-review`，负责预检 → 派发 reviewer → 报告校验 → 修复复审 → 落盘 `review/r*.md`/`final.md`）+ 项目 subagent `.claude/agents/code-remote-reviewer.md`（只读审查执行）。
 
 ## 严重级别
 
@@ -43,3 +43,15 @@
 - 只报告亲眼看到的事实：读过的文件给 `文件:行`；没跑的测试/命令写「未执行」；推断标「推断」并写明缺口。
 - 区分「本次引入」与 `Pre-existing`（后者不阻断）。
 - 同类问题合并一条并列出全部位置；摘要首行给 `Critical N / Major N / Minor N`，无问题直说。
+
+
+## 审查流程与报告合同
+
+- **标准流程（`code-remote-review` skill）**：
+  1. 运行只读预检 `bash .claude/skills/code-remote-review/scripts/collect-review-context.sh [--base <ref>]`（检查改动面、删除的已跟踪文件、协议双端同步、新 Swift/cli 工程文件、UI/终端/键盘测试提醒、设计/审查产物缺失、疑似密钥、大文件等红旗）；
+  2. 派发 `code-remote-reviewer`（给出范围、模式 `standard|deep`、主题设计路径、用户确认项、预检要点），要求**最终回复**为完整结构化报告；
+  3. 主会话将报告落盘 `docs/plans/<topic>/review/r<n>.md`，运行 `node .claude/skills/code-remote-review/scripts/validate-review-report.mjs <file>`；校验失败（如只回「已完成」、缺 Top 10 表/证据/未执行项）必须让 reviewer 补全或重新派发；
+  4. 修复 Critical/Major → 按改动面复测 → 需要时二次复审 → 写 `review/final.md`；功能行为变化后按 `docs/testing/ACCEPTANCE.md` 重跑验收门禁。
+- **报告模板**：`.claude/skills/code-remote-review/references/report-template.md`（第一行 `Critical N / Major N / Minor N`、风险等级、Top 10 表、Critical/Major/Minor Issues、设计/`PROJECT_CHECKLIST.md` 对照、已检查无问题、未执行）。
+- **deep 模式**：命中鉴权/协议双端/PTY/终端键盘手势/JS↔Swift/异步状态机/大改动时启用；要求 adversarial 检查状态机取消复位、跨模式状态泄漏、断言自匹配与 negative control、夹具确定性、断线/退出/旧版本兼容，并对 Major/Critical 标注 `CONFIRMED`/`PLAUSIBLE` 与复核。
+- **证据与反证**：reviewer 必须以代码路径取证；主会话不得自行补写发现；Major 修复后必须复测/复审，不得口头宣称通过。

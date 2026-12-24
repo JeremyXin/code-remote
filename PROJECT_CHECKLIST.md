@@ -53,7 +53,7 @@
 - [ ] 多处入口行为一致（会话列表 / 聊天页只读栏 / 终端管理页共享同一 guidance / sheet / 命令构造 / 错误映射）。
 - [ ] 无障碍与视觉：叶子 identifier、44pt 命中、对比度、Dynamic Type、Reduce Motion、VoiceOver 播报；中文文案无英文占位与内部 code；终端始终深色 token。
 - [ ] 协议双端同步且新字段可选解码；Host 改动跑 `npm run typecheck` + 单测 + 相关 E2E；iOS 改动跑单测 + UI；不修改全局 `test-evidence-flow`。
-- [ ] 代码审查 subagent 必须返回完整结构化发现（不要只回「已完成」）；修复后复跑相关测试并在 `review/r*.md` 记录；代码审查/验收未完成前不得宣称通过。
+- [ ] 通过 `code-remote-review` skill 完成审查：预检红旗已处理 → reviewer 返回完整结构化报告并按模板落盘 `review/r*.md` → `validate-review-report.mjs` 通过 → Critical/Major 修复/复测/复审 → `review/final.md`；不得接受只回「已完成」的 stub 回复。
 
 ## 6. 文档 / 提交 / 发布
 

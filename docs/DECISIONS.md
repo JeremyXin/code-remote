@@ -224,3 +224,10 @@
 - **背景**：2026-12-20 ~ 2026-12-24 的会话阅读、后台会话接管、终端手指滑动等迭代反复出现同类返工：假设外部 TUI 行为、虚拟计数/全屏文本匹配误判、测试自匹配与夹具不确定、单跑 UI 丢失截图、瞬时 UI 断言时机、Task/定时器不可取消、模糊回退/静默错误、覆盖声明与实际断言不一致、真机与网络操作问题。
 - **决策**：新增根目录 `PROJECT_CHECKLIST.md`（开发前/中/提交前 checklist + 提交前 10 问 + 已验证外部事实速查），作为 `REVIEW.md`（评审口径）与 `docs/testing/ACCEPTANCE.md`（证据门禁）之间的开发过程避坑层；`CLAUDE.md`（session start/end、review gate）、`REVIEW.md`、`README`/`README.zh` 与 `code-remote-reviewer` 均引用。
 - **维护**：每次代码审查/验收/真机反馈发现可复用教训，追加更新本清单并写新 `D-xx` 条目（append-only）；一次性环境故障不写入。
+
+
+## D-29 代码审查升级为项目 Skill + 报告合同 + 可校验门禁（2026-12-24）
+
+- **现状缺口**：项目原有 `REVIEW.md` + `code-remote-reviewer` subagent，但没有项目级 review skill/预检脚本/报告完整性校验；主会话手动派发，reviewer 两次返回「已完成」短句，完整发现只留在中间消息；报告未落盘模板不统一，测试断言 negative control、设计/Checklist 对照与 deep 复审流程依赖人工自觉。
+- **设计**：新增 `.claude/skills/code-remote-review/`——`SKILL.md`（`/code-remote-review`：范围→只读预检→派发 reviewer→报告校验→修复/复审闭环→PROJECT_CHECKLIST §7 提交门禁）、`scripts/collect-review-context.sh`（红旗：删除截图/协议不同步/新 Swift 未 xcodegen/UI 终端测试提醒/密钥/大文件/缺设计或 review）、`scripts/validate-review-report.mjs`（第一行计数、Top10 表≥10 行、Issues 分级、证据/失败场景、未执行、拒绝 stub）、`references/report-template.md`；升级 `code-remote-reviewer`（必读 skill/清单/设计、deep 模式、最终消息必须完整报告、adversarial 检查断言自匹配/negative control/夹具确定性/跨模式状态）。
+- **接入**：`CLAUDE.md` code review gate 改为先走 skill；`REVIEW.md` 增加审查流程与报告合同；`PROJECT_CHECKLIST.md` §5、`README`/`README.zh` 增加入口。

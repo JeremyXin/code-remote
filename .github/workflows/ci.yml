@@ -37,7 +37,8 @@ jobs:
 
   ios-quality:
     name: iOS build + unit + concurrency budget
-    runs-on: macos-15
+    # Intel macOS 15 runner: avoids arm64 runner capacity queues on public GitHub Actions.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

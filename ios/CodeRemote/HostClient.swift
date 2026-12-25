@@ -41,6 +41,7 @@ enum HostError: LocalizedError, Equatable {
             case "background_required": return "该会话是电脑上的交互式会话，需要先转为后台会话后再接管。"
             case "not_found": return "未找到活跃的 Claude 会话，可能已在电脑上结束。"
             case "managed_session": return "该会话由应用管理，请直接在聊天页继续。"
+            case "session_closed": return "会话已结束，请返回历史会话重新打开。"
             case "bad_request": return message
             default: return message
             }

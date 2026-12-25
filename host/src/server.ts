@@ -6,16 +6,20 @@ import { WebSocketServer } from 'ws';
 import type { WebSocket, RawData } from 'ws';
 import type { Duplex } from 'node:stream';
 import { AuthError, type AuthStore, type PublicDevice } from './auth.ts';
-import type { ClaudeManager } from './claude-manager.ts';
+import { ClaudeSessionClosedError, phaseForStatus, type ClaudeManager } from './claude-manager.ts';
 import type { TerminalManager } from './terminal-manager.ts';
 import {
   PROTOCOL_VERSION,
   clampInt,
+  type ClaudeActiveSessionInfo,
   type EventFrame,
   type RequestFrame,
   type ResponseFrame,
   type SessionListData,
 } from './protocol.ts';
+
+const DEFAULT_AGENT_POLL_INTERVAL_MS = 4000;
+const DEFAULT_SWEEP_INTERVAL_MS = 60_000;
 
 function wsRawDataToString(data: RawData): string {
   if (Buffer.isBuffer(data)) return data.toString('utf8');
@@ -34,6 +38,10 @@ export interface HostServerOptions {
   version?: string;
   /** Optional JSON file used to persist recently used workspace paths across host restarts. */
   workspaceFile?: string;
+  /** Interval for polling external `claude agents --json` while a client is online (default 4s). */
+  agentPollIntervalMs?: number;
+  /** Interval for closing idle managed sessions past their TTL (default 60s). */
+  sweepIntervalMs?: number;
 }
 
 interface ClientState {
@@ -57,6 +65,11 @@ export class HostServer {
   #clients = new Map<WebSocket, ClientState>();
   #recentWorkspaces: string[] = [];
   #heartbeat: NodeJS.Timeout | null = null;
+  #pollTimer: NodeJS.Timeout | null = null;
+  #sweepTimer: NodeJS.Timeout | null = null;
+  #agentPollRunning = false;
+  #agentsSignature: string | undefined;
+  #lastKnownAgents: ClaudeActiveSessionInfo[] | undefined;
   #onClaudeEvent: (event: string, data: unknown) => void;
   #onTerminalOutput: (data: unknown) => void;
   #onTerminalExit: (data: unknown) => void;
@@ -65,7 +78,11 @@ export class HostServer {
   constructor(opts: HostServerOptions) {
     this.#opts = opts;
     this.#recentWorkspaces = [path.resolve(opts.workspace), ...this.#loadPersistedWorkspaces()];
-    this.#onClaudeEvent = (event, data) => this.broadcast(event, data);
+    this.#onClaudeEvent = (event, data) => {
+      this.broadcast(event, data);
+      // Managed session lifecycle changes also change the session list (active/idle/removed).
+      if (event === 'claude.status') this.broadcast('session.updated', {});
+    };
     this.#onTerminalOutput = (data) => this.broadcast('terminal.output', data);
     this.#onTerminalExit = (data) => {
       this.broadcast('terminal.exit', data);
@@ -100,6 +117,16 @@ export class HostServer {
         this.#listeningPort = typeof addr === 'object' && addr ? addr.port : 0;
         this.#heartbeat = setInterval(() => this.#pingClients(), 30_000);
         this.#heartbeat.unref?.();
+        this.#pollTimer = setInterval(
+          () => void this.#pollAgents(),
+          this.#opts.agentPollIntervalMs ?? DEFAULT_AGENT_POLL_INTERVAL_MS,
+        );
+        this.#pollTimer.unref?.();
+        this.#sweepTimer = setInterval(
+          () => this.#sweepIdleSessions(),
+          this.#opts.sweepIntervalMs ?? DEFAULT_SWEEP_INTERVAL_MS,
+        );
+        this.#sweepTimer.unref?.();
         resolve({ port: this.#listeningPort });
       });
     });
@@ -107,6 +134,8 @@ export class HostServer {
 
   async close(): Promise<void> {
     if (this.#heartbeat) clearInterval(this.#heartbeat);
+    if (this.#pollTimer) clearInterval(this.#pollTimer);
+    if (this.#sweepTimer) clearInterval(this.#sweepTimer);
     this.#opts.claude.off('event', this.#onClaudeEvent);
     this.#opts.terminal.off('output', this.#onTerminalOutput);
     this.#opts.terminal.off('exit', this.#onTerminalExit);
@@ -226,6 +255,41 @@ export class HostServer {
     }
   }
 
+  /** Poll external CLI sessions while a client is online so status changes push a refresh. */
+  async #pollAgents(): Promise<void> {
+    if (this.#agentPollRunning) return;
+    if (![...this.#clients.values()].some((client) => client.authed)) return;
+    this.#agentPollRunning = true;
+    try {
+      const result = await this.#opts.claude.listActiveFromAgentsResult();
+      if (!result.ok) return;
+      const agents = result.agents;
+      this.#lastKnownAgents = agents;
+      const signature = agents
+        .map((a) => `${a.sessionId}:${a.status}:${a.agentKind ?? ''}:${a.cwd}`)
+        .sort()
+        .join('|');
+      const previous = this.#agentsSignature;
+      this.#agentsSignature = signature;
+      if (previous === undefined) {
+        // First baseline with a client online: push once so changes between its initial
+        // session.list and this poll are not missed.
+        if (signature !== '') this.broadcast('session.updated', {});
+      } else if (previous !== signature) {
+        this.broadcast('session.updated', {});
+      }
+    } catch {
+      // Best-effort discovery: keep the previous signature so a transient failure doesn't look like an empty list.
+    } finally {
+      this.#agentPollRunning = false;
+    }
+  }
+
+  #sweepIdleSessions(): void {
+    // Closed sessions emit claude.status exited, which the event bridge maps to session.updated.
+    this.#opts.claude.sweepIdle();
+  }
+
   async #handleMessage(ws: WebSocket, raw: string): Promise<void> {
     const state = this.#clients.get(ws);
     if (!state) return;
@@ -251,7 +315,10 @@ export class HostServer {
       const data = await this.#dispatch(ws, state, frame);
       this.#sendResponse(ws, { id, ok: true, data: data ?? {} });
     } catch (err) {
-      const code = err instanceof AuthError || err instanceof HostError ? err.code : 'error';
+      const code =
+        err instanceof AuthError || err instanceof HostError || err instanceof ClaudeSessionClosedError
+          ? err.code
+          : 'error';
       const message = err instanceof Error ? err.message : String(err);
       this.#sendResponse(ws, { id, ok: false, error: { code, message } });
     }
@@ -297,17 +364,13 @@ export class HostServer {
         const permissionMode = typeof frame.permissionMode === 'string' ? (frame.permissionMode as never) : undefined;
         const model = typeof frame.model === 'string' ? frame.model : undefined;
         this.#rememberWorkspace(cwd);
-        const result = this.#opts.claude.create({ cwd, prompt, permissionMode, model });
-        this.broadcast('session.updated', {});
-        return result;
+        return this.#opts.claude.create({ cwd, prompt, permissionMode, model });
       }
       case 'claude.open': {
         const sessionId = this.#requireString(frame, 'sessionId');
         const cwd = typeof frame.cwd === 'string' ? frame.cwd : undefined;
         const fork = Boolean(frame.fork);
-        const result = await this.#opts.claude.openChecked({ sessionId, cwd, fork });
-        this.broadcast('session.updated', {});
-        return result;
+        return this.#opts.claude.openChecked({ sessionId, cwd, fork });
       }
       case 'claude.send': {
         this.#opts.claude.send(this.#requireString(frame, 'sessionId'), this.#requireString(frame, 'text'));
@@ -336,8 +399,8 @@ export class HostServer {
         return {};
       }
       case 'claude.close': {
+        // close() emits claude.status exited, which the event bridge maps to session.updated.
         this.#opts.claude.close(this.#requireString(frame, 'sessionId'));
-        this.broadcast('session.updated', {});
         return {};
       }
       case 'claude.history': {
@@ -448,13 +511,18 @@ export class HostServer {
   }
 
   async #sessionList(): Promise<SessionListData> {
-    const [managed, external, history] = await Promise.all([
+    const [managed, agentsResult, history] = await Promise.all([
       Promise.resolve(this.#opts.claude.listManaged()),
-      this.#opts.claude.listActiveFromAgents(),
+      this.#opts.claude.listActiveFromAgentsResult(),
       this.#opts.claude.listHistory(),
     ]);
+    if (agentsResult.ok) this.#lastKnownAgents = agentsResult.agents;
+    // A transient `claude agents` failure keeps the last good external snapshot instead of clearing the list.
+    const external = agentsResult.ok ? agentsResult.agents : (this.#lastKnownAgents ?? []);
     const seen = new Set(managed.map((m) => m.sessionId));
-    const claudeActive = [...managed, ...external.filter((a) => !seen.has(a.sessionId))];
+    const claudeActive = [...managed, ...external.filter((a) => !seen.has(a.sessionId))]
+      .map((a): ClaudeActiveSessionInfo => (a.phase ? a : { ...a, phase: phaseForStatus(a.status) }))
+      .filter((a) => a.phase !== 'ended');
     return {
       claudeActive,
       terminal: this.#opts.terminal.list(),

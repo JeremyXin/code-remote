@@ -71,12 +71,17 @@ export type NormalizedMessage =
       text?: string | undefined;
     };
 
+/** Normalized lifecycle phase computed by the host so clients do not map raw CLI statuses. */
+export type ClaudeSessionPhase = 'working' | 'waiting' | 'idle' | 'ended';
+
 export interface ClaudeActiveSessionInfo {
   sessionId: string;
   kind: 'claude';
   cwd: string;
   title: string;
   status: string;
+  /** Canonical phase derived from `status`; optional so older hosts still decode. */
+  phase?: ClaudeSessionPhase | undefined;
   managed: boolean;
   source: 'host' | 'cli';
   startedAt?: number | undefined;

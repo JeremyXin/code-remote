@@ -67,9 +67,7 @@ struct SessionListView: View {
         allProcessSessions
             .filter(\.isWorking)
             .sorted { lhs, rhs in
-                let lhsBlocked = lhs.status == "blocked"
-                let rhsBlocked = rhs.status == "blocked"
-                if lhsBlocked != rhsBlocked { return lhsBlocked }
+                if lhs.isWaiting != rhs.isWaiting { return lhs.isWaiting }
                 return false
             }
     }
@@ -79,7 +77,7 @@ struct SessionListView: View {
     }
 
     private var blockedSession: ClaudeActiveSession? {
-        workingSessions.first { $0.status == "blocked" }
+        workingSessions.first { $0.isWaiting }
     }
 
     private var allHistorySessions: [ClaudeHistorySession] {
@@ -617,7 +615,7 @@ struct SessionListView: View {
     private func activeRow(_ session: ClaudeActiveSession) -> some View {
         HStack(spacing: 12) {
             Circle()
-                .fill(statusColor(session.status))
+                .fill(statusColor(session))
                 .frame(width: 7, height: 7)
             VStack(alignment: .leading, spacing: 3) {
                 Text(session.title)
@@ -646,9 +644,9 @@ struct SessionListView: View {
 
     private func activeStatusMeta(_ session: ClaudeActiveSession) -> some View {
         HStack(spacing: 5) {
-            Text(sessionStatusLabel(session.status))
-                .font(Theme.caption(12, weight: statusEmphasisWeight(session.status)))
-                .foregroundStyle(statusTextColor(session.status))
+            Text(sessionStatusLabel(session))
+                .font(Theme.caption(12, weight: statusEmphasisWeight(session)))
+                .foregroundStyle(statusTextColor(session))
             Text("·")
                 .font(Theme.caption(12))
                 .foregroundStyle(Theme.inkTertiary)
@@ -738,42 +736,33 @@ struct SessionListView: View {
         }
     }
 
-    private func statusColor(_ status: String) -> Color {
-        switch status {
-        case "running", "busy": return Theme.live
-        case "starting", "blocked": return Theme.warn
-        case "error": return Theme.danger
-        default: return Theme.inkTertiary.opacity(0.45)
+    private func statusColor(_ session: ClaudeActiveSession) -> Color {
+        switch ClaudeStatusPresentation.tone(for: session) {
+        case .running: return Theme.live
+        case .waiting: return Theme.warn
+        case .error: return Theme.danger
+        case .idle: return Theme.inkTertiary.opacity(0.45)
         }
     }
 
-    private func statusTextColor(_ status: String) -> Color {
-        switch status {
-        case "running", "busy": return Theme.ink
-        case "starting", "blocked": return Theme.warn
-        case "error": return Theme.danger
-        default: return Theme.inkSecondary
+    private func statusTextColor(_ session: ClaudeActiveSession) -> Color {
+        switch ClaudeStatusPresentation.tone(for: session) {
+        case .running: return Theme.ink
+        case .waiting: return Theme.warn
+        case .error: return Theme.danger
+        case .idle: return Theme.inkSecondary
         }
     }
 
-    private func statusEmphasisWeight(_ status: String) -> Theme.GeistWeight {
-        switch status {
-        case "running", "busy", "blocked", "error": return .medium
-        default: return .regular
+    private func statusEmphasisWeight(_ session: ClaudeActiveSession) -> Theme.GeistWeight {
+        switch ClaudeStatusPresentation.tone(for: session) {
+        case .running, .waiting, .error: return .medium
+        case .idle: return .regular
         }
     }
 
-    private func sessionStatusLabel(_ status: String) -> String {
-        switch status {
-        case "running", "busy": return "运行中"
-        case "starting": return "启动中"
-        case "idle": return "空闲"
-        case "blocked": return "等待确认"
-        case "interrupted": return "已打断"
-        case "exited": return "已结束"
-        case "error": return "出错"
-        default: return status
-        }
+    private func sessionStatusLabel(_ session: ClaudeActiveSession) -> String {
+        ClaudeStatusPresentation.label(for: session)
     }
 }
 

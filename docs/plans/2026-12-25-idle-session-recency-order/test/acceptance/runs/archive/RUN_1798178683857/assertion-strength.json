@@ -1,0 +1,282 @@
+{
+  "dir": "/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/docs/plans/2026-12-25-idle-session-recency-order/test/acceptance",
+  "generatedAt": "2026-12-25T14:14:27",
+  "cases": [
+    {
+      "id": "TC-HOST-UNIT-01",
+      "assertions": 6,
+      "mutants": 12,
+      "killed": 12,
+      "score": 1.0,
+      "weak": [],
+      "assertionKills": [
+        {
+          "assertion_index": 0,
+          "mutants": 1,
+          "killed": 1
+        },
+        {
+          "assertion_index": 1,
+          "mutants": 1,
+          "killed": 1
+        },
+        {
+          "assertion_index": 2,
+          "mutants": 1,
+          "killed": 1
+        },
+        {
+          "assertion_index": 3,
+          "mutants": 1,
+          "killed": 1
+        },
+        {
+          "assertion_index": 4,
+          "mutants": 1,
+          "killed": 1
+        },
+        {
+          "assertion_index": 5,
+          "mutants": 1,
+          "killed": 1
+        }
+      ],
+      "threshold": 0.6
+    },
+    {
+      "id": "TC-E2E-01",
+      "assertions": 2,
+      "mutants": 8,
+      "killed": 3,
+      "score": 0.375,
+      "weak": [
+        {
+          "assertion_index": null,
+          "mutator": "expected_flip",
+          "scope": "evidence",
+          "verify_id": "node-protocol-e2e",
+          "detail": "facts.ok 被篡改"
+        },
+        {
+          "assertion_index": null,
+          "mutator": "drop_field",
+          "scope": "evidence",
+          "verify_id": "node-protocol-e2e",
+          "detail": "facts 断言字段 $.ok 被篡改"
+        },
+        {
+          "assertion_index": null,
+          "mutator": "drop_field",
+          "scope": "evidence",
+          "verify_id": "node-protocol-e2e",
+          "detail": "facts 断言字段 $.exitCode 被篡改"
+        },
+        {
+          "assertion_index": null,
+          "mutator": "drop_field",
+          "scope": "evidence",
+          "verify_id": "node-protocol-e2e",
+          "detail": "facts 断言字段 $.failed 被篡改"
+        },
+        {
+          "assertion_index": null,
+          "mutator": "drop_field",
+          "scope": "evidence",
+          "verify_id": "node-protocol-e2e",
+          "detail": "facts 断言字段 $.passed 被篡改"
+        }
+      ],
+      "assertionKills": [
+        {
+          "assertion_index": 0,
+          "mutants": 0,
+          "killed": 0
+        },
+        {
+          "assertion_index": 1,
+          "mutants": 0,
+          "killed": 0
+        },
+        {
+          "assertion_index": 2,
+          "mutants": 0,
+          "killed": 0
+        },
+        {
+          "assertion_index": 3,
+          "mutants": 1,
+          "killed": 1
+        },
+        {
+          "assertion_index": 4,
+          "mutants": 0,
+          "killed": 0
+        },
+        {
+          "assertion_index": 5,
+          "mutants": 1,
+          "killed": 1
+        }
+      ],
+      "threshold": 0.6
+    },
+    {
+      "id": "TC-IOS-UNIT-01",
+      "assertions": 7,
+      "mutants": 14,
+      "killed": 14,
+      "score": 1.0,
+      "weak": [],
+      "assertionKills": [
+        {
+          "assertion_index": 0,
+          "mutants": 1,
+          "killed": 1
+        },
+        {
+          "assertion_index": 1,
+          "mutants": 1,
+          "killed": 1
+        },
+        {
+          "assertion_index": 2,
+          "mutants": 1,
+          "killed": 1
+        },
+        {
+          "assertion_index": 3,
+          "mutants": 1,
+          "killed": 1
+        },
+        {
+          "assertion_index": 4,
+          "mutants": 1,
+          "killed": 1
+        },
+        {
+          "assertion_index": 5,
+          "mutants": 1,
+          "killed": 1
+        },
+        {
+          "assertion_index": 6,
+          "mutants": 1,
+          "killed": 1
+        }
+      ],
+      "threshold": 0.6
+    },
+    {
+      "id": "TC-UI-01",
+      "assertions": 4,
+      "mutants": 14,
+      "killed": 8,
+      "score": 0.5714,
+      "weak": [
+        {
+          "assertion_index": null,
+          "mutator": "expected_flip",
+          "scope": "evidence",
+          "verify_id": "ios-ui-suite",
+          "detail": "facts.ok 被篡改"
+        },
+        {
+          "assertion_index": null,
+          "mutator": "drop_field",
+          "scope": "evidence",
+          "verify_id": "ios-ui-suite",
+          "detail": "facts 断言字段 $.ok 被篡改"
+        },
+        {
+          "assertion_index": null,
+          "mutator": "drop_field",
+          "scope": "evidence",
+          "verify_id": "ios-ui-suite",
+          "detail": "facts 断言字段 $.exitCode 被篡改"
+        },
+        {
+          "assertion_index": null,
+          "mutator": "drop_field",
+          "scope": "evidence",
+          "verify_id": "ios-ui-suite",
+          "detail": "facts 断言字段 $.passed 被篡改"
+        },
+        {
+          "assertion_index": null,
+          "mutator": "drop_field",
+          "scope": "evidence",
+          "verify_id": "ios-ui-suite",
+          "detail": "facts 断言字段 $.failed 被篡改"
+        },
+        {
+          "assertion_index": null,
+          "mutator": "drop_field",
+          "scope": "evidence",
+          "verify_id": "ios-ui-suite",
+          "detail": "facts 断言字段 $.suiteStatus 被篡改"
+        }
+      ],
+      "assertionKills": [
+        {
+          "assertion_index": 0,
+          "mutants": 0,
+          "killed": 0
+        },
+        {
+          "assertion_index": 1,
+          "mutants": 0,
+          "killed": 0
+        },
+        {
+          "assertion_index": 2,
+          "mutants": 0,
+          "killed": 0
+        },
+        {
+          "assertion_index": 3,
+          "mutants": 0,
+          "killed": 0
+        },
+        {
+          "assertion_index": 4,
+          "mutants": 1,
+          "killed": 1
+        },
+        {
+          "assertion_index": 5,
+          "mutants": 0,
+          "killed": 0
+        },
+        {
+          "assertion_index": 6,
+          "mutants": 1,
+          "killed": 1
+        },
+        {
+          "assertion_index": 7,
+          "mutants": 1,
+          "killed": 1
+        },
+        {
+          "assertion_index": 8,
+          "mutants": 1,
+          "killed": 1
+        },
+        {
+          "assertion_index": 9,
+          "mutants": 0,
+          "killed": 0
+        }
+      ],
+      "threshold": 0.6
+    }
+  ],
+  "summary": {
+    "score": 0.7708,
+    "casesBelowThreshold": [
+      "TC-E2E-01",
+      "TC-UI-01"
+    ],
+    "zeroKillAssertions": []
+  }
+}

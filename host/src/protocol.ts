@@ -85,6 +85,8 @@ export interface ClaudeActiveSessionInfo {
   managed: boolean;
   source: 'host' | 'cli';
   startedAt?: number | undefined;
+  /** Last message/activity timestamp (epoch ms); clients sort idle sessions by it. Optional for older hosts. */
+  lastActivityAt?: number | undefined;
   /** Short agent id from `claude agents --json` (used by `claude attach`). */
   agentId?: string | undefined;
   agentKind?: 'interactive' | 'background' | undefined;

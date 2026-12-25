@@ -1,0 +1,51 @@
+{
+  "caseId": "TC-E2E-01",
+  "evidenceLayout": "per-verify",
+  "scenario": "core",
+  "title": "协议级 E2E 回归：真实 Host 下 auth 配对、终端会话与 Claude 会话全生命周期",
+  "runId": "RUN_1798178683857",
+  "executedAt": "2026-12-25T06:04:48.000Z",
+  "complete": true,
+  "url": "",
+  "request": null,
+  "httpStatus": null,
+  "responseText": "",
+  "durationMs": null,
+  "requestSha256": null,
+  "responseSha256": null,
+  "dbRaw": "",
+  "dbSha256": null,
+  "logRaw": "",
+  "logSha256": null,
+  "keys": [],
+  "verifications": {
+    "node-protocol-e2e": {
+      "caseId": "TC-E2E-01",
+      "verifyId": "node-protocol-e2e",
+      "type": "code-remote",
+      "runId": "RUN_1798178683857",
+      "startedAt": "2026-12-25T06:04:48.000Z",
+      "finishedAt": "2026-12-25T06:04:59.468Z",
+      "executedAt": "2026-12-25T06:04:48.000Z",
+      "durationMs": 11109,
+      "status": "OK",
+      "raw": "NODE_TEST exit=1 tests=3 passed=2 failed=1 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts\nlog: runs/evidence/TC-E2E-01-node-protocol-e2e.log\n\n✔ auth + pairing + device revoke over WebSocket (1028.435666ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (1574.522875ms)\n✖ Claude sessions: create, stream, history, resume, permission allow/deny, interrupt (8363.598292ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 11064.556958\n\n✖ failing tests:\n\ntest at e2e/acceptance.test.ts:184:1\n✖ Claude sessions: create, stream, history, resume, permission allow/deny, interrupt (8363.598292ms)\n  Error: 会话正在其他进程中运行；请选择\"分叉打开\"以安全继续。\n      at #onMessage (file:///Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/e2e/phone-client.ts:76:21)\n      at WebSocket.<anonymous> (file:///Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/e2e/phone-client.ts:38:46)\n      at WebSocket.emit (node:events:508:28)\n      at Receiver.receiverOnMessage (/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/node_modules/ws/lib/websocket.js:1308:20)\n      at Receiver.emit (node:events:508:28)\n      at Receiver.dataMessage (/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/node_modules/ws/lib/receiver.js:692:14)\n      at Receiver.getData (/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/node_modules/ws/lib/receiver.js:591:10)\n      at Receiver.startLoop (/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/node_modules/ws/lib/receiver.js:225:16)\n      at Receiver._write (/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/node_modules/ws/lib/receiver.js:120:10)\n      at writeOrBuffer (node:internal/streams/writable:570:12) {\n    code: 'error'\n  }\n",
+      "sha256": "bcfde3293fdf4fe5b7dd291102db7c1072be941a7d651556caf1f0916d7edf3e",
+      "facts": {
+        "ok": false,
+        "exitCode": 1,
+        "passed": 2,
+        "failed": 1,
+        "tests": 3,
+        "outputFile": "runs/evidence/TC-E2E-01-node-protocol-e2e.log",
+        "outputSha256": "32add794e2ef4df24e096c5f3aa151356c83674847be639776b3d89c4cd8ef92",
+        "text": "NODE_TEST exit=1 tests=3 passed=2 failed=1 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts\n✔ auth + pairing + device revoke over WebSocket (1028.435666ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (1574.522875ms)\n✖ Claude sessions: create, stream, history, resume, permission allow/deny, interrupt (8363.598292ms)\nℹ tests 3\nℹ suites 0\nℹ pass 2\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 11064.556958\n\n✖ failing tests:\n\ntest at e2e/acceptance.test.ts:184:1\n✖ Claude sessions: create, stream, history, resume, permission allow/deny, interrupt (8363.598292ms)\n  Error: 会话正在其他进程中运行；请选择\"分叉打开\"以安全继续。\n      at #onMessage (file:///Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/e2e/phone-client.ts:76:21)\n      at WebSocket.<anonymous> (file:///Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/e2e/phone-client.ts:38:46)\n      at WebSocket.emit (node:events:508:28)\n      at Receiver.receiverOnMessage (/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/node_modules/ws/lib/websocket.js:1308:20)\n      at Receiver.emit (node:events:508:28)\n      at Receiver.dataMessage (/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/node_modules/ws/lib/receiver.js:692:14)\n      at Receiver.getData (/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/node_modules/ws/lib/receiver.js:591:10)\n      at Receiver.startLoop (/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/node_modules/ws/lib/receiver.js:225:16)\n      at Receiver._write (/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/node_modules/ws/lib/receiver.js:120:10)\n      at writeOrBuffer (node:internal/streams/writable:570:12) {\n    code: 'error'\n  }\n",
+        "kind": "node-test",
+        "skipped": 0,
+        "command": "node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts"
+      },
+      "error": null,
+      "payloadSha256": "5e5b0d6ee054ee05c5d8b25ecdd69c13a65505cd73a640628f040665d535cba0"
+    }
+  }
+}

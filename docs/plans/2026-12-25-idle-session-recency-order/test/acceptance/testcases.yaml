@@ -1,0 +1,248 @@
+version: 2
+protocol: code-remote-acceptance-v1
+requirement: "空闲会话按最后消息/最后活跃时间降序排列（Host lastActivityAt + iOS 最近活跃排序）"
+reportName: code-remote-idle-session-recency-order
+env: local
+baseUrl: "http://127.0.0.1"
+path: "/health"
+target:
+  platform: "macOS + iOS Simulator (iPhone 17)"
+  workspace: "/tmp/cr-ui-workspace"
+
+requirements:
+  - { id: REQ-1, title: "Host 为 claudeActive 提供 lastActivityAt：托管取 lastActivityAt（create/send/interrupt 刷新）；外部读会话元数据最大时间（lstat 普通文件/64KiB/重复取 max/raw 优先），缺失回退 startedAt 再回退 0", critical: true }
+  - { id: REQ-2, title: "iOS 可选解码 startedAt/lastActivityAt，activityTimestamp 按 lastActivityAt > startedAt > 0 回退，旧 Host 兼容", critical: true }
+  - { id: REQ-3, title: "排序纯函数：空闲按最后活跃降序 + sessionId tie-break；终端活跃列表等待确认优先再按最近活跃；会话页/终端页接入且全量 UI 无回归", critical: true }
+  - { id: REQ-4, title: "真机排序目视手感、长时间活跃变化与公网隧道环境（人工验收 L5）" }
+
+notCovered:
+  - item: "真机排序目视手感与长时间（>2h）活跃变化后的列表重排"
+    reason: "需要真机长时间运行与人工目视；自动化使用模拟器、本地元数据夹具与单测排序验证"
+    requirements: [REQ-4]
+    owner: "人工验收 L5"
+  - item: "真机 / 公网隧道（ngrok/cloudflare/lan）配对与蜂窝网络重连"
+    reason: "需要 Apple 签名 Team、真机与公网网络；本主题改动面不含 tunnels"
+    requirements: [REQ-4]
+    owner: "人工验收 L5"
+
+data:
+  provision:
+    - "node-test 直接运行 host/test/*.test.ts 与 e2e/acceptance.test.ts（spawnHost 真实 Host 子进程，临时 workspace 与 CODE_REMOTE_HOME）"
+    - "xcode-test 使用 iPhone 17 模拟器与 ios/DerivedData 运行 CodeRemoteTests"
+    - "ios-ui adapter 启动临时 Host（独立临时 CODE_REMOTE_HOME、--tunnel none、随机端口）并自动创建 /tmp/cr-ui-workspace"
+  cleanup:
+    - "node --test 用例使用 mkdtemp 临时目录与临时 sessionMetaDir；不触碰真实 ~/.claude/sessions"
+    - "ios-ui 脚本结束清理临时 Host 进程；/tmp/cr-ui-workspace/ui-approve.txt 保留为副作用证据"
+  retained:
+    - "docs/acceptance/screenshots/ 与 docs/acceptance/ios-ui-test.log 由 ios-ui 脚本每次覆盖重建并复制到 runs/ 作为证据"
+
+coveragePolicy:
+  requiredTypes: [req, boundary, decision-table, state-transition]
+
+coveragePlan:
+  - { id: CP-HOST-LAST-ACTIVITY, type: req, requirement: REQ-1, description: "Host 托管/外部 lastActivityAt 采集、元数据过滤与 0 回退" }
+  - { id: CP-RECENCY-TRANSITION, type: state-transition, requirement: REQ-1, description: "托管 create→send→interrupt 时间戳递增；外部元数据更新后快照重排" }
+  - { id: CP-IOS-DECODE-RECENCY, type: boundary, requirement: REQ-2, description: "iOS 可选字段解码与 activityTimestamp 回退（旧 Host/缺失字段）" }
+  - { id: CP-SORT-DECISION, type: decision-table, requirement: REQ-3, description: "等待优先 vs 最近活跃决策、tie-break 与默认前 3 条" }
+  - { id: CP-UI-REGRESSION, type: req, requirement: REQ-3, description: "模拟器全量 6 用例 + 21 张整屏截图回归" }
+  - id: CP-MANUAL-L5
+    type: req
+    requirement: REQ-4
+    description: "真机排序目视、长时活跃变化与公网隧道人工验收"
+    notCovered: { reason: "需要真机长时间运行、Apple 签名 Team 与人工交互，自动化环境不可执行", owner: "人工验收 L5" }
+
+cases:
+  - id: TC-HOST-UNIT-01
+    scenario: core
+    priority: P0
+    core: true
+    title: "Host 全量单元（48 用例）：托管/外部 lastActivityAt、元数据过滤、回退 0、排序相关回归"
+    requirements: [REQ-1]
+    covers: [CP-HOST-LAST-ACTIVITY, CP-RECENCY-TRANSITION]
+    requirementStatement: "Host 全量单测通过（passed >= 48、failed = 0），覆盖托管 listManaged.lastActivityAt 在 send/interrupt 后递增、外部元数据 updatedAt/statusUpdatedAt/promptedAt 取最大、raw lastActivityAt 优先 raw updatedAt、缺 startedAt 回退 0、非有限 startedAt 过滤、重复 sessionId 取 max、symlink/超大合法 JSON/目录跳过、缺失目录空 Map，以及既有 active-sessions/continuity/terminal/tunnel 回归"
+    verify:
+      - id: node-host-unit
+        type: code-remote
+        with:
+          kind: node-test
+          testFile: "host/test/*.test.ts"
+          timeoutMs: 180000
+        expect:
+          json_path:
+            "$.ok": true
+            "$.exitCode": 0
+            "$.failed": 0
+            "$.tests": ">=48"
+            "$.passed": ">=48"
+          facts_contains:
+            - "loadSessionActivityTimes picks the newest metadata timestamp and ignores broken files"
+            - "external agents get lastActivityAt from session metadata with startedAt fallback"
+            - "listManaged exposes normalized phase and lastActivityAt for managed statuses"
+            - "phaseForStatus and safeParseAgents normalize CLI and managed statuses"
+            - "terminal history: persisted on kill"
+    flow:
+      direction: LR
+      nodes:
+        - { id: start, type: start, label: 开始 }
+        - { id: unit, type: service, label: "node --test host/test/*.test.ts", detail: "Host 全量单测 48 用例（含 lastActivityAt 采集/过滤/回退、managed 时间递增与 close→open 竞态）", evidenceRefs: ["E-node-host-unit"] }
+        - { id: end, type: end, label: 结束 }
+      edges:
+        - { from: start, to: unit }
+        - { from: unit, to: end }
+
+  - id: TC-E2E-01
+    scenario: core
+    priority: P0
+    core: true
+    title: "协议级 E2E 回归：真实 Host 下 auth 配对、终端会话与 Claude 会话全生命周期"
+    requirements: [REQ-1]
+    covers: [CP-HOST-LAST-ACTIVITY]
+    requirementStatement: "真实 Host 子进程 + 真实 Claude SDK 下 3 条协议 E2E 全部通过：配对/撤销、终端输入/回放/结束、Claude 创建/流式/历史/close→resume/审批/打断；证明新增可选 lastActivityAt 不破坏 session.list 与既有会话生命周期"
+    verify:
+      - id: node-protocol-e2e
+        type: code-remote
+        with:
+          kind: node-test
+          concurrency: 1
+          testNamePattern: "auth \\+ pairing|terminal session|Claude sessions"
+          testFile: e2e/acceptance.test.ts
+          timeoutMs: 300000
+        expect:
+          json_path:
+            "$.ok": true
+            "$.exitCode": 0
+            "$.failed": 0
+            "$.tests": 3
+            "$.passed": 3
+          facts_contains:
+            - "auth + pairing + device revoke over WebSocket"
+            - "terminal session over WebSocket: create, input, resize, reconnect replay, kill"
+            - "Claude sessions: create, stream, history, resume, permission allow/deny, interrupt"
+    flow:
+      direction: LR
+      nodes:
+        - { id: start, type: start, label: 开始 }
+        - { id: auth, type: service, label: "auth + pairing + device revoke", detail: "真实 Host /health、配对码、Bearer 校验、设备撤销", evidenceRefs: ["E-node-protocol-e2e"] }
+        - { id: terminal, type: service, label: "terminal session over WebSocket", detail: "终端创建/输入/resize/重连回放/结束", evidenceRefs: ["E-node-protocol-e2e"] }
+        - { id: claude, type: service, label: "Claude sessions 全生命周期", detail: "创建/流式/历史/close→resume/审批/打断（含 session.list 回归）", evidenceRefs: ["E-node-protocol-e2e"] }
+        - { id: end, type: end, label: 结束 }
+      edges:
+        - { from: start, to: auth }
+        - { from: auth, to: terminal }
+        - { from: terminal, to: claude }
+        - { from: claude, to: end }
+
+  - id: TC-IOS-UNIT-01
+    scenario: boundary
+    priority: P0
+    core: true
+    title: "iOS 单元（CodeRemoteTests 34 用例）：lastActivityAt/startedAt 解码回退、空闲降序与等待优先排序"
+    requirements: [REQ-2, REQ-3]
+    covers: [CP-IOS-DECODE-RECENCY, CP-SORT-DECISION]
+    requirementStatement: "CodeRemoteTests 全部通过（34/34，TEST SUCCEEDED）：ClaudeActiveSession 可选解码 startedAt/lastActivityAt，activityTimestamp 依次回退 lastActivityAt→startedAt→0；sortedByRecentActivity 按时间降序且同时间 sessionId 升序；sortedByWaitingThenRecentActivity 等待置顶（含旧 Host waiting/blocked）、等待之间与其余均按最近活跃降序、working 参与排序；既有模型/终端/主题测试无回归"
+    verify:
+      - id: xcode-unit-tests
+        type: code-remote
+        with:
+          kind: xcode-test
+          onlyTesting: CodeRemoteTests
+          timeoutMs: 300000
+        expect:
+          json_path:
+            "$.ok": true
+            "$.exitCode": 0
+            "$.failed": 0
+            "$.passed": 34
+            "$.tests": 34
+            "$.suiteStatus": "TEST SUCCEEDED"
+          facts_contains:
+            - "TEST SUCCEEDED"
+            - "ContinuityModelsTests testIdleSessionOrderingUsesLastActivityDescending"
+            - "ContinuityModelsTests testClaudeActiveSessionDecodesLegacyAndAgentFields"
+    flow:
+      direction: LR
+      nodes:
+        - { id: start, type: start, label: 开始 }
+        - { id: decode, type: service, label: "lastActivityAt/startedAt 解码与 activityTimestamp 回退", detail: "旧 Host 缺字段与 0 回退", evidenceRefs: ["E-xcode-unit-tests"] }
+        - { id: sort, type: service, label: "空闲降序 + 等待优先排序", detail: "sortedByRecentActivity / sortedByWaitingThenRecentActivity（含 wait 旧状态与 tie）", evidenceRefs: ["E-xcode-unit-tests"] }
+        - { id: end, type: end, label: 结束 }
+      edges:
+        - { from: start, to: decode }
+        - { from: decode, to: sort }
+        - { from: sort, to: end }
+
+  - id: TC-UI-01
+    scenario: core
+    priority: P0
+    core: true
+    title: "iOS 模拟器 UI 全量端到端（6 用例 / 21 张截图）：会话列表、聊天、终端键盘/历史/滑动、权限与设置"
+    requirements: [REQ-2, REQ-3]
+    covers: [CP-IOS-DECODE-RECENCY, CP-SORT-DECISION, CP-UI-REGRESSION]
+    requirementStatement: "真实临时 Host + iPhone 17 模拟器全量 XCUITest 通过（6/6，TEST SUCCEEDED）并导出 21 张整屏截图：配对后会话列表出现「活跃 Claude 会话」并渲染空闲分区；终端标准键盘/快捷键/粘滞 Ctrl/回显；新建会话回复 PONG-OK；权限审批写 ui-approve.txt；终端历史管理；设置页；终端滑动浏览历史与回 TUI 底部"
+    verify:
+      - id: ios-ui-suite
+        type: code-remote
+        with:
+          kind: ios-ui
+          workspace: /tmp/cr-ui-workspace
+          timeoutMs: 900000
+          expectScreenshots:
+            - 01-session-list.png
+            - 02-terminal.png
+            - 03-terminal-keyboard.png
+            - 04-terminal-echo.png
+            - 05-new-claude-session.png
+            - 06-chat-reply.png
+            - 07-permission-request.png
+            - 08-permission-approved.png
+            - 09-terminal-history.png
+            - 10-terminal-manager.png
+            - 11-settings.png
+            - 12-settings-terminal-history.png
+            - 13-settings-more.png
+            - 14-terminal-shortcuts.png
+            - 15-terminal-ctrl-armed.png
+            - 16-terminal-directory-picker.png
+            - 17-terminal-renamed.png
+            - 18-terminal-swipe-history.png
+            - 19-terminal-back-to-latest.png
+            - 20-terminal-tui-swipe-history.png
+            - 21-terminal-swipe-with-keyboard.png
+        expect:
+          json_path:
+            "$.ok": true
+            "$.exitCode": 0
+            "$.passed": 6
+            "$.failed": 0
+            "$.tests": 6
+            "$.suiteStatus": "TEST SUCCEEDED"
+            "$.screenshotCount": 21
+            "$.allShotsOk": true
+            "$.screenshotNames": { contains: "01-session-list.png" }
+          facts_contains:
+            - "TEST SUCCEEDED"
+            - "06-chat-reply.png"
+            - "10-terminal-manager.png"
+            - "18-terminal-swipe-history.png"
+            - "21-terminal-swipe-with-keyboard.png"
+    flow:
+      direction: LR
+      nodes:
+        - { id: start, type: start, label: 开始 }
+        - { id: list, type: service, label: "配对 + 会话列表（含空闲分区渲染）", detail: "test01 launchPaired / 01-session-list.png", evidenceRefs: ["E-ios-ui-suite"] }
+        - { id: terminal, type: service, label: "终端标准键盘 + 快捷键 + 回显", detail: "test01_TerminalAndStandardKeyboard", evidenceRefs: ["E-ios-ui-suite"] }
+        - { id: chat, type: service, label: "新建会话键盘 + PONG-OK", detail: "test02_NewClaudeSessionKeyboardAndReply", evidenceRefs: ["E-ios-ui-suite"] }
+        - { id: permission, type: service, label: "权限允许 + APPROVED-DONE", detail: "test03_PermissionApproval", evidenceRefs: ["E-ios-ui-suite"] }
+        - { id: history, type: service, label: "终端历史管理", detail: "test04_TerminalHistoryManagement", evidenceRefs: ["E-ios-ui-suite"] }
+        - { id: settings, type: service, label: "设置页与历史终端入口", detail: "test05_Settings", evidenceRefs: ["E-ios-ui-suite"] }
+        - { id: swipe, type: service, label: "终端滑动浏览历史与回底", detail: "test06_TerminalSwipeScroll", evidenceRefs: ["E-ios-ui-suite"] }
+        - { id: end, type: end, label: 结束 }
+      edges:
+        - { from: start, to: list }
+        - { from: list, to: terminal }
+        - { from: terminal, to: chat }
+        - { from: chat, to: permission }
+        - { from: permission, to: history }
+        - { from: history, to: settings }
+        - { from: settings, to: swipe }
+        - { from: swipe, to: end }

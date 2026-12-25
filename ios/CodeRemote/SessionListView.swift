@@ -73,7 +73,7 @@ struct SessionListView: View {
     }
 
     private var idleSessions: [ClaudeActiveSession] {
-        allProcessSessions.filter { !$0.isWorking }
+        allProcessSessions.filter { !$0.isWorking }.sortedByRecentActivity()
     }
 
     private var blockedSession: ClaudeActiveSession? {

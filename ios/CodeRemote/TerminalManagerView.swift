@@ -42,7 +42,9 @@ struct TerminalManagerView: View {
     }
 
     private var activeClaudeSessions: [ClaudeActiveSession] {
-        (model.sessionList?.claudeActive ?? []).filter { !$0.managed }
+        (model.sessionList?.claudeActive ?? [])
+            .filter { !$0.managed }
+            .sortedByWaitingThenRecentActivity()
     }
 
     private var historyItems: [TerminalHistoryInfo] {

@@ -182,9 +182,16 @@ struct ClaudeActiveSession: Decodable, Identifiable, Equatable {
     let agentKind: String?
     let pid: Int?
     let forkedFromSessionId: String?
+    let startedAt: Double?
+    let lastActivityAt: Double?
     var id: String { sessionId }
 
     var isBackground: Bool { agentKind == "background" }
+
+    /// Recency used to order idle sessions: last message/activity time, falling back to start time.
+    var activityTimestamp: Double {
+        lastActivityAt ?? startedAt ?? 0
+    }
 
     /// Canonical phase from the host; falls back to the raw status for older hosts.
     var sessionPhase: ClaudeSessionPhase {
@@ -239,6 +246,28 @@ struct ClaudeActiveSession: Decodable, Identifiable, Equatable {
         if agentKind == "background" { return "后台" }
         if agentKind == "interactive" { return "终端" }
         return "CLI"
+    }
+}
+
+private func hasMoreRecentActivity(_ lhs: ClaudeActiveSession, _ rhs: ClaudeActiveSession) -> Bool {
+    let lhsTime = lhs.activityTimestamp
+    let rhsTime = rhs.activityTimestamp
+    if lhsTime != rhsTime { return lhsTime > rhsTime }
+    return lhs.sessionId < rhs.sessionId
+}
+
+extension Array where Element == ClaudeActiveSession {
+    /// Newest activity first; equal timestamps fall back to sessionId so the order is deterministic.
+    func sortedByRecentActivity() -> [ClaudeActiveSession] {
+        sorted(by: hasMoreRecentActivity)
+    }
+
+    /// Sessions needing attention first, then newest activity first, with a deterministic sessionId tie-break.
+    func sortedByWaitingThenRecentActivity() -> [ClaudeActiveSession] {
+        sorted { lhs, rhs in
+            if lhs.isWaiting != rhs.isWaiting { return lhs.isWaiting }
+            return hasMoreRecentActivity(lhs, rhs)
+        }
     }
 }
 

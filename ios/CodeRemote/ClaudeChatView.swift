@@ -1009,7 +1009,9 @@ struct ClaudeChatView: View {
             agentId: nil,
             agentKind: isExternalBackground ? "background" : "interactive",
             pid: nil,
-            forkedFromSessionId: nil
+            forkedFromSessionId: nil,
+            startedAt: nil,
+            lastActivityAt: nil
         )
     }
 

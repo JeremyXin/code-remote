@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { EventEmitter } from 'node:events';
@@ -100,10 +101,16 @@ export interface ClaudeManagerOptions {
   queryFn?: typeof query;
   /** Idle managed sessions older than this are closed by sweepIdle (default 2 hours). */
   managedIdleTtlMs?: number;
+  /** Directory containing Claude CLI per-process session metadata (default `$CLAUDE_CONFIG_DIR/sessions` or `~/.claude/sessions`). */
+  sessionMetaDir?: string;
+  /** Grace window during which a just-closed own process is ignored by the busy check (default 15s). */
+  recentlyClosedGraceMs?: number;
 }
 
 const DEFAULT_MANAGED_IDLE_TTL_MS = 2 * 60 * 60 * 1000;
 const MAX_FORK_ORIGINS = 200;
+const RECENTLY_CLOSED_GRACE_MS = 15_000;
+const RECENTLY_CLOSED_START_TOLERANCE_MS = 10_000;
 
 /** Raised when a request targets a managed session that has already ended or been closed. */
 export class ClaudeSessionClosedError extends Error {
@@ -130,6 +137,40 @@ const PHASE_BY_STATUS: Record<string, ClaudeSessionPhase> = {
 /** Map raw managed/CLI statuses to the canonical phase; unknown statuses count as idle. */
 export function phaseForStatus(status: string): ClaudeSessionPhase {
   return PHASE_BY_STATUS[status] ?? 'idle';
+}
+
+/** Read last-activity timestamps from Claude CLI per-process session metadata; failures degrade to an empty map. */
+const MAX_SESSION_META_BYTES = 64 * 1024;
+
+export function loadSessionActivityTimes(dir: string): Map<string, number> {
+  const times = new Map<string, number>();
+  let files: string[];
+  try {
+    files = fs.readdirSync(dir).filter((name) => name.endsWith('.json'));
+  } catch {
+    return times;
+  }
+  for (const file of files) {
+    try {
+      const full = path.join(dir, file);
+      const stat = fs.lstatSync(full);
+      if (!stat.isFile() || stat.size > MAX_SESSION_META_BYTES) continue;
+      const raw: unknown = JSON.parse(fs.readFileSync(full, 'utf8'));
+      if (!raw || typeof raw !== 'object') continue;
+      const meta = raw as Record<string, unknown>;
+      if (typeof meta.sessionId !== 'string' || !meta.sessionId) continue;
+      const candidates = [meta.updatedAt, meta.statusUpdatedAt, meta.promptedAt].filter(
+        (value): value is number => typeof value === 'number' && Number.isFinite(value),
+      );
+      if (candidates.length === 0) continue;
+      const activityTime = Math.max(...candidates);
+      const previous = times.get(meta.sessionId);
+      times.set(meta.sessionId, previous === undefined ? activityTime : Math.max(previous, activityTime));
+    } catch {
+      // Ignore unreadable/malformed metadata files; discovery still works without them.
+    }
+  }
+  return times;
 }
 
 interface AgentsParseResult {
@@ -163,7 +204,12 @@ function parseAgentsJson(raw: string): AgentsParseResult {
       phase: phaseForStatus(rawStatus),
       managed: false,
       source: 'cli',
-      startedAt: typeof a.startedAt === 'number' ? a.startedAt : undefined,
+      startedAt: typeof a.startedAt === 'number' && Number.isFinite(a.startedAt) ? a.startedAt : undefined,
+      lastActivityAt: (() => {
+        if (typeof a.lastActivityAt === 'number' && Number.isFinite(a.lastActivityAt)) return a.lastActivityAt;
+        if (typeof a.updatedAt === 'number' && Number.isFinite(a.updatedAt)) return a.updatedAt;
+        return undefined;
+      })(),
       agentId: typeof a.id === 'string' && a.id ? a.id : undefined,
       agentKind: a.kind === 'interactive' || a.kind === 'background' ? a.kind : undefined,
       pid: typeof a.pid === 'number' ? a.pid : undefined,
@@ -281,6 +327,7 @@ export function normalizeContent(content: unknown): {
 export class ClaudeManager extends EventEmitter {
   #sessions = new Map<string, ManagedSession>();
   #forkOrigins = new Map<string, { sessionId: string; cwd: string }>();
+  #recentlyClosed = new Map<string, { closedAt: number; sessionStartedAt: number }>();
   #claudeBin: string | undefined;
   #settingSources: SettingSource[];
   #listLimit: number;
@@ -288,6 +335,8 @@ export class ClaudeManager extends EventEmitter {
   #getSessionMessagesFn: typeof getSessionMessages;
   #queryFn: typeof query;
   #managedIdleTtlMs: number;
+  #sessionMetaDir: string;
+  #recentlyClosedGraceMs: number;
   #agentsInFlight: Promise<AgentsParseResult> | null = null;
 
   constructor(opts: ClaudeManagerOptions = {}) {
@@ -299,6 +348,12 @@ export class ClaudeManager extends EventEmitter {
     this.#getSessionMessagesFn = opts.getSessionMessagesFn ?? getSessionMessages;
     this.#queryFn = opts.queryFn ?? query;
     this.#managedIdleTtlMs = opts.managedIdleTtlMs ?? DEFAULT_MANAGED_IDLE_TTL_MS;
+    const configDir =
+      process.env.CLAUDE_CONFIG_DIR && process.env.CLAUDE_CONFIG_DIR.trim()
+        ? process.env.CLAUDE_CONFIG_DIR.trim()
+        : path.join(os.homedir(), '.claude');
+    this.#sessionMetaDir = opts.sessionMetaDir ?? path.join(configDir, 'sessions');
+    this.#recentlyClosedGraceMs = opts.recentlyClosedGraceMs ?? RECENTLY_CLOSED_GRACE_MS;
   }
 
   // ---------- discovery ----------
@@ -331,7 +386,20 @@ export class ClaudeManager extends EventEmitter {
             resolve({ ok: false, agents: [] });
             return;
           }
-          resolve(parseAgentsJson(stdout));
+          const parsed = parseAgentsJson(stdout);
+          if (!parsed.ok) {
+            resolve(parsed);
+            return;
+          }
+          const activityTimes = loadSessionActivityTimes(this.#sessionMetaDir);
+          resolve({
+            ok: true,
+            agents: parsed.agents.map((agent) =>
+              agent.lastActivityAt !== undefined
+                ? agent
+                : { ...agent, lastActivityAt: activityTimes.get(agent.sessionId) ?? agent.startedAt ?? 0 },
+            ),
+          });
         });
       } catch {
         resolve({ ok: false, agents: [] });
@@ -367,6 +435,7 @@ export class ClaudeManager extends EventEmitter {
       managed: true,
       source: 'host' as const,
       startedAt: s.startedAt,
+      lastActivityAt: s.lastActivityAt,
       forkedFromSessionId: s.forkedFromSessionId,
     }));
   }
@@ -599,7 +668,18 @@ export class ClaudeManager extends EventEmitter {
     if (!this.#sessions.has(opts.sessionId)) {
       // The busy check must use a fresh snapshot; a coalesced poll snapshot may predate the external process.
       const { agents } = await this.#execAgents();
-      const busy = agents.find((a) => a.sessionId === opts.sessionId);
+      // A concurrent request may have opened the session while we awaited; open() is idempotent.
+      if (this.#sessions.has(opts.sessionId)) return this.open(opts);
+      const closed = this.#recentlyClosed.get(opts.sessionId);
+      const closingHere = closed !== undefined && Date.now() - closed.closedAt < this.#recentlyClosedGraceMs;
+      // Only ignore the process we just closed (started at our session start and before close),
+      // never a newly started or pre-existing external process on the same sessionId.
+      const busy = agents.find((a) => {
+        if (a.sessionId !== opts.sessionId) return false;
+        if (!closingHere || !closed) return true;
+        if (a.startedAt === undefined || a.startedAt > closed.closedAt) return true;
+        return Math.abs(a.startedAt - closed.sessionStartedAt) > RECENTLY_CLOSED_START_TOLERANCE_MS;
+      });
       if (busy && !opts.fork) {
         throw new Error('会话正在其他进程中运行；请选择"分叉打开"以安全继续。');
       }
@@ -726,6 +806,15 @@ export class ClaudeManager extends EventEmitter {
     }
     session.query = null;
     this.#sessions.delete(session.sessionId);
+    this.#rememberClosed(session);
+  }
+
+  #rememberClosed(session: ManagedSession): void {
+    const now = Date.now();
+    for (const [id, record] of this.#recentlyClosed) {
+      if (now - record.closedAt >= this.#recentlyClosedGraceMs) this.#recentlyClosed.delete(id);
+    }
+    this.#recentlyClosed.set(session.sessionId, { closedAt: now, sessionStartedAt: session.startedAt });
   }
 
   pendingPermissions(sessionId: string): { requestId: string; toolName: string; input: unknown }[] {
@@ -764,6 +853,7 @@ export class ClaudeManager extends EventEmitter {
   disposeAll(): void {
     for (const id of [...this.#sessions.keys()]) this.close(id);
     this.#forkOrigins.clear();
+    this.#recentlyClosed.clear();
   }
 
   // ---------- internals ----------
@@ -845,6 +935,7 @@ export class ClaudeManager extends EventEmitter {
       : this.#forkOrigins.get(input.sessionId);
     session.forkedFromSessionId = forkOrigin?.sessionId;
     this.#sessions.set(session.sessionId, session);
+    this.#recentlyClosed.delete(session.sessionId);
     if (input.forkedFromSessionId) {
       this.#rememberForkOrigin(session.sessionId, { sessionId: input.forkedFromSessionId, cwd: input.cwd });
     }

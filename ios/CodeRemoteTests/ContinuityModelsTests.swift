@@ -37,6 +37,30 @@ final class ContinuityModelsTests: XCTestCase {
         XCTAssertTrue(bg.isWorking)
         XCTAssertFalse(cli.isWorking)
         XCTAssertFalse(old.isWorking)
+        XCTAssertNil(old.phase)
+
+        // Real `claude agents --json` emits "waiting"; it must count as active + waiting even from an old host.
+        let waiting = try JSONDecoder().decode(ClaudeActiveSession.self, from: """
+        {"sessionId":"s5","cwd":"/tmp/e","title":"wait","status":"waiting","managed":false,"source":"cli","agentKind":"interactive"}
+        """.data(using: .utf8)!)
+        XCTAssertEqual(waiting.sessionPhase, .waiting)
+        XCTAssertTrue(waiting.isWaiting)
+        XCTAssertTrue(waiting.isWorking)
+
+        // New hosts send an explicit phase; it overrides raw status derivation.
+        let phased = try JSONDecoder().decode(ClaudeActiveSession.self, from: """
+        {"sessionId":"s6","cwd":"/tmp/f","title":"phased","status":"idle","phase":"waiting","managed":false,"source":"cli"}
+        """.data(using: .utf8)!)
+        XCTAssertEqual(phased.sessionPhase, .waiting)
+        XCTAssertTrue(phased.isWaiting)
+        XCTAssertTrue(phased.isWorking)
+
+        let ended = try JSONDecoder().decode(ClaudeActiveSession.self, from: """
+        {"sessionId":"s7","cwd":"/tmp/g","title":"gone","status":"exited","phase":"ended","managed":true,"source":"host"}
+        """.data(using: .utf8)!)
+        XCTAssertEqual(ended.sessionPhase, .ended)
+        XCTAssertFalse(ended.isWorking)
+        XCTAssertFalse(ended.isWaiting)
     }
 
     func testSessionKindBadgesAndBackgroundGuidance() throws {
@@ -96,5 +120,132 @@ final class ContinuityModelsTests: XCTestCase {
         XCTAssertEqual(response.path, "/Users/me/project")
         XCTAssertEqual(response.parent, "/Users/me")
         XCTAssertEqual(response.entries.map(\.name), ["Sources", "Tests"])
+    }
+
+    func testStatusPresentationLabelsCoverWaitingAndUnknownStatuses() throws {
+        XCTAssertEqual(ClaudeStatusPresentation.label(for: "waiting"), "等待确认")
+        XCTAssertEqual(ClaudeStatusPresentation.label(for: "blocked"), "等待确认")
+        XCTAssertEqual(ClaudeStatusPresentation.label(for: "running"), "运行中")
+        XCTAssertEqual(ClaudeStatusPresentation.label(for: "busy"), "运行中")
+        XCTAssertEqual(ClaudeStatusPresentation.label(for: "exited"), "已结束")
+        XCTAssertEqual(ClaudeStatusPresentation.label(for: "error"), "出错")
+        XCTAssertEqual(ClaudeStatusPresentation.label(for: "custom-state"), "custom-state")
+
+        // Session rows follow phase even when raw status disagrees (protocol contract).
+        let phased = try JSONDecoder().decode(ClaudeActiveSession.self, from: """
+        {"sessionId":"p1","cwd":"/tmp/a","title":"phased","status":"idle","phase":"waiting","managed":false,"source":"cli"}
+        """.data(using: .utf8)!)
+        XCTAssertEqual(ClaudeStatusPresentation.label(for: phased), "等待确认")
+        XCTAssertEqual(ClaudeStatusPresentation.tone(for: phased), .waiting)
+
+        let endedError = try JSONDecoder().decode(ClaudeActiveSession.self, from: """
+        {"sessionId":"p2","cwd":"/tmp/a","title":"err","status":"error","phase":"ended","managed":true,"source":"host"}
+        """.data(using: .utf8)!)
+        XCTAssertEqual(ClaudeStatusPresentation.label(for: endedError), "出错")
+        XCTAssertEqual(ClaudeStatusPresentation.tone(for: endedError), .error)
+    }
+
+    func testChatInputPolicyBlocksSendingAfterSessionEnds() {
+        XCTAssertFalse(ClaudeChatInputPolicy.canSend(status: "exited", inputText: "hi", isPreparing: false, isReadOnlyExternal: false))
+        XCTAssertFalse(ClaudeChatInputPolicy.canSend(status: "error", inputText: "hi", isPreparing: false, isReadOnlyExternal: false))
+        XCTAssertFalse(ClaudeChatInputPolicy.canSend(status: "idle", inputText: "   ", isPreparing: false, isReadOnlyExternal: false))
+        XCTAssertTrue(ClaudeChatInputPolicy.canSend(status: "idle", inputText: "hi", isPreparing: false, isReadOnlyExternal: false))
+        XCTAssertEqual(ClaudeChatInputPolicy.endedMessage, "会话已结束，请返回历史会话重新打开。")
+        XCTAssertEqual(
+            HostError.server(code: "session_closed", message: "会话已结束或已关闭").userFacingMessage,
+            "会话已结束，请返回历史会话重新打开。"
+        )
+        let closed = ClaudeChatInputPolicy.requestFailure(
+            status: "idle",
+            error: HostError.server(code: "session_closed", message: "会话已结束或已关闭")
+        )
+        XCTAssertEqual(closed.status, "exited")
+        XCTAssertEqual(closed.message, ClaudeChatInputPolicy.endedMessage)
+        let timeout = ClaudeChatInputPolicy.requestFailure(status: "idle", error: HostError.timeout)
+        XCTAssertEqual(timeout.status, "idle")
+        XCTAssertEqual(timeout.message, "请求超时，请稍后重试。")
+    }
+
+    @MainActor
+    func testScenePhaseActiveTriggersRefresh() async {
+        let model = AppModel(autoConnect: false)
+        model.state = .connected
+        var calls = 0
+        model.sessionListFetcher = {
+            calls += 1
+            return ["claudeActive": [], "terminal": [], "claudeHistory": []]
+        }
+        await model.handleScenePhaseActive()
+        XCTAssertEqual(calls, 1)
+    }
+
+    @MainActor
+    func testRefreshSessionsCoalescesUpdatesArrivingWhileInFlight() async {
+        let model = AppModel(autoConnect: false)
+        model.state = .connected
+        var calls = 0
+        var resumeFirst: (() -> Void)?
+        let firstPayload: [String: Any] = [
+            "claudeActive": [
+                ["sessionId": "first", "cwd": "/tmp/a", "title": "first", "status": "idle", "managed": true, "source": "host"],
+            ],
+            "terminal": [],
+            "claudeHistory": [],
+        ]
+        let secondPayload: [String: Any] = [
+            "claudeActive": [
+                ["sessionId": "second", "cwd": "/tmp/b", "title": "second", "status": "waiting", "phase": "waiting", "managed": false, "source": "cli"],
+            ],
+            "terminal": [],
+            "claudeHistory": [],
+        ]
+        model.sessionListFetcher = {
+            calls += 1
+            if calls == 1 {
+                await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                    resumeFirst = { continuation.resume() }
+                }
+                return firstPayload
+            }
+            return secondPayload
+        }
+
+        let firstRefresh = Task { await model.refreshSessions() }
+        for _ in 0..<100 where resumeFirst == nil {
+            await Task.yield()
+        }
+        guard let resumeFirst else {
+            XCTFail("first refresh fetch did not start")
+            return
+        }
+        // Bursts arriving during an in-flight fetch collapse into one queued fetch that finishes first.
+        await model.refreshSessions()
+        await model.refreshSessions()
+        await model.refreshSessions()
+        resumeFirst()
+        let finished = expectation(description: "refresh finished")
+        Task { @MainActor in
+            await firstRefresh.value
+            finished.fulfill()
+        }
+        await fulfillment(of: [finished], timeout: 5)
+
+        XCTAssertEqual(calls, 2)
+        XCTAssertEqual(model.sessionList?.claudeActive.map(\.sessionId), ["second"])
+        XCTAssertEqual(model.sessionList?.claudeActive.first?.sessionPhase, .waiting)
+        XCTAssertFalse(model.isRefreshing)
+    }
+
+    @MainActor
+    func testRefreshSessionsSkipsWhenDisconnected() async {
+        let model = AppModel(autoConnect: false)
+        var calls = 0
+        model.sessionListFetcher = {
+            calls += 1
+            return [:]
+        }
+        await model.refreshSessions()
+        XCTAssertEqual(calls, 0)
+        XCTAssertNil(model.sessionList)
     }
 }

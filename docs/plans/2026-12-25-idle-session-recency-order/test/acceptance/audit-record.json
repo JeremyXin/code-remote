@@ -1,0 +1,31 @@
+{
+  "verdict": "PASS",
+  "auditedAt": "2026-12-25T07:01:41Z",
+  "auditor": "test-evidence-auditor",
+  "fingerprint": {
+    "report": "a19c666562bc8ab3ad01b6352460fc0d3ae555b3370913f8cf887a4fbd42ffc6",
+    "validation": "61c6cd285af69cd8d342152892fe08124ed704b7a6d8f6ed0e70f7abc085d338",
+    "runs": {
+      "TC-E2E-01-node-protocol-e2e.json": "e1594a00ba1baf9157e2d36b6f3dd4d74a6b392c69a7657beabc1e7f30bfb974",
+      "TC-E2E-01-start.json": "46c7c6cba07b2b15285460f2f8c1561a44e0d3221148845a4cc94309152d798b",
+      "TC-E2E-01.json": "2ef787fdbb05cd2e921fe6551e4da06c7da1575c82c83c21bfe9208e961098f6",
+      "TC-HOST-UNIT-01-node-host-unit.json": "c4524b3d98dd93eb04bca273c1f7819516767ac3b36718a0653336cd2fcf9646",
+      "TC-HOST-UNIT-01-start.json": "a8d365d94ede936cfff12092987f784bcdb9fc6b4c789dd8fc81ca0b13be6f6d",
+      "TC-HOST-UNIT-01.json": "b74ff1645e76370e564d386b4b0af6a03733cec0a9cca1e3edc72867c36e1779",
+      "TC-IOS-UNIT-01-start.json": "e13cc7ae4fe28cabd5651a940e128b951fef0238cd1d40aeb98792cedf6ad861",
+      "TC-IOS-UNIT-01-xcode-unit-tests.json": "e55d6ea020ae8197f6494dace2731cc03cd9697ba6ab93d4b9bea93a7b6e3391",
+      "TC-IOS-UNIT-01.json": "74182763c3a89c1d3dfbe38603a1b793755065de2808001c6d49be6970cda4a0",
+      "TC-UI-01-ios-ui-suite.json": "b08f07a307a7cc3553076baf974e8a9f81f4392ef86ea67f2440327449d3c4f7",
+      "TC-UI-01-start.json": "cb378d148bd578ebd9eb07808dfbe550eb74b72ea82d62fdec864fb695eb2893",
+      "TC-UI-01.json": "0f66f1e3d293692a76ce30ee01c272cfa4ec03c85dd0d3a7318680ba099ddede"
+    },
+    "snapshot": "a4475ccceb85eb5087a928af2af3912695e5147fa47ff078609d1f3decb1dd1a",
+    "source": "d856c7a0fb3bf893dfbf013017919f502a25b2011e8932192eab7f087a83c423",
+    "contracts": {},
+    "strength": "d37cc27ba68630c0b4427987d757550b64705b7ada49f17dd055a3a29134561e",
+    "coverage": "6762832bbded16a1535245cdc2ce239526d102b085f0bbaba7657ae069cb3d12",
+    "scope": "d92282da881c96917b51f213b9c800b563a7c2a34d2c9975ec3268226ff8efbf"
+  },
+  "issues": [],
+  "contentSha256": "4290aa35a8bf291386762b888d5f6c5f870c3ed20e58120f8bede74c09a47aa2"
+}

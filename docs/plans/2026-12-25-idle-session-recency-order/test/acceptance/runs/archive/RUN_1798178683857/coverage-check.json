@@ -1,0 +1,136 @@
+{
+  "dir": "/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/docs/plans/2026-12-25-idle-session-recency-order/test/acceptance",
+  "generatedAt": "2026-12-25T14:14:27",
+  "items": [
+    {
+      "id": "CP-HOST-LAST-ACTIVITY",
+      "type": "req",
+      "requirement": "REQ-1",
+      "description": "Host 托管/外部 lastActivityAt 采集、元数据过滤与 0 回退",
+      "coveredBy": [
+        "TC-HOST-UNIT-01"
+      ],
+      "coversReferencedBy": [
+        "TC-HOST-UNIT-01",
+        "TC-E2E-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-RECENCY-TRANSITION",
+      "type": "state-transition",
+      "requirement": "REQ-1",
+      "description": "托管 create→send→interrupt 时间戳递增；外部元数据更新后快照重排",
+      "coveredBy": [
+        "TC-HOST-UNIT-01"
+      ],
+      "coversReferencedBy": [
+        "TC-HOST-UNIT-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-IOS-DECODE-RECENCY",
+      "type": "boundary",
+      "requirement": "REQ-2",
+      "description": "iOS 可选字段解码与 activityTimestamp 回退（旧 Host/缺失字段）",
+      "coveredBy": [
+        "TC-IOS-UNIT-01"
+      ],
+      "coversReferencedBy": [
+        "TC-IOS-UNIT-01",
+        "TC-UI-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-SORT-DECISION",
+      "type": "decision-table",
+      "requirement": "REQ-3",
+      "description": "等待优先 vs 最近活跃决策、tie-break 与默认前 3 条",
+      "coveredBy": [
+        "TC-IOS-UNIT-01"
+      ],
+      "coversReferencedBy": [
+        "TC-IOS-UNIT-01",
+        "TC-UI-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-UI-REGRESSION",
+      "type": "req",
+      "requirement": "REQ-3",
+      "description": "模拟器全量 6 用例 + 21 张整屏截图回归",
+      "coveredBy": [],
+      "coversReferencedBy": [
+        "TC-UI-01"
+      ],
+      "notCovered": null,
+      "status": "unclosed"
+    },
+    {
+      "id": "CP-MANUAL-L5",
+      "type": "req",
+      "requirement": "REQ-4",
+      "description": "真机排序目视、长时活跃变化与公网隧道人工验收",
+      "coveredBy": [],
+      "coversReferencedBy": [],
+      "notCovered": {
+        "reason": "需要真机长时间运行、Apple 签名 Team 与人工交互，自动化环境不可执行",
+        "owner": "人工验收 L5"
+      },
+      "status": "registered"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-2",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-3",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-4",
+      "inCoveragePlan": true,
+      "covered": true
+    }
+  ],
+  "summary": {
+    "total": 6,
+    "covered": 4,
+    "registered": 1,
+    "unclosed": 1,
+    "unclosedItems": [
+      "CP-UI-REGRESSION"
+    ],
+    "requirementCoverage": 1.0,
+    "missingRequiredTypes": []
+  },
+  "blueprint": {
+    "file": "idle-session-recency-order-test-blueprint.md",
+    "present": true,
+    "missingSections": []
+  },
+  "errors": [
+    {
+      "code": "COVERAGE_ITEM_UNCLOSED",
+      "detail": "CP-UI-REGRESSION (模拟器全量 6 用例 + 21 张整屏截图回归) 未被 PASS 用例覆盖且无 notCovered.reason/owner；covers 指向未通过用例 ['TC-UI-01']"
+    }
+  ],
+  "warnings": [],
+  "exitCode": 1
+}

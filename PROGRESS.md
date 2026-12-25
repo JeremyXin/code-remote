@@ -144,3 +144,15 @@
 - 验收评测：`test/acceptance/`（`runId=RUN_1798127863482`）4/4 PASS、`publishable=true`、coverage unclosed=0 / reqCoverage=1.0、assertion strength=1.0000、机械审计 PASS + 独立语义审计 PASS（`audit.md` / `audit-record.json`，`--require-semantic` 通过）；21 张整屏截图同次运行；报告 `code-remote-active-session-status-test-report.html`。
 - 测试基线（2026-12-25）：Host 单测 **44/44**、协议 E2E（auth/terminal/Claude sessions）**3/3**、`CodeRemoteTests` **33/33**、模拟器 UI **6/6**（21 截图）；`npm run verify` PASS、`check:swift-concurrency --level complete` 0 warnings。
 - 未覆盖 / L5 人工项：真机托管会话连续空闲 >2h 自动回收与聊天页结束态真实交互、真机/公网隧道配对与蜂窝重连、真机 waiting/ended 目视手感与 Dynamic Type（owner：人工验收 L5）。
+
+
+## 本轮工作（2026-12-25 空闲会话按最后活跃时间排序，已验收待提交）
+
+- 主题：`docs/plans/2026-12-25-idle-session-recency-order/`（README / design / plan / review r1–r4 + final / test acceptance）。
+- 实现：
+  - Host 协议新增可选 `lastActivityAt`：托管会话取 `ManagedSession.lastActivityAt`；外部 CLI 会话读取 `$CLAUDE_CONFIG_DIR/sessions` 或 `~/.claude/sessions` 的 `*.json`（`lstatSync` 普通文件/≤64KiB/重复取 max/raw 优先），取 `max(updatedAt, statusUpdatedAt, promptedAt)`，缺失回退 `startedAt` 再回退 `0`；`startedAt` 增加有限值校验；`lastActivityAt` 不纳入轮询签名。
+  - iOS 解码 `startedAt`/`lastActivityAt`，`activityTimestamp` 回退链；新增 `sortedByRecentActivity()` 与 `sortedByWaitingThenRecentActivity()`（共用 comparator）；会话页空闲分区按最近活跃降序（默认前 3 条即最近 3 条），终端页「电脑上的活跃 Claude 会话」等待确认优先再按最近活跃降序。
+  - 附带修复：`openChecked` 对刚由本 Host 关闭的会话使用 `#recentlyClosed {closedAt, sessionStartedAt}` 身份匹配宽限（默认 15s、启动时间容差 10s），仅忽略本机残留进程；新启动/早于本会话/缺失 `startedAt` 仍判 busy；`await #execAgents()` 后重查 `#sessions` 保证并发 reopen 幂等。
+- 代码审查：r1（0/1/4）→ 修复；r2（0/0/4）→ 修复 m1/m4；r3（0/1/4：宽限仅按 sessionId 漏洞等）→ 修复；r4（0/0/3）→ 补身份匹配边界断言并收尾；`review/final.md` 未决 Critical=0 / Major=0。
+- 验收评测：`test/acceptance/`（`runId=RUN_1798181302779`）4/4 PASS、`publishable=true`、coverage unclosed=0 / reqCoverage=1.0、strength=1.0000、机械审计 PASS + 语义审计 PASS（`audit.md` / `audit-record.json`，`--require-semantic` 通过）；Host 48/48、E2E 3/3、iOS 34/34、模拟器 UI 6/6（21 张截图同次运行）；报告 `code-remote-idle-session-recency-order-test-report.html`。
+- 未覆盖 / L5 人工项：真机排序目视手感与长时间活跃变化后的重排、真机/公网隧道配对与蜂窝重连（owner：人工验收 L5）。

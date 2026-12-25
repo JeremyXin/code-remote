@@ -274,3 +274,12 @@
 - **方案**：协议新增可选 `phase`（`working|waiting|idle|ended`），Host 作为唯一判定方（`waiting/blocked→waiting`，`running/busy/starting→working`，`exited/error→ended`，其余 `idle`；缺 status 默认 `idle`），iOS 按 phase 判定/展示并在旧 Host 缺失时回退 status；SDK 结束/出错即 teardown（清理 pending、删除 `#sessions`），空闲托管会话 2h TTL 由 `sweepIdle` 回收；有已认证客户端时每 4s 轮询 agents 按签名广播 `session.updated`，发现失败保留上次快照/签名，托管 `claude.status` 桥接为 `session.updated`，`listAgentsResult` 并发单飞但 `openChecked` 占用检查用新鲜查询；`ClaudeSessionClosedError`（`session_closed`）与 iOS 结束态输入策略避免英文内部错误与输入丢失；`refreshSessions` 同任务 `while` 合并排队 + 回前台刷新。
 - **取舍**：不做分叉会话历史去重（按 `forkedFromSessionId`）与 agents 失败错误透出（用户确认只做前 3 点）；`#forkOrigins` 上限 200 条保留 fork 时 cwd；聊天页 `interrupted` 跨面色调差异维持既有行为。
 - **验证**：Host 单测 44/44、协议 E2E 3/3、CodeRemoteTests 33/33、模拟器 UI 6/6（21 张截图）；`review/r1.md`–`r4.md` + `review/final.md`（未决 Critical=0/Major=0）；`test/acceptance/` 验收 `publishable=true`、断言强度 1.0、语义审计 PASS（`audit.md`），L5 真机项已登记 `notCovered`（人工验收 L5）。
+
+
+## D-36 空闲会话按最后活跃时间降序排列（2026-12-25）
+
+- **问题**：`claudeActive` 原样保留 `claude agents --json`/进程顺序，空闲会话（本机实测 28–29 个）不按最近活跃排序，默认展开前 3 条也不是最近的 3 条；`claude agents --json` 只有 `startedAt`，没有最后活跃时间；`listSessions().lastModified` 与 transcript mtime 对活跃会话被统一刷新为同一时刻，不可用。
+- **事实与方案**：`~/.claude/sessions/<pid>.json`（`CLAUDE_CONFIG_DIR` 可覆盖）含 `updatedAt/statusUpdatedAt/promptedAt`，与 `claude agents --json` 的 29 个 sessionId 100% 匹配、`updatedAt` 可区分最近交互；Host 新增可选 `lastActivityAt`：托管取 `ManagedSession.lastActivityAt`，外部读取该目录 `*.json` 取三字段最大值（`lstatSync` 仅普通文件、≤64KiB、跳过 symlink/超大/坏文件、重复 sessionId 取 max、raw `lastActivityAt` 优先 raw `updatedAt`，缺失回退 `startedAt` 再回退 `0`），不纳入轮询签名（避免繁忙会话频繁广播）。
+- **iOS**：`ClaudeActiveSession` 可选解码 `startedAt/lastActivityAt`，`activityTimestamp = lastActivityAt ?? startedAt ?? 0`；`sortedByRecentActivity()`（空闲分区）与 `sortedByWaitingThenRecentActivity()`（终端页活跃 Claude 列表，等待优先）共用私有 `hasMoreRecentActivity`（时间降序 + `sessionId` 升序 tie-break）；列表行不展示时间。
+- **附带修复**：全量协议 E2E 暴露 `close → claude.open(resume)` 竞态——刚由本 Host 关闭的 SDK 子进程短暂仍出现在 `claude agents --json`，被误判「其他进程运行中」；`#recentlyClosed` 记录 `{closedAt, sessionStartedAt}` 与可配宽限（默认 15s，启动时间容差 10s），仅忽略本机刚关闭且 `startedAt<=closedAt` 且在容差内匹配的残留进程；新启动/早于本会话/缺失 `startedAt` 仍判 busy；`await #execAgents()` 后重查 `#sessions` 保证并发 reopen 幂等。
+- **验证**：Host 单测 48/48、协议 E2E 3/3、CodeRemoteTests 34/34、模拟器 UI 6/6（21 截图）；`review/r1.md`–`r4.md` + `review/final.md`（未决 Critical=0/Major=0）；`test/acceptance/` `publishable=true`、断言强度 1.0、语义审计 PASS（`audit.md`）。

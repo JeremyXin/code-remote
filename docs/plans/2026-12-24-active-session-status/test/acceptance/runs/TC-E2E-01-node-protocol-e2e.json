@@ -1,0 +1,28 @@
+{
+  "caseId": "TC-E2E-01",
+  "verifyId": "node-protocol-e2e",
+  "type": "code-remote",
+  "runId": "RUN_1798127863482",
+  "startedAt": "2026-12-24T15:57:46.000Z",
+  "finishedAt": "2026-12-24T15:58:15.131Z",
+  "executedAt": "2026-12-24T15:57:46.000Z",
+  "durationMs": 28455,
+  "status": "OK",
+  "raw": "NODE_TEST exit=0 tests=3 passed=3 failed=0 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts\nlog: runs/evidence/TC-E2E-01-node-protocol-e2e.log\n\n✔ auth + pairing + device revoke over WebSocket (1288.660125ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (1631.982292ms)\n✔ Claude sessions: create, stream, history, resume, permission allow/deny, interrupt (25406.630709ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 28421.618042\n",
+  "sha256": "cc763377ec0adfd4a05871940812cf43f7c7fe08804bd60e466f66c491091323",
+  "facts": {
+    "ok": true,
+    "exitCode": 0,
+    "passed": 3,
+    "failed": 0,
+    "tests": 3,
+    "outputFile": "runs/evidence/TC-E2E-01-node-protocol-e2e.log",
+    "outputSha256": "6c35adaef424d8951250f0bf57fdf0a8caa21ddf12ce541a9cc4d105ffd9157c",
+    "text": "NODE_TEST exit=0 tests=3 passed=3 failed=0 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts\n✔ auth + pairing + device revoke over WebSocket (1288.660125ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (1631.982292ms)\n✔ Claude sessions: create, stream, history, resume, permission allow/deny, interrupt (25406.630709ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 28421.618042\n",
+    "kind": "node-test",
+    "skipped": 0,
+    "command": "node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts"
+  },
+  "error": null,
+  "payloadSha256": "624a221a6335b023b6ee72311b1203b00d27bb9a3e0f817750d0e22f116f25e7"
+}

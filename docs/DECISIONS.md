@@ -267,3 +267,10 @@
 - **主要修法**：TS 动态 JSON/磁盘/WS 帧改为 `unknown` + 运行时字段校验（`safeParseAgents`、`#load`、`#loadHistory`、`parseNgrokUrl`、`wsRawDataToString`、auth header 检查），可选字段显式 `| undefined`，SDK 边界条件构造；Swift 用 `Sendable` `PairEnvelope` 与 `@unchecked Sendable` `JSONBox` 包装（注释理由）、`QRScannerView` delegate `nonisolated` + `@MainActor render` 传不可变帧、`PairingView.hideKeyboard` `@MainActor`、PreferenceKey `static let`、`evaluateJavaScript` async。
 - **团队门禁**：本机已 `npm run hooks:install`（`core.hooksPath=.githooks`）；GitHub `main` 已通过 API 启用分支保护，required checks 为 `Host static + unit`、`iOS build + unit + concurrency budget`、`Committed acceptance evidence`，要求 PR（0 必需 approval）、strict、禁止 force push/删除、conversation resolution；CI iOS job 改用 `SWIFT_STRICT_CONCURRENCY=complete` 与 `--level complete`。
 - **后续可选**：Swift 6 language mode（`SWIFT_VERSION: "6.0"`）单独评估验证；`typescript-eslint` strictTypeChecked 评估；self-hosted 全量验收 workflow。
+
+## D-35 活跃会话判断与统计修正：Host 归一化 phase + 生命周期回收 + 实时刷新（2026-12-24）
+
+- **问题**：`claude agents --json` 实测有 `waiting` 状态但 iOS 只认 `running/busy/starting/blocked`，等待会话被误判空闲且显示英文；缺 status 默认 `running`；托管会话只在 `claude.close` 删除（iOS 从不调用），结束/出错与空闲会话永久堆积；`session.list` 为一次性快照，外部状态变化不推送，iOS 刷新进行中会丢弃新事件。
+- **方案**：协议新增可选 `phase`（`working|waiting|idle|ended`），Host 作为唯一判定方（`waiting/blocked→waiting`，`running/busy/starting→working`，`exited/error→ended`，其余 `idle`；缺 status 默认 `idle`），iOS 按 phase 判定/展示并在旧 Host 缺失时回退 status；SDK 结束/出错即 teardown（清理 pending、删除 `#sessions`），空闲托管会话 2h TTL 由 `sweepIdle` 回收；有已认证客户端时每 4s 轮询 agents 按签名广播 `session.updated`，发现失败保留上次快照/签名，托管 `claude.status` 桥接为 `session.updated`，`listAgentsResult` 并发单飞但 `openChecked` 占用检查用新鲜查询；`ClaudeSessionClosedError`（`session_closed`）与 iOS 结束态输入策略避免英文内部错误与输入丢失；`refreshSessions` 同任务 `while` 合并排队 + 回前台刷新。
+- **取舍**：不做分叉会话历史去重（按 `forkedFromSessionId`）与 agents 失败错误透出（用户确认只做前 3 点）；`#forkOrigins` 上限 200 条保留 fork 时 cwd；聊天页 `interrupted` 跨面色调差异维持既有行为。
+- **验证**：Host 单测 44/44、协议 E2E 3/3、CodeRemoteTests 33/33、模拟器 UI 6/6（21 张截图）；`review/r1.md`–`r4.md` + `review/final.md`（未决 Critical=0/Major=0）；`test/acceptance/` 验收 `publishable=true`、断言强度 1.0、语义审计 PASS（`audit.md`），L5 真机项已登记 `notCovered`（人工验收 L5）。

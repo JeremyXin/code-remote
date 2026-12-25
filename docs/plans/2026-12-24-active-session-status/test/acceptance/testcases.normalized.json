@@ -1,0 +1,654 @@
+{
+  "version": 2,
+  "configFile": ".claude/test-evidence.config.json",
+  "configSha256": "01d13c8e3bf39a10489f282268fdb3a667d909c74605ca1e4b12b0be42ce3487",
+  "resolvedEnv": "local",
+  "sourceFile": "testcases.yaml",
+  "sourceSha256": "8b48334a084d187f8eb1649efcbb27586cea0e78a9b8f38da78b5872616931f0",
+  "protocol": "code-remote-acceptance-v1",
+  "requirement": "活跃会话判断与统计修正（phase 归一化 / waiting 识别 / 托管生命周期 / 实时刷新）",
+  "env": "local",
+  "reportName": "code-remote-active-session-status",
+  "carrier": "",
+  "baseUrl": "http://127.0.0.1",
+  "path": "/health",
+  "runId": "RUN",
+  "target": {
+    "platform": "macOS + iOS Simulator (iPhone 17)",
+    "workspace": "/tmp/cr-ui-workspace"
+  },
+  "storage": {},
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "title": "Host 为所有 claudeActive 条目填充 phase；waiting/blocked→waiting，running/busy/starting→working，exited/error→ended，其余→idle；缺 status 不再默认 running",
+      "critical": true
+    },
+    {
+      "id": "REQ-2",
+      "title": "iOS 旧 Host（无 phase）与新 Host waiting 均判定未空闲、文案「等待确认」；列表/终端管理/聊天页状态展示一致",
+      "critical": true
+    },
+    {
+      "id": "REQ-3",
+      "title": "托管会话 SDK 结束/出错后移出 claudeActive（历史可读）；空闲超 TTL 被 sweepIdle 关闭；运行/等待中不回收；session_closed 与 fork 元数据一致",
+      "critical": true
+    },
+    {
+      "id": "REQ-4",
+      "title": "外部 agents 变化 ≤ 轮询周期广播 session.updated（首次基线/失败缓存）；托管状态变化广播；iOS 刷新合并排队不丢更新、回前台补刷新",
+      "critical": true
+    },
+    {
+      "id": "REQ-5",
+      "title": "真机 >2h TTL 自动回收与聊天页结束态真实交互、真机/公网隧道配对、真机目视手感（人工验收 L5）"
+    }
+  ],
+  "notCovered": [
+    {
+      "item": "真机托管会话连续空闲 >2h 自动回收与聊天页结束态真实交互",
+      "reason": "需要真机持续运行 2 小时与人工交互；自动化使用测试 TTL（5s）与模拟器，无法代表真实时长体验",
+      "requirements": [
+        "REQ-5"
+      ],
+      "owner": "人工验收 L5"
+    },
+    {
+      "item": "真机 / 公网隧道（ngrok/cloudflare/lan）配对与蜂窝网络重连",
+      "reason": "需要 Apple 签名 Team、真机与公网网络；本主题改动面不含 tunnels，且 ngrok/cloudflare 受本机配置与限流影响",
+      "requirements": [
+        "REQ-5"
+      ],
+      "owner": "人工验收 L5"
+    },
+    {
+      "item": "真机 waiting/ended 状态目视手感与 Dynamic Type",
+      "reason": "模拟器与截图不足以代表真机目视体验与字体缩放",
+      "requirements": [
+        "REQ-2",
+        "REQ-5"
+      ],
+      "owner": "人工验收 L5"
+    }
+  ],
+  "data": {
+    "provision": [
+      "node-test 直接运行仓库内 host/test/*.test.ts 与 e2e/acceptance.test.ts（spawnHost 真实 Host 子进程，临时 workspace 与 CODE_REMOTE_HOME）",
+      "xcode-test 使用 iPhone 17 模拟器与 ios/DerivedData 运行 CodeRemoteTests",
+      "ios-ui adapter 启动临时 Host（独立临时 CODE_REMOTE_HOME、--tunnel none、随机端口）并自动创建 /tmp/cr-ui-workspace"
+    ],
+    "cleanup": [
+      "node --test 用例各自使用 mkdtemp 临时目录；xcode-test 仅构建 ios/DerivedData；ios-ui 脚本结束清理临时 Host 进程",
+      "/tmp/cr-ui-workspace/ui-approve.txt 作为 UI 权限审批副作用证据保留"
+    ],
+    "retained": [
+      "docs/acceptance/screenshots/ 与 docs/acceptance/ios-ui-test.log：由 ios-ui 脚本每次覆盖重建并复制到 runs/ 作为证据"
+    ]
+  },
+  "cleanup": {},
+  "sqlTemplates": {},
+  "logTemplates": {},
+  "contracts": [],
+  "contractsIndex": {},
+  "coveragePlan": [
+    {
+      "id": "CP-PHASE-NORMALIZATION",
+      "type": "req",
+      "requirement": "REQ-1",
+      "description": "Host phaseForStatus 归一化、safeParseAgents 缺 status 默认 idle、session.list 补 phase 并过滤 ended"
+    },
+    {
+      "id": "CP-WAITING-LEGACY",
+      "type": "boundary",
+      "requirement": "REQ-2",
+      "description": "iOS 旧 Host（无 phase）与 waiting/blocked 判定未空闲、文案「等待确认」与色调映射"
+    },
+    {
+      "id": "CP-LIFECYCLE",
+      "type": "state-transition",
+      "requirement": "REQ-3",
+      "description": "托管会话 SDK 结束/出错回收、TTL sweep、teardown 权限 deny 通知、session_closed、fork 元数据"
+    },
+    {
+      "id": "CP-REALTIME",
+      "type": "decision-table",
+      "requirement": "REQ-4",
+      "description": "外部 agents 轮询广播/首次非空基线/空基线静默/失败缓存/托管状态单次广播"
+    },
+    {
+      "id": "CP-IOS-REFRESH",
+      "type": "boundary",
+      "requirement": "REQ-4",
+      "description": "iOS 刷新合并排队、断开跳过、回前台补刷新、结束态输入策略与错误映射"
+    },
+    {
+      "id": "CP-PROTOCOL-E2E",
+      "type": "boundary",
+      "requirement": "REQ-3",
+      "description": "真实 Host + 真实 Claude SDK 协议 E2E：创建/流式/历史/关闭/resume/审批/打断，含 auth 与 terminal 回归"
+    },
+    {
+      "id": "CP-UI-FLOW",
+      "type": "req",
+      "requirement": "REQ-2",
+      "description": "模拟器全流程 UI 回归（会话列表状态展示、聊天、权限、终端/历史、设置）含 21 张整屏截图"
+    },
+    {
+      "id": "CP-MANUAL-L5",
+      "type": "req",
+      "requirement": "REQ-5",
+      "description": "真机 >2h TTL 自动回收、聊天页结束态真实交互、公网隧道配对与真机目视手感人工验收",
+      "notCovered": {
+        "reason": "需要真机持续运行、Apple 签名 Team 与人工交互，自动化环境（模拟器 + 本机 localhost 隧道 + 测试 TTL）不可执行",
+        "owner": "人工验收 L5"
+      }
+    }
+  ],
+  "coveragePolicy": {
+    "requiredTypes": [
+      "req",
+      "boundary",
+      "decision-table",
+      "state-transition"
+    ]
+  },
+  "assertionStrength": {
+    "threshold": 0.6
+  },
+  "adapters": {
+    "code-remote": "/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/.claude/adapters/code-remote.mjs"
+  },
+  "reportConfig": {
+    "payloadLayers": [],
+    "layerFields": {},
+    "flowRequired": true
+  },
+  "logHighlight": [],
+  "cases": [
+    {
+      "id": "TC-HOST-UNIT-01",
+      "scenario": "core",
+      "title": "Host 全量单元：phase 归一化 / waiting 保留 / 发现失败缓存 / 首次基线 / 单次广播 / 托管回收 / TTL / teardown / fork / session_closed（44 用例）",
+      "priority": "P0",
+      "requirements": [
+        "REQ-1",
+        "REQ-3",
+        "REQ-4"
+      ],
+      "requirementStatement": "Host 全量单测通过（passed >= 44、failed = 0），覆盖 phaseForStatus 与 safeParseAgents 归一化、session.list 补 phase/过滤 ended、外部 agents 轮询广播与首次基线、发现失败不清空、托管状态与 sweep 单次广播、SDK 结束/出错回收、TTL 仅回收 idle、teardown 权限 deny 通知、fork 元数据、session_closed 协议码、agents 单飞，以及 auth/protocol/terminal/tunnel 回归",
+      "covers": [
+        "CP-PHASE-NORMALIZATION",
+        "CP-LIFECYCLE",
+        "CP-REALTIME"
+      ],
+      "core": true,
+      "legacy": false,
+      "verify": [
+        {
+          "id": "node-host-unit",
+          "type": "code-remote",
+          "with": {
+            "kind": "node-test",
+            "testFile": "host/test/*.test.ts",
+            "timeoutMs": 180000
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.failed": 0,
+              "$.tests": ">=44",
+              "$.passed": ">=44"
+            },
+            "facts_contains": [
+              "phaseForStatus and safeParseAgents normalize CLI and managed statuses",
+              "session.list attaches phase, keeps waiting agents and drops ended entries",
+              "external agent status changes broadcast session.updated while a client is online",
+              "first poll with existing external agents broadcasts a baseline refresh",
+              "managed claude.status changes and idle sweeps broadcast session.updated once",
+              "listAgentsResult reports discovery failure instead of an empty success",
+              "managed sessions are removed from the active list when the SDK loop ends or errors",
+              "sweepIdle closes only idle managed sessions past the TTL",
+              "teardown denies pending permissions and notifies clients",
+              "claude.close emits exactly one session.updated through the managed status bridge",
+              "claude.send on a closed session returns the session_closed code over the protocol",
+              "concurrent agent discovery calls share a single CLI subprocess",
+              "safeParseAgents keeps agent id, kind, pid and state fallback",
+              "terminal history: persisted on kill"
+            ]
+          }
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "unit",
+            "type": "service",
+            "label": "node --test host/test/*.test.ts",
+            "detail": "Host 全量单测 44 用例（active-sessions 18 + continuity 5 + 既有 21）",
+            "evidenceRefs": [
+              "E-node-host-unit"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "unit"
+          },
+          {
+            "from": "unit",
+            "to": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-E2E-01",
+      "scenario": "core",
+      "title": "协议级 E2E：真实 Host 下 auth 配对/设备撤销 + 终端会话 + Claude 会话全生命周期（创建/流式/历史/关闭后 resume/审批/打断）",
+      "priority": "P0",
+      "requirements": [
+        "REQ-3"
+      ],
+      "requirementStatement": "真实 Host 子进程 + 真实 Claude SDK 下 3 条协议 E2E 全部通过：配对/撤销鉴权、终端输入/resize/回放/结束、Claude 会话创建流式/历史持久化/session.list 含托管会话与历史/claude.close 后 resume/claude.open 非 fork/Write 审批允许与拒绝/打断进入 interrupted 或 idle，证明托管会话关闭与重开语义在真实实现下成立",
+      "covers": [
+        "CP-PROTOCOL-E2E"
+      ],
+      "core": true,
+      "legacy": false,
+      "verify": [
+        {
+          "id": "node-protocol-e2e",
+          "type": "code-remote",
+          "with": {
+            "kind": "node-test",
+            "concurrency": 1,
+            "testNamePattern": "auth \\+ pairing|terminal session|Claude sessions",
+            "testFile": "e2e/acceptance.test.ts",
+            "timeoutMs": 300000
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.failed": 0,
+              "$.tests": 3,
+              "$.passed": 3
+            },
+            "facts_contains": [
+              "auth + pairing + device revoke over WebSocket",
+              "terminal session over WebSocket: create, input, resize, reconnect replay, kill",
+              "Claude sessions: create, stream, history, resume, permission allow/deny, interrupt"
+            ]
+          }
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "auth",
+            "type": "service",
+            "label": "auth + pairing + device revoke",
+            "detail": "真实 Host /health、配对码、Bearer 校验、设备撤销",
+            "evidenceRefs": [
+              "E-node-protocol-e2e"
+            ]
+          },
+          {
+            "id": "terminal",
+            "type": "service",
+            "label": "terminal session over WebSocket",
+            "detail": "终端创建/输入/resize/重连回放/结束",
+            "evidenceRefs": [
+              "E-node-protocol-e2e"
+            ]
+          },
+          {
+            "id": "claude",
+            "type": "service",
+            "label": "Claude sessions 全生命周期",
+            "detail": "创建/流式/历史/close→resume/审批允许与拒绝/打断",
+            "evidenceRefs": [
+              "E-node-protocol-e2e"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "auth"
+          },
+          {
+            "from": "auth",
+            "to": "terminal"
+          },
+          {
+            "from": "terminal",
+            "to": "claude"
+          },
+          {
+            "from": "claude",
+            "to": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-IOS-UNIT-01",
+      "scenario": "boundary",
+      "title": "iOS 单元（CodeRemoteTests 33 用例）：新 Host phase/旧 Host/waiting 解码与判定、状态文案/色调、结束态输入策略、刷新合并排队、回前台刷新",
+      "priority": "P0",
+      "requirements": [
+        "REQ-1",
+        "REQ-2",
+        "REQ-4"
+      ],
+      "requirementStatement": "CodeRemoteTests 全部通过（33/33，TEST SUCCEEDED）：iOS 正确解码 Host 下发 phase（waiting/ended 样例与旧 Host 无 phase 回退一致），旧 Host 无 phase 与 waiting/blocked 均判定 isWorking/isWaiting、phase=ended 不再活跃；ClaudeStatusPresentation 文案（waiting/blocked→等待确认，run/busy→运行中，exited/error→已结束/出错）与 tone 正确；ClaudeChatInputPolicy 在 exited/error 禁发并给出结束文案、session_closed 映射为结束态；refreshSessions 在途再次触发会补拉最新快照且断开时跳过；scenePhase 回 active 触发刷新",
+      "covers": [
+        "CP-PHASE-NORMALIZATION",
+        "CP-WAITING-LEGACY",
+        "CP-IOS-REFRESH"
+      ],
+      "core": true,
+      "legacy": false,
+      "verify": [
+        {
+          "id": "xcode-unit-tests",
+          "type": "code-remote",
+          "with": {
+            "kind": "xcode-test",
+            "onlyTesting": "CodeRemoteTests",
+            "timeoutMs": 300000
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.failed": 0,
+              "$.passed": 33,
+              "$.tests": 33,
+              "$.suiteStatus": "TEST SUCCEEDED"
+            },
+            "facts_contains": [
+              "TEST SUCCEEDED",
+              "ContinuityModelsTests testClaudeActiveSessionDecodesLegacyAndAgentFields",
+              "ContinuityModelsTests testStatusPresentationLabelsCoverWaitingAndUnknownStatuses",
+              "ContinuityModelsTests testChatInputPolicyBlocksSendingAfterSessionEnds",
+              "ContinuityModelsTests testScenePhaseActiveTriggersRefresh",
+              "ContinuityModelsTests testRefreshSessionsCoalescesUpdatesArrivingWhileInFlight",
+              "ContinuityModelsTests testRefreshSessionsSkipsWhenDisconnected"
+            ]
+          }
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "decode",
+            "type": "service",
+            "label": "旧 Host / waiting 解码与 isWorking/isWaiting",
+            "detail": "testClaudeActiveSessionDecodesLegacyAndAgentFields",
+            "evidenceRefs": [
+              "E-xcode-unit-tests"
+            ]
+          },
+          {
+            "id": "present",
+            "type": "service",
+            "label": "状态文案/色调与结束态输入策略",
+            "detail": "testStatusPresentationLabelsCoverWaitingAndUnknownStatuses / testChatInputPolicyBlocksSendingAfterSessionEnds",
+            "evidenceRefs": [
+              "E-xcode-unit-tests"
+            ]
+          },
+          {
+            "id": "refresh",
+            "type": "service",
+            "label": "刷新合并排队 / 断开跳过 / 回前台刷新",
+            "detail": "testRefreshSessionsCoalescesUpdatesArrivingWhileInFlight / testRefreshSessionsSkipsWhenDisconnected / testScenePhaseActiveTriggersRefresh",
+            "evidenceRefs": [
+              "E-xcode-unit-tests"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "decode"
+          },
+          {
+            "from": "decode",
+            "to": "present"
+          },
+          {
+            "from": "present",
+            "to": "refresh"
+          },
+          {
+            "from": "refresh",
+            "to": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-UI-01",
+      "scenario": "core",
+      "title": "iOS 模拟器 UI 全量端到端（6 用例 / 21 张截图）：会话列表状态展示、终端标准键盘、新建会话回复、权限审批、终端历史、设置、终端滑动历史",
+      "priority": "P0",
+      "requirements": [
+        "REQ-2"
+      ],
+      "requirementStatement": "真实临时 Host + iPhone 17 模拟器全量 XCUITest 通过（6/6，TEST SUCCEEDED）并导出 21 张整屏截图：配对后会话列表出现「活跃 Claude 会话」；终端点击弹出标准键盘与 123 键、输入回显、快捷键/粘滞 Ctrl；新建会话收到 PONG-OK；权限允许写 ui-approve.txt 并回复 APPROVED-DONE；终端结束进入历史并可重开/重命名；设置页分区跳转；终端滑动浏览历史不误弹键盘且回到底部",
+      "covers": [
+        "CP-UI-FLOW"
+      ],
+      "core": true,
+      "legacy": false,
+      "verify": [
+        {
+          "id": "ios-ui-suite",
+          "type": "code-remote",
+          "with": {
+            "kind": "ios-ui",
+            "workspace": "/tmp/cr-ui-workspace",
+            "timeoutMs": 900000,
+            "expectScreenshots": [
+              "01-session-list.png",
+              "02-terminal.png",
+              "03-terminal-keyboard.png",
+              "04-terminal-echo.png",
+              "05-new-claude-session.png",
+              "06-chat-reply.png",
+              "07-permission-request.png",
+              "08-permission-approved.png",
+              "09-terminal-history.png",
+              "10-terminal-manager.png",
+              "11-settings.png",
+              "12-settings-terminal-history.png",
+              "13-settings-more.png",
+              "14-terminal-shortcuts.png",
+              "15-terminal-ctrl-armed.png",
+              "16-terminal-directory-picker.png",
+              "17-terminal-renamed.png",
+              "18-terminal-swipe-history.png",
+              "19-terminal-back-to-latest.png",
+              "20-terminal-tui-swipe-history.png",
+              "21-terminal-swipe-with-keyboard.png"
+            ]
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.passed": 6,
+              "$.failed": 0,
+              "$.tests": 6,
+              "$.suiteStatus": "TEST SUCCEEDED",
+              "$.screenshotCount": 21,
+              "$.allShotsOk": true,
+              "$.screenshotNames": {
+                "contains": "01-session-list.png"
+              }
+            },
+            "facts_contains": [
+              "TEST SUCCEEDED",
+              "06-chat-reply.png",
+              "07-permission-request.png",
+              "10-terminal-manager.png",
+              "11-settings.png",
+              "18-terminal-swipe-history.png",
+              "21-terminal-swipe-with-keyboard.png"
+            ]
+          }
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "list",
+            "type": "service",
+            "label": "配对 + 会话列表状态展示（活跃 Claude 会话）",
+            "detail": "test01 launchPaired / 01-session-list.png",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "terminal",
+            "type": "service",
+            "label": "终端标准键盘 + 快捷键 + 粘滞 Ctrl + 回显",
+            "detail": "test01_TerminalAndStandardKeyboard",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "chat",
+            "type": "service",
+            "label": "新建会话键盘 + PONG-OK",
+            "detail": "test02_NewClaudeSessionKeyboardAndReply",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "permission",
+            "type": "service",
+            "label": "权限允许 + APPROVED-DONE",
+            "detail": "test03_PermissionApproval",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "history",
+            "type": "service",
+            "label": "终端历史管理（浏览目录/重命名/结束/重开）",
+            "detail": "test04_TerminalHistoryManagement",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "settings",
+            "type": "service",
+            "label": "设置页与历史终端入口",
+            "detail": "test05_Settings",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "swipe",
+            "type": "service",
+            "label": "终端滑动浏览历史与回到底部（含 TUI）",
+            "detail": "test06_TerminalSwipeScroll",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "list"
+          },
+          {
+            "from": "list",
+            "to": "terminal"
+          },
+          {
+            "from": "terminal",
+            "to": "chat"
+          },
+          {
+            "from": "chat",
+            "to": "permission"
+          },
+          {
+            "from": "permission",
+            "to": "history"
+          },
+          {
+            "from": "history",
+            "to": "settings"
+          },
+          {
+            "from": "settings",
+            "to": "swipe"
+          },
+          {
+            "from": "swipe",
+            "to": "end"
+          }
+        ]
+      }
+    }
+  ]
+}

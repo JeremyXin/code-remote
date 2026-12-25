@@ -1,0 +1,1151 @@
+{
+  "schemaVersion": 1,
+  "reportConfig": {
+    "payloadLayers": [],
+    "layerFields": {},
+    "flowRequired": true
+  },
+  "requirement": "活跃会话判断与统计修正（phase 归一化 / waiting 识别 / 托管生命周期 / 实时刷新）",
+  "env": "local",
+  "reportDate": "2026-12-24",
+  "meta": {
+    "branch": "worktree-terminal-swipe-scroll",
+    "commit": "85d373d",
+    "carrier": "本地/测试环境（run-cases.mjs adapters）",
+    "executedAt": "2026-12-24T15:57:43.000Z ~ 2026-12-24T15:58:32.000Z",
+    "executor": "自动化（run-cases.mjs + adapters）",
+    "runId": "RUN_1798127863482"
+  },
+  "verdict": {
+    "publishable": true,
+    "summary": "4/4 PASS；机读断言由 validate-evidence.py 计算；断言强度 1；独立审计 PASS",
+    "conditions": []
+  },
+  "executionHistory": [
+    {
+      "time": "2026-12-24 14:27",
+      "scope": "全量用例",
+      "verdict": "已执行",
+      "note": "runId=RUN_1798121196950（已归档 runs/archive/RUN_1798121196950）",
+      "round": 1
+    },
+    {
+      "time": "2026-12-24 15:56",
+      "scope": "全量用例",
+      "verdict": "4/4 PASS",
+      "note": "runId=RUN_1798127314372（已归档 runs/archive/RUN_1798127314372）",
+      "round": 2
+    },
+    {
+      "time": "2026-12-24 15:58",
+      "scope": "全量用例",
+      "verdict": "4/4 PASS",
+      "note": "runId=RUN_1798127863482 · run-cases.mjs 自动执行",
+      "round": 3
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "title": "Host 为所有 claudeActive 条目填充 phase；waiting/blocked→waiting，running/busy/starting→working，exited/error→ended，其余→idle；缺 status 不再默认 running",
+      "critical": true
+    },
+    {
+      "id": "REQ-2",
+      "title": "iOS 旧 Host（无 phase）与新 Host waiting 均判定未空闲、文案「等待确认」；列表/终端管理/聊天页状态展示一致",
+      "critical": true
+    },
+    {
+      "id": "REQ-3",
+      "title": "托管会话 SDK 结束/出错后移出 claudeActive（历史可读）；空闲超 TTL 被 sweepIdle 关闭；运行/等待中不回收；session_closed 与 fork 元数据一致",
+      "critical": true
+    },
+    {
+      "id": "REQ-4",
+      "title": "外部 agents 变化 ≤ 轮询周期广播 session.updated（首次基线/失败缓存）；托管状态变化广播；iOS 刷新合并排队不丢更新、回前台补刷新",
+      "critical": true
+    },
+    {
+      "id": "REQ-5",
+      "title": "真机 >2h TTL 自动回收与聊天页结束态真实交互、真机/公网隧道配对、真机目视手感（人工验收 L5）"
+    }
+  ],
+  "cases": [
+    {
+      "id": "TC-HOST-UNIT-01",
+      "title": "Host 全量单元：phase 归一化 / waiting 保留 / 发现失败缓存 / 首次基线 / 单次广播 / 托管回收 / TTL / teardown / fork / session_closed（44 用例）",
+      "priority": "P0",
+      "verdict": "PASS",
+      "requirements": [
+        "REQ-1",
+        "REQ-3",
+        "REQ-4"
+      ],
+      "layers": [
+        "自定义层"
+      ],
+      "requirementStatement": "Host 全量单测通过（passed >= 44、failed = 0），覆盖 phaseForStatus 与 safeParseAgents 归一化、session.list 补 phase/过滤 ended、外部 agents 轮询广播与首次基线、发现失败不清空、托管状态与 sweep 单次广播、SDK 结束/出错回收、TTL 仅回收 idle、teardown 权限 deny 通知、fork 元数据、session_closed 协议码、agents 单飞，以及 auth/protocol/terminal/tunnel 回归",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-host-unit",
+          "evidence_source": "custom",
+          "verify_id": "node-host-unit",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-node-host-unit.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-host-unit",
+          "evidence_source": "custom",
+          "verify_id": "node-host-unit",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-node-host-unit.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-host-unit",
+          "evidence_source": "custom",
+          "verify_id": "node-host-unit",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-node-host-unit.json#raw"
+        },
+        {
+          "expected": "facts $.tests = >=44",
+          "actual": "44",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-host-unit",
+          "evidence_source": "custom",
+          "verify_id": "node-host-unit",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-node-host-unit.json#raw"
+        },
+        {
+          "expected": "facts $.passed = >=44",
+          "actual": "44",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-host-unit",
+          "evidence_source": "custom",
+          "verify_id": "node-host-unit",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-node-host-unit.json#raw"
+        },
+        {
+          "expected": "facts 含 phaseForStatus and safeParseAgents normalize CLI and managed statuses、session.list attaches phase, keeps waiting agents and drops ended entries、external agent status changes broadcast session.updated while a client is online、first poll with existing external agents broadcasts a baseline refresh、managed claude.status changes and idle sweeps broadcast session.updated once、listAgentsResult reports discovery failure instead of an empty success、managed sessions are removed from the active list when the SDK loop ends or errors、sweepIdle closes only idle managed sessions past the TTL、teardown denies pending permissions and notifies clients、claude.close emits exactly one session.updated through the managed status bridge、claude.send on a closed session returns the session_closed code over the protocol、concurrent agent discovery calls share a single CLI subprocess、safeParseAgents keeps agent id, kind, pid and state fallback、terminal history: persisted on kill",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-host-unit",
+          "evidence_source": "custom",
+          "verify_id": "node-host-unit",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-node-host-unit.json#raw"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E-node-host-unit",
+          "layer": "自定义层",
+          "at": "15:57:43",
+          "command": "custom code-remote",
+          "result": "见 raw",
+          "raw": "NODE_TEST exit=0 tests=44 passed=44 failed=0 skipped=0\ncommand: node --test host/test/*.test.ts\nlog: runs/evidence/TC-HOST-UNIT-01-node-host-unit.log\n\n✔ phaseForStatus and safeParseAgents normalize CLI and managed statuses (1.067ms)\n✔ session.list attaches phase, keeps waiting agents and drops ended entries (19.19225ms)\n✔ external agent status changes broadcast session.updated while a client is online (672.17725ms)\n✔ first poll with existing external agents broadcasts a baseline refresh (42.185458ms)\n✔ managed claude.status changes and idle sweeps broadcast session.updated once (142.601333ms)\n✔ listAgentsResult reports discovery failure instead of an empty success (2.248125ms)\n✔ managed sessions are removed from the active list when the SDK loop ends or errors (53.952959ms)\n✔ sweepIdle closes only idle managed sessions past the TTL (26.647584ms)\n✔ teardown denies pending permissions and notifies clients (27.193875ms)\n✔ reopened forked session keeps its origin and disposeAll clears origins (0.588417ms)\n✔ claude.close emits exactly one session.updated through the managed status bridge (64.036083ms)\n✔ claude.send on a closed session returns the session_closed code over the protocol (2.627792ms)\n✔ real agent discovery filters ended entries and keeps phases (339.457458ms)\n✔ fork origin metadata is capped and evicts the oldest entry (5.041833ms)\n✔ reopened fork keeps the original fork cwd for history fallback (1.462583ms)\n✔ listManaged exposes normalized phase for managed statuses (26.122916ms)\n✔ concurrent agent discovery calls share a single CLI subprocess (251.528709ms)\n✔ internal validation errors use Chinese user-facing copy (26.886792ms)\n✔ pairing code: redeem once, returns token, token verifies (4.8695ms)\n✔ pairing code is single-use (0.867333ms)\n✔ pairing code expires (0.465ms)\n✔ pairing code locks after max failed attempts (0.436375ms)\n✔ devices persist, token hash stored (not raw), revoke invalidates token (4.634667ms)\n✔ re-pairing same deviceId rotates token (3.054208ms)\n✔ pairing payload roundtrip through coderemote:// URI (2.377792ms)\n✔ decodePairingPayload rejects garbage (0.525125ms)\n✔ base64 helpers roundtrip utf8 (0.268083ms)\n✔ RingBuffer seq starts at 1 and afterSeq boundary (0.422375ms)\n✔ RingBuffer evicts old chunks beyond maxBytes but keeps newest (0.255333ms)\n✔ tunnel URL parsers (0.684917ms)\n✔ safeParseAgents keeps agent id, kind, pid and state fallback (0.927083ms)\n✔ workspace.browse, workspace.list persistence and terminal.openClaudeSession (48.929416ms)\n✔ terminal.create delivers initialCommand after the shell starts (409.706458ms)\n✔ ClaudeManager.dialogueHistory filters tools, pages whole turns with uuid cursor (1.094583ms)\n✔ ClaudeManager.open(fork:true) materializes parent transcript and history keeps latest 300 messages (1.116916ms)\n✔ terminal: create, echo output, seq monotonic, attach replay (22.683625ms)\n✔ terminal: resize updates pty size (1760.679042ms)\n✔ terminal: process exit emits exit event and marks dead (1015.089416ms)\n✔ terminal history: persisted on kill, rename live/history, delete/clear, host-restart (4.874042ms)\n✔ terminal: invalid cwd rejected (0.220959ms)\n✔ ngrok without authtoken gives actionable setup guidance (5.447041ms)\n✔ devtunnel without CLI gives install + login guidance (28.044459ms)\n✔ tunnel registry + help text (0.253792ms)\n✔ cloudflared URL parser ignores non-matching lines (0.311959ms)\nℹ tests 44\nℹ suites 0\nℹ pass 44\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3150.054875\n",
+          "rawFile": "runs/TC-HOST-UNIT-01-node-host-unit.json",
+          "sha256": "9eee510c0ea13f1fd31e47a3c3988ded218fc7d7d87822d4e8926134fa83b3f2"
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "unit",
+            "type": "service",
+            "label": "node --test host/test/*.test.ts",
+            "detail": "Host 全量单测 44 用例（active-sessions 18 + continuity 5 + 既有 21）",
+            "evidenceRefs": [
+              "E-node-host-unit"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "unit"
+          },
+          {
+            "from": "unit",
+            "to": "end"
+          }
+        ]
+      },
+      "scenario": "core",
+      "assertionStrength": {
+        "score": 1,
+        "threshold": 0.6,
+        "mutants": 12,
+        "killed": 12,
+        "weak": 0
+      }
+    },
+    {
+      "id": "TC-E2E-01",
+      "title": "协议级 E2E：真实 Host 下 auth 配对/设备撤销 + 终端会话 + Claude 会话全生命周期（创建/流式/历史/关闭后 resume/审批/打断）",
+      "priority": "P0",
+      "verdict": "PASS",
+      "requirements": [
+        "REQ-3"
+      ],
+      "layers": [
+        "自定义层"
+      ],
+      "requirementStatement": "真实 Host 子进程 + 真实 Claude SDK 下 3 条协议 E2E 全部通过：配对/撤销鉴权、终端输入/resize/回放/结束、Claude 会话创建流式/历史持久化/session.list 含托管会话与历史/claude.close 后 resume/claude.open 非 fork/Write 审批允许与拒绝/打断进入 interrupted 或 idle，证明托管会话关闭与重开语义在真实实现下成立",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-protocol-e2e",
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-E2E-01-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-protocol-e2e",
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-E2E-01-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-protocol-e2e",
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-E2E-01-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts $.tests = 3",
+          "actual": "3",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-protocol-e2e",
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-E2E-01-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 3",
+          "actual": "3",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-protocol-e2e",
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-E2E-01-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts 含 auth + pairing + device revoke over WebSocket、terminal session over WebSocket: create, input, resize, reconnect replay, kill、Claude sessions: create, stream, history, resume, permission allow/deny, interrupt",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-node-protocol-e2e",
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-E2E-01-node-protocol-e2e.json#raw"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E-node-protocol-e2e",
+          "layer": "自定义层",
+          "at": "15:57:46",
+          "command": "custom code-remote",
+          "result": "见 raw",
+          "raw": "NODE_TEST exit=0 tests=3 passed=3 failed=0 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts\nlog: runs/evidence/TC-E2E-01-node-protocol-e2e.log\n\n✔ auth + pairing + device revoke over WebSocket (1288.660125ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (1631.982292ms)\n✔ Claude sessions: create, stream, history, resume, permission allow/deny, interrupt (25406.630709ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 28421.618042\n",
+          "rawFile": "runs/TC-E2E-01-node-protocol-e2e.json",
+          "sha256": "cc763377ec0adfd4a05871940812cf43f7c7fe08804bd60e466f66c491091323"
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "auth",
+            "type": "service",
+            "label": "auth + pairing + device revoke",
+            "detail": "真实 Host /health、配对码、Bearer 校验、设备撤销",
+            "evidenceRefs": [
+              "E-node-protocol-e2e"
+            ]
+          },
+          {
+            "id": "terminal",
+            "type": "service",
+            "label": "terminal session over WebSocket",
+            "detail": "终端创建/输入/resize/重连回放/结束",
+            "evidenceRefs": [
+              "E-node-protocol-e2e"
+            ]
+          },
+          {
+            "id": "claude",
+            "type": "service",
+            "label": "Claude sessions 全生命周期",
+            "detail": "创建/流式/历史/close→resume/审批允许与拒绝/打断",
+            "evidenceRefs": [
+              "E-node-protocol-e2e"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "auth"
+          },
+          {
+            "from": "auth",
+            "to": "terminal"
+          },
+          {
+            "from": "terminal",
+            "to": "claude"
+          },
+          {
+            "from": "claude",
+            "to": "end"
+          }
+        ]
+      },
+      "scenario": "core",
+      "assertionStrength": {
+        "score": 1,
+        "threshold": 0.6,
+        "mutants": 12,
+        "killed": 12,
+        "weak": 0
+      }
+    },
+    {
+      "id": "TC-IOS-UNIT-01",
+      "title": "iOS 单元（CodeRemoteTests 33 用例）：新 Host phase/旧 Host/waiting 解码与判定、状态文案/色调、结束态输入策略、刷新合并排队、回前台刷新",
+      "priority": "P0",
+      "verdict": "PASS",
+      "requirements": [
+        "REQ-1",
+        "REQ-2",
+        "REQ-4"
+      ],
+      "layers": [
+        "自定义层"
+      ],
+      "requirementStatement": "CodeRemoteTests 全部通过（33/33，TEST SUCCEEDED）：iOS 正确解码 Host 下发 phase（waiting/ended 样例与旧 Host 无 phase 回退一致），旧 Host 无 phase 与 waiting/blocked 均判定 isWorking/isWaiting、phase=ended 不再活跃；ClaudeStatusPresentation 文案（waiting/blocked→等待确认，run/busy→运行中，exited/error→已结束/出错）与 tone 正确；ClaudeChatInputPolicy 在 exited/error 禁发并给出结束文案、session_closed 映射为结束态；refreshSessions 在途再次触发会补拉最新快照且断开时跳过；scenePhase 回 active 触发刷新",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-xcode-unit-tests",
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-xcode-unit-tests",
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-xcode-unit-tests",
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 33",
+          "actual": "33",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-xcode-unit-tests",
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.tests = 33",
+          "actual": "33",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-xcode-unit-tests",
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.suiteStatus = TEST SUCCEEDED",
+          "actual": "TEST SUCCEEDED",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-xcode-unit-tests",
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts 含 TEST SUCCEEDED、ContinuityModelsTests testClaudeActiveSessionDecodesLegacyAndAgentFields、ContinuityModelsTests testStatusPresentationLabelsCoverWaitingAndUnknownStatuses、ContinuityModelsTests testChatInputPolicyBlocksSendingAfterSessionEnds、ContinuityModelsTests testScenePhaseActiveTriggersRefresh、ContinuityModelsTests testRefreshSessionsCoalescesUpdatesArrivingWhileInFlight、ContinuityModelsTests testRefreshSessionsSkipsWhenDisconnected",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-xcode-unit-tests",
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E-xcode-unit-tests",
+          "layer": "自定义层",
+          "at": "15:58:15",
+          "command": "custom code-remote",
+          "result": "见 raw",
+          "raw": "XCODE_TEST exit=0 suite=TEST SUCCEEDED passed=33 failed=0 target=CodeRemoteTests\ntarget: CodeRemoteTests\nlog: runs/evidence/TC-IOS-UNIT-01-xcode-unit-tests.log\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testChatInputPolicyBlocksSendingAfterSessionEnds]' passed (0.006 seconds)\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testClaudeActiveSessionDecodesLegacyAndAgentFields]' passed (0.002 seconds)\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testHarnessMetaMessagesAreFilteredFromDialogue]' passed (0.001 seconds)\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testRefreshSessionsCoalescesUpdatesArrivingWhileInFlight]' passed (0.110 seconds)\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testRefreshSessionsSkipsWhenDisconnected]' passed (0.002 seconds)\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testScenePhaseActiveTriggersRefresh]' passed (0.001 seconds)\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testSessionKindBadgesAndBackgroundGuidance]' passed (0.000 seconds)\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testStatusPresentationLabelsCoverWaitingAndUnknownStatuses]' passed (0.001 seconds)\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testWorkspaceBrowseResponseDecodes]' passed (0.004 seconds)\nTest Case '-[CodeRemoteTests.KeychainStoreTests testSaveLoadDeleteRoundtrip]' passed (0.014 seconds)\nTest Case '-[CodeRemoteTests.MarkdownParserTests testDeepBlockquoteRecursionIsBounded]' passed (0.001 seconds)\nTest Case '-[CodeRemoteTests.MarkdownParserTests testInlineMarkdownRendersBoldCodeAndRestrictsLinks]' passed (0.051 seconds)\nTest Case '-[CodeRemoteTests.MarkdownParserTests testParsesFencedCodeIncludingUnclosedStreamingFence]' passed (0.004 seconds)\nTest Case '-[CodeRemoteTests.MarkdownParserTests testParsesHeadingsParagraphsListsQuotesAndTables]' passed (0.001 seconds)\nTest Case '-[CodeRemoteTests.ModelsTests testMachineCodableRoundtrip]' passed (0.001 seconds)\nTest Case '-[CodeRemoteTests.ModelsTests testParsePairingURI]' passed (0.002 seconds)\nTest Case '-[CodeRemoteTests.ModelsTests testParseRawBase64Token]' passed (0.003 seconds)\nTest Case '-[CodeRemoteTests.ModelsTests testParseRejectsGarbage]' passed (0.005 seconds)\nTest Case '-[CodeRemoteTests.ModelsTests testSessionListDecoding]' passed (0.014 seconds)\nTest Case '-[CodeRemoteTests.ModelsTests testTerminalHistoryDecoding]' passed (0.004 seconds)\nTest Case '-[CodeRemoteTests.TerminalScrollTests testAltKeysModeRawValue]' passed (0.001 seconds)\nTest Case '-[CodeRemoteTests.TerminalScrollTests testEdgeMessages]' passed (0.001 seconds)\nTest Case '-[CodeRemoteTests.TerminalScrollTests testHUDIsHiddenWhenNotScrolling]' passed (0.000 seconds)\nTest Case '-[CodeRemoteTests.TerminalScrollTests testJSStringLiteralRoundTrip]' passed (0.001 seconds)\nTest Case '-[CodeRemoteTests.TerminalScrollTests testNormalHistoryPayload]' passed (0.001 seconds)\nTest Case '-[CodeRemoteTests.TerminalScrollTests testNormalHUDIsHiddenAtBottom]' passed (0.001 seconds)\nTest Case '-[CodeRemoteTests.TerminalScrollTests testTUIHistoryPayload]' passed (0.000 seconds)\nTest Case '-[CodeRemoteTests.TerminalScrollTests testTUIHUDIsVisibleWhileDraggingBeforeConfirmation]' passed (0.000 seconds)\nTest Case '-[CodeRemoteTests.TerminalScrollTests testUnknownFieldsFallBackSafely]' passed (0.000 seconds)\nTest Case '-[CodeRemoteTests.TerminalShortcutTests testControlLetters]' passed (0.002 seconds)\nTest Case '-[CodeRemoteTests.TerminalShortcutTests testControlPunctuation]' passed (0.001 seconds)\nTest Case '-[CodeRemoteTests.TerminalShortcutTests testUnmappedCharactersPassThrough]' passed (0.001 seconds)\nTest Case '-[CodeRemoteTests.ThemeTypographyTests testBundledGeistFontsLoad]' passed (0.002 seconds)\n\nntermediates.noindex/ExplicitPrecompiledModules\n\nPruneExplicitPrecompiledModules /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/SDKExplicitPrecompiledModules\n\n2026-12-24 23:58:28.325648+0800 CodeRemote[49944:70926073] [connection] nw_socket_handle_socket_event [C1:2] Socket SO_ERROR [61: Connection refused]\n2026-12-24 23:58:28.334638+0800 CodeRemote[49944:70926073] [connection] nw_endpoint_flow_failed_with_error [C1 127.0.0.1:57460 in_progress socket-flow (satisfied (Path is satisfied), interface: lo0, proxy)] already failing, returning\n2026-12-24 23:58:28.337442+0800 CodeRemote[49944:70926073] [Default] Connection 1: received failure notification\n2026-12-24 23:58:28.339200+0800 CodeRemote[49944:70926073] [Default] Connection 1: failed to connect 1:61, reason -1\n2026-12-24 23:58:28.339255+0800 CodeRemote[49944:70926073] [Default] Connection 1: encountered error(1:61)\n2026-12-24 23:58:28.339512+0800 CodeRemote[49944:70926073] [connection] nw_connection_copy_protocol_metadata_internal_block_invoke [C1] Client called nw_connection_copy_protocol_metadata_internal on unconnected nw_connection\n2026-12-24 23:58:28.342754+0800 CodeRemote[49944:70926073] [connection] nw_connection_copy_protocol_metadata_internal_block_invoke [C1] Client called nw_connection_copy_protocol_metadata_internal on unconnected nw_connection\n2026-12-24 23:58:28.342860+0800 CodeRemote[49944:70926073] [connection] nw_connection_copy_connected_local_endpoint_block_invoke [C1] Client called nw_connection_copy_connected_local_endpoint on unconnected nw_connection\n2026-12-24 23:58:28.342906+0800 CodeRemote[49944:70926073] [connection] nw_connection_copy_connected_remote_endpoint_block_invoke [C1] Client called nw_connection_copy_connected_remote_endpoint on unconnected nw_connection\n2026-12-24 23:58:28.357796+0800 CodeRemote[49944:70926073] [Default] Task <05DF9C3E-5C1E-4338-926C-DEF01D56340E>.<1> HTTP load failed, 0/0 bytes (error code: -1004 [1:61])\n2026-12-24 23:58:28.363771+0800 CodeRemote[49944:70926068] [Default] Task <05DF9C3E-5C1E-4338-926C-DEF01D56340E>.<1> finished with error [-1004] Error Domain=NSURLErrorDomain Code=-1004 \"Could not connect to the server.\" UserInfo={NSErrorFailingURLStringKey=ws://127.0.0.1:57460/ws, NSErrorFailingURLKey=ws://127.0.0.1:57460/ws, _NSURLErrorRelatedURLSessionTaskErrorKey=(\n    \"LocalWebSocketTask <05DF9C3E-5C1E-4338-926C-DEF01D56340E>.<1>\"\n), _NSURLErrorFailingURLSessionTaskErrorKey=LocalWebSocketTask <05DF9C3E-5C1E-4338-926C-DEF01D56340E>.<1>, NSLocalizedDescription=Could not connect to the server.}\n2026-12-24 23:58:30.009792+0800 CodeRemote[49944:70925602] [XPCErrors] non-launching port is incompatible with service identifier \"com.apple.PointerUI.pointeruid.default-service\"\nTest Suite 'All tests' started at 2026-12-24 23:58:31.446.\nTest Suite 'CodeRemoteTests.xctest' started at 2026-12-24 23:58:31.449.\nTest Suite 'ContinuityModelsTests' started at 2026-12-24 23:58:31.449.\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testChatInputPolicyBlocksSendingAfterSessionEnds]' started.\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testChatInputPolicyBlocksSendingAfterSessionEnds]' passed (0.006 seconds).\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testClaudeActiveSessionDecodesLegacyAndAgentFields]' started.\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testClaudeActiveSessionDecodesLegacyAndAgentFields]' passed (0.002 seconds).\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testHarnessMetaMessagesAreFilteredFromDialogue]' started.\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testHarnessMetaMessagesAreFilteredFromDialogue]' passed (0.001 seconds).\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testRefreshSessionsCoalescesUpdatesArrivingWhileInFlight]' started.\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testRefreshSessionsCoalescesUpdatesArrivingWhileInFlight]' passed (0.110 seconds).\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testRefreshSessionsSkipsWhenDisconnected]' started.\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testRefreshSessionsSkipsWhenDisconnected]' passed (0.002 seconds).\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testScenePhaseActiveTriggersRefresh]' started.\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testScenePhaseActiveTriggersRefresh]' passed (0.001 seconds).\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testSessionKindBadgesAndBackgroundGuidance]' started.\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testSessionKindBadgesAndBackgroundGuidance]' passed (0.000 seconds).\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testStatusPresentationLabelsCoverWaitingAndUnknownStatuses]' started.\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testStatusPresentationLabelsCoverWaitingAndUnknownStatuses]' passed (0.001 seconds).\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testWorkspaceBrowseResponseDecodes]' started.\nTest Case '-[CodeRemoteTests.ContinuityModelsTests testWorkspaceBrowseResponseDecodes]' passed (0.004 seconds).\nTest Suite 'ContinuityModelsTests' passed at 2026-12-24 23:58:31.581.\n\t Executed 9 tests, with 0 failures (0 unexpected) in 0.128 (0.132) seconds\nTest Suite 'KeychainStoreTests' started at 2026-12-24 23:58:31.585.\nTest Case '-[CodeRemoteTests.KeychainStoreTests testSaveLoadDeleteRoundtrip]' started.\nTest Case '-[CodeRemoteTests.KeychainStoreTests testSaveLoadDeleteRoundtrip]' passed (0.014 seconds).\nTest Suite 'KeychainStoreTests' passed at 2026-12-24 23:58:31.600.\n\t Executed 1 test, with 0 failures (0 unexpected) in 0.014 (0.015) seconds\nTest Suite 'MarkdownParserTests' started at 2026-12-24 23:58:31.600.\nTest Case '-[CodeRemoteTests.MarkdownParserTests testDeepBlockquoteRecursionIsBounded]' started.\nTest Case '-[CodeRemoteTests.MarkdownParserTests testDeepBlockquoteRecursionIsBounded]' passed (0.001 seconds).\nTest Case '-[CodeRemoteTests.MarkdownParserTests testInlineMarkdownRendersBoldCodeAndRestrictsLinks]' started.\nTest Case '-[CodeRemoteTests.MarkdownParserTests testInlineMarkdownRendersBoldCodeAndRestrictsLinks]' passed (0.051 seconds).\nTest Case '-[CodeRemoteTests.MarkdownParserTests testParsesFencedCodeIncludingUnclosedStreamingFence]' started.\nTest Case '-[CodeRemoteTests.MarkdownParserTests testParsesFencedCodeIncludingUnclosedStreamingFence]' passed (0.004 seconds).\nTest Case '-[CodeRemoteTests.MarkdownParserTests testParsesHeadingsParagraphsListsQuotesAndTables]' started.\nTest Case '-[CodeRemoteTests.MarkdownParserTests testParsesHeadingsParagraphsListsQuotesAndTables]' passed (0.001 seconds).\nTest Suite 'MarkdownParserTests' passed at 2026-12-24 23:58:31.658.\n\t Executed 4 tests, with 0 failures (0 unexpected) in 0.057 (0.058) seconds\nTest Suite 'ModelsTests' started at 2026-12-24 23:58:31.658.\nTest Case '-[CodeRemoteTests.ModelsTests testMachineCodableRoundtrip]' started.\nTest Case '-[CodeRemoteTests.ModelsTests testMachineCodableRoundtrip]' passed (0.001 seconds).\nTest Case '-[CodeRemoteTests.ModelsTests testParsePairingURI]' started.\nTest Case '-[CodeRemoteTests.ModelsTests testParsePairingURI]' passed (0.002 seconds).\nTest Case '-[CodeRemoteTests.ModelsTests testParseRawBase64Token]' started.\nTest Case '-[CodeRemoteTests.ModelsTests testParseRawBase64Token]' passed (0.003 seconds).\nTest Case '-[CodeRemoteTests.ModelsTests testParseRejectsGarbage]' started.\nTest Case '-[CodeRemoteTests.ModelsTests testParseRejectsGarbage]' passed (0.005 seconds).\nTest Case '-[CodeRemoteTests.ModelsTests testSessionListDecoding]' started.\nTest Case '-[CodeRemoteTests.ModelsTests testSessionListDecoding]' passed (0.014 seconds).\nTest Case '-[CodeRemoteTests.ModelsTests testTerminalHistoryDecoding]' started.\nTest Case '-[CodeRemoteTests.ModelsTests testTerminalHistoryDecoding]' passed (0.004 seconds).\nTest Suite 'ModelsTests' passed at 2026-12-24 23:58:31.689.\n\t Executed 6 tests, with 0 failures (0 unexpected) in 0.029 (0.031) seconds\nTest Suite 'TerminalScrollTests' started at 2026-12-24 23:58:31.689.\nTest Case '-[CodeRemoteTests.TerminalScrollTests testAltKeysModeRawValue]' started.\nTest Case '-[CodeRemoteTests.TerminalScrollTests testAltKeysModeRawValue]' passed (0.001 seconds).\nTest Case '-[CodeRemoteTests.TerminalScrollTests testEdgeMessages]' started.\nTest Case '-[CodeRemoteTests.TerminalScrollTests testEdgeMessages]' passed (0.001 seconds).\nTest Case '-[CodeRemoteTests.TerminalScrollTests testHUDIsHiddenWhenNotScrolling]' started.\nTest Case '-[CodeRemoteTests.TerminalScrollTests testHUDIsHiddenWhenNotScrolling]' passed (0.000 seconds).\nTest Case '-[CodeRemoteTests.TerminalScrollTests testJSStringLiteralRoundTrip]' started.\nTest Case '-[CodeRemoteTests.TerminalScrollTests testJSStringLiteralRoundTrip]' passed (0.001 seconds).\nTest Case '-[CodeRemoteTests.TerminalScrollTests testNormalHistoryPayload]' started.\nTest Case '-[CodeRemoteTests.TerminalScrollTests testNormalHistoryPayload]' passed (0.001 seconds).\nTest Case '-[CodeRemoteTests.TerminalScrollTests testNormalHUDIsHiddenAtBottom]' started.\nTest Case '-[CodeRemoteTests.TerminalScrollTests testNormalHUDIsHiddenAtBottom]' passed (0.001 seconds).\nTest Case '-[CodeRemoteTests.TerminalScrollTests testTUIHistoryPayload]' started.\nTest Case '-[CodeRemoteTests.TerminalScrollTests testTUIHistoryPayload]' passed (0.000 seconds).\nTest Case '-[CodeRemoteTests.TerminalScrollTests testTUIHUDIsVisibleWhileDraggingBeforeConfirmation]' started.\nTest Case '-[CodeRemoteTests.TerminalScrollTests testTUIHUDIsVisibleWhileDraggingBeforeConfirmation]' passed (0.000 seconds).\nTest Case '-[CodeRemoteTests.TerminalScrollTests testUnknownFieldsFallBackSafely]' started.\nTest Case '-[CodeRemoteTests.TerminalScrollTests testUnknownFieldsFallBackSafely]' passed (0.000 seconds).\nTest Suite 'TerminalScrollTests' passed at 2026-12-24 23:58:31.697.\n\t Executed 9 tests, with 0 failures (0 unexpected) in 0.005 (0.007) seconds\nTest Suite 'TerminalShortcutTests' started at 2026-12-24 23:58:31.697.\nTest Case '-[CodeRemoteTests.TerminalShortcutTests testControlLetters]' started.\nTest Case '-[CodeRemoteTests.TerminalShortcutTests testControlLetters]' passed (0.002 seconds).\nTest Case '-[CodeRemoteTests.TerminalShortcutTests testControlPunctuation]' started.\nTest Case '-[CodeRemoteTests.TerminalShortcutTests testControlPunctuation]' passed (0.001 seconds).\nTest Case '-[CodeRemoteTests.TerminalShortcutTests testUnmappedCharactersPassThrough]' started.\nTest Case '-[CodeRemoteTests.TerminalShortcutTests testUnmappedCharactersPassThrough]' passed (0.001 seconds).\nTest Suite 'TerminalShortcutTests' passed at 2026-12-24 23:58:31.702.\n\t Executed 3 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds\nTest Suite 'ThemeTypographyTests' started at 2026-12-24 23:58:31.702.\nTest Case '-[CodeRemoteTests.ThemeTypographyTests testBundledGeistFontsLoad]' started.\nTest Case '-[CodeRemoteTests.ThemeTypographyTests testBundledGeistFontsLoad]' passed (0.002 seconds).\nTest Suite 'ThemeTypographyTests' passed at 2026-12-24 23:58:31.704.\n\t Executed 1 test, with 0 failures (0 unexpected) in 0.002 (0.003) seconds\nTest Suite 'CodeRemoteTests.xctest' passed at 2026-12-24 23:58:31.705.\n\t Executed 33 tests, with 0 failures (0 unexpected) in 0.239 (0.256) seconds\nTest Suite 'All tests' passed at 2026-12-24 23:58:31.705.\n\t Executed 33 tests, with 0 failures (0 unexpected) in 0.239 (0.258) seconds\n\nTest session results, code coverage, and logs:\n\t/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/DerivedData/Logs/Test/Test-CodeRemote-2026.12.24_23-58-17-+0800.xcresult\n\n** TEST SUCCEEDED **\n\nTesting started\n2026-12-24 23:58:32.031 xcodebuild[48508:70922494] [MT] IDETestOperationsObserverDebug: 11.340 elapsed -- Testing started completed.\n2026-12-24 23:58:32.031 xcodebuild[48508:70922494] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start\n2026-12-24 23:58:32.031 xcodebuild[48508:70922494] [MT] IDETestOperationsObserverDebug: 11.340 sec, +11.340 sec -- end\n",
+          "rawFile": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json",
+          "sha256": "9b693fd708fc25f1241a4d85776e9fb45cdcae04dd1278a97a8b3ac6ba1d9d02"
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "decode",
+            "type": "service",
+            "label": "旧 Host / waiting 解码与 isWorking/isWaiting",
+            "detail": "testClaudeActiveSessionDecodesLegacyAndAgentFields",
+            "evidenceRefs": [
+              "E-xcode-unit-tests"
+            ]
+          },
+          {
+            "id": "present",
+            "type": "service",
+            "label": "状态文案/色调与结束态输入策略",
+            "detail": "testStatusPresentationLabelsCoverWaitingAndUnknownStatuses / testChatInputPolicyBlocksSendingAfterSessionEnds",
+            "evidenceRefs": [
+              "E-xcode-unit-tests"
+            ]
+          },
+          {
+            "id": "refresh",
+            "type": "service",
+            "label": "刷新合并排队 / 断开跳过 / 回前台刷新",
+            "detail": "testRefreshSessionsCoalescesUpdatesArrivingWhileInFlight / testRefreshSessionsSkipsWhenDisconnected / testScenePhaseActiveTriggersRefresh",
+            "evidenceRefs": [
+              "E-xcode-unit-tests"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "decode"
+          },
+          {
+            "from": "decode",
+            "to": "present"
+          },
+          {
+            "from": "present",
+            "to": "refresh"
+          },
+          {
+            "from": "refresh",
+            "to": "end"
+          }
+        ]
+      },
+      "scenario": "boundary",
+      "assertionStrength": {
+        "score": 1,
+        "threshold": 0.6,
+        "mutants": 14,
+        "killed": 14,
+        "weak": 0
+      }
+    },
+    {
+      "id": "TC-UI-01",
+      "title": "iOS 模拟器 UI 全量端到端（6 用例 / 21 张截图）：会话列表状态展示、终端标准键盘、新建会话回复、权限审批、终端历史、设置、终端滑动历史",
+      "priority": "P0",
+      "verdict": "PASS",
+      "requirements": [
+        "REQ-2"
+      ],
+      "layers": [
+        "自定义层"
+      ],
+      "requirementStatement": "真实临时 Host + iPhone 17 模拟器全量 XCUITest 通过（6/6，TEST SUCCEEDED）并导出 21 张整屏截图：配对后会话列表出现「活跃 Claude 会话」；终端点击弹出标准键盘与 123 键、输入回显、快捷键/粘滞 Ctrl；新建会话收到 PONG-OK；权限允许写 ui-approve.txt 并回复 APPROVED-DONE；终端结束进入历史并可重开/重命名；设置页分区跳转；终端滑动浏览历史不误弹键盘且回到底部",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 6",
+          "actual": "6",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.tests = 6",
+          "actual": "6",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.suiteStatus = TEST SUCCEEDED",
+          "actual": "TEST SUCCEEDED",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotCount = 21",
+          "actual": "21",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.allShotsOk = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotNames = {\"contains\":\"01-session-list.png\"}",
+          "actual": "[\"01-session-list.png\",\"02-terminal.png\",\"03-terminal-keyboard.png\",\"04-terminal-echo.png\",\"05-new-claude-session.png\",\"06-chat-reply.png\",\"07-permission-request.png\",\"08-permission-approved.png\",\"09-terminal-history.png\",\"10-terminal-manager.png\",\"11-settings.png\",\"12-settings-terminal-history.png\",\"13-settings-more.png\",\"14-terminal-shortcuts.png\",\"15-terminal-ctrl-armed.png\",\"16-terminal-directory-picker.png\",\"17-terminal-renamed.png\",\"18-terminal-swipe-history.png\",\"19-terminal-back-to-latest.png\",\"20-terminal-tui-swipe-history.png\",\"21-terminal-swipe-with-keyboard.png\"]",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts 含 TEST SUCCEEDED、06-chat-reply.png、07-permission-request.png、10-terminal-manager.png、11-settings.png、18-terminal-swipe-history.png、21-terminal-swipe-with-keyboard.png",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidenceRef": "E-ios-ui-suite",
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E-ios-ui-suite",
+          "layer": "自定义层",
+          "at": "15:58:32",
+          "command": "custom code-remote",
+          "result": "IOS_UI exit=0 status=0 suite=TEST SUCCEEDED passed=6 failed=0 screenshots=21 missingScreenshots=0",
+          "raw": "IOS_UI exit=0 status=0 suite=TEST SUCCEEDED passed=6 failed=0 screenshots=21 missingScreenshots=0\ncommand: /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/e2e/run-ios-ui-tests.sh /tmp/cr-ui-workspace\nlog: runs/evidence/TC-UI-01-ios-ui-suite.log\n--- tests ---\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test01_TerminalAndStandardKeyboard]' passed (49.566 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test02_NewClaudeSessionKeyboardAndReply]' passed (30.788 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval]' passed (33.333 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' passed (54.610 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' passed (27.218 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test06_TerminalSwipeScroll]' passed (98.693 seconds)\n--- screenshots ---\n01-session-list.png 1206x2622 sha256=ec040a3ae190b663\n02-terminal.png 1206x2622 sha256=404c6e7adedb4652\n03-terminal-keyboard.png 1206x2622 sha256=12f4fe4b2292e1f2\n04-terminal-echo.png 1206x2622 sha256=97319589dd91b96d\n05-new-claude-session.png 1206x2622 sha256=09d0d05d58ec11e0\n06-chat-reply.png 1206x2622 sha256=c49bd0e0c8943012\n07-permission-request.png 1206x2622 sha256=2f63e3de64bcaef7\n08-permission-approved.png 1206x2622 sha256=e17727980c72bcd4\n09-terminal-history.png 1206x2622 sha256=21207a7b51710077\n10-terminal-manager.png 1206x2622 sha256=9ecf2b6f48998b99\n11-settings.png 1206x2622 sha256=897c56a0a5a410e5\n12-settings-terminal-history.png 1206x2622 sha256=627f43f976f82806\n13-settings-more.png 1206x2622 sha256=339a4644f428ef8b\n14-terminal-shortcuts.png 1206x2622 sha256=993793f9ee51ca39\n15-terminal-ctrl-armed.png 1206x2622 sha256=c71b3ae0a6064052\n16-terminal-directory-picker.png 1206x2622 sha256=84c838436039c8e7\n17-terminal-renamed.png 1206x2622 sha256=eda33e7b5466b5d6\n18-terminal-swipe-history.png 1206x2622 sha256=f5259d66e7aae474\n19-terminal-back-to-latest.png 1206x2622 sha256=9ef8f9c349af8aec\n20-terminal-tui-swipe-history.png 1206x2622 sha256=8462431f6c83adc4\n21-terminal-swipe-with-keyboard.png 1206x2622 sha256=b4ee6c77f46f8673\n--- log excerpt ---\non\" Button\n    t =    53.41s     Wait for dev.coderemote.app to idle\n    t =    53.41s     Find the \"dismissKeyboardButton\" Button\n    t =    53.48s     Check for interrupting elements affecting \"dismissKeyboardButton\" Button\n    t =    53.53s     Synthesize event\n    t =    53.82s     Wait for dev.coderemote.app to idle\n    t =    54.05s Waiting 4.0s for Keyboard (First Match) to not exist\n    t =    55.09s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`\n    t =    55.09s         Checking existence of `Keyboard (First Match)`\n    t =    55.14s Waiting 3.0s for Keyboard (First Match) to not exist\n    t =    56.17s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`\n    t =    56.17s         Checking existence of `Keyboard (First Match)`\n    t =    56.21s Checking existence of `\"terminalBackToLatestButton\" Button`\n    t =    56.27s Tap \"terminalBackToLatestButton\" Button\n    t =    56.27s     Wait for dev.coderemote.app to idle\n    t =    56.27s     Find the \"terminalBackToLatestButton\" Button\n    t =    56.33s     Check for interrupting elements affecting \"terminalBackToLatestButton\" Button\n    t =    56.38s     Synthesize event\n    t =    56.67s     Wait for dev.coderemote.app to idle\n    t =    56.68s Waiting 5.0s for \"terminalBackToLatestButton\" Button to not exist\n    t =    57.72s     Checking `Expect predicate `existsNoRetry == 0` for object \"terminalBackToLatestButton\" Button`\n    t =    57.72s         Checking existence of `\"terminalBackToLatestButton\" Button`\n    t =    57.81s Tap WebView at {{0.0, 116.0}, {402.0, 382.0}}[0.50, 0.35]\n    t =    57.81s     Wait for dev.coderemote.app to idle\n    t =    57.82s     Find the WebView at {{0.0, 116.0}, {402.0, 382.0}}\n    t =    57.83s     Check for interrupting elements affecting WebView\n    t =    57.87s     Synthesize event\n    t =    57.88s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    57.90s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    57.91s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    58.22s     Wait for dev.coderemote.app to idle\n    t =    58.54s Waiting 8.0s for Keyboard (First Match) to exist\n    t =    59.59s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`\n    t =    59.59s         Checking existence of `Keyboard (First Match)`\n    t =    59.60s Type 'echo 'bGV0IHBhZ2U9...' into Target Application 'dev.coderemote.app'\n    t =    59.60s     Wait for dev.coderemote.app to idle\n    t =    59.61s     Find the Target Application 'dev.coderemote.app'\n    t =    59.66s     Check for interrupting elements affecting \"Code Remote\" Application\n    t =    59.71s     Synthesize event\n    t =    59.75s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'\n    t =    78.35s     Wait for dev.coderemote.app to idle\n    t =    78.35s Waiting 12.0s for StaticText (First Match) to exist\n    t =    79.38s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`\n    t =    79.38s         Checking existence of `StaticText (First Match)`\n    t =    79.55s Checking existence of `Keyboard (First Match)`\n    t =    79.56s Waiting 2.0s for \"dismissKeyboardButton\" Button to exist\n    t =    80.59s     Checking `Expect predicate `existsNoRetry == 1` for object \"dismissKeyboardButton\" Button`\n    t =    80.59s         Checking existence of `\"dismissKeyboardButton\" Button`\n    t =    81.12s Tap \"dismissKeyboardButton\" Button\n    t =    81.12s     Wait for dev.coderemote.app to idle\n    t =    81.13s     Find the \"dismissKeyboardButton\" Button\n    t =    81.26s     Check for interrupting elements affecting \"dismissKeyboardButton\" Button\n    t =    81.34s     Synthesize event\n    t =    81.64s     Wait for dev.coderemote.app to idle\n    t =    81.91s Waiting 4.0s for Keyboard (First Match) to not exist\n    t =    82.93s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`\n    t =    82.93s         Checking existence of `Keyboard (First Match)`\n    t =    82.99s Waiting 3.0s for Keyboard (First Match) to not exist\n    t =    84.02s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`\n    t =    84.03s         Checking existence of `Keyboard (First Match)`\n    t =    84.09s Press WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.30] for 0.1 seconds, then drag to WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.75] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds \n    t =    84.09s     Wait for dev.coderemote.app to idle\n    t =    84.09s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    84.11s     Check for interrupting elements affecting WebView\n    t =    84.17s     Synthesize event\n    t =    84.17s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    84.19s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    84.21s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    84.23s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    84.24s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    85.17s     Wait for dev.coderemote.app to idle\n    t =    85.17s Waiting 6.0s for \"terminalBackToLatestButton\" Button to exist\n    t =    86.22s     Checking `Expect predicate `existsNoRetry == 1` for object \"terminalBackToLatestButton\" Button`\n    t =    86.22s         Checking existence of `\"terminalBackToLatestButton\" Button`\n    t =    86.35s Checking existence of `Keyboard (First Match)`\n    t =    86.41s Waiting 6.0s for StaticText (First Match) to exist\n    t =    87.45s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`\n    t =    87.45s         Checking existence of `StaticText (First Match)`\n    t =    87.70s Added attachment named '20-terminal-tui-swipe-history'\n    t =    87.70s Checking existence of `StaticText (First Match)`\n    t =    87.79s Press WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.80] for 0.1 seconds, then drag to WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.15] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds \n    t =    87.79s     Wait for dev.coderemote.app to idle\n    t =    87.79s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    87.81s     Check for interrupting elements affecting WebView\n    t =    87.87s     Synthesize event\n    t =    87.88s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    87.89s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    87.91s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    87.93s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    87.95s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    89.14s     Wait for dev.coderemote.app to idle\n    t =    89.15s Checking existence of `StaticText (First Match)`\n    t =    89.26s Press WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.80] for 0.1 seconds, then drag to WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.15] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds \n    t =    89.26s     Wait for dev.coderemote.app to idle\n    t =    89.26s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    89.28s     Check for interrupting elements affecting WebView\n    t =    89.35s     Synthesize event\n    t =    89.35s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    89.37s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    89.39s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    89.40s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    89.42s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    90.61s     Wait for dev.coderemote.app to idle\n    t =    90.61s Checking existence of `StaticText (First Match)`\n    t =    90.71s Checking existence of `StaticText (First Match)`\n    t =    90.80s Checking existence of `StaticText (First Match)`\n    t =    90.88s Waiting 6.0s for StaticText (First Match) to exist\n    t =    91.93s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`\n    t =    91.93s         Checking existence of `StaticText (First Match)`\n    t =    92.02s Waiting 6.0s for \"terminalBackToLatestButton\" Button to not exist\n    t =    93.07s     Checking `Expect predicate `existsNoRetry == 0` for object \"terminalBackToLatestButton\" Button`\n    t =    93.07s         Checking existence of `\"terminalBackToLatestButton\" Button`\n    t =    93.20s Press WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.30] for 0.1 seconds, then drag to WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.75] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds \n    t =    93.20s     Wait for dev.coderemote.app to idle\n    t =    93.20s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    93.22s     Check for interrupting elements affecting WebView\n    t =    93.29s     Synthesize event\n    t =    93.30s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    93.32s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    93.34s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    93.36s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    93.38s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    94.31s     Wait for dev.coderemote.app to idle\n    t =    94.31s Waiting 6.0s for \"terminalBackToLatestButton\" Button to exist\n    t =    95.37s     Checking `Expect predicate `existsNoRetry == 1` for object \"terminalBackToLatestButton\" Button`\n    t =    95.37s         Checking existence of `\"terminalBackToLatestButton\" Button`\n    t =    95.50s Tap \"terminalBackToLatestButton\" Button\n    t =    95.50s     Wait for dev.coderemote.app to idle\n    t =    95.51s     Find the \"terminalBackToLatestButton\" Button\n    t =    95.63s     Check for interrupting elements affecting \"terminalBackToLatestButton\" Button\n    t =    95.69s     Synthesize event\n    t =    95.99s     Wait for dev.coderemote.app to idle\n    t =    95.99s Waiting 6.0s for \"terminalBackToLatestButton\" Button to not exist\n    t =    97.04s     Checking `Expect predicate `existsNoRetry == 0` for object \"terminalBackToLatestButton\" Button`\n    t =    97.04s         Checking existence of `\"terminalBackToLatestButton\" Button`\n    t =    97.17s Waiting 6.0s for StaticText (First Match) to exist\n    t =    98.22s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`\n    t =    98.22s         Checking existence of `StaticText (First Match)`\n    t =    98.31s Tear Down\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test06_TerminalSwipeScroll]' passed (98.693 seconds).\nTest Suite 'PairingFlowUITests' passed at 2026-12-25 00:03:38.573.\n\t Executed 6 tests, with 0 failures (0 unexpected) in 294.209 (294.250) seconds\nTest Suite 'CodeRemoteUITests.xctest' passed at 2026-12-25 00:03:38.599.\n\t Executed 6 tests, with 0 failures (0 unexpected) in 294.209 (294.276) seconds\nTest Suite 'All tests' passed at 2026-12-25 00:03:38.616.\n\t Executed 6 tests, with 0 failures (0 unexpected) in 294.209 (294.297) seconds\n2026-12-25 00:03:57.958 xcodebuild[51468:70928848] [MT] IDETestOperationsObserverDebug: 319.364 elapsed -- Testing started completed.\n2026-12-25 00:03:57.958 xcodebuild[51468:70928848] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start\n2026-12-25 00:03:57.958 xcodebuild[51468:70928848] [MT] IDETestOperationsObserverDebug: 319.365 sec, +319.365 sec -- end\n\nTest session results, code coverage, and logs:\n\t/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/docs/acceptance/ios-ui-20261224-235833.xcresult\n\n** TEST SUCCEEDED **\n\nTesting started\n",
+          "rawFile": "runs/TC-UI-01-ios-ui-suite.json",
+          "sha256": "82ceeb52abd767b503171a9128dd95e91f270dc9bf05b8f4c362c5d4208f55c0",
+          "screenshots": [
+            {
+              "file": "runs/screenshots/01-session-list.png",
+              "sha256": "ec040a3ae190b66355e98e7b02e885a07f1e2af8164dee35fa024e4082644e66",
+              "label": "session-list"
+            },
+            {
+              "file": "runs/screenshots/02-terminal.png",
+              "sha256": "404c6e7adedb46521891b3569f6776bc1ad80d3a27fb8827a187d46cdadcd394",
+              "label": "terminal"
+            },
+            {
+              "file": "runs/screenshots/03-terminal-keyboard.png",
+              "sha256": "12f4fe4b2292e1f26586dd63f50f8bd2f65027037e7c1f6e5cb9958879ab60ee",
+              "label": "terminal-keyboard"
+            },
+            {
+              "file": "runs/screenshots/04-terminal-echo.png",
+              "sha256": "97319589dd91b96dc1d4e3a97f378201f09890dd0cec4946816f584a82bec125",
+              "label": "terminal-echo"
+            },
+            {
+              "file": "runs/screenshots/05-new-claude-session.png",
+              "sha256": "09d0d05d58ec11e0a1241088663b260a038504b156c7fb53f303f2b6529c71dc",
+              "label": "new-claude-session"
+            },
+            {
+              "file": "runs/screenshots/06-chat-reply.png",
+              "sha256": "c49bd0e0c8943012fd708eade833c60313349b9fa73283c92486b80613386920",
+              "label": "chat-reply"
+            },
+            {
+              "file": "runs/screenshots/07-permission-request.png",
+              "sha256": "2f63e3de64bcaef798dadac6d2ddcea876d077d5f7300495a7030fd9b385bdbd",
+              "label": "permission-request"
+            },
+            {
+              "file": "runs/screenshots/08-permission-approved.png",
+              "sha256": "e17727980c72bcd42d53c06e2f6836f10160dde49251c096a5ae41a8569a3717",
+              "label": "permission-approved"
+            },
+            {
+              "file": "runs/screenshots/09-terminal-history.png",
+              "sha256": "21207a7b5171007794f29b4107b0cddb1243bfe5a89c011b5961e49cc94e4ebd",
+              "label": "terminal-history"
+            },
+            {
+              "file": "runs/screenshots/10-terminal-manager.png",
+              "sha256": "9ecf2b6f48998b99c34b71c5878dfa0450237384a4077c248a230224dd199de8",
+              "label": "terminal-manager"
+            },
+            {
+              "file": "runs/screenshots/11-settings.png",
+              "sha256": "897c56a0a5a410e5e8bcafa7cae37c25f03f8fafaf17f6eda13424290b2514b1",
+              "label": "settings"
+            },
+            {
+              "file": "runs/screenshots/12-settings-terminal-history.png",
+              "sha256": "627f43f976f82806237e038be95688f040f3b31cdf3b4f555ec1a0979b3da902",
+              "label": "settings-terminal-history"
+            },
+            {
+              "file": "runs/screenshots/13-settings-more.png",
+              "sha256": "339a4644f428ef8baf48bf39450491b705585175fc5d9837b35b6abecf05f281",
+              "label": "settings-more"
+            },
+            {
+              "file": "runs/screenshots/14-terminal-shortcuts.png",
+              "sha256": "993793f9ee51ca39d52276eb5c7d58e51a961d04842a9237b14ce268b4ae3e3b",
+              "label": "terminal-shortcuts"
+            },
+            {
+              "file": "runs/screenshots/15-terminal-ctrl-armed.png",
+              "sha256": "c71b3ae0a60640525c142acb5399be3766d34117298082174f8ef8c7cad9ea35",
+              "label": "terminal-ctrl-armed"
+            },
+            {
+              "file": "runs/screenshots/16-terminal-directory-picker.png",
+              "sha256": "84c838436039c8e751769d8578851e0a04086a85f4cd48ce290cef44c45164cd",
+              "label": "terminal-directory-picker"
+            },
+            {
+              "file": "runs/screenshots/17-terminal-renamed.png",
+              "sha256": "eda33e7b5466b5d60d64b077e9b19db2a4980396cfe53fad13900782bf9ce905",
+              "label": "terminal-renamed"
+            },
+            {
+              "file": "runs/screenshots/18-terminal-swipe-history.png",
+              "sha256": "f5259d66e7aae4745e9ae2e79a18b1268e85abf6fb9887d82edf611306de2787",
+              "label": "terminal-swipe-history"
+            },
+            {
+              "file": "runs/screenshots/19-terminal-back-to-latest.png",
+              "sha256": "9ef8f9c349af8aec58801ae42e24df86f294a231bcbabcbb1ef77c0ac89c813d",
+              "label": "terminal-back-to-latest"
+            },
+            {
+              "file": "runs/screenshots/20-terminal-tui-swipe-history.png",
+              "sha256": "8462431f6c83adc4c5c49caa7d09d9ca8a7f858aa755afbefd3888f32d6e85fb",
+              "label": "terminal-tui-swipe-history"
+            },
+            {
+              "file": "runs/screenshots/21-terminal-swipe-with-keyboard.png",
+              "sha256": "b4ee6c77f46f867363df466817802fc69c1ec83aac1733eae9fd50c62a04e152",
+              "label": "terminal-swipe-with-keyboard"
+            }
+          ]
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "list",
+            "type": "service",
+            "label": "配对 + 会话列表状态展示（活跃 Claude 会话）",
+            "detail": "test01 launchPaired / 01-session-list.png",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "terminal",
+            "type": "service",
+            "label": "终端标准键盘 + 快捷键 + 粘滞 Ctrl + 回显",
+            "detail": "test01_TerminalAndStandardKeyboard",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "chat",
+            "type": "service",
+            "label": "新建会话键盘 + PONG-OK",
+            "detail": "test02_NewClaudeSessionKeyboardAndReply",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "permission",
+            "type": "service",
+            "label": "权限允许 + APPROVED-DONE",
+            "detail": "test03_PermissionApproval",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "history",
+            "type": "service",
+            "label": "终端历史管理（浏览目录/重命名/结束/重开）",
+            "detail": "test04_TerminalHistoryManagement",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "settings",
+            "type": "service",
+            "label": "设置页与历史终端入口",
+            "detail": "test05_Settings",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "swipe",
+            "type": "service",
+            "label": "终端滑动浏览历史与回到底部（含 TUI）",
+            "detail": "test06_TerminalSwipeScroll",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "list"
+          },
+          {
+            "from": "list",
+            "to": "terminal"
+          },
+          {
+            "from": "terminal",
+            "to": "chat"
+          },
+          {
+            "from": "chat",
+            "to": "permission"
+          },
+          {
+            "from": "permission",
+            "to": "history"
+          },
+          {
+            "from": "history",
+            "to": "settings"
+          },
+          {
+            "from": "settings",
+            "to": "swipe"
+          },
+          {
+            "from": "swipe",
+            "to": "end"
+          }
+        ]
+      },
+      "scenario": "core",
+      "assertionStrength": {
+        "score": 1,
+        "threshold": 0.6,
+        "mutants": 20,
+        "killed": 20,
+        "weak": 0
+      }
+    }
+  ],
+  "stats": {
+    "byPriority": [
+      {
+        "priority": "P0",
+        "total": 4,
+        "pass": 4,
+        "fail": 0,
+        "blocked": 0
+      }
+    ]
+  },
+  "defects": [],
+  "notCovered": [
+    {
+      "item": "真机托管会话连续空闲 >2h 自动回收与聊天页结束态真实交互",
+      "reason": "需要真机持续运行 2 小时与人工交互；自动化使用测试 TTL（5s）与模拟器，无法代表真实时长体验",
+      "requirements": [
+        "REQ-5"
+      ],
+      "owner": "人工验收 L5"
+    },
+    {
+      "item": "真机 / 公网隧道（ngrok/cloudflare/lan）配对与蜂窝网络重连",
+      "reason": "需要 Apple 签名 Team、真机与公网网络；本主题改动面不含 tunnels，且 ngrok/cloudflare 受本机配置与限流影响",
+      "requirements": [
+        "REQ-5"
+      ],
+      "owner": "人工验收 L5"
+    },
+    {
+      "item": "真机 waiting/ended 状态目视手感与 Dynamic Type",
+      "reason": "模拟器与截图不足以代表真机目视体验与字体缩放",
+      "requirements": [
+        "REQ-2",
+        "REQ-5"
+      ],
+      "owner": "人工验收 L5"
+    }
+  ],
+  "cleanup": {
+    "method": "用例源 data 段登记 + 执行后回查",
+    "checkedItems": 3,
+    "residual": 0,
+    "detail": "provision: node-test 直接运行仓库内 host/test/*.test.ts 与 e2e/acceptance.test.ts（spawnHost 真实 Host 子进程，临时 workspace 与 CODE_REMOTE_HOME）；xcode-test 使用 iPhone 17 模拟器与 ios/DerivedData 运行 CodeRemoteTests；ios-ui adapter 启动临时 Host（独立临时 CODE_REMOTE_HOME、--tunnel none、随机端口）并自动创建 /tmp/cr-ui-workspace | cleanup: node --test 用例各自使用 mkdtemp 临时目录；xcode-test 仅构建 ios/DerivedData；ios-ui 脚本结束清理临时 Host 进程；/tmp/cr-ui-workspace/ui-approve.txt 作为 UI 权限审批副作用证据保留 | retained: docs/acceptance/screenshots/ 与 docs/acceptance/ios-ui-test.log：由 ios-ui 脚本每次覆盖重建并复制到 runs/ 作为证据"
+  },
+  "conclusion": [
+    "4/4 PASS（核心 3、边界 1、异常 0、性能 0、配置 0）",
+    "机读断言 29 条；未覆盖登记 3 项"
+  ],
+  "evidenceGate": {
+    "script": "validate-evidence.py",
+    "exitCode": 0,
+    "failures": [],
+    "fakeSignals": [],
+    "errors": [],
+    "warnings": [],
+    "accounting": {
+      "cases": 4,
+      "executable": 4,
+      "runs": 4,
+      "reported": 4,
+      "skipped": 0,
+      "consistent": true
+    },
+    "scope": {
+      "mode": "full",
+      "devFeedback": false,
+      "complete": true
+    },
+    "audit": {
+      "present": true,
+      "recordFile": "audit-record.json",
+      "verdict": "PASS",
+      "pass": true,
+      "auditedAt": "2026-12-25T02:46:23Z",
+      "auditor": "test-evidence-auditor",
+      "issues": 0,
+      "fingerprint": {
+        "report": "2ab4fe364d6048e6a0e2d9bb519ea51678c60b4ced12f8423573c36c22ec5cfb",
+        "validation": "c3febf798bc59829d6bb3069f3d1452b8094acfd3ab3342624641c1763403a5e",
+        "runs": {
+          "TC-E2E-01-node-protocol-e2e.json": "0626c17573fc3607ad6944c95e7ea05df315212cc67428106e3d3aef15c14db7",
+          "TC-E2E-01-start.json": "1c1351b607d7003e2b9cf2eb16f1f5596b96444655790b5d5a2b6af12eda565f",
+          "TC-E2E-01.json": "9b138267a79371692eff635e99f39f18f1071046d70ccd16165b086d11be46c8",
+          "TC-HOST-UNIT-01-node-host-unit.json": "2cf4618fd923e409149ec7e36d514f2b42c924211920f464f54325d623a73b9e",
+          "TC-HOST-UNIT-01-start.json": "c78d45c22282cb6dbbe9e20e2bcfee091396b1009ad5dc5b1952ffaa3c423c8c",
+          "TC-HOST-UNIT-01.json": "6753824bab5d3b66fcaa8e54ca9318e1ccfb260538b37b928cd313efc98142d7",
+          "TC-IOS-UNIT-01-start.json": "cd0ab6274f3b7a71561d5ac57f5c831b4feed884e43d185dc3b5b1403b34f589",
+          "TC-IOS-UNIT-01-xcode-unit-tests.json": "bbb9f240629e3d015923c9e0af11c1ac8f8fe8899793eb4da98bdaf68d8db4cd",
+          "TC-IOS-UNIT-01.json": "b51b2ab5d073587094296eeb5a4ed5f71d760302dafc53eb32d3e4d3e0f03ae4",
+          "TC-UI-01-ios-ui-suite.json": "25890fe2bd4e9eca51ad430514779fb067e0009627a904a64ff42493f9c9cc1b",
+          "TC-UI-01-start.json": "2d179093f4636978fb71ff88a430f49c6bbd2e6bfae03591b3a4fcf0fc8415da",
+          "TC-UI-01.json": "6f139ab88c6af56fa549ca87b793dcb7265edfc6bf1a7db3f3a688e9ce7dacfd"
+        },
+        "snapshot": "8d044ee3c7fa77529e193634837c24a19e212662a5d791faf28a9082d63d3dc7",
+        "source": "8b48334a084d187f8eb1649efcbb27586cea0e78a9b8f38da78b5872616931f0",
+        "contracts": {},
+        "strength": "4bc13570457683cc6f49fbb40f461d6504b4dbfd0efabd389cda15c16d622bac",
+        "coverage": "1283505e966692f02128f20fba6e9e6fb451daba280e5ded96ed43e7fcbe0e4c",
+        "scope": "35475758251286b2442d32183784bdd764f6b4a2505d26a1b0980cc70eaf7d61"
+      }
+    }
+  },
+  "assertionStrength": {
+    "score": 1,
+    "casesBelowThreshold": [],
+    "zeroKillAssertions": []
+  },
+  "coverage": {
+    "summary": {
+      "total": 8,
+      "covered": 7,
+      "registered": 1,
+      "unclosed": 0,
+      "unclosedItems": [],
+      "requirementCoverage": 1,
+      "missingRequiredTypes": []
+    },
+    "blueprint": {
+      "file": "active-session-status-test-blueprint.md",
+      "present": true,
+      "missingSections": []
+    },
+    "items": [
+      {
+        "id": "CP-PHASE-NORMALIZATION",
+        "type": "req",
+        "requirement": "REQ-1",
+        "description": "Host phaseForStatus 归一化、safeParseAgents 缺 status 默认 idle、session.list 补 phase 并过滤 ended",
+        "coveredBy": [
+          "TC-HOST-UNIT-01",
+          "TC-IOS-UNIT-01"
+        ],
+        "coversReferencedBy": [
+          "TC-HOST-UNIT-01",
+          "TC-IOS-UNIT-01"
+        ],
+        "notCovered": null,
+        "status": "covered"
+      },
+      {
+        "id": "CP-WAITING-LEGACY",
+        "type": "boundary",
+        "requirement": "REQ-2",
+        "description": "iOS 旧 Host（无 phase）与 waiting/blocked 判定未空闲、文案「等待确认」与色调映射",
+        "coveredBy": [
+          "TC-IOS-UNIT-01"
+        ],
+        "coversReferencedBy": [
+          "TC-IOS-UNIT-01"
+        ],
+        "notCovered": null,
+        "status": "covered"
+      },
+      {
+        "id": "CP-LIFECYCLE",
+        "type": "state-transition",
+        "requirement": "REQ-3",
+        "description": "托管会话 SDK 结束/出错回收、TTL sweep、teardown 权限 deny 通知、session_closed、fork 元数据",
+        "coveredBy": [
+          "TC-HOST-UNIT-01"
+        ],
+        "coversReferencedBy": [
+          "TC-HOST-UNIT-01"
+        ],
+        "notCovered": null,
+        "status": "covered"
+      },
+      {
+        "id": "CP-REALTIME",
+        "type": "decision-table",
+        "requirement": "REQ-4",
+        "description": "外部 agents 轮询广播/首次非空基线/空基线静默/失败缓存/托管状态单次广播",
+        "coveredBy": [
+          "TC-HOST-UNIT-01"
+        ],
+        "coversReferencedBy": [
+          "TC-HOST-UNIT-01"
+        ],
+        "notCovered": null,
+        "status": "covered"
+      },
+      {
+        "id": "CP-IOS-REFRESH",
+        "type": "boundary",
+        "requirement": "REQ-4",
+        "description": "iOS 刷新合并排队、断开跳过、回前台补刷新、结束态输入策略与错误映射",
+        "coveredBy": [
+          "TC-IOS-UNIT-01"
+        ],
+        "coversReferencedBy": [
+          "TC-IOS-UNIT-01"
+        ],
+        "notCovered": null,
+        "status": "covered"
+      },
+      {
+        "id": "CP-PROTOCOL-E2E",
+        "type": "boundary",
+        "requirement": "REQ-3",
+        "description": "真实 Host + 真实 Claude SDK 协议 E2E：创建/流式/历史/关闭/resume/审批/打断，含 auth 与 terminal 回归",
+        "coveredBy": [
+          "TC-E2E-01"
+        ],
+        "coversReferencedBy": [
+          "TC-E2E-01"
+        ],
+        "notCovered": null,
+        "status": "covered"
+      },
+      {
+        "id": "CP-UI-FLOW",
+        "type": "req",
+        "requirement": "REQ-2",
+        "description": "模拟器全流程 UI 回归（会话列表状态展示、聊天、权限、终端/历史、设置）含 21 张整屏截图",
+        "coveredBy": [
+          "TC-UI-01"
+        ],
+        "coversReferencedBy": [
+          "TC-UI-01"
+        ],
+        "notCovered": null,
+        "status": "covered"
+      },
+      {
+        "id": "CP-MANUAL-L5",
+        "type": "req",
+        "requirement": "REQ-5",
+        "description": "真机 >2h TTL 自动回收、聊天页结束态真实交互、公网隧道配对与真机目视手感人工验收",
+        "coveredBy": [],
+        "coversReferencedBy": [],
+        "notCovered": {
+          "reason": "需要真机持续运行、Apple 签名 Team 与人工交互，自动化环境（模拟器 + 本机 localhost 隧道 + 测试 TTL）不可执行",
+          "owner": "人工验收 L5"
+        },
+        "status": "registered"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "REQ-1",
+        "inCoveragePlan": true,
+        "covered": true
+      },
+      {
+        "id": "REQ-2",
+        "inCoveragePlan": true,
+        "covered": true
+      },
+      {
+        "id": "REQ-3",
+        "inCoveragePlan": true,
+        "covered": true
+      },
+      {
+        "id": "REQ-4",
+        "inCoveragePlan": true,
+        "covered": true
+      },
+      {
+        "id": "REQ-5",
+        "inCoveragePlan": true,
+        "covered": true
+      }
+    ],
+    "exitCode": 0,
+    "warnings": [],
+    "errors": []
+  }
+}

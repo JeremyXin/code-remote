@@ -1,0 +1,161 @@
+{
+  "dir": "/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/docs/plans/2026-12-24-active-session-status/test/acceptance",
+  "generatedAt": "2026-12-24T23:56:36",
+  "items": [
+    {
+      "id": "CP-PHASE-NORMALIZATION",
+      "type": "req",
+      "requirement": "REQ-1",
+      "description": "Host phaseForStatus 归一化、safeParseAgents 缺 status 默认 idle、session.list 补 phase 并过滤 ended",
+      "coveredBy": [
+        "TC-HOST-UNIT-01"
+      ],
+      "coversReferencedBy": [
+        "TC-HOST-UNIT-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-WAITING-LEGACY",
+      "type": "boundary",
+      "requirement": "REQ-2",
+      "description": "iOS 旧 Host（无 phase）与 waiting/blocked 判定未空闲、文案「等待确认」与色调映射",
+      "coveredBy": [
+        "TC-IOS-UNIT-01"
+      ],
+      "coversReferencedBy": [
+        "TC-IOS-UNIT-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-LIFECYCLE",
+      "type": "state-transition",
+      "requirement": "REQ-3",
+      "description": "托管会话 SDK 结束/出错回收、TTL sweep、teardown 权限 deny 通知、session_closed、fork 元数据",
+      "coveredBy": [
+        "TC-HOST-UNIT-01"
+      ],
+      "coversReferencedBy": [
+        "TC-HOST-UNIT-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-REALTIME",
+      "type": "decision-table",
+      "requirement": "REQ-4",
+      "description": "外部 agents 轮询广播/首次非空基线/空基线静默/失败缓存/托管状态单次广播",
+      "coveredBy": [
+        "TC-HOST-UNIT-01"
+      ],
+      "coversReferencedBy": [
+        "TC-HOST-UNIT-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-IOS-REFRESH",
+      "type": "boundary",
+      "requirement": "REQ-4",
+      "description": "iOS 刷新合并排队、断开跳过、回前台补刷新、结束态输入策略与错误映射",
+      "coveredBy": [
+        "TC-IOS-UNIT-01"
+      ],
+      "coversReferencedBy": [
+        "TC-IOS-UNIT-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-PROTOCOL-E2E",
+      "type": "boundary",
+      "requirement": "REQ-3",
+      "description": "真实 Host + 真实 Claude SDK 协议 E2E：创建/流式/历史/关闭/resume/审批/打断，含 auth 与 terminal 回归",
+      "coveredBy": [
+        "TC-E2E-01"
+      ],
+      "coversReferencedBy": [
+        "TC-E2E-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-UI-FLOW",
+      "type": "req",
+      "requirement": "REQ-2",
+      "description": "模拟器全流程 UI 回归（会话列表状态展示、聊天、权限、终端/历史、设置）含 21 张整屏截图",
+      "coveredBy": [
+        "TC-UI-01"
+      ],
+      "coversReferencedBy": [
+        "TC-UI-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-MANUAL-L5",
+      "type": "req",
+      "requirement": "REQ-5",
+      "description": "真机 >2h TTL 自动回收、聊天页结束态真实交互、公网隧道配对与真机目视手感人工验收",
+      "coveredBy": [],
+      "coversReferencedBy": [],
+      "notCovered": {
+        "reason": "需要真机持续运行、Apple 签名 Team 与人工交互，自动化环境（模拟器 + 本机 localhost 隧道 + 测试 TTL）不可执行",
+        "owner": "人工验收 L5"
+      },
+      "status": "registered"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-2",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-3",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-4",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-5",
+      "inCoveragePlan": true,
+      "covered": true
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "covered": 7,
+    "registered": 1,
+    "unclosed": 0,
+    "unclosedItems": [],
+    "requirementCoverage": 1.0,
+    "missingRequiredTypes": []
+  },
+  "blueprint": {
+    "file": "active-session-status-test-blueprint.md",
+    "present": true,
+    "missingSections": []
+  },
+  "errors": [],
+  "warnings": [],
+  "exitCode": 0
+}

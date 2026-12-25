@@ -1,0 +1,16 @@
+{
+  "caseId": "TC-HOST-UNIT-01",
+  "verifyId": "node-host-unit",
+  "type": "code-remote",
+  "runId": "RUN_1798121196950",
+  "startedAt": "2026-12-24T14:06:36.000Z",
+  "finishedAt": "2026-12-24T14:06:36.952Z",
+  "executedAt": "2026-12-24T14:06:36.000Z",
+  "durationMs": 1,
+  "status": "BLOCKED",
+  "raw": "ADAPTER_ERROR: node-test requires with.testFile",
+  "sha256": "9eec7fb7e29828af5d8bf090254f3bdbd4f0466c2e3db6661667b8ad81a37826",
+  "facts": {},
+  "error": "node-test requires with.testFile",
+  "payloadSha256": "3f5897e78de8e4958952c5958aba893638ccc9cfb49e132958c80c98ce0dc994"
+}

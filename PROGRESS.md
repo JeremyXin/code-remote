@@ -132,3 +132,15 @@
 - [x] 质量门禁落地（2026-12-24）：ESLint 9 + typescript-eslint 8 type-aware + Prettier 单一 formatter；`npm run verify`（typecheck/lint/format/strict-ts/unit）通过；`noUncheckedIndexedAccess`/`exactOptionalPropertyTypes` 预算 95（73/22）与 Swift targeted（7）/complete（18）预算脚本；`.github/workflows/ci.yml`（host-quality / ios-quality / acceptance-artifacts）、`.githooks/pre-commit` + `precommit-gate.sh`、PR 模板与迁移计划 `docs/plans/2026-12-24-quality-gates/README.md`。
 
 - [x] 质量迁移 Phase 2/3 清账完成（2026-12-24）：TS `noUncheckedIndexedAccess` 73→0、`exactOptionalPropertyTypes` 22→0 并开启；ESLint 所有正确性规则 error / `--max-warnings 0`（warnings 77→0，`eslint.config.js`）；Swift `targeted` 7→0、`complete` 18→0，`ios/project.yml` 切 `SWIFT_STRICT_CONCURRENCY: complete`，CI/`check:swift-concurrency` 默认 complete；`scripts/quality-baselines.json` 全 0；`npm run verify`（Host unit 26/26）与 `CodeRemoteTests` 28/28 通过；本机已 `npm run hooks:install`，GitHub `main` 分支保护已配置 required checks；迁移文档与语言审查清单已更新（D-34）。
+
+## 本轮工作（2026-12-24 活跃会话判断与统计修正，已验收待提交）
+
+- 主题：`docs/plans/2026-12-24-active-session-status/`（README / design / plan / review r1–r4 + final / test acceptance）。
+- 实现：
+  - Host 归一化 `phase`（`working|waiting|idle|ended`）并随 `claudeActive` 下发，`safeParseAgents` 缺 status 默认 `idle`，`session.list` 补齐 phase/过滤 ended；iOS 按 phase 判定/展示（含旧 Host 回退），`waiting` 在三处视图统一「等待确认」。
+  - 托管会话 SDK 结束/出错自动 teardown 移除（pending deny 并通知），空闲超 2h TTL 由 `sweepIdle` 回收；`#forkOrigins` 记录 fork 时 cwd、上限 200 并在重开回填；`ClaudeSessionClosedError` → 协议码 `session_closed`，iOS 聊天页结束态禁发/中文横幅/失败恢复输入。
+  - 有已认证客户端时每 4s 轮询 `claude agents --json`，首次非空基线补发、变化广播、失败保留上次快照/签名；托管 `claude.status` 桥接单次 `session.updated`；agents 发现并发单飞（`openChecked` 用新鲜查询）；iOS `refreshSessions` 同任务 `while` 合并排队 + 回前台刷新。
+- 代码审查：`review/r1.md`（0/4/4）→ r1 全部修复 → `r2.md`（0/1/5）→ 修复 → `r3.md`（0/0/5）→ 修复 → `r4.md`（0/0/5）增量复核；`review/final.md` 记录未决 Critical=0 / Major=0。
+- 验收评测：`test/acceptance/`（`runId=RUN_1798127863482`）4/4 PASS、`publishable=true`、coverage unclosed=0 / reqCoverage=1.0、assertion strength=1.0000、机械审计 PASS + 独立语义审计 PASS（`audit.md` / `audit-record.json`，`--require-semantic` 通过）；21 张整屏截图同次运行；报告 `code-remote-active-session-status-test-report.html`。
+- 测试基线（2026-12-25）：Host 单测 **44/44**、协议 E2E（auth/terminal/Claude sessions）**3/3**、`CodeRemoteTests` **33/33**、模拟器 UI **6/6**（21 截图）；`npm run verify` PASS、`check:swift-concurrency --level complete` 0 warnings。
+- 未覆盖 / L5 人工项：真机托管会话连续空闲 >2h 自动回收与聊天页结束态真实交互、真机/公网隧道配对与蜂窝重连、真机 waiting/ended 目视手感与 Dynamic Type（owner：人工验收 L5）。

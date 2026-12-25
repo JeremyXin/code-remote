@@ -7,7 +7,7 @@ import { EventEmitter } from 'node:events';
 import { AuthStore } from '../src/auth.ts';
 import { HostServer } from '../src/server.ts';
 import { TerminalManager } from '../src/terminal-manager.ts';
-import { ClaudeManager, phaseForStatus, safeParseAgents } from '../src/claude-manager.ts';
+import { ClaudeManager, loadSessionActivityTimes, phaseForStatus, safeParseAgents } from '../src/claude-manager.ts';
 import type { ClaudeActiveSessionInfo } from '../src/protocol.ts';
 import { pairPhone } from '../../e2e/phone-client.ts';
 
@@ -566,7 +566,7 @@ test('real agent discovery filters ended entries and keeps phases', async () => 
     { pid: 3, cwd: '/tmp/c', kind: 'background', sessionId: 'real-ended', name: 'ended', status: 'exited' },
   ]);
   fs.writeFileSync(bin, `#!/bin/sh\nprintf '%s' '${payload}'\n`, { mode: 0o755 });
-  const manager = new ClaudeManager({ claudeBin: bin });
+  const manager = new ClaudeManager({ claudeBin: bin, sessionMetaDir: path.join(dir, 'no-sessions') });
   const result = await manager.listActiveFromAgentsResult();
   assert.equal(result.ok, true);
   assert.deepEqual(
@@ -636,18 +636,26 @@ test('reopened fork keeps the original fork cwd for history fallback', async () 
   }
 });
 
-test('listManaged exposes normalized phase for managed statuses', async () => {
+test('listManaged exposes normalized phase and lastActivityAt for managed statuses', async () => {
   const manager = new ClaudeManager({ queryFn: hangingQuery() as never });
   try {
     const created = manager.create({ cwd: fakeCwd() });
-    const phaseOf = () => manager.listManaged().find((m) => m.sessionId === created.sessionId)?.phase;
-    assert.equal(phaseOf(), 'working');
+    const entryOf = () => manager.listManaged().find((m) => m.sessionId === created.sessionId);
+    const before = entryOf()?.lastActivityAt;
+    assert.equal(entryOf()?.phase, 'working');
+    assert.equal(typeof before, 'number');
     await waitFor(() => manager.sessionStatus(created.sessionId) === 'idle');
-    assert.equal(phaseOf(), 'idle');
+    assert.equal(entryOf()?.phase, 'idle');
+    await sleep(5);
     manager.send(created.sessionId, 'run');
-    assert.equal(phaseOf(), 'working');
+    assert.equal(entryOf()?.phase, 'working');
+    const afterSend = entryOf()?.lastActivityAt;
+    assert.ok(typeof afterSend === 'number' && afterSend > (before ?? 0));
+    await sleep(5);
     await manager.interrupt(created.sessionId);
-    assert.equal(phaseOf(), 'idle');
+    assert.equal(entryOf()?.phase, 'idle');
+    const afterInterrupt = entryOf()?.lastActivityAt;
+    assert.ok(typeof afterInterrupt === 'number' && afterInterrupt > (afterSend ?? 0));
   } finally {
     manager.disposeAll();
   }
@@ -658,7 +666,7 @@ test('concurrent agent discovery calls share a single CLI subprocess', async () 
   const counter = path.join(dir, 'count.txt');
   const bin = path.join(dir, 'fake-claude');
   fs.writeFileSync(bin, `#!/bin/sh\necho x >> '${counter}'\nprintf '[]'\n`, { mode: 0o755 });
-  const manager = new ClaudeManager({ claudeBin: bin });
+  const manager = new ClaudeManager({ claudeBin: bin, sessionMetaDir: path.join(dir, 'no-sessions') });
   const [first, second] = await Promise.all([manager.listAgentsResult(), manager.listAgentsResult()]);
   assert.deepEqual(first, { ok: true, agents: [] });
   assert.deepEqual(second, { ok: true, agents: [] });
@@ -672,6 +680,297 @@ test('internal validation errors use Chinese user-facing copy', async () => {
     await waitFor(() => manager.sessionStatus(created.sessionId) === 'idle');
     assert.throws(() => manager.send(created.sessionId, '   '), /消息内容不能为空/);
     assert.throws(() => manager.respondPermission(created.sessionId, 'missing-request', 'allow'), /该审批请求已失效/);
+  } finally {
+    manager.disposeAll();
+  }
+});
+
+test('loadSessionActivityTimes picks the newest metadata timestamp and ignores broken files', () => {
+  const dir = tmpDir('cr-session-meta-');
+  fs.writeFileSync(
+    path.join(dir, '1.json'),
+    JSON.stringify({ sessionId: 'meta-updated', updatedAt: 2000, statusUpdatedAt: 1500, promptedAt: 1400 }),
+  );
+  fs.writeFileSync(path.join(dir, '2.json'), JSON.stringify({ sessionId: 'meta-prompted', promptedAt: 3000 }));
+  fs.writeFileSync(path.join(dir, '3.json'), JSON.stringify({ sessionId: 'meta-none' }));
+  fs.writeFileSync(path.join(dir, '4.json'), 'not json');
+  fs.writeFileSync(path.join(dir, '5.txt'), JSON.stringify({ sessionId: 'ignored-ext', updatedAt: 9000 }));
+  // Duplicate sessionId across files must merge to the max regardless of read order.
+  fs.writeFileSync(path.join(dir, 'dup-a.json'), JSON.stringify({ sessionId: 'meta-dup', updatedAt: 5000 }));
+  fs.writeFileSync(path.join(dir, 'dup-b.json'), JSON.stringify({ sessionId: 'meta-dup', updatedAt: 2000 }));
+  // Non-finite/string values are ignored; 1e309 parses as Infinity.
+  fs.writeFileSync(
+    path.join(dir, '6.json'),
+    '{"sessionId":"meta-nonfinite","updatedAt":1e309,"statusUpdatedAt":"2500","promptedAt":2600}',
+  );
+  fs.writeFileSync(path.join(dir, 'string-only.json'), JSON.stringify({ sessionId: 'meta-string', updatedAt: '9000' }));
+  // Oversized valid JSON and symlinks are skipped by the lstat/size guards.
+  fs.writeFileSync(
+    path.join(dir, 'big.json'),
+    JSON.stringify({ sessionId: 'meta-big', updatedAt: 8000, pad: ' '.repeat(70 * 1024) }),
+  );
+  const symlinkTarget = path.join(dir, 'symlink-target.txt');
+  fs.writeFileSync(symlinkTarget, JSON.stringify({ sessionId: 'meta-symlink', updatedAt: 9000 }));
+  fs.symlinkSync(symlinkTarget, path.join(dir, 'link.json'));
+  fs.mkdirSync(path.join(dir, 'dir.json'));
+
+  const times = loadSessionActivityTimes(dir);
+  assert.equal(times.get('meta-updated'), 2000);
+  assert.equal(times.get('meta-prompted'), 3000);
+  assert.equal(times.has('meta-none'), false);
+  assert.equal(times.has('ignored-ext'), false);
+  assert.equal(times.get('meta-dup'), 5000);
+  assert.equal(times.get('meta-nonfinite'), 2600);
+  assert.equal(times.has('meta-string'), false);
+  assert.equal(times.has('meta-big'), false);
+  assert.equal(times.has('meta-symlink'), false);
+  assert.deepEqual(loadSessionActivityTimes(path.join(dir, 'missing')), new Map());
+});
+
+test('external agents get lastActivityAt from session metadata with startedAt fallback', async () => {
+  const dir = tmpDir('cr-agents-meta-');
+  const metaDir = path.join(dir, 'sessions');
+  fs.mkdirSync(metaDir);
+  fs.writeFileSync(
+    path.join(metaDir, 'a.json'),
+    JSON.stringify({ sessionId: 'meta-updated', updatedAt: 2000, statusUpdatedAt: 1500, promptedAt: 1400 }),
+  );
+  fs.writeFileSync(path.join(metaDir, 'b.json'), JSON.stringify({ sessionId: 'meta-prompted', promptedAt: 3000 }));
+  fs.writeFileSync(path.join(metaDir, 'bad.json'), 'broken');
+  const basePayload = JSON.stringify([
+    {
+      pid: 1,
+      cwd: '/tmp/a',
+      kind: 'interactive',
+      sessionId: 'meta-updated',
+      name: 'a',
+      status: 'idle',
+      startedAt: 1000,
+    },
+    {
+      pid: 2,
+      cwd: '/tmp/b',
+      kind: 'background',
+      sessionId: 'meta-prompted',
+      name: 'b',
+      status: 'idle',
+      startedAt: 1000,
+    },
+    {
+      pid: 3,
+      cwd: '/tmp/c',
+      kind: 'interactive',
+      sessionId: 'meta-missing',
+      name: 'c',
+      status: 'idle',
+      startedAt: 1234,
+    },
+    {
+      pid: 4,
+      cwd: '/tmp/d',
+      kind: 'interactive',
+      sessionId: 'meta-raw',
+      name: 'd',
+      status: 'idle',
+      startedAt: 1000,
+      updatedAt: 4000,
+    },
+    {
+      pid: 5,
+      cwd: '/tmp/e',
+      kind: 'interactive',
+      sessionId: 'meta-priority',
+      name: 'e',
+      status: 'idle',
+      startedAt: 1000,
+      lastActivityAt: 5000,
+      updatedAt: 4500,
+    },
+    { pid: 6, cwd: '/tmp/f', kind: 'interactive', sessionId: 'meta-notime', name: 'f', status: 'idle' },
+  ]);
+  const payload = basePayload.replace(
+    /\]$/,
+    ',{"pid":7,"cwd":"/tmp/g","kind":"interactive","sessionId":"meta-nonfinite-started","name":"g","status":"idle","startedAt":1e309}]',
+  );
+  const bin = path.join(dir, 'fake-claude');
+  fs.writeFileSync(bin, `#!/bin/sh\nprintf '%s' '${payload}'\n`, { mode: 0o755 });
+  const result = await new ClaudeManager({ claudeBin: bin, sessionMetaDir: metaDir }).listActiveFromAgentsResult();
+  assert.equal(result.ok, true);
+  assert.deepEqual(
+    result.agents.map((a) => [a.sessionId, a.lastActivityAt]),
+    [
+      ['meta-updated', 2000],
+      ['meta-prompted', 3000],
+      ['meta-missing', 1234],
+      ['meta-raw', 4000],
+      ['meta-priority', 5000],
+      ['meta-notime', 0],
+      ['meta-nonfinite-started', 0],
+    ],
+  );
+
+  const noMeta = await new ClaudeManager({
+    claudeBin: bin,
+    sessionMetaDir: path.join(dir, 'no-such-dir'),
+  }).listActiveFromAgentsResult();
+  assert.deepEqual(
+    noMeta.agents.map((a) => [a.sessionId, a.lastActivityAt]),
+    [
+      ['meta-updated', 1000],
+      ['meta-prompted', 1000],
+      ['meta-missing', 1234],
+      ['meta-raw', 4000],
+      ['meta-priority', 5000],
+      ['meta-notime', 0],
+      ['meta-nonfinite-started', 0],
+    ],
+  );
+});
+
+test('openChecked grace ignores only our own lingering process, never new or pre-existing external ones', async () => {
+  const dir = tmpDir('cr-reopen-');
+  const sessionId = 'reopen-grace-session';
+  const payloadFile = path.join(dir, 'agents.json');
+  const writeAgents = (agents: unknown[]): void => {
+    fs.writeFileSync(payloadFile, JSON.stringify(agents));
+  };
+  writeAgents([]);
+  const bin = path.join(dir, 'fake-claude');
+  fs.writeFileSync(bin, `#!/bin/sh\ncat '${payloadFile}'\n`, { mode: 0o755 });
+  const agent = (pid: number, startedAt: number) => ({
+    pid,
+    cwd: '/tmp/a',
+    kind: 'background',
+    sessionId,
+    name: `pid-${pid}`,
+    status: 'idle',
+    startedAt,
+  });
+  const manager = new ClaudeManager({
+    claudeBin: bin,
+    sessionMetaDir: path.join(dir, 'no-sessions'),
+    queryFn: hangingQuery() as never,
+  });
+  try {
+    const first = await manager.open({ sessionId, cwd: fakeCwd() });
+    const startedAt = manager.listManaged().find((m) => m.sessionId === sessionId)?.startedAt;
+    assert.ok(startedAt);
+
+    // Our own just-closed process (same process start time) is ignored during the grace window.
+    manager.close(first.sessionId);
+    writeAgents([agent(1, startedAt)]);
+    const reopened = await manager.openChecked({ sessionId, cwd: fakeCwd() });
+    assert.equal(reopened.sessionId, sessionId);
+    assert.equal(reopened.forked, false);
+
+    // Close our reopened session again, then simulate external processes on the same sessionId.
+    const reopenedStartedAt = manager.listManaged().find((m) => m.sessionId === sessionId)?.startedAt;
+    assert.ok(reopenedStartedAt);
+    manager.close(sessionId);
+
+    // An external process started after our close is busy even inside the grace window.
+    writeAgents([agent(2, Date.now() + 1000)]);
+    await assert.rejects(() => manager.openChecked({ sessionId, cwd: fakeCwd() }), /会话正在其他进程中运行/);
+
+    // A pre-existing external process that started long before our session is busy too.
+    writeAgents([agent(3, startedAt - 60_000)]);
+    await assert.rejects(() => manager.openChecked({ sessionId, cwd: fakeCwd() }), /会话正在其他进程中运行/);
+
+    // Missing startedAt cannot be identified as our own process, so it stays busy.
+    writeAgents([{ pid: 5, cwd: '/tmp/a', kind: 'background', sessionId, name: 'no-start', status: 'idle' }]);
+    await assert.rejects(() => manager.openChecked({ sessionId, cwd: fakeCwd() }), /会话正在其他进程中运行/);
+
+    // Within the 10s start-time tolerance (9s before session start) is treated as our own process.
+    writeAgents([agent(6, reopenedStartedAt - 9_000)]);
+    const insideTolerance = await manager.openChecked({ sessionId, cwd: fakeCwd() });
+    assert.equal(insideTolerance.sessionId, sessionId);
+    const thirdStartedAt = manager.listManaged().find((m) => m.sessionId === sessionId)?.startedAt;
+    assert.ok(thirdStartedAt);
+    manager.close(sessionId);
+
+    // Outside the tolerance (11s before session start) is busy even though it started before close.
+    writeAgents([agent(7, thirdStartedAt - 11_000)]);
+    await assert.rejects(() => manager.openChecked({ sessionId, cwd: fakeCwd() }), /会话正在其他进程中运行/);
+
+    writeAgents([agent(8, thirdStartedAt - 9_000)]);
+    const reopenedAgain = await manager.openChecked({ sessionId, cwd: fakeCwd() });
+    assert.equal(reopenedAgain.sessionId, sessionId);
+    const fourthStartedAt = manager.listManaged().find((m) => m.sessionId === sessionId)?.startedAt;
+    assert.ok(fourthStartedAt);
+
+    // disposeAll clears the recently-closed map: the same lingering snapshot is busy again.
+    manager.disposeAll();
+    writeAgents([agent(9, fourthStartedAt)]);
+    await assert.rejects(() => manager.openChecked({ sessionId, cwd: fakeCwd() }), /会话正在其他进程中运行/);
+  } finally {
+    manager.disposeAll();
+  }
+
+  // An external process we never closed is still treated as busy.
+  writeAgents([agent(4, Date.now())]);
+  const externalManager = new ClaudeManager({
+    claudeBin: bin,
+    sessionMetaDir: path.join(dir, 'no-sessions'),
+    queryFn: hangingQuery() as never,
+  });
+  try {
+    await assert.rejects(() => externalManager.openChecked({ sessionId, cwd: fakeCwd() }), /会话正在其他进程中运行/);
+  } finally {
+    externalManager.disposeAll();
+  }
+});
+
+test('openChecked grace expires and concurrent reopen is idempotent', async () => {
+  const dir = tmpDir('cr-reopen-race-');
+  const sessionId = 'reopen-race-session';
+  const payloadFile = path.join(dir, 'agents.json');
+  const writeAgents = (agents: unknown[]): void => {
+    fs.writeFileSync(payloadFile, JSON.stringify(agents));
+  };
+  writeAgents([]);
+  const bin = path.join(dir, 'fake-claude');
+  fs.writeFileSync(bin, `#!/bin/sh\ncat '${payloadFile}'\n`, { mode: 0o755 });
+  const manager = new ClaudeManager({
+    claudeBin: bin,
+    sessionMetaDir: path.join(dir, 'no-sessions'),
+    recentlyClosedGraceMs: 500,
+    queryFn: hangingQuery() as never,
+  });
+  try {
+    await manager.open({ sessionId, cwd: fakeCwd() });
+    const startedAt = manager.listManaged().find((m) => m.sessionId === sessionId)?.startedAt;
+    assert.ok(startedAt);
+    manager.close(sessionId);
+    writeAgents([
+      { pid: 1, cwd: '/tmp/a', kind: 'background', sessionId, name: 'lingering', status: 'idle', startedAt },
+    ]);
+
+    // Two concurrent reopens while the own process lingers: both succeed and only one session exists.
+    const [first, second] = await Promise.all([
+      manager.openChecked({ sessionId, cwd: fakeCwd() }),
+      manager.openChecked({ sessionId, cwd: fakeCwd() }),
+    ]);
+    assert.equal(first.sessionId, sessionId);
+    assert.equal(second.sessionId, sessionId);
+    assert.equal(manager.listManaged().filter((m) => m.sessionId === sessionId).length, 1);
+
+    // After the grace window expires, the same lingering snapshot is treated as busy again.
+    const reopenedStartedAt = manager.listManaged().find((m) => m.sessionId === sessionId)?.startedAt;
+    assert.ok(reopenedStartedAt);
+    manager.close(sessionId);
+    writeAgents([
+      {
+        pid: 1,
+        cwd: '/tmp/a',
+        kind: 'background',
+        sessionId,
+        name: 'lingering',
+        status: 'idle',
+        startedAt: reopenedStartedAt,
+      },
+    ]);
+    await sleep(600);
+    await assert.rejects(() => manager.openChecked({ sessionId, cwd: fakeCwd() }), /会话正在其他进程中运行/);
   } finally {
     manager.disposeAll();
   }

@@ -122,6 +122,62 @@ final class ContinuityModelsTests: XCTestCase {
         XCTAssertEqual(response.entries.map(\.name), ["Sources", "Tests"])
     }
 
+    func testIdleSessionOrderingUsesLastActivityDescending() throws {
+        func make(_ json: String) throws -> ClaudeActiveSession {
+            let data = try XCTUnwrap(json.data(using: .utf8))
+            return try JSONDecoder().decode(ClaudeActiveSession.self, from: data)
+        }
+        let older = try make("""
+        {"sessionId":"s-old","cwd":"/tmp/a","title":"old","status":"idle","managed":false,"source":"cli","startedAt":1000}
+        """)
+        let newer = try make("""
+        {"sessionId":"s-new","cwd":"/tmp/a","title":"new","status":"idle","managed":false,"source":"cli","startedAt":1000,"lastActivityAt":5000}
+        """)
+        let fallback = try make("""
+        {"sessionId":"s-mid","cwd":"/tmp/a","title":"mid","status":"idle","managed":false,"source":"cli","startedAt":4000}
+        """)
+        let noTimes = try make("""
+        {"sessionId":"s-none","cwd":"/tmp/a","title":"none","status":"idle","managed":false,"source":"cli"}
+        """)
+        let tieA = try make("""
+        {"sessionId":"s-tie-a","cwd":"/tmp/a","title":"tieA","status":"idle","managed":false,"source":"cli","lastActivityAt":5000}
+        """)
+        let tieB = try make("""
+        {"sessionId":"s-tie-b","cwd":"/tmp/a","title":"tieB","status":"idle","managed":false,"source":"cli","lastActivityAt":5000}
+        """)
+
+        XCTAssertEqual(newer.activityTimestamp, 5000)
+        XCTAssertEqual(fallback.activityTimestamp, 4000)
+        XCTAssertEqual(older.activityTimestamp, 1000)
+        XCTAssertEqual(noTimes.activityTimestamp, 0)
+
+        let sorted = [older, noTimes, tieB, fallback, newer, tieA].sortedByRecentActivity()
+        XCTAssertEqual(
+            sorted.map(\.sessionId),
+            ["s-new", "s-tie-a", "s-tie-b", "s-mid", "s-old", "s-none"]
+        )
+
+        // Waiting sessions stay pinned first (including legacy status waiting/blocked without phase),
+        // then everything else by newest activity; ties break by sessionId.
+        let waitingOld = try make("""
+        {"sessionId":"s-wait-old","cwd":"/tmp/a","title":"waitOld","status":"waiting","managed":false,"source":"cli","lastActivityAt":2000}
+        """)
+        let waitingNew = try make("""
+        {"sessionId":"s-wait-new","cwd":"/tmp/a","title":"waitNew","status":"idle","phase":"waiting","managed":false,"source":"cli","lastActivityAt":6000}
+        """)
+        let blocked = try make("""
+        {"sessionId":"s-blocked","cwd":"/tmp/a","title":"blocked","status":"blocked","managed":false,"source":"cli","lastActivityAt":1000}
+        """)
+        let working = try make("""
+        {"sessionId":"s-working","cwd":"/tmp/a","title":"working","status":"running","managed":false,"source":"cli","lastActivityAt":9000}
+        """)
+        let waitingSorted = [older, working, waitingOld, newer, blocked, waitingNew].sortedByWaitingThenRecentActivity()
+        XCTAssertEqual(
+            waitingSorted.map(\.sessionId),
+            ["s-wait-new", "s-wait-old", "s-blocked", "s-working", "s-new", "s-old"]
+        )
+    }
+
     func testStatusPresentationLabelsCoverWaitingAndUnknownStatuses() throws {
         XCTAssertEqual(ClaudeStatusPresentation.label(for: "waiting"), "等待确认")
         XCTAssertEqual(ClaudeStatusPresentation.label(for: "blocked"), "等待确认")

@@ -1,0 +1,54 @@
+$ node --test host/test/*.test.ts
+
+✔ phaseForStatus and safeParseAgents normalize CLI and managed statuses (1.067ms)
+✔ session.list attaches phase, keeps waiting agents and drops ended entries (19.19225ms)
+✔ external agent status changes broadcast session.updated while a client is online (672.17725ms)
+✔ first poll with existing external agents broadcasts a baseline refresh (42.185458ms)
+✔ managed claude.status changes and idle sweeps broadcast session.updated once (142.601333ms)
+✔ listAgentsResult reports discovery failure instead of an empty success (2.248125ms)
+✔ managed sessions are removed from the active list when the SDK loop ends or errors (53.952959ms)
+✔ sweepIdle closes only idle managed sessions past the TTL (26.647584ms)
+✔ teardown denies pending permissions and notifies clients (27.193875ms)
+✔ reopened forked session keeps its origin and disposeAll clears origins (0.588417ms)
+✔ claude.close emits exactly one session.updated through the managed status bridge (64.036083ms)
+✔ claude.send on a closed session returns the session_closed code over the protocol (2.627792ms)
+✔ real agent discovery filters ended entries and keeps phases (339.457458ms)
+✔ fork origin metadata is capped and evicts the oldest entry (5.041833ms)
+✔ reopened fork keeps the original fork cwd for history fallback (1.462583ms)
+✔ listManaged exposes normalized phase for managed statuses (26.122916ms)
+✔ concurrent agent discovery calls share a single CLI subprocess (251.528709ms)
+✔ internal validation errors use Chinese user-facing copy (26.886792ms)
+✔ pairing code: redeem once, returns token, token verifies (4.8695ms)
+✔ pairing code is single-use (0.867333ms)
+✔ pairing code expires (0.465ms)
+✔ pairing code locks after max failed attempts (0.436375ms)
+✔ devices persist, token hash stored (not raw), revoke invalidates token (4.634667ms)
+✔ re-pairing same deviceId rotates token (3.054208ms)
+✔ pairing payload roundtrip through coderemote:// URI (2.377792ms)
+✔ decodePairingPayload rejects garbage (0.525125ms)
+✔ base64 helpers roundtrip utf8 (0.268083ms)
+✔ RingBuffer seq starts at 1 and afterSeq boundary (0.422375ms)
+✔ RingBuffer evicts old chunks beyond maxBytes but keeps newest (0.255333ms)
+✔ tunnel URL parsers (0.684917ms)
+✔ safeParseAgents keeps agent id, kind, pid and state fallback (0.927083ms)
+✔ workspace.browse, workspace.list persistence and terminal.openClaudeSession (48.929416ms)
+✔ terminal.create delivers initialCommand after the shell starts (409.706458ms)
+✔ ClaudeManager.dialogueHistory filters tools, pages whole turns with uuid cursor (1.094583ms)
+✔ ClaudeManager.open(fork:true) materializes parent transcript and history keeps latest 300 messages (1.116916ms)
+✔ terminal: create, echo output, seq monotonic, attach replay (22.683625ms)
+✔ terminal: resize updates pty size (1760.679042ms)
+✔ terminal: process exit emits exit event and marks dead (1015.089416ms)
+✔ terminal history: persisted on kill, rename live/history, delete/clear, host-restart (4.874042ms)
+✔ terminal: invalid cwd rejected (0.220959ms)
+✔ ngrok without authtoken gives actionable setup guidance (5.447041ms)
+✔ devtunnel without CLI gives install + login guidance (28.044459ms)
+✔ tunnel registry + help text (0.253792ms)
+✔ cloudflared URL parser ignores non-matching lines (0.311959ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 44
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3150.054875

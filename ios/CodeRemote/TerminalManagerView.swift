@@ -307,7 +307,7 @@ struct TerminalManagerView: View {
     private func activeClaudeRow(_ session: ClaudeActiveSession) -> some View {
         HStack(spacing: 12) {
             Circle()
-                .fill(claudeStatusColor(session.status))
+                .fill(claudeStatusColor(session))
                 .frame(width: 7, height: 7)
             VStack(alignment: .leading, spacing: 3) {
                 Text(session.title)
@@ -346,7 +346,7 @@ struct TerminalManagerView: View {
 
     private func activeClaudeStatusMeta(_ session: ClaudeActiveSession) -> some View {
         HStack(spacing: 5) {
-            Text(claudeStatusLabel(session.status))
+            Text(claudeStatusLabel(session))
                 .font(Theme.caption(12))
                 .foregroundStyle(Theme.inkSecondary)
             Text("·")
@@ -359,24 +359,17 @@ struct TerminalManagerView: View {
         }
     }
 
-    private func claudeStatusColor(_ status: String) -> Color {
-        switch status {
-        case "running", "busy": return Theme.live
-        case "starting", "blocked": return Theme.warn
-        case "error": return Theme.danger
-        default: return Theme.inkTertiary.opacity(0.45)
+    private func claudeStatusColor(_ session: ClaudeActiveSession) -> Color {
+        switch ClaudeStatusPresentation.tone(for: session) {
+        case .running: return Theme.live
+        case .waiting: return Theme.warn
+        case .error: return Theme.danger
+        case .idle: return Theme.inkTertiary.opacity(0.45)
         }
     }
 
-    private func claudeStatusLabel(_ status: String) -> String {
-        switch status {
-        case "running", "busy": return "运行中"
-        case "starting": return "启动中"
-        case "blocked": return "等待确认"
-        case "idle": return "空闲"
-        case "interrupted": return "已打断"
-        default: return status
-        }
+    private func claudeStatusLabel(_ session: ClaudeActiveSession) -> String {
+        ClaudeStatusPresentation.label(for: session)
     }
 
     private func liveTerminalRow(_ terminal: TerminalInfo) -> some View {

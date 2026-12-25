@@ -1,0 +1,51 @@
+{
+  "caseId": "TC-E2E-01",
+  "evidenceLayout": "per-verify",
+  "scenario": "core",
+  "title": "协议级 E2E：真实 Host 下 auth 配对/设备撤销 + 终端会话 + Claude 会话全生命周期（创建/流式/历史/关闭后 resume/审批/打断）",
+  "runId": "RUN_1798127314372",
+  "executedAt": "2026-12-24T15:48:39.000Z",
+  "complete": true,
+  "url": "",
+  "request": null,
+  "httpStatus": null,
+  "responseText": "",
+  "durationMs": null,
+  "requestSha256": null,
+  "responseSha256": null,
+  "dbRaw": "",
+  "dbSha256": null,
+  "logRaw": "",
+  "logSha256": null,
+  "keys": [],
+  "verifications": {
+    "node-protocol-e2e": {
+      "caseId": "TC-E2E-01",
+      "verifyId": "node-protocol-e2e",
+      "type": "code-remote",
+      "runId": "RUN_1798127314372",
+      "startedAt": "2026-12-24T15:48:39.000Z",
+      "finishedAt": "2026-12-24T15:49:18.785Z",
+      "executedAt": "2026-12-24T15:48:39.000Z",
+      "durationMs": 39155,
+      "status": "OK",
+      "raw": "NODE_TEST exit=0 tests=3 passed=3 failed=0 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts\nlog: runs/evidence/TC-E2E-01-node-protocol-e2e.log\n\n✔ auth + pairing + device revoke over WebSocket (2205.019708ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (2754.098792ms)\n✔ Claude sessions: create, stream, history, resume, permission allow/deny, interrupt (33955.159333ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39086.586042\n",
+      "sha256": "24ac2243fb54707b044934262a7bd584ad291bb94cfeb970d95b82ca750dc3ea",
+      "facts": {
+        "ok": true,
+        "exitCode": 0,
+        "passed": 3,
+        "failed": 0,
+        "tests": 3,
+        "outputFile": "runs/evidence/TC-E2E-01-node-protocol-e2e.log",
+        "outputSha256": "67501f4cd72246afae5c0377c70aa6b550a8a5fdffa2d166cf5484092376ba41",
+        "text": "NODE_TEST exit=0 tests=3 passed=3 failed=0 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts\n✔ auth + pairing + device revoke over WebSocket (2205.019708ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (2754.098792ms)\n✔ Claude sessions: create, stream, history, resume, permission allow/deny, interrupt (33955.159333ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39086.586042\n",
+        "kind": "node-test",
+        "skipped": 0,
+        "command": "node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts"
+      },
+      "error": null,
+      "payloadSha256": "5a5a03ba1cc83b9166c16e878b0ca7908b1a78920ea0d0ad839cbf92b8b37fd6"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "runId": "RUN_1798127863482",
+  "at": "2026-12-24T16:03:59.775Z",
+  "mode": "full",
+  "devFeedback": false,
+  "complete": true,
+  "execute": [
+    {
+      "id": "TC-HOST-UNIT-01",
+      "reason": "protected_p0"
+    },
+    {
+      "id": "TC-E2E-01",
+      "reason": "protected_p0"
+    },
+    {
+      "id": "TC-IOS-UNIT-01",
+      "reason": "protected_p0"
+    },
+    {
+      "id": "TC-UI-01",
+      "reason": "protected_p0"
+    }
+  ],
+  "skip": [],
+  "results": []
+}

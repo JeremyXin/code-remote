@@ -3,6 +3,7 @@ import SwiftUI
 @main
 struct CodeRemoteApp: App {
     @StateObject private var model = AppModel()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -12,6 +13,12 @@ struct CodeRemoteApp: App {
                     guard url.scheme?.lowercased() == "coderemote" else { return }
                     let text = url.absoluteString
                     Task { await model.pair(text) }
+                }
+                .onChange(of: scenePhase) { _, newPhase in
+                    // Refresh when returning to the foreground: events emitted while suspended may be missed.
+                    if newPhase == .active {
+                        Task { await model.handleScenePhaseActive() }
+                    }
                 }
                 .task {
                     // Simulator / UI test hook: auto-pair from launch environment when not yet paired,

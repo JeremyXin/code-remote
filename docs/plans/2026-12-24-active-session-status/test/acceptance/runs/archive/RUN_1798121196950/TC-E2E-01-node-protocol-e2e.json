@@ -1,0 +1,28 @@
+{
+  "caseId": "TC-E2E-01",
+  "verifyId": "node-protocol-e2e",
+  "type": "code-remote",
+  "runId": "RUN_1798121196950",
+  "startedAt": "2026-12-24T14:06:36.000Z",
+  "finishedAt": "2026-12-24T14:07:19.178Z",
+  "executedAt": "2026-12-24T14:06:36.000Z",
+  "durationMs": 42222,
+  "status": "OK",
+  "raw": "NODE_TEST exit=0 tests=3 passed=3 failed=0 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts\nlog: runs/evidence/TC-E2E-01-node-protocol-e2e.log\n\n✔ auth + pairing + device revoke over WebSocket (1003.106083ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (3492.391208ms)\n✔ Claude sessions: create, stream, history, resume, permission allow/deny, interrupt (37499.1205ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42180.542083\n",
+  "sha256": "5d70ff57dd9fbca30b553dcceb4df2432ef8f7f503964b59db59925b18eb0253",
+  "facts": {
+    "ok": true,
+    "exitCode": 0,
+    "passed": 3,
+    "failed": 0,
+    "tests": 3,
+    "outputFile": "runs/evidence/TC-E2E-01-node-protocol-e2e.log",
+    "outputSha256": "b25cad2e802c1f98825752c8afd76aa78424755095e8c73051026578e592ff47",
+    "text": "NODE_TEST exit=0 tests=3 passed=3 failed=0 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts\n✔ auth + pairing + device revoke over WebSocket (1003.106083ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (3492.391208ms)\n✔ Claude sessions: create, stream, history, resume, permission allow/deny, interrupt (37499.1205ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42180.542083\n",
+    "kind": "node-test",
+    "skipped": 0,
+    "command": "node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts"
+  },
+  "error": null,
+  "payloadSha256": "a207ef11597b7e551e254c48f0d0aeea0fe2902b4e0d3eb5de2114cd8e19e28a"
+}

@@ -16,6 +16,7 @@ import type {
 import type {
   ClaudeActiveSessionInfo,
   ClaudeHistorySessionInfo,
+  ClaudeSessionPhase,
   NormalizedBlock,
   NormalizedMessage,
   PermissionMode,
@@ -83,6 +84,8 @@ interface ManagedSession {
   pending: Map<string, PendingPermission>;
   allowedTools: Set<string>;
   turnActive: boolean;
+  /** Last prompt / permission / turn-end timestamp used by idle TTL cleanup. */
+  lastActivityAt: number;
   closed: boolean;
   abort: AbortController;
   forkedFromSessionId?: string | undefined;
@@ -95,6 +98,16 @@ export interface ClaudeManagerOptions {
   forkSessionFn?: typeof forkSession;
   getSessionMessagesFn?: typeof getSessionMessages;
   queryFn?: typeof query;
+  /** Idle managed sessions older than this are closed by sweepIdle (default 2 hours). */
+  managedIdleTtlMs?: number;
+}
+
+const DEFAULT_MANAGED_IDLE_TTL_MS = 2 * 60 * 60 * 1000;
+const MAX_FORK_ORIGINS = 200;
+
+/** Raised when a request targets a managed session that has already ended or been closed. */
+export class ClaudeSessionClosedError extends Error {
+  readonly code = 'session_closed';
 }
 
 export interface ClaudeStatusEvent {
@@ -104,36 +117,63 @@ export interface ClaudeStatusEvent {
   cwd?: string;
 }
 
-export function safeParseAgents(raw: string): ClaudeActiveSessionInfo[] {
+const PHASE_BY_STATUS: Record<string, ClaudeSessionPhase> = {
+  running: 'working',
+  busy: 'working',
+  starting: 'working',
+  waiting: 'waiting',
+  blocked: 'waiting',
+  exited: 'ended',
+  error: 'ended',
+};
+
+/** Map raw managed/CLI statuses to the canonical phase; unknown statuses count as idle. */
+export function phaseForStatus(status: string): ClaudeSessionPhase {
+  return PHASE_BY_STATUS[status] ?? 'idle';
+}
+
+interface AgentsParseResult {
+  ok: boolean;
+  agents: ClaudeActiveSessionInfo[];
+}
+
+function parseAgentsJson(raw: string): AgentsParseResult {
+  let parsed: unknown;
   try {
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    const result: ClaudeActiveSessionInfo[] = [];
-    for (const item of parsed as unknown[]) {
-      if (!item || typeof item !== 'object') continue;
-      const a = item as Record<string, unknown>;
-      if (typeof a.sessionId !== 'string') continue;
-      const cwd = typeof a.cwd === 'string' ? a.cwd : '';
-      const name = typeof a.name === 'string' ? a.name : '';
-      const status = typeof a.status === 'string' ? a.status : typeof a.state === 'string' ? a.state : 'running';
-      result.push({
-        sessionId: a.sessionId,
-        kind: 'claude',
-        cwd,
-        title: name || (cwd ? path.basename(cwd) : 'claude'),
-        status,
-        managed: false,
-        source: 'cli',
-        startedAt: typeof a.startedAt === 'number' ? a.startedAt : undefined,
-        agentId: typeof a.id === 'string' && a.id ? a.id : undefined,
-        agentKind: a.kind === 'interactive' || a.kind === 'background' ? a.kind : undefined,
-        pid: typeof a.pid === 'number' ? a.pid : undefined,
-      });
-    }
-    return result;
+    parsed = JSON.parse(raw);
   } catch {
-    return [];
+    return { ok: false, agents: [] };
   }
+  if (!Array.isArray(parsed)) return { ok: false, agents: [] };
+  const agents: ClaudeActiveSessionInfo[] = [];
+  for (const item of parsed as unknown[]) {
+    if (!item || typeof item !== 'object') continue;
+    const a = item as Record<string, unknown>;
+    if (typeof a.sessionId !== 'string') continue;
+    const cwd = typeof a.cwd === 'string' ? a.cwd : '';
+    const name = typeof a.name === 'string' ? a.name : '';
+    const rawStatus =
+      typeof a.status === 'string' && a.status ? a.status : typeof a.state === 'string' && a.state ? a.state : 'idle';
+    agents.push({
+      sessionId: a.sessionId,
+      kind: 'claude',
+      cwd,
+      title: name || (cwd ? path.basename(cwd) : 'claude'),
+      status: rawStatus,
+      phase: phaseForStatus(rawStatus),
+      managed: false,
+      source: 'cli',
+      startedAt: typeof a.startedAt === 'number' ? a.startedAt : undefined,
+      agentId: typeof a.id === 'string' && a.id ? a.id : undefined,
+      agentKind: a.kind === 'interactive' || a.kind === 'background' ? a.kind : undefined,
+      pid: typeof a.pid === 'number' ? a.pid : undefined,
+    });
+  }
+  return { ok: true, agents };
+}
+
+export function safeParseAgents(raw: string): ClaudeActiveSessionInfo[] {
+  return parseAgentsJson(raw).agents;
 }
 
 const HARNESS_META_TAGS = [
@@ -240,12 +280,15 @@ export function normalizeContent(content: unknown): {
 
 export class ClaudeManager extends EventEmitter {
   #sessions = new Map<string, ManagedSession>();
+  #forkOrigins = new Map<string, { sessionId: string; cwd: string }>();
   #claudeBin: string | undefined;
   #settingSources: SettingSource[];
   #listLimit: number;
   #forkSessionFn: typeof forkSession;
   #getSessionMessagesFn: typeof getSessionMessages;
   #queryFn: typeof query;
+  #managedIdleTtlMs: number;
+  #agentsInFlight: Promise<AgentsParseResult> | null = null;
 
   constructor(opts: ClaudeManagerOptions = {}) {
     super();
@@ -255,6 +298,7 @@ export class ClaudeManager extends EventEmitter {
     this.#forkSessionFn = opts.forkSessionFn ?? forkSession;
     this.#getSessionMessagesFn = opts.getSessionMessagesFn ?? getSessionMessages;
     this.#queryFn = opts.queryFn ?? query;
+    this.#managedIdleTtlMs = opts.managedIdleTtlMs ?? DEFAULT_MANAGED_IDLE_TTL_MS;
   }
 
   // ---------- discovery ----------
@@ -277,17 +321,39 @@ export class ClaudeManager extends EventEmitter {
     }
   }
 
-  listAgents(): Promise<ClaudeActiveSessionInfo[]> {
+  /** Run one fresh `claude agents --json` query; never rejects. */
+  #execAgents(): Promise<AgentsParseResult> {
     return new Promise((resolve) => {
       const bin = this.#claudeBin || process.env.CLAUDE_CODE_EXECPATH || 'claude';
-      execFile(bin, ['agents', '--json'], { timeout: 6000, maxBuffer: 4 * 1024 * 1024 }, (err, stdout) => {
-        if (err) {
-          resolve([]);
-          return;
-        }
-        resolve(safeParseAgents(stdout));
-      });
+      try {
+        execFile(bin, ['agents', '--json'], { timeout: 6000, maxBuffer: 4 * 1024 * 1024 }, (err, stdout) => {
+          if (err) {
+            resolve({ ok: false, agents: [] });
+            return;
+          }
+          resolve(parseAgentsJson(stdout));
+        });
+      } catch {
+        resolve({ ok: false, agents: [] });
+      }
     });
+  }
+
+  /** Query `claude agents --json` and report whether discovery actually succeeded. */
+  listAgentsResult(): Promise<AgentsParseResult> {
+    // Coalesce concurrent callers (poller + session.list) into one CLI subprocess.
+    if (this.#agentsInFlight) return this.#agentsInFlight;
+    const pending = this.#execAgents();
+    this.#agentsInFlight = pending;
+    const clear = (): void => {
+      if (this.#agentsInFlight === pending) this.#agentsInFlight = null;
+    };
+    void pending.then(clear, clear);
+    return pending;
+  }
+
+  listAgents(): Promise<ClaudeActiveSessionInfo[]> {
+    return this.listAgentsResult().then((result) => result.agents);
   }
 
   listManaged(): ClaudeActiveSessionInfo[] {
@@ -297,6 +363,7 @@ export class ClaudeManager extends EventEmitter {
       cwd: s.cwd,
       title: s.title,
       status: s.status,
+      phase: phaseForStatus(s.status),
       managed: true,
       source: 'host' as const,
       startedAt: s.startedAt,
@@ -304,16 +371,27 @@ export class ClaudeManager extends EventEmitter {
     }));
   }
 
+  async listActiveFromAgentsResult(): Promise<AgentsParseResult> {
+    const result = await this.listAgentsResult();
+    if (!result.ok) return { ok: false, agents: [] };
+    return {
+      ok: true,
+      agents: result.agents.filter(
+        (a) => !this.#sessions.has(a.sessionId) && (a.phase ?? phaseForStatus(a.status)) !== 'ended',
+      ),
+    };
+  }
+
   listActiveFromAgents(): Promise<ClaudeActiveSessionInfo[]> {
-    return this.listAgents().then((agents) => agents.filter((a) => !this.#sessions.has(a.sessionId)));
+    return this.listActiveFromAgentsResult().then((result) => result.agents);
   }
 
   async history(sessionId: string, cwd?: string): Promise<NormalizedMessage[]> {
     const messages = await this.#readHistory(sessionId, cwd);
     if (messages.length > 0) return messages;
-    const managed = this.#sessions.get(sessionId);
-    if (managed?.forkedFromSessionId) {
-      return this.#readHistory(managed.forkedFromSessionId, cwd ?? managed.cwd);
+    const origin = this.#forkOrigin(sessionId);
+    if (origin) {
+      return this.#readHistory(origin.sessionId, origin.cwd);
     }
     return [];
   }
@@ -332,9 +410,9 @@ export class ClaudeManager extends EventEmitter {
   }> {
     const first = await this.#readDialogueHistory(sessionId, cwd, opts);
     if (first.sourceMessageCount > 0) return first;
-    const managed = this.#sessions.get(sessionId);
-    if (managed?.forkedFromSessionId) {
-      const fallback = await this.#readDialogueHistory(managed.forkedFromSessionId, cwd ?? managed.cwd, opts);
+    const origin = this.#forkOrigin(sessionId);
+    if (origin) {
+      const fallback = await this.#readDialogueHistory(origin.sessionId, origin.cwd, opts);
       if (fallback.sourceMessageCount > 0) return fallback;
     }
     return first;
@@ -519,7 +597,8 @@ export class ClaudeManager extends EventEmitter {
     fork?: boolean | undefined;
   }): Promise<{ sessionId: string; forked: boolean; sourceSessionId?: string | undefined }> {
     if (!this.#sessions.has(opts.sessionId)) {
-      const agents = await this.listAgents();
+      // The busy check must use a fresh snapshot; a coalesced poll snapshot may predate the external process.
+      const { agents } = await this.#execAgents();
       const busy = agents.find((a) => a.sessionId === opts.sessionId);
       if (busy && !opts.fork) {
         throw new Error('会话正在其他进程中运行；请选择"分叉打开"以安全继续。');
@@ -530,14 +609,15 @@ export class ClaudeManager extends EventEmitter {
 
   send(sessionId: string, text: string): void {
     const session = this.#require(sessionId);
-    if (session.closed) throw new Error('Session is closed');
-    if (!text || !text.trim()) throw new Error('Message text is required');
+    if (session.closed) throw new Error('会话已关闭');
+    if (!text || !text.trim()) throw new Error('消息内容不能为空');
     const msg: SDKUserMessage = {
       type: 'user',
       message: { role: 'user', content: text },
       parent_tool_use_id: null,
     };
     session.turnActive = true;
+    session.lastActivityAt = Date.now();
     this.#setStatus(session, 'running');
     this.emitEvent('claude.message', {
       sessionId,
@@ -549,6 +629,7 @@ export class ClaudeManager extends EventEmitter {
   async interrupt(sessionId: string): Promise<void> {
     const session = this.#require(sessionId);
     session.turnActive = false;
+    session.lastActivityAt = Date.now();
     try {
       await session.query?.interrupt();
     } catch {
@@ -566,8 +647,9 @@ export class ClaudeManager extends EventEmitter {
   ): void {
     const session = this.#require(sessionId);
     const pending = session.pending.get(requestId);
-    if (!pending) throw new Error('Permission request is no longer pending');
+    if (!pending) throw new Error('该审批请求已失效');
     session.pending.delete(requestId);
+    session.lastActivityAt = Date.now();
     if (behavior === 'allow') {
       if (remember) {
         session.allowedTools.add(pending.toolName);
@@ -607,11 +689,35 @@ export class ClaudeManager extends EventEmitter {
   close(sessionId: string): void {
     const session = this.#sessions.get(sessionId);
     if (!session) return;
+    this.#teardown(session);
+    this.emitEvent('claude.status', {
+      sessionId,
+      status: 'exited',
+      title: session.title,
+      cwd: session.cwd,
+    } satisfies ClaudeStatusEvent);
+  }
+
+  /** Close idle managed sessions past the TTL so the active list does not grow forever. */
+  sweepIdle(now = Date.now()): string[] {
+    const closed: string[] = [];
+    if (this.#managedIdleTtlMs <= 0) return closed;
+    for (const session of [...this.#sessions.values()]) {
+      if (phaseForStatus(session.status) !== 'idle') continue;
+      if (now - session.lastActivityAt < this.#managedIdleTtlMs) continue;
+      this.close(session.sessionId);
+      closed.push(session.sessionId);
+    }
+    return closed;
+  }
+
+  #teardown(session: ManagedSession): void {
     session.closed = true;
     session.queue.end();
     for (const [requestId, pending] of session.pending) {
       session.pending.delete(requestId);
       pending.resolve({ behavior: 'deny', message: 'Session closed' });
+      this.emitEvent('claude.permissionResolved', { sessionId: session.sessionId, requestId, behavior: 'deny' });
     }
     try {
       session.abort.abort();
@@ -619,13 +725,7 @@ export class ClaudeManager extends EventEmitter {
       // ignore
     }
     session.query = null;
-    this.#sessions.delete(sessionId);
-    this.emitEvent('claude.status', {
-      sessionId,
-      status: 'exited',
-      title: session.title,
-      cwd: session.cwd,
-    } satisfies ClaudeStatusEvent);
+    this.#sessions.delete(session.sessionId);
   }
 
   pendingPermissions(sessionId: string): { requestId: string; toolName: string; input: unknown }[] {
@@ -639,11 +739,31 @@ export class ClaudeManager extends EventEmitter {
   }
 
   forkedFrom(sessionId: string): string | undefined {
-    return this.#sessions.get(sessionId)?.forkedFromSessionId;
+    return this.#forkOrigin(sessionId)?.sessionId;
+  }
+
+  #forkOrigin(sessionId: string): { sessionId: string; cwd: string } | undefined {
+    // The fork-time cwd is authoritative even if the branch is reopened later with another cwd.
+    const stored = this.#forkOrigins.get(sessionId);
+    if (stored) return stored;
+    const session = this.#sessions.get(sessionId);
+    if (session?.forkedFromSessionId) return { sessionId: session.forkedFromSessionId, cwd: session.cwd };
+    return undefined;
+  }
+
+  #rememberForkOrigin(sessionId: string, origin: { sessionId: string; cwd: string }): void {
+    this.#forkOrigins.delete(sessionId);
+    while (this.#forkOrigins.size >= MAX_FORK_ORIGINS) {
+      const oldest = this.#forkOrigins.keys().next().value;
+      if (oldest === undefined) break;
+      this.#forkOrigins.delete(oldest);
+    }
+    this.#forkOrigins.set(sessionId, origin);
   }
 
   disposeAll(): void {
     for (const id of [...this.#sessions.keys()]) this.close(id);
+    this.#forkOrigins.clear();
   }
 
   // ---------- internals ----------
@@ -677,7 +797,7 @@ export class ClaudeManager extends EventEmitter {
 
   #require(sessionId: string): ManagedSession {
     const session = this.#sessions.get(sessionId);
-    if (!session) throw new Error(`Unknown or closed Claude session: ${sessionId}`);
+    if (!session) throw new ClaudeSessionClosedError('会话已结束或已关闭');
     return session;
   }
 
@@ -714,11 +834,20 @@ export class ClaudeManager extends EventEmitter {
       pending: new Map(),
       allowedTools: new Set(),
       turnActive: false,
+      lastActivityAt: Date.now(),
       closed: false,
       abort: new AbortController(),
-      forkedFromSessionId: input.forkedFromSessionId,
+      forkedFromSessionId: undefined,
     };
+    // Reopening a previously forked branch keeps its origin so list/detail views stay consistent.
+    const forkOrigin = input.forkedFromSessionId
+      ? { sessionId: input.forkedFromSessionId, cwd: input.cwd }
+      : this.#forkOrigins.get(input.sessionId);
+    session.forkedFromSessionId = forkOrigin?.sessionId;
     this.#sessions.set(session.sessionId, session);
+    if (input.forkedFromSessionId) {
+      this.#rememberForkOrigin(session.sessionId, { sessionId: input.forkedFromSessionId, cwd: input.cwd });
+    }
     this.emitEvent('claude.status', {
       sessionId: session.sessionId,
       status: 'starting',
@@ -790,12 +919,14 @@ export class ClaudeManager extends EventEmitter {
         }
         if (!session.closed && session.status !== 'error') {
           this.#setStatus(session, 'exited');
+          this.#teardown(session);
         }
       } catch (err) {
         if (!session.closed) {
           const msg = (err as Error)?.message || String(err);
           this.emitEvent('claude.error', { sessionId: session.sessionId, message: msg });
           this.#setStatus(session, 'error');
+          this.#teardown(session);
         }
       }
     })();
@@ -878,6 +1009,7 @@ export class ClaudeManager extends EventEmitter {
           } satisfies NormalizedMessage,
         });
         session.turnActive = false;
+        session.lastActivityAt = Date.now();
         this.#setStatus(session, 'idle');
         break;
       }

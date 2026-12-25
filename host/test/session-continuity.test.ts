@@ -42,6 +42,9 @@ class FakeClaude extends EventEmitter {
   listActiveFromAgents() {
     return Promise.resolve(this.agents);
   }
+  listActiveFromAgentsResult() {
+    return Promise.resolve({ ok: true, agents: this.agents });
+  }
   listManaged() {
     return this.managed;
   }
@@ -61,6 +64,9 @@ class FakeClaude extends EventEmitter {
   forkedFrom() {
     return undefined;
   }
+  sweepIdle() {
+    return [];
+  }
   close() {}
 }
 
@@ -75,14 +81,28 @@ test('safeParseAgents keeps agent id, kind, pid and state fallback', () => {
   const [agent0, agent1, agent2] = agents;
   assert.ok(agent0 && agent1 && agent2);
   assert.deepEqual(
-    { status: agent0.status, agentId: agent0.agentId, agentKind: agent0.agentKind, pid: agent0.pid },
-    { status: 'blocked', agentId: 'abc123', agentKind: 'background', pid: undefined },
+    {
+      status: agent0.status,
+      phase: agent0.phase,
+      agentId: agent0.agentId,
+      agentKind: agent0.agentKind,
+      pid: agent0.pid,
+    },
+    { status: 'blocked', phase: 'waiting', agentId: 'abc123', agentKind: 'background', pid: undefined },
   );
   assert.deepEqual(
-    { status: agent1.status, agentId: agent1.agentId, agentKind: agent1.agentKind, pid: agent1.pid },
-    { status: 'idle', agentId: undefined, agentKind: 'interactive', pid: 4321 },
+    {
+      status: agent1.status,
+      phase: agent1.phase,
+      agentId: agent1.agentId,
+      agentKind: agent1.agentKind,
+      pid: agent1.pid,
+    },
+    { status: 'idle', phase: 'idle', agentId: undefined, agentKind: 'interactive', pid: 4321 },
   );
-  assert.equal(agent2.status, 'running');
+  // Missing status must not be reported as running (it is an alive but idle agent).
+  assert.equal(agent2.status, 'idle');
+  assert.equal(agent2.phase, 'idle');
   assert.deepEqual(safeParseAgents('not json'), []);
 });
 

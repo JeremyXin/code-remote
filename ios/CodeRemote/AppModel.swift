@@ -18,9 +18,12 @@ final class AppModel: ObservableObject {
     private let deviceIdKey = "dev.coderemote.deviceId"
     private let launchedKey = "dev.coderemote.hasLaunched"
 
-    init() {
+    /// Test seam: replaces the WebSocket request used by `refreshSessions`.
+    var sessionListFetcher: (@MainActor () async throws -> [String: Any])?
+
+    init(autoConnect: Bool = true) {
         loadMachines()
-        if let last = machines.first {
+        if autoConnect, let last = machines.first {
             connect(last)
         }
     }
@@ -137,17 +140,46 @@ final class AppModel: ObservableObject {
         return (terminalId, title)
     }
 
+    private var refreshInFlight = false
+    private var refreshQueued = false
+
+    /// Called when the app returns to the foreground; events emitted while suspended may be missed.
+    func handleScenePhaseActive() async {
+        await refreshSessions()
+    }
+
     func refreshSessions() async {
-        guard state == .connected, !isRefreshing else { return }
+        guard state == .connected else { return }
+        if refreshInFlight {
+            // Coalesce bursts of session.updated events: run one more fetch after the current one,
+            // so the list never stays on a snapshot older than the last event.
+            refreshQueued = true
+            return
+        }
+        refreshInFlight = true
         isRefreshing = true
-        defer { isRefreshing = false }
-        do {
-            let data = try await request("session.list", [:], timeout: 20)
-            if let list = JSONHelper.decode(SessionListData.self, from: data) {
-                sessionList = list
+        defer {
+            refreshInFlight = false
+            isRefreshing = false
+        }
+        // Loop inside this task so queued updates are fetched before it completes (no detached Task).
+        while true {
+            refreshQueued = false
+            guard state == .connected, !Task.isCancelled else { break }
+            do {
+                let data: [String: Any]
+                if let sessionListFetcher {
+                    data = try await sessionListFetcher()
+                } else {
+                    data = try await request("session.list", [:], timeout: 20)
+                }
+                if let list = JSONHelper.decode(SessionListData.self, from: data) {
+                    sessionList = list
+                }
+            } catch {
+                // Keep previous list on transient errors; connection state surfaces problems.
             }
-        } catch {
-            // Keep previous list on transient errors; connection state surfaces problems.
+            if !refreshQueued { break }
         }
     }
 

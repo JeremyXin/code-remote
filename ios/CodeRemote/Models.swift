@@ -80,11 +80,102 @@ enum ClaudeSessionKind: Equatable {
     case unknown
 }
 
+enum ClaudeSessionPhase: String {
+    case working
+    case waiting
+    case idle
+    case ended
+}
+
+enum ClaudeStatusTone {
+    case running
+    case waiting
+    case error
+    case idle
+}
+
+/// Shared status copy/tone so every surface (session list, terminal manager, chat header) agrees.
+enum ClaudeStatusPresentation {
+    static func label(for status: String) -> String {
+        switch status {
+        case "running", "busy": return "运行中"
+        case "starting": return "启动中"
+        case "blocked", "waiting": return "等待确认"
+        case "idle": return "空闲"
+        case "interrupted": return "已打断"
+        case "error": return "出错"
+        case "exited": return "已结束"
+        default: return status
+        }
+    }
+
+    static func tone(for status: String) -> ClaudeStatusTone {
+        switch status {
+        case "running", "busy": return .running
+        case "starting", "blocked", "waiting", "interrupted": return .waiting
+        case "error": return .error
+        default: return .idle
+        }
+    }
+
+    /// Session rows derive from the host-provided phase so `phase` and `status` never disagree visually.
+    static func label(for session: ClaudeActiveSession) -> String {
+        switch session.sessionPhase {
+        case .working:
+            if session.status == "starting" { return "启动中" }
+            return "运行中"
+        case .waiting:
+            return "等待确认"
+        case .ended:
+            return session.status == "error" ? "出错" : "已结束"
+        case .idle:
+            return session.status == "interrupted" ? "已打断" : "空闲"
+        }
+    }
+
+    static func tone(for session: ClaudeActiveSession) -> ClaudeStatusTone {
+        if session.status == "error" { return .error }
+        switch session.sessionPhase {
+        case .working: return session.status == "starting" ? .waiting : .running
+        case .waiting: return .waiting
+        case .ended, .idle: return .idle
+        }
+    }
+}
+
+/// Input rules for the chat composer, kept pure so ended-session behavior is unit-testable.
+enum ClaudeChatInputPolicy {
+    static let endedMessage = "会话已结束，请返回历史会话重新打开。"
+
+    static func isEnded(_ status: String) -> Bool {
+        status == "exited" || status == "error"
+    }
+
+    static func canSend(
+        status: String,
+        inputText: String,
+        isPreparing: Bool,
+        isReadOnlyExternal: Bool
+    ) -> Bool {
+        guard !isReadOnlyExternal, !isPreparing, !isEnded(status) else { return false }
+        return !inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// State transition when a chat request fails: `session_closed` drops the chat into its ended state.
+    static func requestFailure(status: String, error: Error) -> (status: String, message: String) {
+        if let hostError = error as? HostError, hostError.serverCode == "session_closed" {
+            return ("exited", endedMessage)
+        }
+        return (status, HostError.userMessage(for: error))
+    }
+}
+
 struct ClaudeActiveSession: Decodable, Identifiable, Equatable {
     let sessionId: String
     let cwd: String
     let title: String
     let status: String
+    let phase: String?
     let managed: Bool
     let source: String
     let agentId: String?
@@ -94,6 +185,19 @@ struct ClaudeActiveSession: Decodable, Identifiable, Equatable {
     var id: String { sessionId }
 
     var isBackground: Bool { agentKind == "background" }
+
+    /// Canonical phase from the host; falls back to the raw status for older hosts.
+    var sessionPhase: ClaudeSessionPhase {
+        if let phase, let parsed = ClaudeSessionPhase(rawValue: phase) {
+            return parsed
+        }
+        switch status {
+        case "running", "busy", "starting": return .working
+        case "waiting", "blocked": return .waiting
+        case "exited", "error": return .ended
+        default: return .idle
+        }
+    }
 
     var kind: ClaudeSessionKind {
         if managed { return .managed }
@@ -119,9 +223,15 @@ struct ClaudeActiveSession: Decodable, Identifiable, Equatable {
         kind == .interactive || kind == .unknown
     }
 
-    /// True when the session is actively working, starting, or blocked on approval (not idle/exited).
+    /// True when the session is working or waiting on the user (counts as active in the list).
     var isWorking: Bool {
-        ["running", "busy", "starting", "blocked"].contains(status)
+        let phase = sessionPhase
+        return phase == .working || phase == .waiting
+    }
+
+    /// True when the session needs user attention (approval/input) before continuing.
+    var isWaiting: Bool {
+        sessionPhase == .waiting
     }
 
     var sourceLabel: String {

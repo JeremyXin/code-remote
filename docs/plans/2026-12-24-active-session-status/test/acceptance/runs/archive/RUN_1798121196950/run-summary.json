@@ -1,0 +1,40 @@
+{
+  "runId": "RUN_1798121196950",
+  "at": "2026-12-24T14:27:21.380Z",
+  "mode": "full",
+  "devFeedback": false,
+  "complete": true,
+  "execute": [
+    {
+      "id": "TC-HOST-UNIT-01",
+      "reason": "protected_p0"
+    },
+    {
+      "id": "TC-E2E-01",
+      "reason": "protected_p0"
+    },
+    {
+      "id": "TC-IOS-UNIT-01",
+      "reason": "protected_p0"
+    },
+    {
+      "id": "TC-UI-01",
+      "reason": "protected_p0"
+    }
+  ],
+  "skip": [],
+  "results": [
+    {
+      "id": "TC-HOST-UNIT-01",
+      "verifyId": "node-host-unit",
+      "status": "BLOCKED",
+      "error": "node-test requires with.testFile"
+    },
+    {
+      "id": "TC-UI-01",
+      "verifyId": "ios-ui-suite",
+      "status": "BLOCKED",
+      "error": "TIMEOUT after 600000ms"
+    }
+  ]
+}

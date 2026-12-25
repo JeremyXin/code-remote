@@ -389,25 +389,16 @@ struct ClaudeChatView: View {
     }
 
     private var statusColor: Color {
-        switch status {
-        case "running", "busy": return Theme.live
-        case "starting", "blocked", "interrupted": return Theme.warn
-        case "error": return Theme.danger
-        default: return Theme.inkTertiary
+        switch ClaudeStatusPresentation.tone(for: status) {
+        case .running: return Theme.live
+        case .waiting: return Theme.warn
+        case .error: return Theme.danger
+        case .idle: return Theme.inkTertiary
         }
     }
 
     private var statusLabel: String {
-        switch status {
-        case "running", "busy": return "运行中"
-        case "starting": return "启动中"
-        case "blocked": return "等待确认"
-        case "idle": return "空闲"
-        case "interrupted": return "已打断"
-        case "error": return "出错"
-        case "exited": return "已结束"
-        default: return status
-        }
+        ClaudeStatusPresentation.label(for: status)
     }
 
     private var forkDivider: some View {
@@ -613,14 +604,26 @@ struct ClaudeChatView: View {
     }
 
     private func switchPermissionMode(_ mode: String) {
+        let previous = permissionMode
         permissionMode = mode
         Task {
-            _ = try? await model.request("claude.setPermissionMode", ["sessionId": sessionId, "mode": mode], timeout: 10)
+            do {
+                _ = try await model.request("claude.setPermissionMode", ["sessionId": sessionId, "mode": mode], timeout: 10)
+            } catch {
+                // Only roll back if the user has not already chosen a newer mode while this request was in flight.
+                if permissionMode == mode { permissionMode = previous }
+                handleRequestError(error)
+            }
         }
     }
 
     private var canSend: Bool {
-        !inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isPreparing && !isReadOnlyExternal
+        ClaudeChatInputPolicy.canSend(
+            status: status,
+            inputText: inputText,
+            isPreparing: isPreparing,
+            isReadOnlyExternal: isReadOnlyExternal
+        )
     }
 
     // MARK: - Turns & blocks
@@ -1000,6 +1003,7 @@ struct ClaudeChatView: View {
             cwd: initialCwd ?? "",
             title: title,
             status: status,
+            phase: nil,
             managed: false,
             source: "cli",
             agentId: nil,
@@ -1200,6 +1204,9 @@ struct ClaudeChatView: View {
         case "claude.status":
             if let newStatus = data["status"] as? String {
                 status = newStatus
+                if ClaudeChatInputPolicy.isEnded(newStatus), !isReadOnlyExternal, errorMessage == nil {
+                    errorMessage = ClaudeChatInputPolicy.endedMessage
+                }
             }
         case "claude.delta":
             if let text = data["text"] as? String {
@@ -1261,14 +1268,31 @@ struct ClaudeChatView: View {
             do {
                 _ = try await model.request("claude.send", ["sessionId": sessionId, "text": text], timeout: 20)
             } catch {
-                errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                handleRequestError(error, restoreInput: text)
+            }
+        }
+    }
+
+    private func handleRequestError(_ error: Error, restoreInput text: String? = nil) {
+        let outcome = ClaudeChatInputPolicy.requestFailure(status: status, error: error)
+        status = outcome.status
+        errorMessage = outcome.message
+        if let text {
+            if inputText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                inputText = text
+            } else if inputText != text {
+                errorMessage = "\(outcome.message) 上一条消息未发送：\(text.prefix(40))"
             }
         }
     }
 
     private func interrupt() {
         Task {
-            _ = try? await model.request("claude.interrupt", ["sessionId": sessionId], timeout: 15)
+            do {
+                _ = try await model.request("claude.interrupt", ["sessionId": sessionId], timeout: 15)
+            } catch {
+                handleRequestError(error)
+            }
         }
     }
 
@@ -1283,7 +1307,7 @@ struct ClaudeChatView: View {
                     "remember": remember,
                 ], timeout: 15)
             } catch {
-                errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+                handleRequestError(error)
             }
         }
     }

@@ -1,0 +1,50 @@
+{
+  "caseId": "TC-UI-01",
+  "evidenceLayout": "per-verify",
+  "scenario": "core",
+  "title": "iOS 模拟器 UI 全量端到端（6 用例 / 21 张截图）：会话列表状态展示、终端标准键盘、新建会话回复、权限审批、终端历史、设置、终端滑动历史",
+  "runId": "RUN_1798121196950",
+  "executedAt": "2026-12-24T14:08:00.000Z",
+  "complete": true,
+  "url": "",
+  "request": null,
+  "httpStatus": null,
+  "responseText": "",
+  "durationMs": null,
+  "requestSha256": null,
+  "responseSha256": null,
+  "dbRaw": "",
+  "dbSha256": null,
+  "logRaw": "",
+  "logSha256": null,
+  "keys": [],
+  "verifications": {
+    "ios-ui-suite": {
+      "caseId": "TC-UI-01",
+      "verifyId": "ios-ui-suite",
+      "type": "code-remote",
+      "runId": "RUN_1798121196950",
+      "startedAt": "2026-12-24T14:08:00.000Z",
+      "finishedAt": "2026-12-24T14:27:21.376Z",
+      "executedAt": "2026-12-24T14:08:00.000Z",
+      "durationMs": 1160435,
+      "status": "BLOCKED",
+      "raw": "IOS_UI TIMEOUT: /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/e2e/run-ios-ui-tests.sh /tmp/cr-ui-workspace\n6-12-24 22:18:30.043.\nTest Suite 'PairingFlowUITests' started at 2026-12-24 22:18:30.044.\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test01_TerminalAndStandardKeyboard]' started.\n2026-12-24 22:18:31.156 xcodebuild[91252:69201124] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL\n/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/CodeRemoteUITests/PairingFlowUITests.swift:47: error: -[CodeRemoteUITests.PairingFlowUITests test01_TerminalAndStandardKeyboard] : XCTAssertTrue failed - session list should appear after pairing\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test01_TerminalAndStandardKeyboard]' failed (291.573 seconds).\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test02_NewClaudeSessionKeyboardAndReply]' started.\n2026-12-24 22:23:23.036 xcodebuild[91252:69201124] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL\n/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/CodeRemoteUITests/PairingFlowUITests.swift:47: error: -[CodeRemoteUITests.PairingFlowUITests test02_NewClaudeSessionKeyboardAndReply] : XCTAssertTrue failed - session list should appear after pairing\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test02_NewClaudeSessionKeyboardAndReply]' failed (64.642 seconds).\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval]' started.\n2026-12-24 22:24:27.547 xcodebuild[91252:69201124] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL\n/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/CodeRemoteUITests/PairingFlowUITests.swift:47: error: -[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval] : XCTAssertTrue failed - session list should appear after pairing\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval]' failed (38.200 seconds).\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' started.\n2026-12-24 22:25:05.575 xcodebuild[91252:69201124] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL\n/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/CodeRemoteUITests/PairingFlowUITests.swift:47: error: -[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement] : XCTAssertTrue failed - session list should appear after pairing\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' failed (45.538 seconds).\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' started.\n2026-12-24 22:25:51.176 xcodebuild[91252:69201124] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL\n/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/CodeRemoteUITests/PairingFlowUITests.swift:47: error: -[CodeRemoteUITests.PairingFlowUITests test05_Settings] : XCTAssertTrue failed - session list should appear after pairing\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' failed (38.149 seconds).\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test06_TerminalSwipeScroll]' started.\n2026-12-24 22:26:29.314 xcodebuild[91252:69201124] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL\n/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/terminal-swipe-scroll/ios/CodeRemoteUITests/PairingFlowUITests.swift:47: error: -[CodeRemoteUITests.PairingFlowUITests test06_TerminalSwipeScroll] : XCTAssertTrue failed - session list should appear after pairing\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test06_TerminalSwipeScroll]' failed (33.856 seconds).\nTest Suite 'PairingFlowUITests' failed at 2026-12-24 22:27:02.034.\nTest Suite 'CodeRemoteUITests.xctest' failed at 2026-12-24 22:27:02.039.\nTest Suite 'All tests' failed at 2026-12-24 22:27:02.040.\n** TEST FAILED **\n",
+      "sha256": "571b994e6484ff993617b17667d664d2572c9df2200e9f38a829e5fea23b788a",
+      "facts": {
+        "ok": false,
+        "exitCode": 1,
+        "passed": 0,
+        "failed": 0,
+        "tests": 0,
+        "outputFile": "",
+        "outputSha256": "",
+        "text": "TIMEOUT after 600000ms",
+        "kind": "ios-ui",
+        "error": "TIMEOUT after 600000ms"
+      },
+      "error": "TIMEOUT after 600000ms",
+      "payloadSha256": "faaaf28f6b882c574358d8b518e051e7fc347014b88dc3bef1c451239d1ec6c3"
+    }
+  }
+}

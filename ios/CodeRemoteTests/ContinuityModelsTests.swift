@@ -292,6 +292,359 @@ final class ContinuityModelsTests: XCTestCase {
         XCTAssertFalse(model.isRefreshing)
     }
 
+    func testTerminalKindDecodingAndLegacyFallback() throws {
+        func makeTerminal(_ json: String) throws -> TerminalInfo {
+            let data = try XCTUnwrap(json.data(using: .utf8))
+            return try JSONDecoder().decode(TerminalInfo.self, from: data)
+        }
+        let shell = try makeTerminal("""
+        {"sessionId":"t1","cwd":"/tmp/a","title":"zsh","alive":true,"createdAt":1,"cols":80,"rows":24,"terminalKind":"shell"}
+        """)
+        XCTAssertFalse(shell.isClaudeTakeover)
+        XCTAssertNil(shell.claudeTakeoverTitle)
+
+        let attach = try makeTerminal("""
+        {"sessionId":"t2","cwd":"/tmp/a","title":"Claude · bg-task","alive":true,"createdAt":1,"cols":80,"rows":24,"terminalKind":"claude-attach","claudeSessionId":"s1"}
+        """)
+        XCTAssertTrue(attach.isClaudeTakeover)
+        XCTAssertEqual(attach.claudeTakeoverTitle, "bg-task")
+        XCTAssertEqual(attach.claudeSessionId, "s1")
+
+        let resume = try makeTerminal("""
+        {"sessionId":"t3","cwd":"/tmp/a","title":"custom","alive":true,"createdAt":1,"cols":80,"rows":24,"terminalKind":"claude-resume"}
+        """)
+        XCTAssertTrue(resume.isClaudeTakeover)
+        XCTAssertEqual(resume.claudeTakeoverTitle, "custom")
+
+        // Old host without terminalKind falls back to the legacy title prefix.
+        let legacy = try makeTerminal("""
+        {"sessionId":"t4","cwd":"/tmp/a","title":"Claude · old-task","alive":true,"createdAt":1,"cols":80,"rows":24}
+        """)
+        XCTAssertTrue(legacy.isClaudeTakeover)
+        XCTAssertEqual(legacy.claudeTakeoverTitle, "old-task")
+
+        let makeHistory: (String) throws -> TerminalHistoryInfo = { json in
+            let data = try XCTUnwrap(json.data(using: .utf8))
+            return try JSONDecoder().decode(TerminalHistoryInfo.self, from: data)
+        }
+        let historyTakeover = try makeHistory("""
+        {"sessionId":"h1","title":"Claude · task","cwd":"/tmp/a","shell":"/bin/zsh","createdAt":1,"closedAt":2,"reason":"closed","terminalKind":"claude-attach"}
+        """)
+        XCTAssertTrue(historyTakeover.wasClaudeTakeover)
+        let historyShell = try makeHistory("""
+        {"sessionId":"h2","title":"zsh","cwd":"/tmp/a","shell":"/bin/zsh","createdAt":1,"closedAt":2,"reason":"closed","terminalKind":"shell"}
+        """)
+        XCTAssertFalse(historyShell.wasClaudeTakeover)
+        let historyLegacy = try makeHistory("""
+        {"sessionId":"h3","title":"Claude · legacy","cwd":"/tmp/a","shell":"/bin/zsh","createdAt":1,"closedAt":2,"reason":"exited"}
+        """)
+        XCTAssertTrue(historyLegacy.wasClaudeTakeover)
+    }
+
+    func testHistoryWindowSplitAndSessionListMetaDecoding() throws {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let dayMs = 86_400_000.0
+        let nowMs = now.timeIntervalSince1970 * 1000
+        let sessions = [
+            ClaudeHistorySession(sessionId: "recent-1", cwd: "/a", title: "recent", lastModified: nowMs - 1000),
+            ClaudeHistorySession(sessionId: "recent-2", cwd: "/a", title: "recent 2", lastModified: nowMs - 6 * dayMs),
+            ClaudeHistorySession(sessionId: "old-1", cwd: "/b", title: "old 1", lastModified: nowMs - 8 * dayMs),
+            ClaudeHistorySession(sessionId: "old-2", cwd: "/c", title: "old 2", lastModified: nowMs - 30 * dayMs),
+        ]
+        let split = ClaudeHistoryWindow.split(sessions, now: now, windowDays: 7)
+        XCTAssertEqual(split.recent.map(\.sessionId), ["recent-1", "recent-2"])
+        XCTAssertEqual(split.older.map(\.sessionId), ["old-1", "old-2"])
+
+        let merged = ClaudeHistoryWindow.mergeUnique(split.older, [sessions[3], sessions[0]])
+        XCTAssertEqual(merged.map(\.sessionId), ["recent-1", "old-1", "old-2"])
+
+        let json: [String: Any] = [
+            "claudeActive": [],
+            "terminal": [],
+            "claudeHistory": [],
+            "claudeHistoryMeta": ["windowDays": 7, "hasOlder": true, "olderCount": 12],
+        ]
+        let decoded = JSONHelper.decode(SessionListData.self, from: json)
+        XCTAssertEqual(decoded?.claudeHistoryMeta?.windowDays, 7)
+        XCTAssertEqual(decoded?.claudeHistoryMeta?.hasOlder, true)
+        XCTAssertEqual(decoded?.claudeHistoryMeta?.olderCount, 12)
+
+        let legacy = JSONHelper.decode(
+            SessionListData.self,
+            from: ["claudeActive": [], "terminal": [], "claudeHistory": []]
+        )
+        XCTAssertNil(legacy?.claudeHistoryMeta)
+    }
+
+    @MainActor
+    func testHistoryListRequestsForwardScopeWindowAndCursor() async throws {
+        let model = AppModel(autoConnect: false)
+        var received: [[String: Any]] = []
+        model.historyListFetcher = { params in
+            received.append(params)
+            return [
+                "sessions": [
+                    ["sessionId": "h1", "cwd": "/tmp/a", "title": "old flink", "lastModified": 1234],
+                ],
+                "hasMore": true,
+                "nextBeforeLastModified": 1234,
+                "totalMatched": 2,
+            ]
+        }
+        let older = try await model.fetchOlderHistory(windowDays: 7, beforeLastModified: 9999, limit: 20)
+        XCTAssertEqual(older.sessions.map(\.sessionId), ["h1"])
+        XCTAssertTrue(older.hasMore)
+        XCTAssertEqual(older.nextBeforeLastModified, 1234)
+        XCTAssertEqual(received.count, 1)
+        XCTAssertEqual(received[0]["scope"] as? String, "older")
+        XCTAssertEqual(received[0]["windowDays"] as? Int, 7)
+        XCTAssertEqual(received[0]["beforeLastModified"] as? Double, 9999)
+        XCTAssertEqual(received[0]["limit"] as? Int, 20)
+
+        let searched = try await model.searchHistory(
+            query: "flink",
+            windowDays: 7,
+            beforeLastModified: 8888,
+            beforeSessionId: "s-cursor",
+            limit: 10
+        )
+        XCTAssertEqual(searched.totalMatched, 2)
+        XCTAssertEqual(received.count, 2)
+        XCTAssertEqual(received[1]["scope"] as? String, "all")
+        XCTAssertEqual(received[1]["query"] as? String, "flink")
+        XCTAssertEqual(received[1]["beforeLastModified"] as? Double, 8888)
+        XCTAssertEqual(received[1]["beforeSessionId"] as? String, "s-cursor")
+    }
+
+    @MainActor
+    func testHistorySearchControllerDebouncesAndIgnoresStaleResponse() async throws {
+        let controller = ClaudeHistorySearchController()
+        controller.debounceNanoseconds = 20_000_000
+        var calls: [String] = []
+        let fetcher: ClaudeHistorySearchController.Fetcher = { query, beforeLast, beforeId, limit in
+            calls.append("\(query)|\(beforeLast.map { String($0) } ?? "nil")|\(beforeId ?? "nil")|\(limit)")
+            if query == "slow" {
+                try? await Task.sleep(nanoseconds: 250_000_000)
+                return ClaudeHistoryListResponse(
+                    sessions: [ClaudeHistorySession(sessionId: "slow-hit", cwd: "/a", title: "slow hit", lastModified: 10)],
+                    hasMore: false,
+                    nextBeforeLastModified: nil,
+                    nextBeforeSessionId: nil,
+                    totalMatched: 1
+                )
+            }
+            return ClaudeHistoryListResponse(
+                sessions: [ClaudeHistorySession(sessionId: "fast-hit", cwd: "/a", title: "fast hit", lastModified: 20)],
+                hasMore: false,
+                nextBeforeLastModified: nil,
+                nextBeforeSessionId: nil,
+                totalMatched: 1
+            )
+        }
+
+        controller.schedule(query: "slow", activeIds: [], fetcher: fetcher)
+        try await waitUntil { calls.count == 1 }
+        XCTAssertTrue(controller.isLoading, "first search should be in flight")
+
+        controller.schedule(query: "fast", activeIds: [], fetcher: fetcher)
+        try await waitUntil { controller.isSettled(for: "fast") }
+        XCTAssertFalse(controller.isLoading)
+        XCTAssertEqual(controller.results.map(\.sessionId), ["fast-hit"])
+        XCTAssertTrue(controller.isSettled(for: "fast"))
+        XCTAssertFalse(controller.isSettled(for: "slow"))
+
+        // The canceled slow request must not overwrite the newer query's results when it unwinds.
+        try await Task.sleep(nanoseconds: 250_000_000)
+        XCTAssertEqual(controller.results.map(\.sessionId), ["fast-hit"])
+        XCTAssertEqual(controller.totalMatched, 1)
+        XCTAssertEqual(calls, ["slow|nil|nil|50", "fast|nil|nil|50"])
+    }
+
+    @MainActor
+    func testHistorySearchControllerCancelResetsLoadingAndAllowsReschedule() async throws {
+        let controller = ClaudeHistorySearchController()
+        controller.debounceNanoseconds = 0
+        let entered = expectation(description: "first fetch entered")
+        var calls = 0
+        var gate: CheckedContinuation<Void, Never>?
+        let fetcher: ClaudeHistorySearchController.Fetcher = { _, _, _, _ in
+            calls += 1
+            if calls == 1 {
+                entered.fulfill()
+                await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                    gate = continuation
+                }
+            }
+            return ClaudeHistoryListResponse(
+                sessions: [ClaudeHistorySession(sessionId: "h1", cwd: "/a", title: "flink", lastModified: 1)],
+                hasMore: false,
+                nextBeforeLastModified: nil,
+                nextBeforeSessionId: nil,
+                totalMatched: 1
+            )
+        }
+
+        controller.schedule(query: "flink", activeIds: [], fetcher: fetcher)
+        await fulfillment(of: [entered], timeout: 2)
+        XCTAssertTrue(controller.isLoading)
+        controller.cancel()
+        XCTAssertFalse(controller.isLoading)
+        XCTAssertFalse(controller.isSettled(for: "flink"))
+        gate?.resume()
+        try await Task.sleep(nanoseconds: 50_000_000)
+        XCTAssertTrue(controller.results.isEmpty, "canceled request must not publish results")
+
+        controller.schedule(query: "flink", activeIds: [], fetcher: fetcher)
+        try await waitUntil { controller.isSettled(for: "flink") }
+        XCTAssertEqual(controller.results.map(\.sessionId), ["h1"])
+        XCTAssertEqual(calls, 2)
+    }
+
+    @MainActor
+    func testHistorySearchControllerDegradesThenRetries() async throws {
+        let controller = ClaudeHistorySearchController()
+        controller.debounceNanoseconds = 0
+        var calls = 0
+        let fetcher: ClaudeHistorySearchController.Fetcher = { _, _, _, _ in
+            calls += 1
+            if calls == 1 { throw URLError(.notConnectedToInternet) }
+            return ClaudeHistoryListResponse(
+                sessions: [ClaudeHistorySession(sessionId: "h1", cwd: "/a", title: "flink", lastModified: 1)],
+                hasMore: false,
+                nextBeforeLastModified: nil,
+                nextBeforeSessionId: nil,
+                totalMatched: 2
+            )
+        }
+
+        controller.schedule(query: "flink", activeIds: [], fetcher: fetcher)
+        try await waitUntil { controller.isSettled(for: "flink") }
+        XCTAssertTrue(controller.isDegraded)
+        XCTAssertFalse(controller.isLoading)
+        XCTAssertTrue(controller.results.isEmpty)
+        XCTAssertNil(controller.totalMatched)
+
+        controller.retry()
+        try await waitUntil { !controller.isDegraded && controller.isSettled(for: "flink") }
+        XCTAssertEqual(controller.results.map(\.sessionId), ["h1"])
+        XCTAssertEqual(controller.totalMatched, 2)
+        XCTAssertEqual(calls, 2)
+    }
+
+    @MainActor
+    func testHistorySearchControllerLoadMoreMergesAndForwardsCursor() async throws {
+        let controller = ClaudeHistorySearchController()
+        controller.debounceNanoseconds = 0
+        var received: [[String: String]] = []
+        let fetcher: ClaudeHistorySearchController.Fetcher = { query, beforeLast, beforeId, limit in
+            received.append([
+                "query": query,
+                "beforeLast": beforeLast.map { String($0) } ?? "nil",
+                "beforeId": beforeId ?? "nil",
+                "limit": String(limit),
+            ])
+            if beforeLast == nil {
+                return ClaudeHistoryListResponse(
+                    sessions: [
+                        ClaudeHistorySession(sessionId: "s1", cwd: "/a", title: "flink 1", lastModified: 30),
+                        ClaudeHistorySession(sessionId: "s2", cwd: "/a", title: "flink 2", lastModified: 20),
+                    ],
+                    hasMore: true,
+                    nextBeforeLastModified: 20,
+                    nextBeforeSessionId: "s2",
+                    totalMatched: 3
+                )
+            }
+            return ClaudeHistoryListResponse(
+                sessions: [
+                    ClaudeHistorySession(sessionId: "active-1", cwd: "/a", title: "active session", lastModified: 15),
+                    ClaudeHistorySession(sessionId: "s2", cwd: "/a", title: "flink 2", lastModified: 20),
+                    ClaudeHistorySession(sessionId: "s3", cwd: "/a", title: "flink 3", lastModified: 10),
+                ],
+                hasMore: false,
+                nextBeforeLastModified: nil,
+                nextBeforeSessionId: nil,
+                totalMatched: 3
+            )
+        }
+
+        controller.schedule(query: "flink", activeIds: ["active-1"], fetcher: fetcher)
+        try await waitUntil { controller.isSettled(for: "flink") }
+        XCTAssertTrue(controller.hasMore)
+        XCTAssertEqual(controller.results.map(\.sessionId), ["s1", "s2"])
+        XCTAssertEqual(controller.totalMatched, 3)
+
+        controller.loadMore()
+        try await waitUntil { !controller.isLoadingMore && !controller.hasMore }
+        XCTAssertEqual(received.count, 2)
+        XCTAssertEqual(received[0]["beforeId"], "nil")
+        XCTAssertEqual(received[1]["beforeLast"], "20.0")
+        XCTAssertEqual(received[1]["beforeId"], "s2")
+        XCTAssertEqual(received[1]["limit"], "50")
+        XCTAssertEqual(controller.results.map(\.sessionId), ["s1", "s2", "s3"])
+        XCTAssertEqual(controller.totalMatched, 3)
+        XCTAssertNil(controller.loadMoreError)
+        XCTAssertTrue(controller.isSettled(for: "flink"))
+    }
+
+    @MainActor
+    func testHistorySearchControllerLoadMoreFailureKeepsResultsForRetry() async throws {
+        let controller = ClaudeHistorySearchController()
+        controller.debounceNanoseconds = 0
+        var calls = 0
+        let fetcher: ClaudeHistorySearchController.Fetcher = { _, beforeLast, _, _ in
+            calls += 1
+            if beforeLast != nil && calls == 2 { throw URLError(.timedOut) }
+            if beforeLast == nil {
+                return ClaudeHistoryListResponse(
+                    sessions: [ClaudeHistorySession(sessionId: "s1", cwd: "/a", title: "flink", lastModified: 20)],
+                    hasMore: true,
+                    nextBeforeLastModified: 20,
+                    nextBeforeSessionId: "s1",
+                    totalMatched: 2
+                )
+            }
+            return ClaudeHistoryListResponse(
+                sessions: [ClaudeHistorySession(sessionId: "s2", cwd: "/a", title: "flink 2", lastModified: 10)],
+                hasMore: false,
+                nextBeforeLastModified: nil,
+                nextBeforeSessionId: nil,
+                totalMatched: 2
+            )
+        }
+
+        controller.schedule(query: "flink", activeIds: [], fetcher: fetcher)
+        try await waitUntil { controller.isSettled(for: "flink") }
+        controller.loadMore()
+        try await waitUntil { controller.loadMoreError != nil && !controller.isLoadingMore }
+        XCTAssertEqual(controller.results.map(\.sessionId), ["s1"])
+        XCTAssertTrue(controller.hasMore)
+        XCTAssertFalse(controller.isDegraded)
+
+        controller.loadMore()
+        try await waitUntil { controller.results.count == 2 && !controller.isLoadingMore }
+        XCTAssertEqual(controller.results.map(\.sessionId), ["s1", "s2"])
+        XCTAssertNil(controller.loadMoreError)
+        XCTAssertFalse(controller.hasMore)
+    }
+
+    @MainActor
+    private func waitUntil(
+        timeoutNanoseconds: UInt64 = 2_000_000_000,
+        _ condition: @MainActor () -> Bool,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) async throws {
+        let deadline = DispatchTime.now().uptimeNanoseconds + timeoutNanoseconds
+        while !condition() {
+            if DispatchTime.now().uptimeNanoseconds >= deadline {
+                XCTFail("condition not met before timeout", file: file, line: line)
+                return
+            }
+            try await Task.sleep(nanoseconds: 5_000_000)
+        }
+    }
+
     @MainActor
     func testRefreshSessionsSkipsWhenDisconnected() async {
         let model = AppModel(autoConnect: false)

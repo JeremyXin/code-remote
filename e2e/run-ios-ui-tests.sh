@@ -15,11 +15,32 @@ if [[ -z "${SIM_UDID:-}" ]]; then echo "No simulator found"; exit 1; fi
 
 HOST_LOG="$(mktemp -t coderemote-host)"
 HOST_HOME="$(mktemp -d -t coderemote-home)"
+HOST_BIN="$(mktemp -d -t coderemote-bin)"
+REAL_CLAUDE="$(command -v claude || true)"
+# Deterministic external Claude session for UI tests: only `claude agents --json` is stubbed,
+# every other invocation is forwarded to the real CLI. The SDK uses its own bundled executable.
+python3 - "$HOST_BIN/claude" "$REAL_CLAUDE" <<'PY'
+import sys, shlex
+target, real = sys.argv[1], sys.argv[2]
+forward = f'exec {shlex.quote(real)} "$@"' if real else 'exit 1'
+script = f"""#!/bin/sh
+if [ "${{1:-}}" = "agents" ] && [ "${{2:-}}" = "--json" ]; then
+  NOW_MS="$(( $(date +%s) * 1000 ))"
+  printf '[{{"pid":99999,"cwd":"%s","kind":"interactive","startedAt":%s,"sessionId":"11111111-2222-4333-8444-555555555555","name":"UI 外部会话","status":"idle"}}]' "$CR_UI_FAKE_AGENTS_CWD" "$NOW_MS"
+  exit 0
+fi
+{forward}
+"""
+open(target, "w").write(script)
+PY
+chmod +x "$HOST_BIN/claude"
 echo "Starting host for workspace: $WORKSPACE"
-CODE_REMOTE_HOME="$HOST_HOME" CODE_REMOTE_NO_QR=1 node "$ROOT/host/src/index.ts" start --tunnel none --port 0 "$WORKSPACE" > "$HOST_LOG" 2>&1 &
+# Drop CLAUDE_CODE_EXECPATH (set inside Claude Code shells) so `claude agents --json` resolves to the fixture stub.
+env -u CLAUDE_CODE_EXECPATH PATH="$HOST_BIN:$PATH" CR_UI_FAKE_AGENTS_CWD="$WORKSPACE" CODE_REMOTE_HOME="$HOST_HOME" CODE_REMOTE_NO_QR=1 node "$ROOT/host/src/index.ts" start --tunnel none --port 0 "$WORKSPACE" > "$HOST_LOG" 2>&1 &
 HOST_PID=$!
 cleanup() {
   kill "$HOST_PID" 2>/dev/null || true
+  rm -rf "$HOST_BIN"
   rm -f /tmp/coderemote-e2e-pairing.txt
 }
 trap cleanup EXIT

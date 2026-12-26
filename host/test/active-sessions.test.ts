@@ -77,6 +77,25 @@ class FakeClaude extends EventEmitter {
   listHistory() {
     return Promise.resolve([]);
   }
+  historyWindowCalls: unknown[] = [];
+  listHistoryWindow(opts?: unknown) {
+    this.historyWindowCalls.push(opts);
+    return Promise.resolve({
+      sessions: [],
+      meta: { windowDays: 7, hasOlder: false, olderCount: 0 },
+    });
+  }
+  historyPageCalls: unknown[] = [];
+  historyPageResult: {
+    sessions: unknown[];
+    hasMore: boolean;
+    nextBeforeLastModified?: number;
+    totalMatched?: number;
+  } = { sessions: [], hasMore: false };
+  listHistoryPage(opts: unknown) {
+    this.historyPageCalls.push(opts);
+    return Promise.resolve(this.historyPageResult);
+  }
   sweepIdle() {
     const take = this.swept;
     this.swept = [];
@@ -171,6 +190,12 @@ test('session.list attaches phase, keeps waiting agents and drops ended entries'
     assert.equal(byId.get('cli-wait')?.phase, 'waiting');
     assert.equal(byId.has('cli-dead'), false);
     assert.equal(list.claudeActive.length, 2);
+    const windowCall = fake.historyWindowCalls.at(-1) as {
+      limit: number;
+      excludeSessionIds: ReadonlySet<string>;
+    };
+    assert.equal(windowCall.limit, 100);
+    assert.deepEqual([...windowCall.excludeSessionIds].sort(), ['cli-wait', 'm-idle']);
   } finally {
     await stop();
   }
@@ -973,5 +998,171 @@ test('openChecked grace expires and concurrent reopen is idempotent', async () =
     await assert.rejects(() => manager.openChecked({ sessionId, cwd: fakeCwd() }), /会话正在其他进程中运行/);
   } finally {
     manager.disposeAll();
+  }
+});
+
+test('history window filters recent 7 days before limit and paginates/searches older sessions', async () => {
+  const now = Date.now();
+  const day = 24 * 60 * 60 * 1000;
+  const raw = [
+    { sessionId: 'h-recent-1', summary: 'recent one', lastModified: now - 1000, cwd: '/tmp/a' },
+    { sessionId: 'h-recent-2', summary: 'recent two', lastModified: now - 2 * day, cwd: '/tmp/a' },
+    { sessionId: 'h-old-1', summary: 'old flink checkpoint', lastModified: now - 8 * day, cwd: '/tmp/b' },
+    { sessionId: 'h-old-2', summary: 'old two', lastModified: now - 30 * day, cwd: '/tmp/flink' },
+    { sessionId: 'h-archived', summary: 'archived recent', lastModified: now - 500, cwd: '/tmp/a', archived: true },
+  ];
+  const manager = new ClaudeManager({
+    listSessionsFn: async (opts?: { limit?: number; offset?: number }) => {
+      const offset = opts?.offset ?? 0;
+      const limit = opts?.limit ?? 100;
+      return raw.slice(offset, offset + limit);
+    },
+  });
+
+  const windowed = await manager.listHistoryWindow({ limit: 1 });
+  assert.deepEqual(
+    windowed.sessions.map((s) => s.sessionId),
+    ['h-recent-1'],
+  );
+  assert.deepEqual(windowed.meta, { windowDays: 7, hasOlder: true, olderCount: 2 });
+
+  const allWindow = await manager.listHistoryWindow({ limit: 10, windowDays: 0 });
+  assert.equal(allWindow.sessions.length, 4);
+  assert.deepEqual(allWindow.meta, { windowDays: 0, hasOlder: false, olderCount: 0 });
+
+  const older1 = await manager.listHistoryPage({ scope: 'older', limit: 1 });
+  assert.deepEqual(
+    older1.sessions.map((s) => s.sessionId),
+    ['h-old-1'],
+  );
+  assert.equal(older1.hasMore, true);
+  assert.equal(older1.nextBeforeLastModified, now - 8 * day);
+  const older2 = await manager.listHistoryPage({
+    scope: 'older',
+    limit: 1,
+    beforeLastModified: older1.nextBeforeLastModified,
+  });
+  assert.deepEqual(
+    older2.sessions.map((s) => s.sessionId),
+    ['h-old-2'],
+  );
+  assert.equal(older2.hasMore, false);
+
+  const search = await manager.listHistoryPage({ scope: 'all', query: 'FLINK', limit: 10 });
+  assert.deepEqual(
+    search.sessions.map((s) => s.sessionId),
+    ['h-old-1', 'h-old-2'],
+  );
+  assert.equal(search.totalMatched, 2);
+
+  // Excluded (active) session ids are removed before window/count/search calculations.
+  const excludedWindow = await manager.listHistoryWindow({
+    limit: 10,
+    excludeSessionIds: new Set(['h-old-1', 'h-recent-1']),
+  });
+  assert.deepEqual(excludedWindow.meta, { windowDays: 7, hasOlder: true, olderCount: 1 });
+  assert.deepEqual(
+    excludedWindow.sessions.map((s) => s.sessionId),
+    ['h-recent-2'],
+  );
+  const excludedSearch = await manager.listHistoryPage({
+    scope: 'all',
+    query: 'flink',
+    limit: 10,
+    excludeSessionIds: new Set(['h-old-1']),
+  });
+  assert.deepEqual(
+    excludedSearch.sessions.map((s) => s.sessionId),
+    ['h-old-2'],
+  );
+  assert.equal(excludedSearch.totalMatched, 1);
+});
+
+test('history pagination keeps same-millisecond sessions via sessionId tie-break cursor', async () => {
+  const now = Date.now();
+  const shared = now - 10 * 24 * 60 * 60 * 1000;
+  const raw = [
+    { sessionId: 'same-b', summary: 'same b', lastModified: shared, cwd: '/tmp/a' },
+    { sessionId: 'same-a', summary: 'same a', lastModified: shared, cwd: '/tmp/a' },
+    { sessionId: 'same-c', summary: 'same c', lastModified: shared, cwd: '/tmp/a' },
+  ];
+  const manager = new ClaudeManager({
+    listSessionsFn: async () => raw,
+  });
+  const page1 = await manager.listHistoryPage({ scope: 'older', limit: 1 });
+  assert.deepEqual(
+    page1.sessions.map((s) => s.sessionId),
+    ['same-a'],
+  );
+  assert.equal(page1.hasMore, true);
+  assert.equal(page1.nextBeforeLastModified, shared);
+  assert.equal(page1.nextBeforeSessionId, 'same-a');
+  const page2 = await manager.listHistoryPage({
+    scope: 'older',
+    limit: 1,
+    beforeLastModified: page1.nextBeforeLastModified,
+    beforeSessionId: page1.nextBeforeSessionId,
+  });
+  assert.deepEqual(
+    page2.sessions.map((s) => s.sessionId),
+    ['same-b'],
+  );
+  const page3 = await manager.listHistoryPage({
+    scope: 'older',
+    limit: 1,
+    beforeLastModified: page2.nextBeforeLastModified,
+    beforeSessionId: page2.nextBeforeSessionId,
+  });
+  assert.deepEqual(
+    page3.sessions.map((s) => s.sessionId),
+    ['same-c'],
+  );
+  assert.equal(page3.hasMore, false);
+});
+
+test('server claude.historyList validates scope and forwards pagination/search options', async () => {
+  const fake = new FakeClaude();
+  fake.managed = [
+    {
+      sessionId: 'active-h1',
+      kind: 'claude',
+      cwd: '/tmp',
+      title: 'active',
+      status: 'idle',
+      managed: true,
+      source: 'host',
+    },
+  ];
+  fake.historyPageResult = {
+    sessions: [{ sessionId: 'h1', title: 'old', lastModified: 10 }],
+    hasMore: true,
+    nextBeforeLastModified: 10,
+    totalMatched: 3,
+  };
+  const { client, stop } = await withServer(fake);
+  try {
+    const result = await client.request<{ sessions: unknown[]; hasMore: boolean; totalMatched: number }>(
+      'claude.historyList',
+      { scope: 'all', windowDays: 7, query: 'flink', beforeLastModified: 20, beforeSessionId: 'sess-1', limit: 5 },
+    );
+    assert.equal(result.hasMore, true);
+    assert.equal(result.totalMatched, 3);
+    assert.deepEqual(fake.historyPageCalls, [
+      {
+        scope: 'all',
+        windowDays: 7,
+        query: 'flink',
+        beforeLastModified: 20,
+        beforeSessionId: 'sess-1',
+        limit: 5,
+        excludeSessionIds: new Set(['active-h1']),
+      },
+    ]);
+    await assert.rejects(
+      () => client.request('claude.historyList', { scope: 'recent' }),
+      (err: Error & { code?: string }) => err.code === 'bad_request',
+    );
+  } finally {
+    await stop();
   }
 });

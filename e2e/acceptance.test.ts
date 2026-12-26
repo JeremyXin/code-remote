@@ -214,13 +214,34 @@ test('Claude sessions: create, stream, history, resume, permission allow/deny, i
     assert.ok(history.messages.some((m) => m.role === 'user' && m.text.includes('Reply with exactly')));
     assert.ok(history.messages.some((m) => m.role === 'assistant' && m.blocks?.some((b: any) => b.type === 'text')));
 
-    // 3. session.list includes managed session and history
+    // 3. session.list includes managed session as active and excludes active sessions from history
     const list = await client.request<any>('session.list');
     assert.ok(list.claudeActive.some((a: any) => a.sessionId === sessionId && a.managed === true));
-    assert.ok(list.claudeHistory.some((h: any) => h.sessionId === sessionId));
+    assert.equal(
+      list.claudeHistory.some((h: any) => h.sessionId === sessionId),
+      false,
+      'active sessions must not be duplicated in the history window',
+    );
 
-    // 4. Close, then resume the same session and send a follow-up
+    // 4. Close: the session leaves active and becomes visible in history, then resume and send a follow-up
     await client.request('claude.close', { sessionId });
+    let afterClose: any = null;
+    for (let i = 0; i < 100; i += 1) {
+      afterClose = await client.request<any>('session.list');
+      const active = afterClose.claudeActive.some((a: any) => a.sessionId === sessionId);
+      const inHistory = afterClose.claudeHistory.some((h: any) => h.sessionId === sessionId);
+      if (!active && inHistory) break;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    assert.equal(
+      afterClose.claudeActive.some((a: any) => a.sessionId === sessionId),
+      false,
+      'closed session should leave the active list',
+    );
+    assert.ok(
+      afterClose.claudeHistory.some((h: any) => h.sessionId === sessionId),
+      'closed session should appear in the history window',
+    );
     const opened = await client.request<{ sessionId: string; forked: boolean }>('claude.open', { sessionId, cwd });
     assert.equal(opened.sessionId, sessionId);
     assert.equal(opened.forked, false);

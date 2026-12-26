@@ -155,3 +155,51 @@ test('terminal: invalid cwd rejected', () => {
   const tm = new TerminalManager();
   assert.throws(() => tm.create({ cwd: '/definitely/not/a/real/dir/xyz' }), /does not exist/);
 });
+
+test('terminal: terminalKind and claudeSessionId persist in info and history', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cr-term-kind-'));
+  const file = path.join(dir, 'terminals.json');
+  const tm = new TerminalManager({ historyFile: file });
+  const plain = tm.create({ cwd: os.tmpdir() });
+  assert.equal(plain.terminalKind, 'shell');
+  assert.equal(plain.claudeSessionId, undefined);
+  const takeover = tm.create({
+    cwd: os.tmpdir(),
+    title: 'Claude · bg-task',
+    terminalKind: 'claude-attach',
+    claudeSessionId: 'session-attach-1',
+  });
+  assert.equal(takeover.terminalKind, 'claude-attach');
+  assert.equal(takeover.claudeSessionId, 'session-attach-1');
+  tm.remove(takeover.sessionId);
+  tm.remove(plain.sessionId);
+  const history = tm.listHistory();
+  assert.equal(history.find((h) => h.sessionId === takeover.sessionId)?.terminalKind, 'claude-attach');
+  assert.equal(history.find((h) => h.sessionId === plain.sessionId)?.terminalKind, 'shell');
+  // Reload persists terminalKind
+  const tm2 = new TerminalManager({ historyFile: file });
+  assert.equal(tm2.listHistory().find((h) => h.sessionId === takeover.sessionId)?.terminalKind, 'claude-attach');
+  // Legacy records without terminalKind still load safely
+  fs.writeFileSync(
+    file,
+    JSON.stringify([
+      {
+        sessionId: 'legacy-term',
+        kind: 'terminal',
+        title: 'old',
+        cwd: os.tmpdir(),
+        shell: '/bin/zsh',
+        createdAt: 1,
+        closedAt: 2,
+        reason: 'closed',
+      },
+    ]),
+  );
+  const tm3 = new TerminalManager({ historyFile: file });
+  const legacy = tm3.listHistory()[0];
+  assert.ok(legacy);
+  assert.equal(legacy.terminalKind, undefined);
+  tm3.disposeAll();
+  tm2.disposeAll();
+  tm.disposeAll();
+});

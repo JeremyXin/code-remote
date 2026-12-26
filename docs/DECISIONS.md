@@ -283,3 +283,12 @@
 - **iOS**：`ClaudeActiveSession` 可选解码 `startedAt/lastActivityAt`，`activityTimestamp = lastActivityAt ?? startedAt ?? 0`；`sortedByRecentActivity()`（空闲分区）与 `sortedByWaitingThenRecentActivity()`（终端页活跃 Claude 列表，等待优先）共用私有 `hasMoreRecentActivity`（时间降序 + `sessionId` 升序 tie-break）；列表行不展示时间。
 - **附带修复**：全量协议 E2E 暴露 `close → claude.open(resume)` 竞态——刚由本 Host 关闭的 SDK 子进程短暂仍出现在 `claude agents --json`，被误判「其他进程运行中」；`#recentlyClosed` 记录 `{closedAt, sessionStartedAt}` 与可配宽限（默认 15s，启动时间容差 10s），仅忽略本机刚关闭且 `startedAt<=closedAt` 且在容差内匹配的残留进程；新启动/早于本会话/缺失 `startedAt` 仍判 busy；`await #execAgents()` 后重查 `#sessions` 保证并发 reopen 幂等。
 - **验证**：Host 单测 48/48、协议 E2E 3/3、CodeRemoteTests 34/34、模拟器 UI 6/6（21 截图）；`review/r1.md`–`r4.md` + `review/final.md`（未决 Critical=0/Major=0）；`test/acceptance/` `publishable=true`、断言强度 1.0、语义审计 PASS（`audit.md`）。
+
+
+## D-37 会话与终端信息架构收拢 + 历史会话 7 天窗口（2026-12-26）
+
+- **问题**：会话与终端边界模糊——终端 Tab 重复列出电脑端活跃 Claude 会话，运行中终端无法区分普通 shell 与 Claude 接管 PTY，历史会话一次性展示最近 100 条无时间窗口，会话页每行还重复终端接管图标。
+- **方案（用户确认方案 A + 5 项设计建议）**：会话管理 Claude 对话（活跃/空闲/历史），终端只管理 Code Remote 创建的 PTY；终端 Tab 移除重复外部活跃区块，仅保留底部跨页引导；只读详情收敛为「接管为实时终端」/「分叉继续聊天」；历史默认 7 天窗口 + 保留「查看更早会话」入口 + 搜索跨全部历史，不删除 `~/.claude/projects`。
+- **非显而易见取舍**：历史查询（`session.list` 与 `claude.historyList`）统一排除活跃会话，`olderCount`/`totalMatched` 口径一致（旧 App 只看 7 天、忽略新可选字段）；分页游标用 `(lastModified, sessionId)` 组合与 code-unit 排序 tie-break，避免同毫秒丢记录；搜索状态机独立为 `ClaudeHistorySearchController` 以便取消/迟到响应/降级/分页可测；离线与降级分开提示，重连后 force 补发搜索；UI 夹具仅拦截 `claude agents --json` 并移除继承的 `CLAUDE_CODE_EXECPATH`（Claude Code 壳会用它绕过 PATH）。
+- **遗留（不阻断）**：Host 历史扫描仍无 TTL 缓存/失败标记、5000 上限静默截断，`#sessionList` 串行 await；筛选胶囊/外部行/只读按钮显式无障碍标签与 `ClaudeChatView` 分叉切换 Reduce Motion 未补；更早分页取消/generation 与 `.onChange` 补发搜索无自动化单测；22/23 截图因真实转录非确定夹具登记 `notCovered`（Host/iOS 单测覆盖）。
+- **验证**：Host 单测 52/52、协议 E2E 3/3、iOS 42/42、全量模拟器 UI 6/6 + 21 截图；`review/r1.md`–`r3.md` + `review/final.md`（未决 Critical=0 / Major=0）；`test/acceptance/` `publishable=true`、断言强度 1.0、机械+语义审计 PASS（`audit.md`）。

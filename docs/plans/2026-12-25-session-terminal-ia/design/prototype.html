@@ -1,0 +1,1459 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Code Remote · 会话与终端信息架构 · Route B 交互预览</title>
+<style>
+  @font-face { font-family: Geist; src: url('assets/chat-reading-fonts/Geist-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: Geist; src: url('assets/chat-reading-fonts/Geist-Medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
+  @font-face { font-family: Geist; src: url('assets/chat-reading-fonts/Geist-SemiBold.ttf') format('truetype'); font-weight: 600 800; font-display: swap; }
+  @font-face { font-family: GeistMono; src: url('assets/chat-reading-fonts/GeistMono-Regular.ttf') format('truetype'); font-weight: 400 600; font-display: swap; }
+
+  :root {
+    --geist: "Geist", -apple-system, "PingFang SC", sans-serif;
+    --geist-mono: "GeistMono", ui-monospace, "SF Mono", monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --page-bg: #EFEFF1;
+    --page-ink: #111113;
+    --page-muted: #6C6C75;
+    --ctrl-bg: #FFFFFF;
+    --ctrl-bd: rgba(0, 0, 0, 0.08);
+  }
+  html[data-mode="dark"] {
+    --page-bg: #070709;
+    --page-ink: #F5F5F7;
+    --page-muted: #8E8E98;
+    --ctrl-bg: #151518;
+    --ctrl-bd: rgba(255, 255, 255, 0.10);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--geist);
+    background: var(--page-bg);
+    color: var(--page-ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition: background 0.25s var(--ease), color 0.2s;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: transparent; touch-action: manipulation; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  button:active:not(:disabled) { transform: scale(0.975); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--page-ink); outline-offset: 2px; }
+  svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  button svg { pointer-events: none; }
+  [hidden] { display: none !important; }
+
+  /* TOP CONTROL BAR */
+  .top-bar {
+    max-width: 1320px; margin: 0 auto; padding: 20px 24px 12px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .top-bar h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.025em; margin: 0; }
+  .top-bar p { font-size: 12.5px; color: var(--page-muted); margin: 4px 0 0; line-height: 1.45; }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill-group {
+    display: inline-flex; padding: 3px; border-radius: 999px; background: var(--ctrl-bg);
+    border: 1px solid var(--ctrl-bd); gap: 2px;
+  }
+  .pill-group button {
+    font-family: inherit; font-size: 12px; font-weight: 500; color: var(--page-muted);
+    padding: 5.5px 11px; border-radius: 999px; transition: background 0.16s, color 0.16s;
+    white-space: nowrap;
+  }
+  .pill-group button.active { background: var(--page-ink); color: var(--page-bg); font-weight: 600; }
+
+  /* 3-COLUMN STAGE */
+  .compare {
+    max-width: 1320px; margin: 0 auto; padding: 6px 24px 48px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; justify-items: center;
+  }
+  .col { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 396px; }
+  .col-head { width: 100%; max-width: 368px; margin-bottom: 12px; padding: 0 2px; }
+  .col-head .tag {
+    display: inline-block; font-family: var(--geist-mono); font-size: 10px; font-weight: 500;
+    letter-spacing: 0.04em; padding: 3px 8px; border-radius: 6px; margin-bottom: 6px;
+    background: var(--ctrl-bg); border: 1px solid var(--ctrl-bd); color: var(--page-ink);
+  }
+  .col-head .tag.rec { background: #111113; color: #FFFFFF; border-color: transparent; }
+  html[data-mode="dark"] .col-head .tag.rec { background: #F5F5F7; color: #0B0B0D; }
+  .col-head h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+  .col-head p { margin: 3px 0 0; font-size: 12px; color: var(--page-muted); line-height: 1.5; }
+
+  /* IPHONE SHELL */
+  .phone {
+    width: 368px; height: 790px; border-radius: 52px;
+    background: linear-gradient(145deg, #2B2C30, #111214 45%, #1D1E22);
+    padding: 9px;
+    box-shadow: 0 26px 64px rgba(0, 0, 0, 0.16), inset 0 0 0 1.5px rgba(255,255,255,0.16);
+    position: relative;
+    transition: box-shadow 0.28s var(--ease);
+  }
+  .phone.highlight-ring {
+    box-shadow: 0 0 0 3px var(--page-ink), 0 26px 64px rgba(0, 0, 0, 0.22);
+  }
+  html[data-mode="dark"] .phone {
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72), inset 0 0 0 1.5px rgba(255,255,255,0.14);
+  }
+  .screen {
+    width: 100%; height: 100%; border-radius: 43px; overflow: hidden;
+    background: var(--bg); color: var(--ink); position: relative; display: flex; flex-direction: column;
+    transition: background 0.25s var(--ease), color 0.2s;
+    --bg: #FFFFFF; --bg-grouped: #F2F2F7; --surface: #FFFFFF; --subtle: #F4F4F6;
+    --line: #EFEFF2; --line-strong: #DCDCE2;
+    --ink: #111113; --ink-2: #6E6E77; --ink-3: #A8A8B2;
+    --cta: #111113; --cta-ink: #FFFFFF;
+    --accent: #C85934; --accent-bg: #FAECE6;
+    --live: #16A34A; --warn: #C27803; --warn-bg: #FDF6E7; --danger: #DC2626;
+    --glass: rgba(255, 255, 255, 0.86); --glass-bd: rgba(17, 17, 19, 0.08);
+    --tab-active: #F4F4F6;
+  }
+  html[data-mode="dark"] .screen {
+    --bg: #0B0B0D; --bg-grouped: #000000; --surface: #16161A; --subtle: #1D1D22;
+    --line: #232329; --line-strong: #32323B;
+    --ink: #F3F3F6; --ink-2: #8E8E98; --ink-3: #575761;
+    --cta: #F5F5F7; --cta-ink: #0B0B0D;
+    --accent: #E06D46; --accent-bg: #2D1D17;
+    --live: #22C55E; --warn: #F59E0B; --warn-bg: rgba(245, 158, 11, 0.14); --danger: #EF4444;
+    --glass: rgba(22, 22, 26, 0.86); --glass-bd: rgba(255, 255, 255, 0.11);
+    --tab-active: #1D1D22;
+  }
+  .screen.grouped { background: var(--bg-grouped); }
+  .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 106px; height: 29px; border-radius: 17px; background: #000; z-index: 40; }
+  .sb { height: 48px; padding: 15px 24px 0 26px; display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); flex-shrink: 0; }
+  .sb-r { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+  .batt { width: 22px; height: 11px; border: 1.4px solid currentColor; border-radius: 3px; padding: 1.4px; position: relative; }
+  .batt::after { content: ""; position: absolute; right: -3.2px; top: 2.3px; width: 2px; height: 4px; background: currentColor; border-radius: 0 1px 1px 0; }
+  .batt i { display: block; width: 82%; height: 100%; background: currentColor; border-radius: 1px; }
+
+  /* APP LAYOUT */
+  .app { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+  .scroll { flex: 1; overflow-y: auto; scrollbar-width: none; padding-bottom: 88px; }
+  .scroll.no-dock { padding-bottom: 20px; }
+  .scroll::-webkit-scrollbar { display: none; }
+
+  /* SESSIONS HEADER */
+  .hd { padding: 8px 20px 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .wordmark { font-family: var(--geist); font-size: 25px; letter-spacing: -0.038em; line-height: 1.08; margin: 0; display: flex; align-items: baseline; gap: 4.5px; }
+  .wordmark .b { font-weight: 600; color: var(--ink); }
+  .wordmark .l { font-weight: 400; color: var(--ink-2); }
+  .host { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; color: var(--ink-2); }
+  .host .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--live); flex-shrink: 0; }
+  .icon-circle {
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); display: grid; place-items: center; flex-shrink: 0;
+  }
+  .icon-circle.active { background: var(--subtle); border-color: transparent; }
+  .icon-circle svg { width: 15px; height: 15px; }
+
+  /* SEARCH BAR + SCOPE */
+  .search-wrap { padding: 2px 20px 8px; }
+  .search-box {
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px;
+    background: var(--subtle);
+  }
+  .search-box svg { width: 14px; height: 14px; color: var(--ink-3); }
+  .search-box input {
+    flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink);
+    font: 14px/1.3 var(--geist); outline: none;
+  }
+  .search-box input::placeholder { color: var(--ink-3); }
+  .search-clear { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-3); }
+  .scope-banner {
+    margin-top: 6px; padding: 6px 10px; border-radius: 9px; background: var(--subtle);
+    font-size: 11.5px; color: var(--ink-2); display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .scope-banner.warn { background: var(--warn-bg); color: var(--warn); }
+  .scope-banner .retry-link { font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; flex-shrink: 0; }
+
+  /* FILTER PILLS */
+  .filter-row { display: flex; gap: 6px; padding: 2px 20px 10px; overflow-x: auto; scrollbar-width: none; }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .fpill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px;
+    border: 1px solid var(--line); background: transparent; color: var(--ink-2);
+    font-size: 12px; font-weight: 500; white-space: nowrap; flex-shrink: 0;
+  }
+  .fpill .cnt { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--ink-3); font-weight: 400; }
+  .fpill.active { background: var(--subtle); border-color: transparent; color: var(--ink); font-weight: 600; }
+  .fpill.active .cnt { color: var(--ink-2); }
+
+  /* APPROVAL BANNER */
+  .approval-banner {
+    margin: 0 20px 8px; padding: 10px 12px; border-radius: 14px; background: var(--warn-bg);
+    display: flex; align-items: center; gap: 9px;
+  }
+  .approval-banner .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); flex-shrink: 0; }
+  .approval-banner .info { flex: 1; min-width: 0; }
+  .approval-banner .t { font-size: 12.5px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .approval-banner .d { font-family: var(--geist-mono); font-size: 11px; color: var(--ink-2); margin-top: 1px; }
+  .mini-cta {
+    padding: 6px 12px; border-radius: 999px; background: var(--cta); color: var(--cta-ink);
+    font-size: 11.5px; font-weight: 600; white-space: nowrap; flex-shrink: 0;
+  }
+
+  /* SECTIONS & ROWS (SESSIONS) */
+  .sect-cap {
+    padding: 12px 20px 4px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 11.5px; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums;
+  }
+  .list-row {
+    width: 100%; display: flex; align-items: center; gap: 11px; padding: 11.5px 20px;
+    text-align: left; position: relative;
+  }
+  .list-row + .list-row::before {
+    content: ""; position: absolute; top: 0; left: 38px; right: 20px; height: 0.75px; background: var(--line);
+  }
+  .sdot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--ink-3); opacity: 0.45; }
+  .sdot.run { background: var(--live); opacity: 1; }
+  .sdot.wait { background: var(--warn); opacity: 1; }
+  .row-body { flex: 1; min-width: 0; }
+  .row-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .r-title { font-size: 15px; font-weight: 500; letter-spacing: -0.012em; color: var(--ink); line-height: 1.32; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .r-time { font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .r-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin-top: 3.5px; font-size: 11.5px; color: var(--ink-2); line-height: 1.35; }
+  .r-meta .dir { font-family: var(--geist-mono); font-size: 11px; }
+  .r-meta .state-warn { color: var(--warn); font-weight: 500; }
+  .r-meta .state-run { color: var(--ink); font-weight: 500; }
+  .chev { width: 13px; height: 13px; color: var(--ink-3); flex-shrink: 0; }
+
+  /* BADGES */
+  .kind {
+    display: inline-flex; align-items: center; border-radius: 5px; padding: 1.5px 6px;
+    font-size: 10px; font-weight: 500; letter-spacing: 0.2px; line-height: 1.35; flex-shrink: 0; white-space: nowrap;
+  }
+  .kind.background { background: var(--subtle); color: var(--ink-2); }
+  .kind.interactive { color: var(--ink-2); border: 0.8px solid var(--line-strong); }
+  .kind.managed { color: var(--ink-3); border: 0.8px solid var(--line); }
+  .kind.claude-pty { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+  .kind.shell-pty { color: var(--ink-2); border: 0.8px solid var(--line-strong); }
+  .kind.hist-claude { background: var(--subtle); color: var(--ink-3); }
+
+  /* EXPAND / OLDER HISTORY CONTROLS */
+  .inline-toggle {
+    width: 100%; display: flex; align-items: center; gap: 6px; padding: 11px 20px 10px 38px;
+    font-size: 12.5px; font-weight: 500; color: var(--ink-2); text-align: left; min-height: 44px;
+  }
+  .inline-toggle svg { width: 12px; height: 12px; color: var(--ink-3); }
+  .window-note { padding: 0 20px 10px 38px; font-size: 11px; line-height: 1.5; color: var(--ink-3); margin: 0; }
+  .older-divider {
+    margin: 6px 20px 2px; padding: 8px 0 4px; border-top: 0.75px dashed var(--line-strong);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .older-divider .lbl { font-size: 11px; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .older-divider .collapse-btn {
+    font-size: 11.5px; font-weight: 500; color: var(--ink); padding: 4px 10px; border-radius: 999px;
+    background: var(--subtle); min-height: 28px;
+  }
+  .older-error {
+    margin: 4px 20px 10px 38px; padding: 9px 12px; border-radius: 10px; background: var(--warn-bg);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--warn);
+  }
+  .older-error button { font-size: 11.5px; font-weight: 600; color: var(--ink); padding: 4px 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line-strong); }
+  .empty-block { padding: 14px 20px 12px 38px; }
+  .empty-block .et { font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
+  .empty-block .es { font-size: 11.5px; color: var(--ink-3); margin-top: 3px; line-height: 1.5; }
+  .empty-block .ebtn {
+    margin-top: 10px; display: inline-flex; align-items: center; gap: 5px;
+    padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-strong);
+    font-size: 12px; font-weight: 500; color: var(--ink); min-height: 36px;
+  }
+
+  /* DETAIL & CHAT VIEW */
+  .navbar { height: 52px; padding: 4px 14px 6px; display: flex; align-items: center; justify-content: space-between; border-bottom: 0.75px solid var(--line); flex-shrink: 0; gap: 8px; }
+  .navbar .title { font-size: 14px; font-weight: 600; letter-spacing: -0.02em; text-align: center; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .back-btn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); flex-shrink: 0; }
+  .status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px; border: 1px solid var(--line); font-size: 11px; color: var(--ink-2); white-space: nowrap; flex-shrink: 0; }
+  .status-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); }
+  .status-pill .dot.run { background: var(--live); }
+  .status-pill .dot.wait { background: var(--warn); }
+
+  .chat-scroll { flex: 1; overflow-y: auto; scrollbar-width: none; padding: 14px 16px 18px; }
+  .chat-scroll::-webkit-scrollbar { display: none; }
+  .user-bubble { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+  .user-bubble span {
+    max-width: 86%; background: var(--cta); color: var(--cta-ink);
+    border-radius: 18px 18px 5px 18px; padding: 9.5px 13px; font-size: 14px; line-height: 1.5;
+  }
+  .prose { margin-bottom: 14px; font-size: 14px; line-height: 1.68; color: var(--ink); }
+  .prose .role { font-size: 11.5px; font-weight: 500; color: var(--ink-2); margin-bottom: 6px; }
+  .prose p { margin: 0 0 8px; }
+  .prose code { font-family: var(--geist-mono); font-size: 12px; background: var(--subtle); padding: 1.5px 5px; border-radius: 5px; }
+  .fork-div { margin: 14px 0; text-align: center; }
+  .fork-div .line { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 500; color: var(--ink-2); }
+  .fork-div .line::before, .fork-div .line::after { content: ""; flex: 1; height: 0.75px; background: var(--line); }
+  .fork-div button { margin-top: 6px; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--ink-3); min-height: 30px; }
+  .fork-div button.ok { color: var(--live); }
+
+  .bottom-bar { flex-shrink: 0; border-top: 0.75px solid var(--line); padding: 8px 14px 20px; background: var(--bg); }
+  .snapshot-row { display: flex; align-items: center; justify-content: space-between; color: var(--ink-2); font-size: 11.5px; min-height: 30px; margin-bottom: 6px; }
+  .snapshot-row .left { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .snapshot-row .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); flex-shrink: 0; }
+  .snapshot-row .dot.run { background: var(--live); }
+  .snapshot-row .dot.wait { background: var(--warn); }
+  .refresh-btn { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); font-size: 11.5px; font-weight: 500; min-height: 32px; padding: 0 4px; flex-shrink: 0; }
+  .refresh-btn svg { width: 12px; height: 12px; }
+  .action-row { display: flex; gap: 8px; }
+  .action {
+    flex: 1; min-height: 42px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+    gap: 5px; font-size: 12px; font-weight: 500; padding: 8px 10px;
+    border: 0.9px solid var(--line-strong); background: var(--bg); color: var(--ink); white-space: nowrap;
+  }
+  .action svg { width: 13.5px; height: 13.5px; }
+  .action.primary { background: var(--cta); color: var(--cta-ink); border-color: transparent; font-weight: 600; }
+  .action.copied { background: var(--subtle); color: var(--ink); border-color: var(--line); }
+
+  /* COMPOSER (FORKED / MANAGED) */
+  .mode-pills { display: flex; gap: 6px; margin-bottom: 8px; }
+  .mpill {
+    padding: 4.5px 9.5px; border-radius: 999px; font-size: 11px; font-weight: 500;
+    color: var(--ink-2); border: 0.8px solid var(--line);
+  }
+  .mpill.active { background: var(--subtle); border-color: transparent; color: var(--ink); font-weight: 600; }
+  .composer { display: flex; align-items: center; gap: 8px; }
+  .composer input {
+    flex: 1; min-width: 0; border-radius: 20px; border: 0.8px solid var(--line-strong);
+    background: var(--surface); color: var(--ink); padding: 8.5px 13px; font: 13.5px/1.3 var(--geist); outline: none;
+  }
+  .send-btn { width: 34px; height: 34px; border-radius: 50%; background: var(--cta); color: var(--cta-ink); display: grid; place-items: center; flex-shrink: 0; }
+  .send-btn svg { width: 14px; height: 14px; }
+
+  /* TERMINALS TAB (INSET GROUPED) */
+  .term-top { padding: 6px 18px 8px; }
+  .term-top .top-actions { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .term-top h2 { margin: 0; font-size: 27px; font-weight: 600; letter-spacing: -0.03em; color: var(--ink); }
+  .g-sect { margin: 10px 16px 0; }
+  .g-head { display: flex; align-items: center; justify-content: space-between; padding: 0 6px 6px; font-size: 11.5px; font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .g-head .cnt { color: var(--ink-3); font-weight: 400; }
+  .g-card { background: var(--surface); border-radius: 16px; overflow: hidden; }
+  .g-row {
+    width: 100%; display: flex; align-items: center; gap: 11px; padding: 12px 14px;
+    text-align: left; position: relative;
+  }
+  .g-row + .g-row::before { content: ""; position: absolute; top: 0; left: 32px; right: 0; height: 0.75px; background: var(--line); }
+  .g-foot { padding: 7px 6px 0; font-size: 11px; line-height: 1.55; color: var(--ink-2); }
+  .g-empty { padding: 14px; display: flex; align-items: center; gap: 11px; }
+  .g-empty svg { width: 18px; height: 18px; color: var(--ink-3); }
+  .g-empty .et { font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
+  .g-empty .es { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+  .reopen-btn {
+    padding: 6px 11px; border-radius: 999px; border: 0.8px solid var(--line-strong);
+    font-size: 11.5px; font-weight: 500; color: var(--ink); white-space: nowrap; flex-shrink: 0; min-height: 32px;
+  }
+  .cross-guide {
+    margin: 16px 22px 0; padding: 10px 12px; border-radius: 12px;
+    border: 0.75px dashed var(--line-strong);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .cross-guide span { font-size: 11.5px; color: var(--ink-2); line-height: 1.4; }
+  .cross-guide button {
+    font-size: 11.5px; font-weight: 600; color: var(--ink); white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; min-height: 30px;
+  }
+  .cross-guide button svg { width: 12px; height: 12px; }
+
+  /* TERMINAL DARK STAGE */
+  .terminal-view { flex: 1; min-height: 0; background: #0C0D10; color: #D3D7DF; display: flex; flex-direction: column; }
+  .terminal-view .navbar { border-color: #25272C; color: #EEF0F4; }
+  .terminal-view .back-btn { border-color: #30333B; color: #EEF0F4; }
+  .terminal-view .title { color: #EEF0F4; }
+  .kill-btn {
+    padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #F87171; font-size: 11px; font-weight: 500; flex-shrink: 0;
+  }
+  .terminal-body { padding: 16px; font: 11.5px/1.8 var(--geist-mono); white-space: pre-wrap; word-break: break-word; overflow-y: auto; flex: 1; }
+  .terminal-body .dim { color: #8F96A3; }
+  .terminal-body .ok { color: #6DD28D; }
+  .terminal-body .acc { color: #E06D46; }
+  .terminal-foot { border-top: 1px solid #25272C; padding: 11px 16px 22px; font-size: 11px; line-height: 1.6; color: #9AA2B0; }
+
+  /* FLOATING LIQUID GLASS DOCK */
+  .dock-wrap {
+    position: absolute; left: 0; right: 0; bottom: 14px; padding: 0 18px;
+    display: flex; align-items: center; justify-content: center; gap: 10px; z-index: 20; pointer-events: none;
+  }
+  .dock-pill {
+    pointer-events: auto; flex: 1; max-width: 248px; padding: 4px; border-radius: 999px;
+    background: var(--glass); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 0.7px solid var(--glass-bd); box-shadow: 0 8px 22px rgba(0,0,0,0.10);
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px;
+  }
+  .dock-tab {
+    padding: 6.5px 4px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    color: var(--ink-2); font-size: 9.5px; font-weight: 500;
+  }
+  .dock-tab svg { width: 15px; height: 15px; }
+  .dock-tab.active { background: var(--tab-active); color: var(--ink); font-weight: 600; }
+  .dock-plus {
+    pointer-events: auto; width: 50px; height: 50px; border-radius: 50%;
+    background: var(--glass); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 0.7px solid var(--glass-bd); box-shadow: 0 8px 22px rgba(0,0,0,0.10);
+    color: var(--ink); display: grid; place-items: center; flex-shrink: 0;
+  }
+  .dock-plus svg { width: 19px; height: 19px; }
+
+  /* BOTTOM SHEET */
+  .scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.34); z-index: 30; animation: fade 0.16s ease-out; }
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 31; background: var(--bg);
+    border-radius: 22px 22px 0 0; padding: 8px 18px 34px; box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.18);
+    max-height: 86%; overflow-y: auto; animation: rise 0.24s var(--ease);
+  }
+  .handle { width: 32px; height: 4px; border-radius: 4px; background: var(--line-strong); margin: 0 auto 8px; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .sheet-head h3 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+  .sheet-close { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2); margin-right: -4px; }
+  .sheet-lead { font-size: 12.5px; line-height: 1.65; color: var(--ink-2); margin: 0 0 11px; }
+  .step { display: flex; gap: 9px; align-items: flex-start; font-size: 12.5px; line-height: 1.5; margin: 7px 0; }
+  .step-num { width: 19px; height: 19px; border-radius: 50%; background: var(--subtle); color: var(--ink-2); font-size: 10.5px; font-weight: 500; display: grid; place-items: center; flex-shrink: 0; margin-top: 1px; }
+  .cmd-block { margin: 6px 0 10px 28px; background: var(--subtle); border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px; font-family: var(--geist-mono); font-size: 11px; line-height: 1.6; color: var(--ink); white-space: pre-wrap; word-break: break-all; }
+  .sheet-note { font-size: 11.5px; line-height: 1.65; color: var(--ink-2); margin: 0 0 11px; }
+  .sheet-warning { font-size: 11.5px; line-height: 1.55; color: var(--warn); margin: -2px 0 10px; }
+  .sheet-actions { display: flex; gap: 8px; }
+  .copy-feedback { font-size: 10.5px; color: var(--ink-3); text-align: center; margin: 8px 0 0; min-height: 15px; }
+
+  .spinner { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--line-strong); border-top-color: var(--ink); animation: spin 0.75s linear infinite; display: inline-block; flex-shrink: 0; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes rise { from { transform: translateY(100%); } }
+  .home-indicator { position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); width: 100px; height: 4px; border-radius: 4px; background: var(--ink); opacity: 0.78; z-index: 45; pointer-events: none; }
+  .toast {
+    position: absolute; left: 50%; bottom: 78px; transform: translateX(-50%); z-index: 50;
+    background: var(--cta); color: var(--cta-ink); padding: 8px 13px; border-radius: 10px;
+    font-size: 11.5px; max-width: calc(100% - 34px); text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    line-height: 1.45;
+  }
+
+  @media (max-width: 1180px) { .compare { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 800px) {
+    .top-bar { padding: 16px 16px 10px; }
+    .compare { grid-template-columns: 1fr; padding: 6px 12px 40px; }
+    .phone { width: min(368px, 94vw); height: min(790px, 192vw); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chev-u" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H5l2.2-3A8 8 0 1 1 21 12Z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="7" cy="5" r="2"/><circle cx="17" cy="5" r="2"/><circle cx="7" cy="19" r="2"/><path d="M7 7v10m10-10c0 6-10 2-10 8"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1.8 7.2M20 4v6h-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="18" cy="12" r="1.3" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+  <symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 16"><path d="M3 12v2m5-6v6m5-10v10m5-14v14"/></symbol>
+</svg>
+
+<header class="top-bar">
+  <div>
+    <h1>会话与终端信息架构 · Route B 交互预览</h1>
+    <p>方案 A 收拢会话/终端边界 · 历史默认最近 7 天（可展开更早、搜索跨全部）· 终端区分普通终端与 Claude 接管</p>
+  </div>
+  <div class="controls">
+    <div class="pill-group" id="scenarioGroup" title="切换历史窗口演示数据态">
+      <button data-scenario="normal" class="active">常规数据</button>
+      <button data-scenario="empty7d">7天内无历史</button>
+      <button data-scenario="error">加载失败态</button>
+    </div>
+    <div class="pill-group" id="simGroup" title="模拟在电脑端执行 claude --bg --resume 转为后台会话">
+      <button data-sim="off" class="active">模拟转换：关</button>
+      <button data-sim="on">模拟转换：开</button>
+    </div>
+    <div class="pill-group" id="modeGroup">
+      <button data-mode="light" class="active">浅色</button>
+      <button data-mode="dark">深色</button>
+    </div>
+    <div class="pill-group"><button id="reset-demo">重置演示</button></div>
+  </div>
+</header>
+
+<main class="compare">
+  <div class="col">
+    <div class="col-head">
+      <span class="tag">会话 Tab · 可点击</span>
+      <h2>纯会话列表与 7 天历史窗口</h2>
+      <p>移除行内重复终端图标；默认仅示最近 7 天历史，点「查看更早会话」展开或收起，点右上角搜索可跨全部历史匹配。</p>
+    </div>
+    <div class="phone" id="phone-wrap-sessions"><div class="island"></div><div class="screen" data-phone="sessions"></div></div>
+  </div>
+
+  <div class="col">
+    <div class="col-head">
+      <span class="tag rec">外部会话详情 · 可点击</span>
+      <h2>只读快照与双主动作收敛</h2>
+      <p>底部收敛为「接管为实时终端」与「分叉继续聊天」；点接管体验转后台面板或实时 attach（与右列终端列表联动）。</p>
+    </div>
+    <div class="phone" id="phone-wrap-detail"><div class="island"></div><div class="screen" data-phone="detail"></div></div>
+  </div>
+
+  <div class="col">
+    <div class="col-head">
+      <span class="tag">终端 Tab · 可点击</span>
+      <h2>纯 PTY 列表 · 区分接管与重开语义</h2>
+      <p>移除重复的电脑活跃 Claude 区块，保留底部轻量跳转；运行中区分「Claude 接管 / 普通终端」，历史明确重开为新 Shell。</p>
+    </div>
+    <div class="phone" id="phone-wrap-terminals"><div class="island"></div><div class="screen grouped" data-phone="terminals"></div></div>
+  </div>
+</main>
+
+<script>
+const icon = (name, cls = '') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+
+const INITIAL_ACTIVE = [
+  { id: 'cec3488e-2e63-4bf5-b08e-2e8cbab5b41d', short: 'cec3488e', title: 'bdinfra flink 日志排查', status: '等待确认', statusClass: 'wait', working: true, dir: 'cf-leads-dataflow', kind: 'background', agentId: 'cec3488e', q: '为什么昨晚的 Flink checkpoint 一直超时？', a: '已定位到日志中的反压节点：<code>Sink: kafka-writer</code> 在 02:14 出现批量重试，导致上游 checkpoint 对齐超时。需要你确认是否执行重启作业命令。' },
+  { id: 'ab97c15c-20e9-4ee6-85cf-8c2f21af2e2d', short: 'ab97c15c', title: 'code-remote-fa', status: '运行中', statusClass: 'run', working: true, dir: 'code-remote', kind: 'interactive', q: '把空闲会话按最后活跃时间降序排列', a: '已验证 <code>~/.claude/sessions/&lt;pid&gt;.json</code> 中的 <code>updatedAt</code> 与活跃会话 100% 匹配，Host 新增可选字段 <code>lastActivityAt</code>，iOS 侧按最近活跃时间降序排列。' },
+  { id: '3aaf7fe5-b304-4fa7-be8e-386d89697c2a', short: '3aaf7fe5', title: '语义层优化能力建设', status: '空闲', statusClass: 'idle', working: false, dir: 'cf-semantic-layer', kind: 'background', agentId: '3aaf7fe5', q: '汇总本次语义层指标口径变更', a: '已完成 14 个核心指标的口径对齐并更新回归测试，等待下一次指令。' },
+  { id: 'e6a246bd-97ba-4883-8e84-bc162820b55c', short: 'e6a246bd', title: '发布前检查清单', status: '空闲', statusClass: 'idle', working: false, dir: 'sample-api', kind: 'managed', q: '核对发布前灰度配置', a: '灰度比例 10%、监控告警阈值与回滚脚本均已确认就绪。' },
+];
+
+const RECENT_HISTORY = [
+  { id: 'h-1', title: '终端滑动边界补偿修复', dir: 'code-remote', rel: '2小时前', daysAgo: 0.1 },
+  { id: 'h-2', title: '空闲会话按活跃时间排序', dir: 'code-remote', rel: '昨天', daysAgo: 1 },
+  { id: 'h-3', title: 'CI 严格类型预算清零', dir: 'code-remote', rel: '3天前', daysAgo: 3 },
+];
+
+const OLDER_HISTORY = [
+  { id: 'o-1', title: 'Flink checkpoint 超时排查', dir: 'cf-leads-dataflow', rel: '12天前', daysAgo: 12 },
+  { id: 'o-2', title: '真机扫码黑屏排查', dir: 'code-remote', rel: '18天前', daysAgo: 18 },
+  { id: 'o-3', title: 'Route B 字体与正文阅读减法', dir: 'code-remote', rel: '3周前', daysAgo: 21 },
+  { id: 'o-4', title: 'Flink SQL 维表关联调优', dir: 'cf-leads-dataflow', rel: '1个月前', daysAgo: 32 },
+  { id: 'o-5', title: 'Cloudflare 429 回退诊断', dir: 'code-remote', rel: '1个月前', daysAgo: 38 },
+  { id: 'o-6', title: '终端环形缓冲 seq 增量回放', dir: 'code-remote', rel: '2个月前', daysAgo: 61 },
+];
+
+const INITIAL_LIVE_TERMINALS = [
+  { id: 't-claude-1', title: 'bdinfra flink 日志排查', dir: 'cf-leads-dataflow', cols: 80, rows: 24, kind: 'claude-attach', agentId: 'cec3488e', claudeSessionId: 'cec3488e-2e63-4bf5-b08e-2e8cbab5b41d' },
+  { id: 't-shell-1', title: 'zsh · cr-ui-workspace', dir: 'cr-ui-workspace', cols: 49, rows: 25, kind: 'shell' },
+];
+
+const INITIAL_TERM_HISTORY = [
+  { id: 'th-1', title: 'my-term', dir: 'tmp', closedRel: '6秒前', kind: 'shell' },
+  { id: 'th-2', title: 'code-remote-fa', dir: 'code-remote', closedRel: '2小时前', kind: 'claude-attach' },
+];
+
+let scenario = 'normal'; // normal | empty7d | error
+let simConverted = false;
+const convertedIds = new Set();
+let liveTerminals = INITIAL_LIVE_TERMINALS.map(t => ({ ...t }));
+let termHistory = INITIAL_TERM_HISTORY.map(t => ({ ...t }));
+let nextTermSeq = 2;
+
+function createSessionsState() {
+  return {
+    view: 'list', // list | detail | terminal
+    filter: 'all',
+    showSearch: false,
+    query: '',
+    showAllIdle: false,
+    olderExpanded: false,
+    loadingOlder: false,
+    olderError: false,
+    searchDegraded: false,
+    detailId: null,
+    forkedIds: new Set(),
+    copiedForkId: null,
+    snapshotTime: '15:32',
+    sheetId: null,
+    checking: false,
+    warning: '',
+    copiedSheetId: null,
+    terminalId: null,
+    mode: 'default',
+    extraTurns: {},
+    toast: '',
+    toastTimer: null,
+  };
+}
+
+function createDetailState() {
+  return {
+    ...createSessionsState(),
+    view: 'detail',
+    detailId: 'ab97c15c-20e9-4ee6-85cf-8c2f21af2e2d',
+  };
+}
+
+function createTerminalsState() {
+  return {
+    view: 'manager', // manager | terminal
+    terminalId: null,
+    showClearConfirm: false,
+    toast: '',
+    toastTimer: null,
+  };
+}
+
+const state = {
+  sessions: createSessionsState(),
+  detail: createDetailState(),
+  terminals: createTerminalsState(),
+};
+
+function kindOf(s) {
+  return convertedIds.has(s.id) ? 'background' : s.kind;
+}
+function kindLabel(k) {
+  return k === 'background' ? '后台会话' : k === 'interactive' ? '终端交互' : '应用托管';
+}
+function recentHistoryData() {
+  return scenario === 'empty7d' ? [] : RECENT_HISTORY;
+}
+function currentTimeHHMM() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+function showToast(key, msg) {
+  const p = state[key];
+  p.toast = msg;
+  clearTimeout(p.toastTimer);
+  p.toastTimer = setTimeout(() => { p.toast = ''; renderPhone(key); }, 2300);
+  renderPhone(key);
+}
+function esc(str) {
+  return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function statusBarHTML(dark = false) {
+  return `<div class="sb" style="${dark ? 'color:#EEF0F4;background:#0C0D10;' : ''}"><span>15:32</span><div class="sb-r">${icon('signal')}<span>5G</span><span class="batt"><i></i></span></div></div>`;
+}
+
+function dockHTML(activeTab, phoneKey) {
+  return `<div class="dock-wrap">
+    <div class="dock-pill">
+      <button class="dock-tab ${activeTab === 'sessions' ? 'active' : ''}" data-dock="${phoneKey}:sessions">${icon('chat')}<span>会话</span></button>
+      <button class="dock-tab ${activeTab === 'terminals' ? 'active' : ''}" data-dock="${phoneKey}:terminals">${icon('terminal')}<span>终端</span></button>
+      <button class="dock-tab" data-dock="${phoneKey}:settings">${icon('gear')}<span>设置</span></button>
+    </div>
+    <button class="dock-plus" data-plus="${phoneKey}" aria-label="${activeTab === 'terminals' ? '新建终端' : '新建 Claude 会话'}">${icon('plus')}</button>
+  </div>`;
+}
+
+function renderSessionListHTML(key) {
+  const p = state[key];
+  const q = p.query.trim().toLowerCase();
+  const isSearching = q.length > 0;
+  const working = INITIAL_ACTIVE.filter(s => s.working);
+  const idle = INITIAL_ACTIVE.filter(s => !s.working);
+  const recent = recentHistoryData();
+  const older = OLDER_HISTORY;
+
+  const matchSession = s => s.title.toLowerCase().includes(q) || s.dir.toLowerCase().includes(q);
+  const fWorking = (p.filter === 'all' || p.filter === 'active') ? (isSearching ? working.filter(matchSession) : working) : [];
+  const fIdle = (p.filter === 'all' || p.filter === 'idle') ? (isSearching ? idle.filter(matchSession) : idle) : [];
+  const visibleIdle = (p.filter === 'idle' || isSearching || p.showAllIdle) ? fIdle : fIdle.slice(0, 3);
+  const showIdleToggle = p.filter === 'all' && !isSearching && fIdle.length > 3;
+
+  const searchableHistory = (isSearching && !p.searchDegraded) ? [...recent, ...older] : (p.olderExpanded ? [...recent, ...older] : recent);
+  const fHistory = (p.filter === 'all' || p.filter === 'history')
+    ? (isSearching ? searchableHistory.filter(matchSession) : recent)
+    : [];
+  const fOlder = (p.filter === 'all' || p.filter === 'history') && !isSearching && p.olderExpanded ? older : [];
+
+  const histCount = isSearching ? fHistory.length : (recent.length + (p.olderExpanded ? older.length : 0));
+  const counts = {
+    all: working.length + idle.length + (isSearching ? fHistory.length : (recent.length + (p.olderExpanded ? older.length : 0))),
+    active: working.length,
+    idle: idle.length,
+    history: histCount,
+  };
+  const totalSearchHits = fWorking.length + fIdle.length + fHistory.length;
+  const waiting = working.find(s => s.statusClass === 'wait');
+
+  const activeRow = s => {
+    const k = kindOf(s);
+    const stCls = s.statusClass === 'run' ? 'state-run' : s.statusClass === 'wait' ? 'state-warn' : '';
+    return `<button class="list-row" data-open-detail="${key}:${s.id}">
+      <span class="sdot ${s.statusClass}"></span>
+      <span class="row-body">
+        <div class="r-title">${esc(s.title)}</div>
+        <div class="r-meta">
+          <span class="kind ${k}">${kindLabel(k)}</span>
+          <span class="${stCls}">${s.status}</span>
+          <span>·</span>
+          <span class="dir">${esc(s.dir)}</span>
+        </div>
+      </span>
+      ${icon('chev-r', 'chev')}
+    </button>`;
+  };
+
+  const histRow = h => `<button class="list-row" data-open-hist="${key}:${h.id}">
+    <span class="sdot"></span>
+    <span class="row-body">
+      <div class="row-top">
+        <span class="r-title">${esc(h.title)}</span>
+        <span class="r-time">${esc(h.rel)}</span>
+      </div>
+      <div class="r-meta"><span class="dir">${esc(h.dir)}</span></div>
+    </span>
+  </button>`;
+
+  let searchBlock = '';
+  if (p.showSearch) {
+    let scope = '';
+    if (isSearching) {
+      if (p.searchDegraded) {
+        scope = `<div class="scope-banner warn"><span>暂无法搜索 7 天前历史，当前仅展示最近 7 天结果</span><button class="retry-link" data-retry-search="${key}">重试</button></div>`;
+      } else {
+        scope = `<div class="scope-banner"><span>已搜索全部历史（含 7 天前）· 共 ${totalSearchHits} 条</span></div>`;
+      }
+    } else {
+      scope = `<div class="scope-banner"><span>搜索范围：运行中 + 全部历史会话（不受 7 天窗口限制）</span></div>`;
+    }
+    searchBlock = `<div class="search-wrap">
+      <div class="search-box">
+        ${icon('search')}
+        <input type="text" data-search-input="${key}" value="${esc(p.query)}" placeholder="搜索会话标题或目录（如 flink）…">
+        ${p.query ? `<button class="search-clear" data-clear-search="${key}" aria-label="清空搜索">${icon('close')}</button>` : ''}
+      </div>
+      ${scope}
+    </div>`;
+  }
+
+  let historySection = '';
+  if (p.filter === 'all' || p.filter === 'history') {
+    const headerTitle = isSearching ? '历史会话 · 全部匹配' : '历史会话 · 最近 7 天';
+    const headerCount = isSearching ? fHistory.length : recent.length;
+    let body = '';
+    if (isSearching) {
+      if (fHistory.length === 0 && fWorking.length === 0 && fIdle.length === 0) {
+        body = `<div class="empty-block">
+          <div class="et">未找到与「${esc(p.query)}」匹配的会话</div>
+          <div class="es">已搜索运行中与全部历史会话。</div>
+          <button class="ebtn" data-clear-search="${key}">清空搜索</button>
+        </div>`;
+      } else if (fHistory.length === 0) {
+        body = `<div class="empty-block"><div class="es">历史会话中无匹配结果</div></div>`;
+      } else {
+        body = fHistory.map(histRow).join('');
+      }
+    } else {
+      if (recent.length === 0 && !p.olderExpanded) {
+        body = `<div class="empty-block">
+          <div class="et">最近 7 天没有历史会话</div>
+          <div class="es">更早的会话仍保存在电脑上，不会被删除。</div>
+          ${p.loadingOlder
+            ? `<div style="margin-top:10px;display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-2)"><span class="spinner"></span>正在加载更早会话…</div>`
+            : `<button class="ebtn" data-load-older="${key}">查看更早会话（共 ${older.length} 个）</button>`}
+        </div>`;
+      } else {
+        body = recent.map(histRow).join('');
+      }
+
+      if (p.olderError) {
+        body += `<div class="older-error"><span>加载更早会话失败</span><button data-load-older="${key}">重试</button></div>`;
+      } else if (!p.olderExpanded && recent.length > 0) {
+        body += p.loadingOlder
+          ? `<div class="inline-toggle"><span class="spinner"></span><span>正在加载更早会话…</span></div>`
+          : `<button class="inline-toggle" data-load-older="${key}"><span>查看更早会话（共 ${older.length} 个）</span>${icon('chev-d')}</button>`;
+        body += `<p class="window-note">仅按时间筛选展示，不会删除电脑上的历史记录。</p>`;
+      } else if (p.olderExpanded) {
+        body += `<div class="older-divider">
+          <span class="lbl">7 天以前 · ${fOlder.length}</span>
+          <button class="collapse-btn" data-collapse-older="${key}">回到最近 7 天</button>
+        </div>`;
+        body += fOlder.map(histRow).join('');
+        body += `<button class="inline-toggle" data-collapse-older="${key}"><span>收起更早会话，回到最近 7 天</span>${icon('chev-u')}</button>`;
+      }
+    }
+    historySection = `<div class="sect-cap"><span>${headerTitle}</span><span>${headerCount}</span></div>${body}`;
+  }
+
+  return `<div class="scroll">
+    <div class="hd">
+      <div>
+        <div class="wordmark"><span class="b">Code</span><span class="l">Remote</span></div>
+        <div class="host"><span class="dot"></span><span>MacBook Pro 1370</span><span style="color:var(--ink-3)">⌄</span></div>
+      </div>
+      <button class="icon-circle ${p.showSearch ? 'active' : ''}" data-toggle-search="${key}" aria-label="${p.showSearch ? '关闭搜索' : '搜索会话'}">${icon(p.showSearch ? 'close' : 'search')}</button>
+    </div>
+    ${searchBlock}
+    <div class="filter-row">
+      ${[['all', '全部'], ['active', '活跃'], ['idle', '空闲'], ['history', '历史']].map(([id, lbl]) =>
+        `<button class="fpill ${p.filter === id ? 'active' : ''}" data-filter="${key}:${id}"><span>${lbl}</span><span class="cnt">${counts[id]}</span></button>`
+      ).join('')}
+    </div>
+    ${waiting && p.filter !== 'idle' && p.filter !== 'history' && !isSearching ? `
+      <div class="approval-banner">
+        <span class="dot"></span>
+        <div class="info"><div class="t">${esc(waiting.title)}</div><div class="d">${esc(waiting.dir)} · 等待确认</div></div>
+        <button class="mini-cta" data-takeover="${key}:${waiting.id}">去接管</button>
+      </div>` : ''}
+    ${(p.filter === 'all' || p.filter === 'active') ? `
+      <div class="sect-cap"><span>活跃 Claude 会话</span><span>${fWorking.length}</span></div>
+      ${fWorking.length ? fWorking.map(activeRow).join('') : `<div class="empty-block"><div class="es">当前没有运行中的 Claude 会话</div></div>`}
+    ` : ''}
+    ${(p.filter === 'idle' || (p.filter === 'all' && fIdle.length > 0)) ? `
+      <div class="sect-cap"><span>空闲会话</span><span>${fIdle.length}</span></div>
+      ${visibleIdle.map(activeRow).join('')}
+      ${showIdleToggle ? `<button class="inline-toggle" data-toggle-idle="${key}"><span>${p.showAllIdle ? '收起空闲会话' : `展开全部空闲会话（共 ${fIdle.length} 个）`}</span>${icon(p.showAllIdle ? 'chev-u' : 'chev-d')}</button>` : ''}
+    ` : ''}
+    ${historySection}
+  </div>${dockHTML('sessions', key)}`;
+}
+
+function renderDetailHTML(key) {
+  const p = state[key];
+  const s = INITIAL_ACTIVE.find(x => x.id === p.detailId) || INITIAL_ACTIVE[1];
+  const k = kindOf(s);
+  const isManaged = k === 'managed' || p.forkedIds.has(s.id);
+  const isForked = p.forkedIds.has(s.id);
+  const extra = p.extraTurns[s.id] || [];
+  const snapshotKindText = k === 'background' ? '后台会话 · 可直接接管' : '终端交互';
+
+  return `<div class="navbar">
+    <button class="back-btn" data-back="${key}" aria-label="返回会话列表">${icon('back')}</button>
+    <span class="title">${esc(s.title)}</span>
+    <span class="status-pill"><span class="dot ${isManaged ? 'run' : s.statusClass}"></span><span>${isManaged ? '运行中' : s.status}</span></span>
+  </div>
+  <div class="chat-scroll">
+    <div class="user-bubble"><span>${esc(s.q)}</span></div>
+    <div class="prose"><div class="role">Claude</div><p>${s.a}</p></div>
+    ${isForked ? `<div class="fork-div">
+      <div class="line">已从原会话分叉 · 以下继续新分支</div>
+      <button class="${p.copiedForkId === s.id ? 'ok' : ''}" data-copy-fork="${key}:${s.id}">
+        ${icon(p.copiedForkId === s.id ? 'check' : 'copy')}
+        <span>${p.copiedForkId === s.id ? '已复制：回到电脑粘贴即可续接本分支' : '复制 PC 续接命令（claude --resume）'}</span>
+      </button>
+    </div>` : ''}
+    ${extra.map(t => `<div class="user-bubble"><span>${esc(t.q)}</span></div><div class="prose"><div class="role">Claude</div><p>${esc(t.a)}</p></div>`).join('')}
+  </div>
+  ${isManaged ? `<div class="bottom-bar">
+    <div class="mode-pills">
+      ${[['default', '默认审批'], ['acceptEdits', '自动编辑'], ['plan', '仅规划']].map(([id, lbl]) =>
+        `<button class="mpill ${p.mode === id ? 'active' : ''}" data-chat-mode="${key}:${id}">${lbl}</button>`
+      ).join('')}
+    </div>
+    <div class="composer">
+      <input type="text" data-chat-input="${key}" placeholder="发消息给 Claude…">
+      <button class="send-btn" data-send-chat="${key}" aria-label="发送">${icon('arrow-up')}</button>
+    </div>
+  </div>` : `<div class="bottom-bar">
+    <div class="snapshot-row">
+      <span class="left"><span class="dot ${s.statusClass}"></span><span>只读快照 · ${snapshotKindText} · ${p.snapshotTime}</span></span>
+      <button class="refresh-btn" data-refresh-snap="${key}">${icon('refresh')}<span>刷新</span></button>
+    </div>
+    <div class="action-row">
+      <button class="action" data-takeover="${key}:${s.id}">${icon('terminal')}<span>接管为实时终端</span></button>
+      <button class="action primary" data-fork-chat="${key}:${s.id}">${icon('branch')}<span>分叉继续聊天</span></button>
+    </div>
+  </div>`}`;
+}
+
+function renderSheetHTML(key) {
+  const p = state[key];
+  const s = INITIAL_ACTIVE.find(x => x.id === p.sheetId);
+  if (!s) return '';
+  const copied = p.copiedSheetId === s.id;
+  return `<div class="scrim" data-close-sheet="${key}"></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-label="先转为后台会话">
+    <div class="handle"></div>
+    <div class="sheet-head">
+      <h3>先转为后台会话</h3>
+      <button class="sheet-close" data-close-sheet="${key}" aria-label="关闭">${icon('close')}</button>
+    </div>
+    <p class="sheet-lead">电脑上的交互式会话无法直接接管。请先退出电脑上的该 Claude 窗口，再执行下方命令。</p>
+    <div class="step"><span class="step-num">1</span><span>在电脑退出这个 Claude 窗口</span></div>
+    <div class="step"><span class="step-num">2</span><span>在电脑终端执行（原项目目录下）：</span></div>
+    <div class="cmd-block">claude --bg --resume '${esc(s.id)}'</div>
+    <p class="sheet-note">执行后点「刷新并接管」；会话转为「后台会话」后，手机与电脑都可用 claude attach 实时同步。</p>
+    ${p.warning ? `<p class="sheet-warning">${esc(p.warning)}</p>` : ''}
+    <div class="sheet-actions">
+      <button class="action ${copied ? 'copied' : 'primary'}" data-copy-sheet="${key}" ${p.checking ? 'disabled' : ''}>${icon(copied ? 'check' : 'copy')}<span>${copied ? '已复制' : '复制转换命令'}</span></button>
+      <button class="action" data-refresh-takeover="${key}" ${p.checking ? 'disabled' : ''}>${p.checking ? '<span class="spinner"></span><span>检测中…</span>' : '刷新并接管'}</button>
+    </div>
+    <p class="copy-feedback">${copied ? '已复制 · 到电脑终端粘贴执行' : '复制后到电脑终端粘贴执行（可用顶栏「模拟转换：开」体验）'}</p>
+  </section>`;
+}
+
+function renderTerminalViewHTML(key, termId) {
+  const t = liveTerminals.find(x => x.id === termId) || liveTerminals[0];
+  if (!t) return '';
+  const isClaude = t.kind !== 'shell';
+  const cmd = isClaude ? `claude attach '${t.agentId || 'b1f2c3d4'}'` : 'zsh -l';
+  return `<div class="terminal-view">
+    <div class="navbar">
+      <button class="back-btn" data-back="${key}" aria-label="返回">${icon('back')}</button>
+      <span class="title">${esc(t.title)}</span>
+      <button class="kill-btn" data-kill-term="${key}:${t.id}">结束会话</button>
+    </div>
+    <div class="terminal-body"><span class="dim">~/workspaces/${esc(t.dir)}</span>
+$ ${esc(cmd)}
+${isClaude
+  ? `<span class="ok">● Attached</span> <span class="acc">[Claude 接管]</span> 已实时接入后台 Claude 会话\n<span class="dim">手机与电脑终端共享同一会话流；此 PTY 同步出现在「终端」Tab 的运行中列表。</span>`
+  : `<span class="ok">➜</span>  ${esc(t.dir)} git:(main) <span class="dim">_</span>\n<span class="dim">普通登录 Shell（由 Code Remote 创建）。点右上角「结束会话」可演示进入历史终端。</span>`}</div>
+    <div class="terminal-foot">${isClaude
+      ? '类型：Claude 接管 PTY · 仅断开窗口不会杀死电脑端后台 Claude 会话。'
+      : '类型：普通终端 · 结束后仅保存目录记录，历史里「重新打开」将启动新的普通 Shell。'}</div>
+  </div>`;
+}
+
+function renderTerminalsManagerHTML(key) {
+  const p = state[key];
+  const extCount = INITIAL_ACTIVE.filter(s => kindOf(s) !== 'managed').length;
+
+  const liveCard = liveTerminals.length === 0
+    ? `<div class="g-empty">${icon('terminal')}<div><div class="et">没有运行中的终端</div><div class="es">点右下角 + 新建普通终端</div></div></div>`
+    : liveTerminals.map(t => {
+        const isClaude = t.kind !== 'shell';
+        return `<button class="g-row" data-open-term="${key}:${t.id}">
+          <span class="sdot run"></span>
+          <span class="row-body">
+            <div class="r-title">${esc(t.title)}</div>
+            <div class="r-meta">
+              <span class="kind ${isClaude ? 'claude-pty' : 'shell-pty'}">${isClaude ? 'Claude 接管' : '普通终端'}</span>
+              <span class="dir">${esc(t.dir)} · ${t.cols}×${t.rows}</span>
+            </div>
+          </span>
+          ${icon('chev-r', 'chev')}
+        </button>`;
+      }).join('');
+
+  const histCard = termHistory.length === 0
+    ? `<div class="g-empty">${icon('clock')}<div><div class="et">暂无历史终端</div><div class="es">结束或退出的终端记录会保留在这里，可随时在原目录重新打开新 Shell</div></div></div>`
+    : termHistory.map(h => {
+        const wasClaude = h.kind && h.kind !== 'shell';
+        return `<div class="g-row">
+          <span class="sdot"></span>
+          <div class="row-body">
+            <div class="r-title">${esc(h.title)}</div>
+            <div class="r-meta">
+              ${wasClaude ? `<span class="kind hist-claude">原 Claude 接管</span>` : ''}
+              <span style="white-space:nowrap"><span class="dir">${esc(h.dir)}</span> · ${esc(h.closedRel)}</span>
+            </div>
+          </div>
+          <button class="reopen-btn" data-reopen-term="${key}:${h.id}">重新打开</button>
+        </div>`;
+      }).join('');
+
+  const clearSheet = p.showClearConfirm ? `<div class="scrim" data-close-clear="${key}"></div>
+    <section class="sheet" role="dialog" aria-modal="true" aria-label="清除全部历史终端记录">
+      <div class="handle"></div>
+      <div class="sheet-head"><h3>清除全部历史终端记录？</h3><button class="sheet-close" data-close-clear="${key}" aria-label="关闭">${icon('close')}</button></div>
+      <p class="sheet-lead">只删除历史记录，不会影响正在运行的终端会话。</p>
+      <div class="sheet-actions">
+        <button class="action" data-close-clear="${key}">取消</button>
+        <button class="action primary" data-confirm-clear="${key}">清除历史记录</button>
+      </div>
+    </section>` : '';
+
+  return `<div class="scroll">
+    <div class="term-top">
+      <div class="top-actions">
+        ${termHistory.length > 0 ? `<button class="icon-circle" data-open-clear="${key}" aria-label="更多操作">${icon('dots')}</button>` : '<span style="height:36px"></span>'}
+      </div>
+      <h2>终端</h2>
+    </div>
+
+    <div class="g-sect">
+      <div class="g-head"><span>运行中的终端</span><span class="cnt">${liveTerminals.length}</span></div>
+      <div class="g-card">${liveCard}</div>
+    </div>
+
+    <div class="g-sect" style="margin-top:18px">
+      <div class="g-head"><span>历史终端</span><span class="cnt">${termHistory.length}</span></div>
+      <div class="g-card">${histCard}</div>
+      ${termHistory.length > 0 ? `<div class="g-foot">仅保存目录与记录，不恢复原进程输出；「重新打开」会在原目录启动新的普通 Shell。记录保存在电脑端 <span style="font-family:var(--geist-mono)">~/.code-remote/terminals.json</span>。</div>` : ''}
+    </div>
+
+    <div class="cross-guide">
+      <span>电脑上有 ${extCount} 个活跃 Claude 会话</span>
+      <button data-goto-sessions="${key}"><span>前往「会话」</span>${icon('arrow-r')}</button>
+    </div>
+  </div>${dockHTML('terminals', key)}${clearSheet}`;
+}
+
+function renderPhone(key) {
+  const root = document.querySelector(`[data-phone="${key}"]`);
+  if (!root) return;
+  const p = state[key];
+
+  // Preserve search input focus & caret across renders
+  let refocusSearch = false;
+  let caretPos = 0;
+  const activeEl = document.activeElement;
+  if (activeEl && activeEl.dataset && activeEl.dataset.searchInput === key) {
+    refocusSearch = true;
+    caretPos = activeEl.selectionStart || activeEl.value.length;
+  }
+
+  let body = '';
+  let isDarkTerminal = false;
+  if (key === 'terminals') {
+    if (p.view === 'terminal' && p.terminalId) {
+      body = renderTerminalViewHTML(key, p.terminalId);
+      isDarkTerminal = true;
+    } else {
+      body = renderTerminalsManagerHTML(key);
+    }
+    root.classList.toggle('grouped', !isDarkTerminal);
+  } else {
+    if (p.view === 'terminal' && p.terminalId) {
+      body = renderTerminalViewHTML(key, p.terminalId);
+      isDarkTerminal = true;
+    } else if (p.view === 'detail') {
+      body = renderDetailHTML(key) + (p.sheetId ? renderSheetHTML(key) : '');
+    } else {
+      body = renderSessionListHTML(key) + (p.sheetId ? renderSheetHTML(key) : '');
+    }
+  }
+
+  root.innerHTML = `${statusBarHTML(isDarkTerminal)}
+    <div class="app">${body}</div>
+    <div class="home-indicator" style="${isDarkTerminal ? 'background:#EEF0F4;' : ''}" aria-hidden="true"></div>
+    ${p.toast ? `<div class="toast" role="status">${esc(p.toast)}</div>` : ''}`;
+
+  if (refocusSearch) {
+    const inp = root.querySelector(`[data-search-input="${key}"]`);
+    if (inp) { inp.focus(); inp.setSelectionRange(caretPos, caretPos); }
+  }
+}
+
+function renderAll() {
+  renderPhone('sessions');
+  renderPhone('detail');
+  renderPhone('terminals');
+}
+
+function ensureClaudeTerminal(s) {
+  const existing = liveTerminals.find(t => t.claudeSessionId === s.id);
+  if (existing) return existing;
+  const created = {
+    id: `t-claude-${nextTermSeq++}`,
+    title: s.title,
+    dir: s.dir,
+    cols: 80,
+    rows: 24,
+    kind: 'claude-attach',
+    agentId: convertedIds.has(s.id) ? 'b1f2c3d4' : (s.agentId || s.short),
+    claudeSessionId: s.id,
+  };
+  liveTerminals.unshift(created);
+  return created;
+}
+
+function triggerTakeover(key, sessionId) {
+  const p = state[key];
+  const s = INITIAL_ACTIVE.find(x => x.id === sessionId);
+  if (!s) return;
+  if (kindOf(s) === 'background') {
+    const t = ensureClaudeTerminal(s);
+    p.sheetId = null;
+    p.terminalId = t.id;
+    p.view = 'terminal';
+    renderAll();
+    showToast('terminals', `已新增「Claude 接管」终端：${s.title}`);
+  } else {
+    p.sheetId = s.id;
+    p.warning = '';
+    p.checking = false;
+    p.copiedSheetId = null;
+    renderPhone(key);
+  }
+}
+
+document.addEventListener('input', e => {
+  const searchInp = e.target.closest('[data-search-input]');
+  if (searchInp) {
+    const key = searchInp.dataset.searchInput;
+    state[key].query = searchInp.value;
+    state[key].searchDegraded = scenario === 'error' && searchInp.value.trim().length > 0;
+    renderPhone(key);
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('[data-chat-input]')) {
+    const key = e.target.dataset.chatInput;
+    sendDemoMessage(key);
+  }
+});
+
+function sendDemoMessage(key) {
+  const root = document.querySelector(`[data-phone="${key}"]`);
+  const inp = root && root.querySelector(`[data-chat-input="${key}"]`);
+  if (!inp) return;
+  const text = inp.value.trim();
+  if (!text) return;
+  const p = state[key];
+  const id = p.detailId;
+  if (!p.extraTurns[id]) p.extraTurns[id] = [];
+  p.extraTurns[id].push({ q: text, a: '收到，已在当前分叉分支中处理（本地原型演示，不会调用真实 Claude）。' });
+  renderPhone(key);
+}
+
+document.addEventListener('click', e => {
+  const t = e.target;
+
+  const filterBtn = t.closest('[data-filter]');
+  if (filterBtn) {
+    const [key, f] = filterBtn.dataset.filter.split(':');
+    state[key].filter = f;
+    renderPhone(key);
+    return;
+  }
+  const toggleSearch = t.closest('[data-toggle-search]');
+  if (toggleSearch) {
+    const key = toggleSearch.dataset.toggleSearch;
+    const p = state[key];
+    p.showSearch = !p.showSearch;
+    if (!p.showSearch) { p.query = ''; p.searchDegraded = false; }
+    renderPhone(key);
+    if (p.showSearch) {
+      const inp = document.querySelector(`[data-search-input="${key}"]`);
+      if (inp) inp.focus();
+    }
+    return;
+  }
+  const clearSearch = t.closest('[data-clear-search]');
+  if (clearSearch) {
+    const key = clearSearch.dataset.clearSearch;
+    state[key].query = '';
+    state[key].searchDegraded = false;
+    renderPhone(key);
+    return;
+  }
+  const retrySearch = t.closest('[data-retry-search]');
+  if (retrySearch) {
+    const key = retrySearch.dataset.retrySearch;
+    if (scenario === 'error') {
+      showToast(key, '仍处于「加载失败态」演示，切换顶栏「常规数据」即可成功');
+    } else {
+      state[key].searchDegraded = false;
+      renderPhone(key);
+    }
+    return;
+  }
+  const toggleIdle = t.closest('[data-toggle-idle]');
+  if (toggleIdle) {
+    const key = toggleIdle.dataset.toggleIdle;
+    state[key].showAllIdle = !state[key].showAllIdle;
+    renderPhone(key);
+    return;
+  }
+  const loadOlder = t.closest('[data-load-older]');
+  if (loadOlder) {
+    const key = loadOlder.dataset.loadOlder;
+    const p = state[key];
+    if (p.loadingOlder) return;
+    p.loadingOlder = true;
+    p.olderError = false;
+    renderPhone(key);
+    setTimeout(() => {
+      p.loadingOlder = false;
+      if (scenario === 'error') {
+        p.olderError = true;
+      } else {
+        p.olderExpanded = true;
+      }
+      renderPhone(key);
+    }, 360);
+    return;
+  }
+  const collapseOlder = t.closest('[data-collapse-older]');
+  if (collapseOlder) {
+    const key = collapseOlder.dataset.collapseOlder;
+    state[key].olderExpanded = false;
+    state[key].olderError = false;
+    renderPhone(key);
+    showToast(key, '已回到最近 7 天窗口');
+    return;
+  }
+  const openDetail = t.closest('[data-open-detail]');
+  if (openDetail) {
+    const [key, id] = openDetail.dataset.openDetail.split(':');
+    state[key].detailId = id;
+    state[key].view = 'detail';
+    state[key].sheetId = null;
+    renderPhone(key);
+    return;
+  }
+  const openHist = t.closest('[data-open-hist]');
+  if (openHist) {
+    const [key, id] = openHist.dataset.openHist.split(':');
+    const h = [...RECENT_HISTORY, ...OLDER_HISTORY].find(x => x.id === id);
+    if (h) showToast(key, `演示：点击历史「${h.title}」恢复聊天（不改磁盘文件）`);
+    return;
+  }
+  const backBtn = t.closest('[data-back]');
+  if (backBtn) {
+    const key = backBtn.dataset.back;
+    const p = state[key];
+    if (key === 'terminals') {
+      p.view = 'manager';
+      p.terminalId = null;
+    } else if (p.view === 'terminal') {
+      p.terminalId = null;
+      p.view = p.detailId ? 'detail' : 'list';
+    } else {
+      p.view = 'list';
+    }
+    renderPhone(key);
+    return;
+  }
+  const refreshSnap = t.closest('[data-refresh-snap]');
+  if (refreshSnap) {
+    const key = refreshSnap.dataset.refreshSnap;
+    state[key].snapshotTime = currentTimeHHMM();
+    renderPhone(key);
+    showToast(key, '只读快照已刷新');
+    return;
+  }
+  const takeover = t.closest('[data-takeover]');
+  if (takeover) {
+    const [key, id] = takeover.dataset.takeover.split(':');
+    triggerTakeover(key, id);
+    return;
+  }
+  const forkBtn = t.closest('[data-fork-chat]');
+  if (forkBtn) {
+    const [key, id] = forkBtn.dataset.forkChat.split(':');
+    state[key].forkedIds.add(id);
+    renderPhone(key);
+    showToast(key, '已创建新分叉分支，现在可以直接聊天');
+    return;
+  }
+  const copyFork = t.closest('[data-copy-fork]');
+  if (copyFork) {
+    const [key, id] = copyFork.dataset.copyFork.split(':');
+    const cmd = `claude --resume '${id}'`;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(cmd).catch(() => {});
+    state[key].copiedForkId = id;
+    renderPhone(key);
+    setTimeout(() => { if (state[key].copiedForkId === id) { state[key].copiedForkId = null; renderPhone(key); } }, 2200);
+    return;
+  }
+  const chatMode = t.closest('[data-chat-mode]');
+  if (chatMode) {
+    const [key, m] = chatMode.dataset.chatMode.split(':');
+    state[key].mode = m;
+    renderPhone(key);
+    return;
+  }
+  const sendChat = t.closest('[data-send-chat]');
+  if (sendChat) {
+    sendDemoMessage(sendChat.dataset.sendChat);
+    return;
+  }
+  const closeSheet = t.closest('[data-close-sheet]');
+  if (closeSheet) {
+    const key = closeSheet.dataset.closeSheet;
+    state[key].sheetId = null;
+    state[key].warning = '';
+    state[key].checking = false;
+    renderPhone(key);
+    return;
+  }
+  const copySheet = t.closest('[data-copy-sheet]');
+  if (copySheet) {
+    const key = copySheet.dataset.copySheet;
+    const p = state[key];
+    const s = INITIAL_ACTIVE.find(x => x.id === p.sheetId);
+    if (!s) return;
+    const cmd = `claude --bg --resume '${s.id}'`;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(cmd).catch(() => {});
+    p.copiedSheetId = s.id;
+    renderPhone(key);
+    setTimeout(() => { if (p.copiedSheetId === s.id) { p.copiedSheetId = null; renderPhone(key); } }, 2400);
+    return;
+  }
+  const refreshTakeover = t.closest('[data-refresh-takeover]');
+  if (refreshTakeover) {
+    const key = refreshTakeover.dataset.refreshTakeover;
+    const p = state[key];
+    if (!p.sheetId || p.checking) return;
+    const id = p.sheetId;
+    p.checking = true;
+    p.warning = '';
+    renderPhone(key);
+    setTimeout(() => {
+      p.checking = false;
+      if (!simConverted) {
+        p.warning = '尚未检测到后台会话。请确认电脑已退出原窗口并执行命令后重试。';
+        renderPhone(key);
+        return;
+      }
+      convertedIds.add(id);
+      const s = INITIAL_ACTIVE.find(x => x.id === id);
+      const term = ensureClaudeTerminal(s);
+      p.sheetId = null;
+      p.terminalId = term.id;
+      p.view = 'terminal';
+      renderAll();
+      showToast('terminals', `已新增「Claude 接管」终端：${s.title}`);
+    }, 520);
+    return;
+  }
+  const openTerm = t.closest('[data-open-term]');
+  if (openTerm) {
+    const [key, id] = openTerm.dataset.openTerm.split(':');
+    state[key].terminalId = id;
+    state[key].view = 'terminal';
+    renderPhone(key);
+    return;
+  }
+  const killTerm = t.closest('[data-kill-term]');
+  if (killTerm) {
+    const [key, id] = killTerm.dataset.killTerm.split(':');
+    const idx = liveTerminals.findIndex(x => x.id === id);
+    if (idx >= 0) {
+      const removed = liveTerminals.splice(idx, 1)[0];
+      termHistory.unshift({
+        id: `th-${Date.now()}`,
+        title: removed.title,
+        dir: removed.dir,
+        closedRel: '刚刚',
+        kind: removed.kind,
+      });
+    }
+    if (key === 'terminals') {
+      state.terminals.view = 'manager';
+      state.terminals.terminalId = null;
+    } else {
+      state[key].view = state[key].detailId ? 'detail' : 'list';
+      state[key].terminalId = null;
+    }
+    renderAll();
+    showToast('terminals', '终端已结束并记入历史终端');
+    return;
+  }
+  const reopenTerm = t.closest('[data-reopen-term]');
+  if (reopenTerm) {
+    const [key, id] = reopenTerm.dataset.reopenTerm.split(':');
+    const h = termHistory.find(x => x.id === id);
+    if (!h) return;
+    const created = {
+      id: `t-shell-${nextTermSeq++}`,
+      title: `zsh · ${h.dir}`,
+      dir: h.dir,
+      cols: 80,
+      rows: 24,
+      kind: 'shell',
+    };
+    liveTerminals.unshift(created);
+    renderAll();
+    showToast(key, `已在 ${h.dir} 启动新的普通 Shell（不恢复原进程）`);
+    return;
+  }
+  const gotoSessions = t.closest('[data-goto-sessions]');
+  if (gotoSessions) {
+    const wrap = document.getElementById('phone-wrap-sessions');
+    if (wrap) {
+      wrap.classList.add('highlight-ring');
+      setTimeout(() => wrap.classList.remove('highlight-ring'), 1200);
+    }
+    showToast('terminals', '已跳转至「会话」Tab 查看电脑端 Claude 会话');
+    return;
+  }
+  const openClear = t.closest('[data-open-clear]');
+  if (openClear) {
+    state[openClear.dataset.openClear].showClearConfirm = true;
+    renderPhone(openClear.dataset.openClear);
+    return;
+  }
+  const closeClear = t.closest('[data-close-clear]');
+  if (closeClear) {
+    state[closeClear.dataset.closeClear].showClearConfirm = false;
+    renderPhone(closeClear.dataset.closeClear);
+    return;
+  }
+  const confirmClear = t.closest('[data-confirm-clear]');
+  if (confirmClear) {
+    termHistory = [];
+    state[confirmClear.dataset.confirmClear].showClearConfirm = false;
+    renderAll();
+    showToast('terminals', '已清空历史终端记录');
+    return;
+  }
+  const dock = t.closest('[data-dock]');
+  if (dock) {
+    const [key, tab] = dock.dataset.dock.split(':');
+    if (tab === 'settings') showToast(key, '设置 Tab 保持不变（连接 / 历史终端 / 权限 / 外观）');
+    else if (tab === 'terminals' && key !== 'terminals') {
+      const wrap = document.getElementById('phone-wrap-terminals');
+      if (wrap) { wrap.classList.add('highlight-ring'); setTimeout(() => wrap.classList.remove('highlight-ring'), 1000); }
+      showToast(key, '右侧第 3 列即为「终端」Tab 视图');
+    } else if (tab === 'sessions' && key === 'terminals') {
+      const wrap = document.getElementById('phone-wrap-sessions');
+      if (wrap) { wrap.classList.add('highlight-ring'); setTimeout(() => wrap.classList.remove('highlight-ring'), 1000); }
+      showToast(key, '左侧第 1 列即为「会话」Tab 视图');
+    }
+    return;
+  }
+  const plus = t.closest('[data-plus]');
+  if (plus) {
+    const key = plus.dataset.plus;
+    if (key === 'terminals') {
+      liveTerminals.unshift({
+        id: `t-shell-${nextTermSeq++}`,
+        title: 'zsh · code-remote',
+        dir: 'code-remote',
+        cols: 80,
+        rows: 24,
+        kind: 'shell',
+      });
+      renderAll();
+      showToast('terminals', '已新建「普通终端」：zsh · code-remote');
+    } else {
+      showToast(key, '演示：点击 + 打开「新建 Claude 会话」面板');
+    }
+  }
+});
+
+document.querySelectorAll('#scenarioGroup button').forEach(btn => btn.addEventListener('click', () => {
+  scenario = btn.dataset.scenario;
+  document.querySelectorAll('#scenarioGroup button').forEach(b => b.classList.toggle('active', b === btn));
+  state.sessions.olderExpanded = false;
+  state.sessions.olderError = false;
+  state.sessions.searchDegraded = scenario === 'error' && state.sessions.query.trim().length > 0;
+  renderAll();
+}));
+
+document.querySelectorAll('#simGroup button').forEach(btn => btn.addEventListener('click', () => {
+  simConverted = btn.dataset.sim === 'on';
+  document.querySelectorAll('#simGroup button').forEach(b => b.classList.toggle('active', b === btn));
+  if (!simConverted) convertedIds.clear();
+  renderAll();
+}));
+
+document.querySelectorAll('#modeGroup button').forEach(btn => btn.addEventListener('click', () => {
+  document.documentElement.dataset.mode = btn.dataset.mode;
+  document.querySelectorAll('#modeGroup button').forEach(b => b.classList.toggle('active', b === btn));
+}));
+
+document.getElementById('reset-demo').addEventListener('click', () => {
+  scenario = 'normal';
+  simConverted = false;
+  convertedIds.clear();
+  liveTerminals = INITIAL_LIVE_TERMINALS.map(t => ({ ...t }));
+  termHistory = INITIAL_TERM_HISTORY.map(t => ({ ...t }));
+  nextTermSeq = 2;
+  state.sessions = createSessionsState();
+  state.detail = createDetailState();
+  state.terminals = createTerminalsState();
+  document.querySelectorAll('#scenarioGroup button').forEach(b => b.classList.toggle('active', b.dataset.scenario === 'normal'));
+  document.querySelectorAll('#simGroup button').forEach(b => b.classList.toggle('active', b.dataset.sim === 'off'));
+  renderAll();
+});
+
+renderAll();
+</script>
+</body>
+</html>

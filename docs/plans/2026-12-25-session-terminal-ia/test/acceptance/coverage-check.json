@@ -1,0 +1,187 @@
+{
+  "dir": "/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/session-terminal-ia/docs/plans/2026-12-25-session-terminal-ia/test/acceptance",
+  "generatedAt": "2026-12-26T16:58:52",
+  "items": [
+    {
+      "id": "CP-HOST-HISTORY-WINDOW",
+      "type": "req",
+      "requirement": "REQ-3",
+      "description": "Host listHistoryWindow 7 天窗口先过滤再截断、meta hasOlder/olderCount、排除活跃会话",
+      "coveredBy": [
+        "TC-HOST-UNIT-01",
+        "TC-E2E-01"
+      ],
+      "coversReferencedBy": [
+        "TC-HOST-UNIT-01",
+        "TC-E2E-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-HOST-HISTORY-PAGING",
+      "type": "boundary",
+      "requirement": "REQ-3",
+      "description": "older/all 分页边界、同毫秒组合游标、limit clamp、totalMatched、排除活跃与搜索匹配",
+      "coveredBy": [
+        "TC-HOST-UNIT-01"
+      ],
+      "coversReferencedBy": [
+        "TC-HOST-UNIT-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-HOST-HISTORY-DECISION",
+      "type": "decision-table",
+      "requirement": "REQ-3",
+      "description": "scope older vs all、query 空/非空、windowDays 0/7、before 游标有无、非法参数拒绝",
+      "coveredBy": [
+        "TC-HOST-UNIT-01"
+      ],
+      "coversReferencedBy": [
+        "TC-HOST-UNIT-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-HOST-TERMINAL-KIND",
+      "type": "req",
+      "requirement": "REQ-2",
+      "description": "terminalKind/claudeSessionId 默认 shell、attach/resume/fork 传递、历史持久化与旧记录兼容",
+      "coveredBy": [
+        "TC-HOST-UNIT-01"
+      ],
+      "coversReferencedBy": [
+        "TC-HOST-UNIT-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-IOS-SEARCH-STATE",
+      "type": "state-transition",
+      "requirement": "REQ-3",
+      "description": "ClaudeHistorySearchController 防抖/取消/迟到响应/降级重试/加载更多合并/失败保留与重试",
+      "coveredBy": [
+        "TC-IOS-UNIT-01"
+      ],
+      "coversReferencedBy": [
+        "TC-IOS-UNIT-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-IOS-MODELS-COMPAT",
+      "type": "boundary",
+      "requirement": "REQ-1",
+      "description": "iOS terminalKind 与 history meta 可选解码/旧 Host 兼容、ClaudeHistoryWindow split/merge、beforeSessionId 转发",
+      "coveredBy": [
+        "TC-IOS-UNIT-01"
+      ],
+      "coversReferencedBy": [
+        "TC-IOS-UNIT-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-UI-BOUNDARY-TERMINAL",
+      "type": "req",
+      "requirement": "REQ-1",
+      "description": "模拟器全量 UI：终端页无重复活跃 Claude 区块、跨页引导与外部行、无重复终端按钮、普通终端徽标与重开说明、7 天窗口标题",
+      "coveredBy": [
+        "TC-UI-01"
+      ],
+      "coversReferencedBy": [
+        "TC-UI-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-UI-REGRESSION",
+      "type": "req",
+      "requirement": "REQ-4",
+      "description": "模拟器全量 6 用例 + 21 张整屏截图：键盘/聊天/审批/终端历史/设置/滑动回归",
+      "coveredBy": [
+        "TC-E2E-01",
+        "TC-UI-01"
+      ],
+      "coversReferencedBy": [
+        "TC-E2E-01",
+        "TC-UI-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-OLDER-SEARCH-VISUAL",
+      "type": "req",
+      "requirement": "REQ-3",
+      "description": "更早会话展开与全历史搜索的模拟器截图 22/23",
+      "coveredBy": [],
+      "coversReferencedBy": [],
+      "notCovered": {
+        "reason": "真实转录历史非确定夹具；分页与搜索状态机由 Host/iOS 单测覆盖",
+        "owner": "人工抽查（Host/iOS 单测覆盖）"
+      },
+      "status": "registered"
+    },
+    {
+      "id": "CP-MANUAL-L5",
+      "type": "req",
+      "requirement": "REQ-4",
+      "description": "真机交互与公网隧道人工验收",
+      "coveredBy": [],
+      "coversReferencedBy": [],
+      "notCovered": {
+        "reason": "需要真机与人工交互/公网网络，自动化环境不可执行",
+        "owner": "人工验收 L5"
+      },
+      "status": "registered"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-2",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-3",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-4",
+      "inCoveragePlan": true,
+      "covered": true
+    }
+  ],
+  "summary": {
+    "total": 10,
+    "covered": 8,
+    "registered": 2,
+    "unclosed": 0,
+    "unclosedItems": [],
+    "requirementCoverage": 1.0,
+    "missingRequiredTypes": []
+  },
+  "blueprint": {
+    "file": "session-terminal-ia-test-blueprint.md",
+    "present": true,
+    "missingSections": []
+  },
+  "errors": [],
+  "warnings": [],
+  "exitCode": 0
+}

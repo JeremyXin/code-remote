@@ -1,0 +1,263 @@
+version: 2
+protocol: code-remote-acceptance-v1
+requirement: "会话与终端信息架构收拢 + 历史会话 7 天窗口 + 终端类型区分"
+reportName: code-remote-session-terminal-ia
+env: local
+baseUrl: "http://127.0.0.1"
+path: "/health"
+target:
+  platform: "macOS + iOS Simulator (iPhone 17)"
+  workspace: "/tmp/cr-ui-workspace"
+
+requirements:
+  - { id: REQ-1, title: "会话/终端边界：终端 Tab 移除重复的活跃 Claude 会话区块（保留跨页引导）；会话页外部会话行无重复终端按钮；等待提示条按托管/外部显示「审批/去接管」；只读详情动作收敛为「接管为实时终端」/「分叉继续聊天」", critical: true }
+  - { id: REQ-2, title: "终端类型区分：运行中终端带 terminalKind（普通终端描边 / Claude 接管暖陶徽标）与标题清洗；历史终端显示原 Claude 接管徽标并说明「重新打开」启动新的普通 Shell", critical: true }
+  - { id: REQ-3, title: "历史 7 天窗口：Host 先按窗口过滤再截断并排除活跃会话；更早/全部搜索分页使用 (lastModified, sessionId) 组合游标；iOS 默认 7 天、展开更早/收起、搜索状态机（防抖/取消/迟到防护/降级重试/加载更多）、动态窗口文案；不删除磁盘 transcript", critical: true }
+  - { id: REQ-4, title: "既有能力回归：托管聊天、权限审批、终端键盘/滑动/历史/设置、外部会话只读/接管基础能力在全量模拟器 UI、协议 E2E 与单测中无回归；真机/公网人工项 L5", critical: true }
+
+notCovered:
+  - item: "更早会话展开与全历史搜索的模拟器整屏截图 22/23（及真实转录数据下的目视手感）"
+    reason: "真实 ~/.claude/projects 历史不是确定性 UI 夹具；更早分页、搜索、排除活跃、同毫秒游标与搜索状态机由 Host 单测与 iOS ClaudeHistorySearchController/ClaudeHistoryWindow 单测覆盖，模拟器全量 UI 已覆盖 7 天窗口标题与终端/会话边界"
+    requirements: [REQ-3]
+    owner: "人工抽查（Host/iOS 单测覆盖）"
+  - item: "真机交互、长时间运行与公网隧道（ngrok/cloudflare）人工验收"
+    reason: "需要真机与人工交互/公网网络；本主题自动化使用模拟器、固定外部会话夹具与本地协议 E2E"
+    requirements: [REQ-4]
+    owner: "人工验收 L5"
+
+data:
+  provision:
+    - "node-test 直接运行 host/test/*.test.ts 与 e2e/acceptance.test.ts（spawnHost 真实 Host 子进程，临时 workspace 与 CODE_REMOTE_HOME）"
+    - "xcode-test 使用 iPhone 17 模拟器与 ios/DerivedData 运行 CodeRemoteTests（含 ClaudeHistorySearchController 单测）"
+    - "ios-ui adapter 启动临时 Host（独立临时 CODE_REMOTE_HOME、--tunnel none、随机端口）；脚本通过临时 claude 包装脚本仅拦截 `claude agents --json` 返回固定外部会话 11111111-2222-4333-8444-555555555555，并移除 CLAUDE_CODE_EXECPATH 避免绕过 PATH"
+  cleanup:
+    - "node --test 用例使用 mkdtemp 临时目录与临时 sessionMetaDir；不触碰真实 ~/.claude/sessions"
+    - "ios-ui 脚本结束清理临时 Host 与 fixture bin 目录；/tmp/cr-ui-workspace/ui-approve.txt 保留为副作用证据"
+  retained:
+    - "docs/acceptance/screenshots/ 与 docs/acceptance/ios-ui-test.log 由 ios-ui 脚本每次覆盖重建并复制到 runs/ 作为证据"
+
+coveragePolicy:
+  requiredTypes: [req, boundary, decision-table, state-transition]
+
+coveragePlan:
+  - { id: CP-HOST-HISTORY-WINDOW, type: req, requirement: REQ-3, description: "Host listHistoryWindow 7 天窗口先过滤再截断、meta hasOlder/olderCount、排除活跃会话" }
+  - { id: CP-HOST-HISTORY-PAGING, type: boundary, requirement: REQ-3, description: "older/all 分页边界、同毫秒组合游标、limit clamp、totalMatched、排除活跃与搜索匹配" }
+  - { id: CP-HOST-HISTORY-DECISION, type: decision-table, requirement: REQ-3, description: "scope older vs all、query 空/非空、windowDays 0/7、before 游标有无、非法参数拒绝" }
+  - { id: CP-HOST-TERMINAL-KIND, type: req, requirement: REQ-2, description: "terminalKind/claudeSessionId 默认 shell、attach/resume/fork 传递、历史持久化与旧记录兼容" }
+  - { id: CP-IOS-SEARCH-STATE, type: state-transition, requirement: REQ-3, description: "ClaudeHistorySearchController 防抖/取消/迟到响应/降级重试/加载更多合并/失败保留与重试" }
+  - { id: CP-IOS-MODELS-COMPAT, type: boundary, requirement: REQ-1, description: "iOS terminalKind 与 history meta 可选解码/旧 Host 兼容、ClaudeHistoryWindow split/merge、beforeSessionId 转发" }
+  - { id: CP-UI-BOUNDARY-TERMINAL, type: req, requirement: REQ-1, description: "模拟器全量 UI：终端页无重复活跃 Claude 区块、跨页引导与外部行、无重复终端按钮、普通终端徽标与重开说明、7 天窗口标题" }
+  - { id: CP-UI-REGRESSION, type: req, requirement: REQ-4, description: "模拟器全量 6 用例 + 21 张整屏截图：键盘/聊天/审批/终端历史/设置/滑动回归" }
+  - { id: CP-OLDER-SEARCH-VISUAL, type: req, requirement: REQ-3, description: "更早会话展开与全历史搜索的模拟器截图 22/23", notCovered: { reason: "真实转录历史非确定夹具；分页与搜索状态机由 Host/iOS 单测覆盖", owner: "人工抽查（Host/iOS 单测覆盖）" } }
+  - id: CP-MANUAL-L5
+    type: req
+    requirement: REQ-4
+    description: "真机交互与公网隧道人工验收"
+    notCovered: { reason: "需要真机与人工交互/公网网络，自动化环境不可执行", owner: "人工验收 L5" }
+
+cases:
+  - id: TC-HOST-UNIT-01
+    scenario: core
+    priority: P0
+    core: true
+    title: "Host 全量单元（52 用例）：历史窗口/分页游标/搜索排除活跃、terminalKind 持久化与既有回归"
+    requirements: [REQ-2, REQ-3]
+    covers: [CP-HOST-HISTORY-WINDOW, CP-HOST-HISTORY-PAGING, CP-HOST-HISTORY-DECISION, CP-HOST-TERMINAL-KIND]
+    requirementStatement: "Host 全量单测通过（52/52）：listHistoryWindow 先按 7 天过滤再截断并排除活跃会话；older/all 分页、同毫秒 sessionId tie-break 游标、搜索大小写/cwd 匹配、limit clamp、totalMatched；claude.historyList 参数校验与活跃排除转发；terminalKind/claudeSessionId 默认 shell、attach/resume 传递、历史持久化与旧记录兼容；active-sessions/continuity/terminal/tunnel 回归"
+    verify:
+      - id: node-host-unit
+        type: code-remote
+        with:
+          kind: node-test
+          testFile: "host/test/*.test.ts"
+          timeoutMs: 180000
+        expect:
+          json_path:
+            "$.ok": true
+            "$.exitCode": 0
+            "$.failed": 0
+            "$.tests": ">=52"
+            "$.passed": ">=52"
+          facts_contains:
+            - "history window filters recent 7 days before limit and paginates/searches older sessions"
+            - "history pagination keeps same-millisecond sessions via sessionId tie-break cursor"
+            - "server claude.historyList validates scope and forwards pagination/search options"
+            - "terminalKind and claudeSessionId persist in info and history"
+            - "workspace.browse, workspace.list persistence and terminal.openClaudeSession"
+            - "ClaudeManager.open(fork:true) materializes parent transcript and history keeps latest 300 messages"
+            - "listManaged exposes normalized phase and lastActivityAt for managed statuses"
+    flow:
+      direction: LR
+      nodes:
+        - { id: start, type: start, label: 开始 }
+        - { id: history, type: service, label: "历史窗口/分页/搜索/排除活跃 Host 单测", detail: "listHistoryWindow / listHistoryPage / claude.historyList 校验与排除活跃、同毫秒组合游标", evidenceRefs: ["E-node-host-unit"] }
+        - { id: terminal, type: service, label: "terminalKind 持久化与 attach/resume 语义", detail: "运行中/历史记录/旧记录兼容与 fork/attach 传递", evidenceRefs: ["E-node-host-unit"] }
+        - { id: end, type: end, label: 结束 }
+      edges:
+        - { from: start, to: history }
+        - { from: history, to: terminal }
+        - { from: terminal, to: end }
+
+  - id: TC-E2E-01
+    scenario: core
+    priority: P0
+    core: true
+    title: "协议级 E2E 回归：真实 Host 下 auth 配对、终端会话与 Claude 会话全生命周期"
+    requirements: [REQ-3, REQ-4]
+    covers: [CP-HOST-HISTORY-WINDOW, CP-UI-REGRESSION]
+    requirementStatement: "真实 Host 子进程 + 真实 Claude SDK 下 3 条协议 E2E 全部通过：配对/撤销、终端输入/回放/结束、Claude 创建/流式/历史/close→resume/审批/打断；管理员会话活跃期不出现在 claudeHistory（排除活跃），close 后离开 claudeActive 并出现在 claudeHistory，随后 resume/fork 与审批/打断继续通过；证明新增历史窗口/terminalKind 字段不破坏既有会话生命周期"
+    verify:
+      - id: node-protocol-e2e
+        type: code-remote
+        with:
+          kind: node-test
+          concurrency: 1
+          testNamePattern: "auth \\+ pairing|terminal session|Claude sessions"
+          testFile: e2e/acceptance.test.ts
+          timeoutMs: 300000
+        expect:
+          json_path:
+            "$.ok": true
+            "$.exitCode": 0
+            "$.failed": 0
+            "$.tests": 3
+            "$.passed": 3
+          facts_contains:
+            - "auth + pairing + device revoke over WebSocket"
+            - "terminal session over WebSocket: create, input, resize, reconnect replay, kill"
+            - "Claude sessions: create, stream, history, resume, permission allow/deny, interrupt"
+    flow:
+      direction: LR
+      nodes:
+        - { id: start, type: start, label: 开始 }
+        - { id: auth, type: service, label: "auth + pairing + device revoke", detail: "真实 Host /health、配对码、Bearer 校验、设备撤销", evidenceRefs: ["E-node-protocol-e2e"] }
+        - { id: terminal, type: service, label: "terminal session over WebSocket", detail: "终端创建/输入/resize/重连回放/结束", evidenceRefs: ["E-node-protocol-e2e"] }
+        - { id: claude, type: service, label: "Claude sessions 全生命周期", detail: "创建/流式/历史/close→resume/审批/打断（含 session.list 回归）", evidenceRefs: ["E-node-protocol-e2e"] }
+        - { id: end, type: end, label: 结束 }
+      edges:
+        - { from: start, to: auth }
+        - { from: auth, to: terminal }
+        - { from: terminal, to: claude }
+        - { from: claude, to: end }
+
+  - id: TC-IOS-UNIT-01
+    scenario: boundary
+    priority: P0
+    core: true
+    title: "iOS 单元（CodeRemoteTests 42 用例）：terminalKind/历史 meta 兼容解码、搜索状态机、游标转发"
+    requirements: [REQ-1, REQ-3]
+    covers: [CP-IOS-SEARCH-STATE, CP-IOS-MODELS-COMPAT]
+    requirementStatement: "CodeRemoteTests 全部通过（42/42，TEST SUCCEEDED）：TerminalInfo/TerminalHistoryInfo 可选解码 terminalKind/claudeSessionId 与旧 Host 标题前缀兜底；ClaudeHistoryWindow split/merge 与 SessionListData.claudeHistoryMeta 可选解码；AppModel.fetchOlderHistory/searchHistory 转发 scope/windowDays/query/beforeLastModified/beforeSessionId/limit；ClaudeHistorySearchController 防抖取消与迟到响应、取消复位可重排、降级重试、loadMore 合并与组合游标转发、loadMore 失败保留结果并可重试；既有排序/生命周期/键盘/主题测试无回归"
+    verify:
+      - id: xcode-unit-tests
+        type: code-remote
+        with:
+          kind: xcode-test
+          onlyTesting: CodeRemoteTests
+          timeoutMs: 300000
+        expect:
+          json_path:
+            "$.ok": true
+            "$.exitCode": 0
+            "$.failed": 0
+            "$.passed": 42
+            "$.tests": 42
+            "$.suiteStatus": "TEST SUCCEEDED"
+          facts_contains:
+            - "TEST SUCCEEDED"
+            - "ContinuityModelsTests testTerminalKindDecodingAndLegacyFallback"
+            - "ContinuityModelsTests testHistoryWindowSplitAndSessionListMetaDecoding"
+            - "ContinuityModelsTests testHistoryListRequestsForwardScopeWindowAndCursor"
+            - "ContinuityModelsTests testHistorySearchControllerDebouncesAndIgnoresStaleResponse"
+            - "ContinuityModelsTests testHistorySearchControllerCancelResetsLoadingAndAllowsReschedule"
+            - "ContinuityModelsTests testHistorySearchControllerDegradesThenRetries"
+            - "ContinuityModelsTests testHistorySearchControllerLoadMoreMergesAndForwardsCursor"
+            - "ContinuityModelsTests testHistorySearchControllerLoadMoreFailureKeepsResultsForRetry"
+    flow:
+      direction: LR
+      nodes:
+        - { id: start, type: start, label: 开始 }
+        - { id: decode, type: service, label: "terminalKind 与历史 meta 兼容解码", detail: "旧 Host 缺字段兜底、窗口 split/merge、组合游标转发", evidenceRefs: ["E-xcode-unit-tests"] }
+        - { id: search, type: service, label: "ClaudeHistorySearchController 状态机", detail: "防抖/取消/迟到响应/降级重试/loadMore 合并与失败重试", evidenceRefs: ["E-xcode-unit-tests"] }
+        - { id: end, type: end, label: 结束 }
+      edges:
+        - { from: start, to: decode }
+        - { from: decode, to: search }
+        - { from: search, to: end }
+
+  - id: TC-UI-01
+    scenario: core
+    priority: P0
+    core: true
+    title: "iOS 模拟器 UI 全量端到端（6 用例 / 21 张截图）：会话/终端边界、终端类型徽标、7 天窗口与既有流程回归"
+    requirements: [REQ-1, REQ-2, REQ-4]
+    covers: [CP-UI-BOUNDARY-TERMINAL, CP-UI-REGRESSION]
+    requirementStatement: "真实临时 Host + 固定外部会话夹具 + iPhone 17 模拟器全量 XCUITest 通过（6/6，TEST SUCCEEDED）并导出 21 张整屏截图：会话页显示「历史会话 · 最近 7 天」标题（accessibilityLabel 含「最近 7 天」）、固定外部会话行存在且会话行无重复终端接管按钮；终端页不出现「电脑上的活跃 Claude 会话」/旧折叠区块、普通终端行带「普通终端」徽标、历史重开说明含「新的普通 Shell」、跨页引导按钮存在并可切回会话 Tab；创建终端/重命名/历史重开/目录选择；新建会话 PONG-OK；权限审批写 ui-approve.txt；设置页；终端滑动历史与回 TUI 底部"
+    verify:
+      - id: ios-ui-suite
+        type: code-remote
+        with:
+          kind: ios-ui
+          workspace: /tmp/cr-ui-workspace
+          timeoutMs: 900000
+          expectScreenshots:
+            - 01-session-list.png
+            - 02-terminal.png
+            - 03-terminal-keyboard.png
+            - 04-terminal-echo.png
+            - 05-new-claude-session.png
+            - 06-chat-reply.png
+            - 07-permission-request.png
+            - 08-permission-approved.png
+            - 09-terminal-history.png
+            - 10-terminal-manager.png
+            - 11-settings.png
+            - 12-settings-terminal-history.png
+            - 13-settings-more.png
+            - 14-terminal-shortcuts.png
+            - 15-terminal-ctrl-armed.png
+            - 16-terminal-directory-picker.png
+            - 17-terminal-renamed.png
+            - 18-terminal-swipe-history.png
+            - 19-terminal-back-to-latest.png
+            - 20-terminal-tui-swipe-history.png
+            - 21-terminal-swipe-with-keyboard.png
+        expect:
+          json_path:
+            "$.ok": true
+            "$.exitCode": 0
+            "$.passed": 6
+            "$.failed": 0
+            "$.tests": 6
+            "$.suiteStatus": "TEST SUCCEEDED"
+            "$.screenshotCount": 21
+            "$.allShotsOk": true
+            "$.screenshotNames": { contains: "01-session-list.png" }
+          facts_contains:
+            - "TEST SUCCEEDED"
+            - "01-session-list.png"
+            - "09-terminal-history.png"
+            - "10-terminal-manager.png"
+            - "17-terminal-renamed.png"
+            - "21-terminal-swipe-with-keyboard.png"
+    flow:
+      direction: LR
+      nodes:
+        - { id: start, type: start, label: 开始 }
+        - { id: list, type: service, label: "会话列表 7 天窗口标题 + 外部会话行无重复终端按钮", detail: "test01 / 01-session-list.png", evidenceRefs: ["E-ios-ui-suite"] }
+        - { id: terminal, type: service, label: "终端键盘/快捷键/回显与普通终端徽标", detail: "test01_TerminalAndStandardKeyboard / 02-04、14、15", evidenceRefs: ["E-ios-ui-suite"] }
+        - { id: chat, type: service, label: "新建会话键盘 + PONG-OK", detail: "test02_NewClaudeSessionKeyboardAndReply / 05-06", evidenceRefs: ["E-ios-ui-suite"] }
+        - { id: permission, type: service, label: "权限允许 + APPROVED-DONE", detail: "test03_PermissionApproval / 07-08", evidenceRefs: ["E-ios-ui-suite"] }
+        - { id: history, type: service, label: "终端历史管理 + 重开说明 + 跨页引导", detail: "test04_TerminalHistoryManagement / 09、10、16、17", evidenceRefs: ["E-ios-ui-suite"] }
+        - { id: settings, type: service, label: "设置页与历史终端入口", detail: "test05_Settings / 11-13", evidenceRefs: ["E-ios-ui-suite"] }
+        - { id: swipe, type: service, label: "终端滑动浏览历史与回底", detail: "test06_TerminalSwipeScroll / 18-21", evidenceRefs: ["E-ios-ui-suite"] }
+        - { id: end, type: end, label: 结束 }
+      edges:
+        - { from: start, to: list }
+        - { from: list, to: terminal }
+        - { from: terminal, to: chat }
+        - { from: chat, to: permission }
+        - { from: permission, to: history }
+        - { from: history, to: settings }
+        - { from: settings, to: swipe }
+        - { from: swipe, to: end }

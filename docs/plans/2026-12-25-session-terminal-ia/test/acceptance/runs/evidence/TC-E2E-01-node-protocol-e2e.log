@@ -1,0 +1,13 @@
+$ node --test --test-concurrency=1 --test-name-pattern auth \+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts
+
+✔ auth + pairing + device revoke over WebSocket (905.9595ms)
+✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (1950.635417ms)
+✔ Claude sessions: create, stream, history, resume, permission allow/deny, interrupt (24485.087166ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27432.785583

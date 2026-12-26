@@ -4,7 +4,14 @@
 
 ## 当前分支
 
-`main`（最近提交 `7408a7b`）；工作区包含 Route B + Geist 视觉改版、会话分组与只读分叉、以及已确认实现的「会话正文阅读与 Markdown」优化，尚未提交。
+`worktree-session-terminal-ia`（基于 `main 5d11c88`）；工作区包含「会话与终端信息架构收拢 + 历史会话 7 天窗口」主题改动（`docs/plans/2026-12-25-session-terminal-ia/`），已通过 review r1–r3（Critical=0 / Major=0）与验收评测（publishable=true、语义审计 PASS），待按逻辑拆分提交并开 PR。
+
+## 本轮工作（2026-12-26 会话与终端 IA + 历史 7 天窗口，待提交）
+
+- 方案：用户确认方案 A（会话 = Claude 对话资产；终端 = Code Remote 创建的 PTY），历史默认 7 天窗口 + 保留「查看更早会话」入口 + 搜索跨全部历史，不删除磁盘 transcript。
+- Host：`terminalKind/claudeSessionId`（shell / claude-attach / claude-resume，持久化兼容旧记录）；`session.list` 返回 7 天窗口 `claudeHistoryMeta` 并排除活跃会话；新增 `claude.historyList`（older/all、搜索、`(lastModified, sessionId)` 组合游标、limit clamp、排除活跃）。
+- iOS：模型可选解码与旧 Host 兜底；`ClaudeHistoryWindow` 本地 7 天切分；`ClaudeHistorySearchController`（防抖/取消/迟到响应防护/降级重试/loadMore 合并与失败重试）；会话页 7 天窗口/展开更早/搜索/动态文案/无障碍标签；终端页移除重复活跃区块、类型徽标、标题清洗、重开说明与底部跨页引导；只读详情文案与按钮收敛。
+- 测试/门禁：Host 单测 52/52、协议 E2E 3/3、iOS `CodeRemoteTests` 42/42、全量模拟器 UI 6/6 + 21 张同次截图；UI 脚本注入固定外部会话夹具（`claude agents --json` 拦截 + `env -u CLAUDE_CODE_EXECPATH`）；演练 review r1–r3、验收 4/4（`publishable=true`、断言强度 1.0、机械+语义审计 PASS，runId `RUN_1798274790159`）。
 
 ## 当前已交付能力
 

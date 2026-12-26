@@ -62,6 +62,7 @@ struct SessionListData: Decodable, Equatable {
     let terminal: [TerminalInfo]
     let terminalHistory: [TerminalHistoryInfo]?
     let claudeHistory: [ClaudeHistorySession]
+    let claudeHistoryMeta: ClaudeHistoryMeta?
 
     var historyItems: [TerminalHistoryInfo] {
         (terminalHistory ?? []).sorted { $0.closedAt > $1.closedAt }
@@ -69,6 +70,62 @@ struct SessionListData: Decodable, Equatable {
 
     var liveTerminals: [TerminalInfo] {
         terminal.filter { $0.alive }
+    }
+}
+
+struct ClaudeHistoryMeta: Decodable, Equatable {
+    let windowDays: Int
+    let hasOlder: Bool
+    let olderCount: Int?
+}
+
+struct ClaudeHistoryListResponse: Decodable, Equatable {
+    let sessions: [ClaudeHistorySession]
+    let hasMore: Bool
+    let nextBeforeLastModified: Double?
+    let nextBeforeSessionId: String?
+    let totalMatched: Int?
+}
+
+/// Retention-window helpers shared by the session list and unit tests.
+enum ClaudeHistoryWindow {
+    static let defaultDays = 7
+    static let defaultPageSize = 50
+
+    static func cutoffMillis(now: Date = Date(), windowDays: Int = defaultDays) -> Double {
+        guard windowDays > 0 else { return -.infinity }
+        return (now.timeIntervalSince1970 - Double(windowDays) * 86_400) * 1000
+    }
+
+    static func split(
+        _ sessions: [ClaudeHistorySession],
+        now: Date = Date(),
+        windowDays: Int = defaultDays
+    ) -> (recent: [ClaudeHistorySession], older: [ClaudeHistorySession]) {
+        let cutoff = cutoffMillis(now: now, windowDays: windowDays)
+        var recent: [ClaudeHistorySession] = []
+        var older: [ClaudeHistorySession] = []
+        for session in sessions.sorted(by: { $0.lastModified > $1.lastModified }) {
+            if session.lastModified >= cutoff {
+                recent.append(session)
+            } else {
+                older.append(session)
+            }
+        }
+        return (recent, older)
+    }
+
+    static func mergeUnique(
+        _ existing: [ClaudeHistorySession],
+        _ incoming: [ClaudeHistorySession]
+    ) -> [ClaudeHistorySession] {
+        var seen = Set(existing.map(\.sessionId))
+        var merged = existing
+        for session in incoming where !seen.contains(session.sessionId) {
+            seen.insert(session.sessionId)
+            merged.append(session)
+        }
+        return merged.sorted { $0.lastModified > $1.lastModified }
     }
 }
 
@@ -279,7 +336,26 @@ struct TerminalInfo: Decodable, Identifiable, Equatable {
     let createdAt: Double
     let cols: Int
     let rows: Int
+    let terminalKind: String?
+    let claudeSessionId: String?
     var id: String { sessionId }
+
+    /// True when this PTY was created by taking over a Claude session (attach or resume).
+    var isClaudeTakeover: Bool {
+        if let terminalKind {
+            return terminalKind == "claude-attach" || terminalKind == "claude-resume"
+        }
+        return title.hasPrefix("Claude · ")
+    }
+
+    /// Title without the host "Claude · " prefix for takeover PTYs.
+    var claudeTakeoverTitle: String? {
+        guard isClaudeTakeover else { return nil }
+        if title.hasPrefix("Claude · ") {
+            return String(title.dropFirst("Claude · ".count)).trimmingCharacters(in: .whitespaces)
+        }
+        return title
+    }
 }
 
 struct TerminalHistoryInfo: Decodable, Identifiable, Equatable {
@@ -291,7 +367,16 @@ struct TerminalHistoryInfo: Decodable, Identifiable, Equatable {
     let closedAt: Double
     let exitCode: Int?
     let reason: String
+    let terminalKind: String?
     var id: String { sessionId }
+
+    /// True when the closed PTY originally came from a Claude takeover.
+    var wasClaudeTakeover: Bool {
+        if let terminalKind {
+            return terminalKind == "claude-attach" || terminalKind == "claude-resume"
+        }
+        return title.hasPrefix("Claude · ")
+    }
 
     var directoryName: String {
         URL(fileURLWithPath: cwd).lastPathComponent

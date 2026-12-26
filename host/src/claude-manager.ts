@@ -16,12 +16,16 @@ import type {
 } from '@anthropic-ai/claude-agent-sdk';
 import type {
   ClaudeActiveSessionInfo,
+  ClaudeHistoryListData,
+  ClaudeHistoryMeta,
   ClaudeHistorySessionInfo,
   ClaudeSessionPhase,
   NormalizedBlock,
   NormalizedMessage,
   PermissionMode,
 } from './protocol.ts';
+
+type RawHistorySession = Awaited<ReturnType<typeof listSessions>>[number];
 
 const ALLOWED_MODES: PermissionMode[] = ['default', 'acceptEdits', 'plan', 'bypassPermissions', 'auto', 'dontAsk'];
 
@@ -105,12 +109,19 @@ export interface ClaudeManagerOptions {
   sessionMetaDir?: string;
   /** Grace window during which a just-closed own process is ignored by the busy check (default 15s). */
   recentlyClosedGraceMs?: number;
+  /** Default retention window (days) for the session.list history preview (default 7; 0 = no window). */
+  historyWindowDays?: number;
+  /** Injectable SDK listSessions for tests. */
+  listSessionsFn?: typeof listSessions;
 }
 
 const DEFAULT_MANAGED_IDLE_TTL_MS = 2 * 60 * 60 * 1000;
 const MAX_FORK_ORIGINS = 200;
 const RECENTLY_CLOSED_GRACE_MS = 15_000;
 const RECENTLY_CLOSED_START_TOLERANCE_MS = 10_000;
+const DEFAULT_HISTORY_WINDOW_DAYS = 7;
+const HISTORY_PAGE_SIZE = 500;
+const HISTORY_MAX_SCAN = 5000;
 
 /** Raised when a request targets a managed session that has already ended or been closed. */
 export class ClaudeSessionClosedError extends Error {
@@ -337,6 +348,8 @@ export class ClaudeManager extends EventEmitter {
   #managedIdleTtlMs: number;
   #sessionMetaDir: string;
   #recentlyClosedGraceMs: number;
+  #historyWindowDays: number;
+  #listSessionsFn: typeof listSessions;
   #agentsInFlight: Promise<AgentsParseResult> | null = null;
 
   constructor(opts: ClaudeManagerOptions = {}) {
@@ -354,26 +367,120 @@ export class ClaudeManager extends EventEmitter {
         : path.join(os.homedir(), '.claude');
     this.#sessionMetaDir = opts.sessionMetaDir ?? path.join(configDir, 'sessions');
     this.#recentlyClosedGraceMs = opts.recentlyClosedGraceMs ?? RECENTLY_CLOSED_GRACE_MS;
+    this.#historyWindowDays = opts.historyWindowDays ?? DEFAULT_HISTORY_WINDOW_DAYS;
+    this.#listSessionsFn = opts.listSessionsFn ?? listSessions;
   }
 
   // ---------- discovery ----------
 
-  async listHistory(limit = this.#listLimit): Promise<ClaudeHistorySessionInfo[]> {
+  #toHistoryInfo(s: RawHistorySession): ClaudeHistorySessionInfo {
+    return {
+      sessionId: s.sessionId,
+      cwd: s.cwd,
+      title: s.customTitle || s.summary || s.firstPrompt || s.sessionId,
+      lastModified: s.lastModified,
+      fileSize: s.fileSize,
+    };
+  }
+
+  async #readAllHistorySessions(): Promise<RawHistorySession[]> {
+    const out: RawHistorySession[] = [];
     try {
-      const sessions = await listSessions({ limit, includeProgrammatic: true });
-      return sessions
-        .filter((s) => !s.archived)
-        .map((s) => ({
-          sessionId: s.sessionId,
-          cwd: s.cwd,
-          title: s.customTitle || s.summary || s.firstPrompt || s.sessionId,
-          lastModified: s.lastModified,
-          fileSize: s.fileSize,
-        }));
+      for (let offset = 0; offset < HISTORY_MAX_SCAN; offset += HISTORY_PAGE_SIZE) {
+        const page = await this.#listSessionsFn({
+          limit: HISTORY_PAGE_SIZE,
+          offset,
+          includeProgrammatic: true,
+        });
+        out.push(...page);
+        if (page.length < HISTORY_PAGE_SIZE) break;
+      }
     } catch (err) {
-      this.emitEvent('claude.error', { sessionId: '', message: `Failed to list sessions: ${(err as Error).message}` });
+      const message = err instanceof Error ? err.message : String(err);
+      this.emitEvent('claude.error', { sessionId: '', message: `Failed to list sessions: ${message}` });
       return [];
     }
+    return out
+      .filter((s) => !s.archived)
+      .sort(
+        (a, b) =>
+          b.lastModified - a.lastModified || (a.sessionId < b.sessionId ? -1 : a.sessionId > b.sessionId ? 1 : 0),
+      );
+  }
+
+  async listHistory(limit = this.#listLimit): Promise<ClaudeHistorySessionInfo[]> {
+    const all = await this.#readAllHistorySessions();
+    return all.slice(0, limit).map((s) => this.#toHistoryInfo(s));
+  }
+
+  /** Default session.list history: filter by retention window first, then cap at limit. */
+  async listHistoryWindow(
+    opts: { limit?: number; windowDays?: number; excludeSessionIds?: ReadonlySet<string> | undefined } = {},
+  ): Promise<{ sessions: ClaudeHistorySessionInfo[]; meta: ClaudeHistoryMeta }> {
+    const limit = Math.max(1, opts.limit ?? this.#listLimit);
+    const windowDays = opts.windowDays ?? this.#historyWindowDays;
+    const excluded = opts.excludeSessionIds;
+    const all = (await this.#readAllHistorySessions()).filter((s) => !excluded?.has(s.sessionId));
+    const cutoff = windowDays > 0 ? Date.now() - windowDays * 24 * 60 * 60 * 1000 : Number.NEGATIVE_INFINITY;
+    const recent: RawHistorySession[] = [];
+    let olderCount = 0;
+    for (const session of all) {
+      if (session.lastModified >= cutoff) recent.push(session);
+      else olderCount += 1;
+    }
+    return {
+      sessions: recent.slice(0, limit).map((s) => this.#toHistoryInfo(s)),
+      meta: { windowDays, hasOlder: olderCount > 0, olderCount },
+    };
+  }
+
+  /** Paginated older history and all-history search for the claude.historyList RPC. */
+  async listHistoryPage(opts: {
+    scope: 'older' | 'all';
+    windowDays?: number | undefined;
+    query?: string | undefined;
+    beforeLastModified?: number | undefined;
+    beforeSessionId?: string | undefined;
+    limit?: number | undefined;
+    excludeSessionIds?: ReadonlySet<string> | undefined;
+  }): Promise<ClaudeHistoryListData> {
+    const windowDays = opts.windowDays ?? this.#historyWindowDays;
+    const limit = Math.max(1, Math.min(Math.trunc(opts.limit ?? 50), 200));
+    const excluded = opts.excludeSessionIds;
+    const all = (await this.#readAllHistorySessions()).filter((s) => !excluded?.has(s.sessionId));
+    const cutoff = windowDays > 0 ? Date.now() - windowDays * 24 * 60 * 60 * 1000 : Number.NEGATIVE_INFINITY;
+    let filtered = opts.scope === 'older' ? all.filter((s) => s.lastModified < cutoff) : all;
+    const query = (opts.query ?? '').trim().toLowerCase();
+    if (query) {
+      filtered = filtered.filter((s) => {
+        const title = (s.customTitle || s.summary || s.firstPrompt || s.sessionId).toLowerCase();
+        return title.includes(query) || (s.cwd ?? '').toLowerCase().includes(query);
+      });
+    }
+    const totalMatched = opts.scope === 'all' && query ? filtered.length : undefined;
+    if (opts.beforeLastModified !== undefined) {
+      const before = opts.beforeLastModified;
+      const beforeId = opts.beforeSessionId;
+      filtered = filtered.filter((s) => {
+        if (s.lastModified < before) return true;
+        if (s.lastModified > before) return false;
+        return beforeId !== undefined && s.sessionId > beforeId;
+      });
+    }
+    const page = filtered.slice(0, limit);
+    const hasMore = filtered.length > page.length;
+    const last = page.at(-1);
+    return {
+      sessions: page.map((s) => this.#toHistoryInfo(s)),
+      hasMore,
+      ...(hasMore && last
+        ? {
+            nextBeforeLastModified: last.lastModified,
+            nextBeforeSessionId: last.sessionId,
+          }
+        : {}),
+      ...(totalMatched !== undefined ? { totalMatched } : {}),
+    };
   }
 
   /** Run one fresh `claude agents --json` query; never rejects. */

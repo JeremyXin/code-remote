@@ -241,7 +241,9 @@ final class TerminalController: ObservableObject {
                     alive: false,
                     createdAt: info.createdAt,
                     cols: info.cols,
-                    rows: info.rows
+                    rows: info.rows,
+                    terminalKind: info.terminalKind,
+                    claudeSessionId: info.claudeSessionId
                 )
             }
         default:

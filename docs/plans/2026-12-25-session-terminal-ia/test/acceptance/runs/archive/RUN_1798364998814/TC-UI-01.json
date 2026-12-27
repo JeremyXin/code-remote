@@ -1,0 +1,50 @@
+{
+  "caseId": "TC-UI-01",
+  "evidenceLayout": "per-verify",
+  "scenario": "core",
+  "title": "iOS 模拟器 UI 全量端到端（6 用例 / 21 张截图）：会话/终端边界、终端类型徽标、7 天窗口与既有流程回归",
+  "runId": "RUN_1798364998814",
+  "executedAt": "2026-12-27T09:52:18.000Z",
+  "complete": true,
+  "url": "",
+  "request": null,
+  "httpStatus": null,
+  "responseText": "",
+  "durationMs": null,
+  "requestSha256": null,
+  "responseSha256": null,
+  "dbRaw": "",
+  "dbSha256": null,
+  "logRaw": "",
+  "logSha256": null,
+  "keys": [],
+  "verifications": {
+    "ios-ui-suite": {
+      "caseId": "TC-UI-01",
+      "verifyId": "ios-ui-suite",
+      "type": "code-remote",
+      "runId": "RUN_1798364998814",
+      "startedAt": "2026-12-27T09:52:18.000Z",
+      "finishedAt": "2026-12-27T10:07:18.293Z",
+      "executedAt": "2026-12-27T09:52:18.000Z",
+      "durationMs": 900028,
+      "status": "BLOCKED",
+      "raw": "IOS_UI TIMEOUT: /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/session-terminal-ia/e2e/run-ios-ui-tests.sh /tmp/cr-ui-workspace\nStarting host for workspace: /tmp/cr-ui-workspace\nPairing string saved.\n",
+      "sha256": "34c9ba1b2811e17ef3283743218bc9696163ea9e639fe9ce4646d858ce86dbf4",
+      "facts": {
+        "ok": false,
+        "exitCode": 1,
+        "passed": 0,
+        "failed": 0,
+        "tests": 0,
+        "outputFile": "",
+        "outputSha256": "",
+        "text": "TIMEOUT after 900000ms",
+        "kind": "ios-ui",
+        "error": "TIMEOUT after 900000ms"
+      },
+      "error": "TIMEOUT after 900000ms",
+      "payloadSha256": "49e1afaf0c6ac3a838406dd5db7774a7c24445ea5d42905a7c39ec2e48879a6a"
+    }
+  }
+}

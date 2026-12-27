@@ -292,3 +292,10 @@
 - **非显而易见取舍**：历史查询（`session.list` 与 `claude.historyList`）统一排除活跃会话，`olderCount`/`totalMatched` 口径一致（旧 App 只看 7 天、忽略新可选字段）；分页游标用 `(lastModified, sessionId)` 组合与 code-unit 排序 tie-break，避免同毫秒丢记录；搜索状态机独立为 `ClaudeHistorySearchController` 以便取消/迟到响应/降级/分页可测；离线与降级分开提示，重连后 force 补发搜索；UI 夹具仅拦截 `claude agents --json` 并移除继承的 `CLAUDE_CODE_EXECPATH`（Claude Code 壳会用它绕过 PATH）。
 - **遗留（不阻断）**：Host 历史扫描仍无 TTL 缓存/失败标记、5000 上限静默截断，`#sessionList` 串行 await；筛选胶囊/外部行/只读按钮显式无障碍标签与 `ClaudeChatView` 分叉切换 Reduce Motion 未补；更早分页取消/generation 与 `.onChange` 补发搜索无自动化单测；22/23 截图因真实转录非确定夹具登记 `notCovered`（Host/iOS 单测覆盖）。
 - **验证**：Host 单测 52/52、协议 E2E 3/3、iOS 42/42、全量模拟器 UI 6/6 + 21 截图；`review/r1.md`–`r3.md` + `review/final.md`（未决 Critical=0 / Major=0）；`test/acceptance/` `publishable=true`、断言强度 1.0、机械+语义审计 PASS（`audit.md`）。
+
+
+## D-38 历史分区默认折叠最新 3 条（2026-12-27）
+
+- **问题**：真机反馈历史会话默认全量展开（7 天窗口 100 条），首屏被历史列表淹没，不符合「默认收起、点选展开」的预期。
+- **方案**：复用空闲分区模式——`.all` 且无搜索时历史分区默认只渲染最新 3 条 + `toggleAllHistoryButton`「展开全部历史会话（共 N 个）」/「收起历史会话」；切到「历史」筛选或搜索态完整展示；点击「查看更早会话」只展开更早分段，不强制铺开 recent 100 条；toggle 补 44pt 命中高度与 Reduce Motion 动画。
+- **验证与取舍**：review r4（0 Critical/0 Major，5 Minor 均修复：精确 3 条断言、44pt、REQ-3/CP 追溯、展开更早不铺开、`.gitignore` `ios/DerivedData*/`）；验收 runId `RUN_1798366279776` 4/4 PASS、publishable=true、断言强度 1.0、机械+语义审计 PASS（共享宿主机高负载导致前两轮 BLOCKED/TIMEOUT 归档在 `runs/archive/`，UI timeoutMs 调整至 1200000）。真机签名安装因 Mac 钥匙串授权弹窗等待用户确认。

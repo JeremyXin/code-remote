@@ -1,0 +1,12 @@
+{
+  "caseId": "TC-E2E-01",
+  "runId": "RUN_1798364998814",
+  "startedAt": "2026-12-27T09:50:04.554Z",
+  "verifies": [
+    {
+      "id": "node-protocol-e2e",
+      "type": "code-remote"
+    }
+  ],
+  "request": null
+}

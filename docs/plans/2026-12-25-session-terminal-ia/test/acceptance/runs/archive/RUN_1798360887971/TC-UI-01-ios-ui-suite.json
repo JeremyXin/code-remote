@@ -1,0 +1,27 @@
+{
+  "caseId": "TC-UI-01",
+  "verifyId": "ios-ui-suite",
+  "type": "code-remote",
+  "runId": "RUN_1798360887971",
+  "startedAt": "2026-12-27T08:43:33.000Z",
+  "finishedAt": "2026-12-27T08:58:34.277Z",
+  "executedAt": "2026-12-27T08:43:33.000Z",
+  "durationMs": 900561,
+  "status": "BLOCKED",
+  "raw": "IOS_UI TIMEOUT: /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/session-terminal-ia/e2e/run-ios-ui-tests.sh /tmp/cr-ui-workspace\nStarting host for workspace: /tmp/cr-ui-workspace\nPairing string saved.\n",
+  "sha256": "34c9ba1b2811e17ef3283743218bc9696163ea9e639fe9ce4646d858ce86dbf4",
+  "facts": {
+    "ok": false,
+    "exitCode": 1,
+    "passed": 0,
+    "failed": 0,
+    "tests": 0,
+    "outputFile": "",
+    "outputSha256": "",
+    "text": "TIMEOUT after 900000ms",
+    "kind": "ios-ui",
+    "error": "TIMEOUT after 900000ms"
+  },
+  "error": "TIMEOUT after 900000ms",
+  "payloadSha256": "8e4bf99e3497b22dce6bad7dfdc1ffb274475d4544eb12a406514635f5f8de23"
+}

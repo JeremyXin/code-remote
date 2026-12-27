@@ -1,0 +1,47 @@
+{
+  "verdict": "PASS",
+  "auditedAt": "2026-12-26T09:03:19Z",
+  "auditor": "test-evidence-auditor",
+  "fingerprint": {
+    "report": "4557931cdbaa3e0efefb99b5ada869650fab19a3a8c604f4cc7cfd9de21c5467",
+    "validation": "29fc9871952be06d0c1d1b0b3ecaf7655f6c0cc704a130393c16cfbab738c249",
+    "runs": {
+      "TC-E2E-01-node-protocol-e2e.json": "662baa67d0de5944b44ebbe57ee543bc75db427567251364f58f20c363fab4e6",
+      "TC-E2E-01-start.json": "6e791f3151b1997003f675f5810e1c9495b029ba8d318fb70032435efe0979ff",
+      "TC-E2E-01.json": "af90b2cba08ca7dae9febfa755cf9a086f0520951fa44cffad35dccef2763eec",
+      "TC-HOST-UNIT-01-node-host-unit.json": "a464904c8148fea626da4b24b7176e74f4a022d39916e243754be34194d262d9",
+      "TC-HOST-UNIT-01-start.json": "e60b65dc6c1c3417a30e8a7d5554a07cbf95318b1e3a38ca62c113f28a772085",
+      "TC-HOST-UNIT-01.json": "8552dfc0bda077aa042aa8a0814ff010188b19ef3d580c3ddfb89247ba4ecf8a",
+      "TC-IOS-UNIT-01-start.json": "dbccd7ec6b71d3deb2fe7e7552dcd6cbaa75904e77860fbbe7c723553894fa00",
+      "TC-IOS-UNIT-01-xcode-unit-tests.json": "385e5f10a30fd5fc9ca78e6ca517f89e52377b0ad5267f22844b1c6e71895c73",
+      "TC-IOS-UNIT-01.json": "feda576744fddc64941882095503d2c17418f545e4bb352fb6f0849fd73f5b5d",
+      "TC-UI-01-ios-ui-suite.json": "2004b1756cd6cdcb849ef2d2ed5307da345a2b45d9e699224e84495bcfe82e15",
+      "TC-UI-01-start.json": "92d83c636a436e547f0a05587f48ce8da8cc72af21dff82823843f27f46df428",
+      "TC-UI-01.json": "ce5a0b1c924adb9b08aaabe61043e718a0091c0386c501dee956e06e4bf80b3c"
+    },
+    "snapshot": "9b04d6a71119f00077fb7e248b07cd1071dc2c3850f9b1aa697a27ac3a3f6905",
+    "source": "a33e67fd45964b61fb0dd3e9c485fcb47da8c1b6edeb5b7d571b05ae098f7559",
+    "contracts": {},
+    "strength": "d425075789e3cd1e77c6963f3e34708976be32ef5585127fbb20be52e820794e",
+    "coverage": "7abae8f79fa05542311948485b1f56ca7e4c617a0dd03a4b2762948d280a2881",
+    "scope": "626b4693a8c65c685a2ed65a8f57f98a4c20cc42e9fcc4da2689d5361d4d2d80"
+  },
+  "issues": [
+    {
+      "code": "S2",
+      "severity": "minor",
+      "detail": "覆盖声明超出断言：coveragePlan CP-HOST-HISTORY-PAGING 描述与蓝图 §3 声称 TC-HOST-UNIT-01 覆盖 listHistoryPage 的 limit clamp（>200→200、<1 默认/最小 1）与空 query 不设 totalMatched，但 host/test/active-sessions.test.ts:1004-1168 实际调用 limit 仅 1/5/10，无 clamp 边界断言，也无 scope=all 无 query 的 totalMatched undefined 断言；蓝图同毫秒分页示例写 limit=2，单测实际 limit=1（覆盖等价）。建议补 1 条 clamp 断言或从覆盖描述移除该词。"
+    },
+    {
+      "code": "S3",
+      "severity": "minor",
+      "detail": "notCovered 理由表述偏绝对：testcases.yaml:19-22 与 coverage-check.json 写「真实 ~/.claude/projects 历史不是确定性 UI 夹具」，技术上可通过临时 CLAUDE_CONFIG_DIR 构造确定性转录夹具；且该项文字聚焦 22/23 截图与目视手感，更早展开/收起与搜索的 UI 接线实际仅由控制器单测与代码审查覆盖（蓝图 §8 已列，review/final.md r3 m3 亦登记）。未登记为通过，owner=人工抽查，不阻断。"
+    },
+    {
+      "code": "S5",
+      "severity": "minor",
+      "detail": "docs/acceptance/ 保留 15:13/15:18/15:39/15:54/16:26 多个历史 ios-ui-*.xcresult（最终运行为 16:49 启动的 16:58 产物），runs/ 下无 archive、executionHistory 仅记录 round 1；无法核验早期轮次是否失败。视为开发迭代产物，最终证据 runs/ 与 logs 完整且与源码时间一致（源码最后修改 16:23，早于 16:46 用例执行），不构成隐藏失败证据。"
+    }
+  ],
+  "contentSha256": "36b31fbb51d0331fcc63cc3366be4500438a00338a81a09f5bd427907c2ba505"
+}

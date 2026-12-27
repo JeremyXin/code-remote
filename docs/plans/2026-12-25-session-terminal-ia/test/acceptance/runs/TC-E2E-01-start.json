@@ -1,7 +1,7 @@
 {
   "caseId": "TC-E2E-01",
-  "runId": "RUN_1798274790159",
-  "startedAt": "2026-12-26T08:46:33.701Z",
+  "runId": "RUN_1798366279776",
+  "startedAt": "2026-12-27T10:11:25.119Z",
   "verifies": [
     {
       "id": "node-protocol-e2e",

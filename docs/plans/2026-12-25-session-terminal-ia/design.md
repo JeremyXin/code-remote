@@ -43,7 +43,8 @@
   - 运行中终端徽标（`Claude 接管` 暖陶柔底 / `普通终端` 描边）+ 标题清洗（接管 PTY 未自定义时去 `Claude · ` 前缀；普通终端默认 shell 维持 `title · dir`（如 `zsh · cr-ui-workspace`）；自定义重命名直接展示自定义标题；副行展示徽标 · 目录 · cols×rows）；`terminalRow-*` 保留。
   - 历史终端行：`原 Claude 接管` 弱徽标（`terminalKind` 或旧标题前缀）；保留 `reopenHistoryButton-i`，页脚/说明标识 `terminalHistoryReopenNote` 明确重开为新 Shell。
   - 底部跨页引导 `terminalGoToSessionsButton`（有外部活跃会话时显示数量；`tabSelection == nil` 静态说明）。
-- 动效：会话页搜索展开/收起、空闲展开、筛选切换、更早展开/收起读取 `@Environment(\.accessibilityReduceMotion)`，开启时降级为 `.easeOut(duration: 0.15)` 无弹簧位移动画。
+- 动效：会话页搜索展开/收起、空闲展开、历史展开/收起、筛选切换、更早展开/收起读取 `@Environment(\.accessibilityReduceMotion)`，开启时降级为 `.easeOut(duration: 0.15)` 无弹簧位移动画。
+- 历史分区默认折叠为最新 3 条（与空闲分区默认 3 条一致），底部提供 `toggleAllHistoryButton`「展开全部历史会话（共 N 个）」/「收起历史会话」；切到「历史」筛选或搜索态时展示完整窗口；点击「查看更早会话」只展开更早分段、不强制铺开最近窗口（折叠状态保持，toggle 仍可用）；`historyClaudeRow-i` 在折叠态仅渲染前 3 条。r1 §6.1/§8.1 为确认基线，新增 `toggleAllHistoryButton` 标识与文案以本 as-built 为准。
 - 无障碍标识按 `design/r1.md §8.1` 新增/移除/保留（历史分区 `accessibilityLabel` 为「历史会话，最近 N 天，共 M 个」，0 时收起标签不显示天数），既有 21 张 UI 截图全量回归。
 - UI 测试夹具：`e2e/run-ios-ui-tests.sh` 通过临时 `claude` 包装脚本只拦截 `claude agents --json`，返回固定外部会话 `11111111-2222-4333-8444-555555555555`（其余命令转发真实 CLI；启动 Host 时移除继承的 `CLAUDE_CODE_EXECPATH` 以免绕过 PATH），使外部会话行与跨页引导断言确定化，不依赖本机真实 Claude 会话。
 - 22/23 截图（更早会话展开 / 全历史搜索）未产出：真实 `~/.claude/projects` 历史并非确定夹具，展开/搜索分页交互由 Host 单测（含同毫秒游标、排除活跃、搜索分页）与 iOS `ClaudeHistorySearchController` 单测覆盖，并在验收蓝图 `notCovered` 登记。

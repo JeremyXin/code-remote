@@ -1,0 +1,34 @@
+{
+  "runId": "RUN_1798364998814",
+  "at": "2026-12-27T10:07:18.315Z",
+  "mode": "full",
+  "devFeedback": false,
+  "complete": true,
+  "execute": [
+    {
+      "id": "TC-HOST-UNIT-01",
+      "reason": "protected_p0"
+    },
+    {
+      "id": "TC-E2E-01",
+      "reason": "protected_p0"
+    },
+    {
+      "id": "TC-IOS-UNIT-01",
+      "reason": "protected_p0"
+    },
+    {
+      "id": "TC-UI-01",
+      "reason": "protected_p0"
+    }
+  ],
+  "skip": [],
+  "results": [
+    {
+      "id": "TC-UI-01",
+      "verifyId": "ios-ui-suite",
+      "status": "BLOCKED",
+      "error": "TIMEOUT after 900000ms"
+    }
+  ]
+}

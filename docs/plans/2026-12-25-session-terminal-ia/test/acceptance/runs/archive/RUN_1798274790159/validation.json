@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 2,
+  "legacy": false,
+  "runId": "RUN_1798274790159",
+  "checkedAt": "2026-12-26T16:58:52",
+  "exitCode": 0,
+  "devFeedback": false,
+  "complete": true,
+  "cases": [
+    {
+      "id": "TC-HOST-UNIT-01",
+      "scenario": "core",
+      "title": "Host 全量单元（52 用例）：历史窗口/分页游标/搜索排除活跃、terminalKind 持久化与既有回归",
+      "verdict": "PASS",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-host-unit",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-node-host-unit.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-host-unit",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-node-host-unit.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-host-unit",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-node-host-unit.json#raw"
+        },
+        {
+          "expected": "facts $.tests = >=52",
+          "actual": "52",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-host-unit",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-node-host-unit.json#raw"
+        },
+        {
+          "expected": "facts $.passed = >=52",
+          "actual": "52",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-host-unit",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-node-host-unit.json#raw"
+        },
+        {
+          "expected": "facts 含 history window filters recent 7 days before limit and paginates/searches older sessions、history pagination keeps same-millisecond sessions via sessionId tie-break cursor、server claude.historyList validates scope and forwards pagination/search options、terminalKind and claudeSessionId persist in info and history、workspace.browse, workspace.list persistence and terminal.openClaudeSession、ClaudeManager.open(fork:true) materializes parent transcript and history keeps latest 300 messages、listManaged exposes normalized phase and lastActivityAt for managed statuses",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-host-unit",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-node-host-unit.json#raw"
+        }
+      ],
+      "runFile": "runs/TC-HOST-UNIT-01.json"
+    },
+    {
+      "id": "TC-E2E-01",
+      "scenario": "core",
+      "title": "协议级 E2E 回归：真实 Host 下 auth 配对、终端会话与 Claude 会话全生命周期",
+      "verdict": "PASS",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-E2E-01-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-E2E-01-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-E2E-01-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts $.tests = 3",
+          "actual": "3",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-E2E-01-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 3",
+          "actual": "3",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-E2E-01-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts 含 auth + pairing + device revoke over WebSocket、terminal session over WebSocket: create, input, resize, reconnect replay, kill、Claude sessions: create, stream, history, resume, permission allow/deny, interrupt",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-E2E-01-node-protocol-e2e.json#raw"
+        }
+      ],
+      "runFile": "runs/TC-E2E-01.json"
+    },
+    {
+      "id": "TC-IOS-UNIT-01",
+      "scenario": "boundary",
+      "title": "iOS 单元（CodeRemoteTests 42 用例）：terminalKind/历史 meta 兼容解码、搜索状态机、游标转发",
+      "verdict": "PASS",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 42",
+          "actual": "42",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.tests = 42",
+          "actual": "42",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.suiteStatus = TEST SUCCEEDED",
+          "actual": "TEST SUCCEEDED",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts 含 TEST SUCCEEDED、ContinuityModelsTests testTerminalKindDecodingAndLegacyFallback、ContinuityModelsTests testHistoryWindowSplitAndSessionListMetaDecoding、ContinuityModelsTests testHistoryListRequestsForwardScopeWindowAndCursor、ContinuityModelsTests testHistorySearchControllerDebouncesAndIgnoresStaleResponse、ContinuityModelsTests testHistorySearchControllerCancelResetsLoadingAndAllowsReschedule、ContinuityModelsTests testHistorySearchControllerDegradesThenRetries、ContinuityModelsTests testHistorySearchControllerLoadMoreMergesAndForwardsCursor、ContinuityModelsTests testHistorySearchControllerLoadMoreFailureKeepsResultsForRetry",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        }
+      ],
+      "runFile": "runs/TC-IOS-UNIT-01.json"
+    },
+    {
+      "id": "TC-UI-01",
+      "scenario": "core",
+      "title": "iOS 模拟器 UI 全量端到端（6 用例 / 21 张截图）：会话/终端边界、终端类型徽标、7 天窗口与既有流程回归",
+      "verdict": "PASS",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 6",
+          "actual": "6",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.tests = 6",
+          "actual": "6",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.suiteStatus = TEST SUCCEEDED",
+          "actual": "TEST SUCCEEDED",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotCount = 21",
+          "actual": "21",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.allShotsOk = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotNames = {\"contains\":\"01-session-list.png\"}",
+          "actual": "[\"01-session-list.png\",\"02-terminal.png\",\"03-terminal-keyboard.png\",\"04-terminal-echo.png\",\"05-new-claude-session.png\",\"06-chat-reply.png\",\"07-permission-request.png\",\"08-permission-approved.png\",\"09-terminal-history.png\",\"10-terminal-manager.png\",\"11-settings.png\",\"12-settings-terminal-history.png\",\"13-settings-more.png\",\"14-terminal-shortcuts.png\",\"15-terminal-ctrl-armed.png\",\"16-terminal-directory-picker.png\",\"17-terminal-renamed.png\",\"18-terminal-swipe-history.png\",\"19-terminal-back-to-latest.png\",\"20-terminal-tui-swipe-history.png\",\"21-terminal-swipe-with-keyboard.png\"]",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts 含 TEST SUCCEEDED、01-session-list.png、09-terminal-history.png、10-terminal-manager.png、17-terminal-renamed.png、21-terminal-swipe-with-keyboard.png",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        }
+      ],
+      "runFile": "runs/TC-UI-01.json"
+    }
+  ],
+  "skipped": [],
+  "failures": [],
+  "fakeSignals": [],
+  "errors": [],
+  "warnings": [],
+  "conditions": [],
+  "accounting": {
+    "cases": 4,
+    "executable": 4,
+    "runs": 4,
+    "reported": 4,
+    "skipped": 0,
+    "consistent": true
+  }
+}

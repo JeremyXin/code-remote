@@ -1,0 +1,30 @@
+{
+  "dir": "/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/session-terminal-ia/docs/plans/2026-12-25-session-terminal-ia/test/acceptance",
+  "checkedAt": "2026-12-27T18:07:19",
+  "fingerprint": {
+    "report": "6fd16e7c904811acb8fc2f0417d2a17c89e7b54fcba82900c26dc0667d9242d8",
+    "validation": "9f08c50ebbd9a2f27d5b90f9391325e1ddcef4cefde666b1ef29c4dac52d6826",
+    "runs": {
+      "TC-E2E-01-node-protocol-e2e.json": "bdabb22c3f2bd236f56996b962207cf34887da63a415c2e7e12b6d3ca64175d4",
+      "TC-E2E-01-start.json": "da9cf530321bf6e3186e560854a53dd693ddcd129b401121bcdb62676ceae440",
+      "TC-E2E-01.json": "67da61691608839844abbf18525e456651441ed19c5936bb345d001da5548d6e",
+      "TC-HOST-UNIT-01-node-host-unit.json": "1af1614d504840a7de242f72dad4fb9b0f4f8a3fffea768b2eb6addd6ee8f960",
+      "TC-HOST-UNIT-01-start.json": "fb4eefb73db29c5ee6cd5ffe8bdcf364d225ab34b9038b490de7df2ad59e5671",
+      "TC-HOST-UNIT-01.json": "c6747a56c8148510ac18197d4686c5a1824f4c29a77be285f51424604c7fc684",
+      "TC-IOS-UNIT-01-start.json": "81bcc73be47a7ea3027c70561d712ff1cc9d00081975d54f4393ae015162ec84",
+      "TC-IOS-UNIT-01-xcode-unit-tests.json": "9932a95c0eb50a8eeeb6d6873ab267dd93d9b7dc5eb441216f6377e422717f4e",
+      "TC-IOS-UNIT-01.json": "476ae2b139e742b9f53a3b4c41616ea57d05ca28a8825f9678ec7523378a6383",
+      "TC-UI-01-ios-ui-suite.json": "e1ed599b48c10fdb183f12ad883cc3f7dfdb5d94d22d1f81e056961a0c273ca0",
+      "TC-UI-01-start.json": "ce1728eebaa51acd1d1ba581926a97b870171ea5a99b67229c59b5334cd0a5be",
+      "TC-UI-01.json": "755c0999d1a596932963e761119ae202294ade06b5a9632367f46a314d854279"
+    },
+    "snapshot": "2149cde80ae57582cddf9894dd5a48f8f7d9bc58a7b70017a280469825e14746",
+    "source": "57433366a9b3ac37b4e619ad55a363c1ff483b830bdc66dc0d0e724206f3fd31",
+    "contracts": {},
+    "strength": "d49e680d44fc944d2b8f979effaa49bcb63b34761d97f0707ae02bce178e3238",
+    "coverage": "e34143134aa4e3eda56e5fed3d0270707586b2debd0a875d38dda675b0970eb9",
+    "scope": "3cebbb0ecd3e7cf219d1730081355461b8a61dca9ebd4ccc6b9d62a52602999e"
+  },
+  "verdict": "PASS",
+  "issues": []
+}

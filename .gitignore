@@ -3,7 +3,7 @@ node_modules/
 *.log
 docs/acceptance/tmp/
 ios/build/
-ios/DerivedData/
+ios/DerivedData*/
 xcuserdata/
 *.xcuserstate
 

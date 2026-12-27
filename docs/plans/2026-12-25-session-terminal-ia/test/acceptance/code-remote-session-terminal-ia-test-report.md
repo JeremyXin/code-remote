@@ -1,7 +1,7 @@
 # 会话与终端信息架构收拢 + 历史会话 7 天窗口 + 终端类型区分 测试报告
 
 - 环境：local
-- 执行时间：2026-12-26T08:46:30.000Z ~ 2026-12-26T08:48:16.000Z
+- 执行时间：2026-12-27T10:11:19.000Z ~ 2026-12-27T10:14:02.000Z
 - 结论：4/4 PASS；机读断言由 validate-evidence.py 计算；断言强度 1；独立审计 PASS
 - publishable：`true`
 
@@ -27,7 +27,8 @@
 
 - 断言强度：score=1，低于阈值用例=无，0 击杀断言=0
 - 覆盖闭环：total=10 covered=8 registered=2 unclosed=0 reqCoverage=1
-- 独立审计：verdict=PASS pass=true auditor=test-evidence-auditor auditedAt=2026-12-26T09:03:19Z reportFingerprint=4557931cdbaa3e0efefb99b5ada869650fab19a3a8c604f4cc7cfd9de21c5467
+- 独立审计：verdict=PASS pass=true auditor=test-evidence-auditor auditedAt=2026-12-27T10:32:59Z reportFingerprint=76473eb1906c4135464a51bfb28efb573c1b450fbb2d371b7fe347752b182806
+- 执行历史：共 5 轮
 
 ## 数据清理
 

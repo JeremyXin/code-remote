@@ -1,0 +1,12 @@
+{
+  "caseId": "TC-HOST-UNIT-01",
+  "runId": "RUN_1798364998814",
+  "startedAt": "2026-12-27T09:49:58.818Z",
+  "verifies": [
+    {
+      "id": "node-host-unit",
+      "type": "code-remote"
+    }
+  ],
+  "request": null
+}

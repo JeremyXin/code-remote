@@ -1,0 +1,267 @@
+{
+  "caseId": "TC-UI-01",
+  "evidenceLayout": "per-verify",
+  "scenario": "core",
+  "title": "iOS 模拟器 UI 全量端到端（6 用例 / 21 张截图）：会话/终端边界、终端类型徽标、7 天窗口与既有流程回归",
+  "runId": "RUN_1798274790159",
+  "executedAt": "2026-12-26T08:48:16.000Z",
+  "complete": true,
+  "url": "",
+  "request": null,
+  "httpStatus": null,
+  "responseText": "",
+  "durationMs": null,
+  "requestSha256": null,
+  "responseSha256": null,
+  "dbRaw": "",
+  "dbSha256": null,
+  "logRaw": "",
+  "logSha256": null,
+  "keys": [],
+  "verifications": {
+    "ios-ui-suite": {
+      "caseId": "TC-UI-01",
+      "verifyId": "ios-ui-suite",
+      "type": "code-remote",
+      "runId": "RUN_1798274790159",
+      "startedAt": "2026-12-26T08:48:16.000Z",
+      "finishedAt": "2026-12-26T08:58:42.708Z",
+      "executedAt": "2026-12-26T08:48:16.000Z",
+      "durationMs": 625742,
+      "status": "OK",
+      "raw": "IOS_UI exit=0 status=0 suite=TEST SUCCEEDED passed=6 failed=0 screenshots=21 missingScreenshots=0\ncommand: /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/session-terminal-ia/e2e/run-ios-ui-tests.sh /tmp/cr-ui-workspace\nlog: runs/evidence/TC-UI-01-ios-ui-suite.log\n--- tests ---\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test01_TerminalAndStandardKeyboard]' passed (93.591 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test02_NewClaudeSessionKeyboardAndReply]' passed (40.177 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval]' passed (48.131 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' passed (75.099 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' passed (26.783 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test06_TerminalSwipeScroll]' passed (119.806 seconds)\n--- screenshots ---\n01-session-list.png 1206x2622 sha256=e6181a51b6fca208\n02-terminal.png 1206x2622 sha256=0485c3e15ca29f3b\n03-terminal-keyboard.png 1206x2622 sha256=94bf9fca6171f4b1\n04-terminal-echo.png 1206x2622 sha256=d522a376cd84f1a0\n05-new-claude-session.png 1206x2622 sha256=440bf2be3d1aafc0\n06-chat-reply.png 1206x2622 sha256=d1e2618ecdb3f163\n07-permission-request.png 1206x2622 sha256=3838c42fb3ad8cd5\n08-permission-approved.png 1206x2622 sha256=ee4bd08435e90bf8\n09-terminal-history.png 1206x2622 sha256=17b2b38b0e2c9a4c\n10-terminal-manager.png 1206x2622 sha256=85193f2bfe8fdd04\n11-settings.png 1206x2622 sha256=8e5e0a19027975bb\n12-settings-terminal-history.png 1206x2622 sha256=939639db1468578e\n13-settings-more.png 1206x2622 sha256=076223b36db109a4\n14-terminal-shortcuts.png 1206x2622 sha256=a53343ab22f77be7\n15-terminal-ctrl-armed.png 1206x2622 sha256=e6e8b5f12f262b67\n16-terminal-directory-picker.png 1206x2622 sha256=58f6bad7421ef599\n17-terminal-renamed.png 1206x2622 sha256=15cfec8f238dfe9a\n18-terminal-swipe-history.png 1206x2622 sha256=f767970c330e9d90\n19-terminal-back-to-latest.png 1206x2622 sha256=9cf0e1e7c5610c70\n20-terminal-tui-swipe-history.png 1206x2622 sha256=adfb531b16a491e2\n21-terminal-swipe-with-keyboard.png 1206x2622 sha256=878a5d969ce3d1dd\n--- log excerpt ---\n\" Button\n    t =    69.67s     Wait for dev.coderemote.app to idle\n    t =    69.67s     Find the \"dismissKeyboardButton\" Button\n    t =    69.74s     Check for interrupting elements affecting \"dismissKeyboardButton\" Button\n    t =    69.80s     Synthesize event\n    t =    70.14s     Wait for dev.coderemote.app to idle\n    t =    70.16s Waiting 4.0s for Keyboard (First Match) to not exist\n    t =    71.20s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`\n    t =    71.20s         Checking existence of `Keyboard (First Match)`\n    t =    71.26s Waiting 3.0s for Keyboard (First Match) to not exist\n    t =    72.32s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`\n    t =    72.32s         Checking existence of `Keyboard (First Match)`\n    t =    72.36s Checking existence of `\"terminalBackToLatestButton\" Button`\n    t =    72.43s Tap \"terminalBackToLatestButton\" Button\n    t =    72.43s     Wait for dev.coderemote.app to idle\n    t =    72.43s     Find the \"terminalBackToLatestButton\" Button\n    t =    72.50s     Check for interrupting elements affecting \"terminalBackToLatestButton\" Button\n    t =    72.56s     Synthesize event\n    t =    72.88s     Wait for dev.coderemote.app to idle\n    t =    72.88s Waiting 5.0s for \"terminalBackToLatestButton\" Button to not exist\n    t =    73.96s     Checking `Expect predicate `existsNoRetry == 0` for object \"terminalBackToLatestButton\" Button`\n    t =    73.96s         Checking existence of `\"terminalBackToLatestButton\" Button`\n    t =    74.09s Tap WebView at {{0.0, 116.0}, {402.0, 382.0}}[0.50, 0.35]\n    t =    74.09s     Wait for dev.coderemote.app to idle\n    t =    74.10s     Find the WebView at {{0.0, 116.0}, {402.0, 382.0}}\n    t =    74.11s     Check for interrupting elements affecting WebView\n    t =    74.16s     Synthesize event\n    t =    74.17s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    74.19s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    74.22s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =    74.54s     Wait for dev.coderemote.app to idle\n    t =    74.68s Waiting 8.0s for Keyboard (First Match) to exist\n    t =    75.74s     Checking `Expect predicate `existsNoRetry == 1` for object Keyboard (First Match)`\n    t =    75.76s         Checking existence of `Keyboard (First Match)`\n    t =    75.83s Type 'echo 'bGV0IHBhZ2U9...' into Target Application 'dev.coderemote.app'\n    t =    75.83s     Wait for dev.coderemote.app to idle\n    t =    75.83s     Find the Target Application 'dev.coderemote.app'\n    t =    75.95s     Check for interrupting elements affecting \"Code Remote\" Application\n    t =    76.04s     Synthesize event\n    t =    76.10s         Get number of matches for: Elements containing elements matching predicate 'hasKeyboardFocus == 1'\n    t =    94.77s     Wait for dev.coderemote.app to idle\n    t =    94.79s Waiting 12.0s for StaticText (First Match) to exist\n    t =    95.88s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`\n    t =    95.89s         Checking existence of `StaticText (First Match)`\n    t =    96.56s Checking existence of `Keyboard (First Match)`\n    t =    97.07s Waiting 2.0s for \"dismissKeyboardButton\" Button to exist\n    t =    98.12s     Checking `Expect predicate `existsNoRetry == 1` for object \"dismissKeyboardButton\" Button`\n    t =    98.12s         Checking existence of `\"dismissKeyboardButton\" Button`\n    t =    98.88s Tap \"dismissKeyboardButton\" Button\n    t =    98.88s     Wait for dev.coderemote.app to idle\n    t =    98.89s     Find the \"dismissKeyboardButton\" Button\n    t =    99.16s     Check for interrupting elements affecting \"dismissKeyboardButton\" Button\n    t =    99.35s     Synthesize event\n    t =    99.71s     Wait for dev.coderemote.app to idle\n    t =    99.96s Waiting 4.0s for Keyboard (First Match) to not exist\n    t =   101.01s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`\n    t =   101.01s         Checking existence of `Keyboard (First Match)`\n    t =   101.24s Waiting 3.0s for Keyboard (First Match) to not exist\n    t =   102.29s     Checking `Expect predicate `existsNoRetry == 0` for object Keyboard (First Match)`\n    t =   102.29s         Checking existence of `Keyboard (First Match)`\n    t =   102.40s Press WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.30] for 0.1 seconds, then drag to WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.75] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds \n    t =   102.40s     Wait for dev.coderemote.app to idle\n    t =   102.41s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   102.44s     Check for interrupting elements affecting WebView\n    t =   102.55s     Synthesize event\n    t =   102.56s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   102.59s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   102.61s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   102.64s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   102.67s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   103.59s     Wait for dev.coderemote.app to idle\n    t =   103.60s Waiting 6.0s for \"terminalBackToLatestButton\" Button to exist\n    t =   104.64s     Checking `Expect predicate `existsNoRetry == 1` for object \"terminalBackToLatestButton\" Button`\n    t =   104.64s         Checking existence of `\"terminalBackToLatestButton\" Button`\n    t =   104.97s Checking existence of `Keyboard (First Match)`\n    t =   105.09s Waiting 6.0s for StaticText (First Match) to exist\n    t =   106.14s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`\n    t =   106.14s         Checking existence of `StaticText (First Match)`\n    t =   106.45s Added attachment named '20-terminal-tui-swipe-history'\n    t =   106.45s Checking existence of `StaticText (First Match)`\n    t =   106.65s Press WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.80] for 0.1 seconds, then drag to WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.15] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds \n    t =   106.65s     Wait for dev.coderemote.app to idle\n    t =   106.65s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   106.67s     Check for interrupting elements affecting WebView\n    t =   106.78s     Synthesize event\n    t =   106.79s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   106.81s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   106.84s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   106.86s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   106.90s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   108.13s     Wait for dev.coderemote.app to idle\n    t =   108.13s Checking existence of `StaticText (First Match)`\n    t =   108.39s Press WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.80] for 0.1 seconds, then drag to WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.15] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds \n    t =   108.39s     Wait for dev.coderemote.app to idle\n    t =   108.40s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   108.43s     Check for interrupting elements affecting WebView\n    t =   108.57s     Synthesize event\n    t =   108.60s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   108.67s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   108.76s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   108.82s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   108.88s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   110.08s     Wait for dev.coderemote.app to idle\n    t =   110.09s Checking existence of `StaticText (First Match)`\n    t =   110.29s Checking existence of `StaticText (First Match)`\n    t =   110.49s Checking existence of `StaticText (First Match)`\n    t =   110.69s Waiting 6.0s for StaticText (First Match) to exist\n    t =   111.73s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`\n    t =   111.73s         Checking existence of `StaticText (First Match)`\n    t =   111.93s Waiting 6.0s for \"terminalBackToLatestButton\" Button to not exist\n    t =   112.99s     Checking `Expect predicate `existsNoRetry == 0` for object \"terminalBackToLatestButton\" Button`\n    t =   112.99s         Checking existence of `\"terminalBackToLatestButton\" Button`\n    t =   113.35s Press WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.30] for 0.1 seconds, then drag to WebView at {{0.0, 116.0}, {402.0, 677.0}}[0.50, 0.75] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds \n    t =   113.35s     Wait for dev.coderemote.app to idle\n    t =   113.35s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   113.38s     Check for interrupting elements affecting WebView\n    t =   113.51s     Synthesize event\n    t =   113.52s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   113.55s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   113.59s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   113.62s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   113.65s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   114.59s     Wait for dev.coderemote.app to idle\n    t =   114.59s Waiting 6.0s for \"terminalBackToLatestButton\" Button to exist\n    t =   115.64s     Checking `Expect predicate `existsNoRetry == 1` for object \"terminalBackToLatestButton\" Button`\n    t =   115.64s         Checking existence of `\"terminalBackToLatestButton\" Button`\n    t =   115.93s Tap \"terminalBackToLatestButton\" Button\n    t =   115.93s     Wait for dev.coderemote.app to idle\n    t =   115.93s     Find the \"terminalBackToLatestButton\" Button\n    t =   116.20s     Check for interrupting elements affecting \"terminalBackToLatestButton\" Button\n    t =   116.32s     Synthesize event\n    t =   116.63s     Wait for dev.coderemote.app to idle\n    t =   116.64s Waiting 6.0s for \"terminalBackToLatestButton\" Button to not exist\n    t =   117.69s     Checking `Expect predicate `existsNoRetry == 0` for object \"terminalBackToLatestButton\" Button`\n    t =   117.69s         Checking existence of `\"terminalBackToLatestButton\" Button`\n    t =   118.05s Waiting 6.0s for StaticText (First Match) to exist\n    t =   119.09s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`\n    t =   119.09s         Checking existence of `StaticText (First Match)`\n    t =   119.29s Tear Down\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test06_TerminalSwipeScroll]' passed (119.806 seconds).\nTest Suite 'PairingFlowUITests' passed at 2026-12-26 16:58:12.149.\n\t Executed 6 tests, with 0 failures (0 unexpected) in 403.587 (403.607) seconds\nTest Suite 'CodeRemoteUITests.xctest' passed at 2026-12-26 16:58:12.212.\n\t Executed 6 tests, with 0 failures (0 unexpected) in 403.587 (403.671) seconds\nTest Suite 'All tests' passed at 2026-12-26 16:58:12.214.\n\t Executed 6 tests, with 0 failures (0 unexpected) in 403.587 (403.683) seconds\n2026-12-26 16:58:39.104 xcodebuild[71115:106372188] [MT] IDETestOperationsObserverDebug: 468.508 elapsed -- Testing started completed.\n2026-12-26 16:58:39.104 xcodebuild[71115:106372188] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start\n2026-12-26 16:58:39.104 xcodebuild[71115:106372188] [MT] IDETestOperationsObserverDebug: 468.509 sec, +468.509 sec -- end\n\nTest session results, code coverage, and logs:\n\t/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/session-terminal-ia/docs/acceptance/ios-ui-20261226-164941.xcresult\n\n** TEST SUCCEEDED **\n\nTesting started\n",
+      "sha256": "1f7f3b4512bb84d3b4b0edf1ff5b53dc36d8427de9763378fd09f53128f5c1de",
+      "facts": {
+        "ok": true,
+        "exitCode": 0,
+        "passed": 6,
+        "failed": 0,
+        "tests": 6,
+        "outputFile": "runs/evidence/TC-UI-01-ios-ui-suite.log",
+        "outputSha256": "d8802e1b8827476cb7529fa88b6369e66f8da02381bf72978f1b15d8cde8f63c",
+        "text": "IOS_UI exit=0 status=0 suite=TEST SUCCEEDED passed=6 failed=0 screenshots=21 missingScreenshots=0\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test01_TerminalAndStandardKeyboard]' passed (93.591 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test02_NewClaudeSessionKeyboardAndReply]' passed (40.177 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval]' passed (48.131 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' passed (75.099 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' passed (26.783 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test06_TerminalSwipeScroll]' passed (119.806 seconds)\nscreenshots: 01-session-list.png, 02-terminal.png, 03-terminal-keyboard.png, 04-terminal-echo.png, 05-new-claude-session.png, 06-chat-reply.png, 07-permission-request.png, 08-permission-approved.png, 09-terminal-history.png, 10-terminal-manager.png, 11-settings.png, 12-settings-terminal-history.png, 13-settings-more.png, 14-terminal-shortcuts.png, 15-terminal-ctrl-armed.png, 16-terminal-directory-picker.png, 17-terminal-renamed.png, 18-terminal-swipe-history.png, 19-terminal-back-to-latest.png, 20-terminal-tui-swipe-history.png, 21-terminal-swipe-with-keyboard.png\n01-session-list.png 1206x2622 sha256=e6181a51b6fca208\n02-terminal.png 1206x2622 sha256=0485c3e15ca29f3b\n03-terminal-keyboard.png 1206x2622 sha256=94bf9fca6171f4b1\n04-terminal-echo.png 1206x2622 sha256=d522a376cd84f1a0\n05-new-claude-session.png 1206x2622 sha256=440bf2be3d1aafc0\n06-chat-reply.png 1206x2622 sha256=d1e2618ecdb3f163\n07-permission-request.png 1206x2622 sha256=3838c42fb3ad8cd5\n08-permission-approved.png 1206x2622 sha256=ee4bd08435e90bf8\n09-terminal-history.png 1206x2622 sha256=17b2b38b0e2c9a4c\n10-terminal-manager.png 1206x2622 sha256=85193f2bfe8fdd04\n11-settings.png 1206x2622 sha256=8e5e0a19027975bb\n12-settings-terminal-history.png 1206x2622 sha256=939639db1468578e\n13-settings-more.png 1206x2622 sha256=076223b36db109a4\n14-terminal-shortcuts.png 1206x2622 sha256=a53343ab22f77be7\n15-terminal-ctrl-armed.png 1206x2622 sha256=e6e8b5f12f262b67\n16-terminal-directory-picker.png 1206x2622 sha256=58f6bad7421ef599\n17-terminal-renamed.png 1206x2622 sha256=15cfec8f238dfe9a\n18-terminal-swipe-history.png 1206x2622 sha256=f767970c330e9d90\n19-terminal-back-to-latest.png 1206x2622 sha256=9cf0e1e7c5610c70\n20-terminal-tui-swipe-history.png 1206x2622 sha256=adfb531b16a491e2\n21-terminal-swipe-with-keyboard.png 1206x2622 sha256=878a5d969ce3d1dd\nle\n    t =   113.35s     Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   113.38s     Check for interrupting elements affecting WebView\n    t =   113.51s     Synthesize event\n    t =   113.52s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   113.55s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   113.59s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   113.62s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   113.65s         Find the WebView at {{0.0, 116.0}, {402.0, 677.0}}\n    t =   114.59s     Wait for dev.coderemote.app to idle\n    t =   114.59s Waiting 6.0s for \"terminalBackToLatestButton\" Button to exist\n    t =   115.64s     Checking `Expect predicate `existsNoRetry == 1` for object \"terminalBackToLatestButton\" Button`\n    t =   115.64s         Checking existence of `\"terminalBackToLatestButton\" Button`\n    t =   115.93s Tap \"terminalBackToLatestButton\" Button\n    t =   115.93s     Wait for dev.coderemote.app to idle\n    t =   115.93s     Find the \"terminalBackToLatestButton\" Button\n    t =   116.20s     Check for interrupting elements affecting \"terminalBackToLatestButton\" Button\n    t =   116.32s     Synthesize event\n    t =   116.63s     Wait for dev.coderemote.app to idle\n    t =   116.64s Waiting 6.0s for \"terminalBackToLatestButton\" Button to not exist\n    t =   117.69s     Checking `Expect predicate `existsNoRetry == 0` for object \"terminalBackToLatestButton\" Button`\n    t =   117.69s         Checking existence of `\"terminalBackToLatestButton\" Button`\n    t =   118.05s Waiting 6.0s for StaticText (First Match) to exist\n    t =   119.09s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`\n    t =   119.09s         Checking existence of `StaticText (First Match)`\n    t =   119.29s Tear Down\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test06_TerminalSwipeScroll]' passed (119.806 seconds).\nTest Suite 'PairingFlowUITests' passed at 2026-12-26 16:58:12.149.\n\t Executed 6 tests, with 0 failures (0 unexpected) in 403.587 (403.607) seconds\nTest Suite 'CodeRemoteUITests.xctest' passed at 2026-12-26 16:58:12.212.\n\t Executed 6 tests, with 0 failures (0 unexpected) in 403.587 (403.671) seconds\nTest Suite 'All tests' passed at 2026-12-26 16:58:12.214.\n\t Executed 6 tests, with 0 failures (0 unexpected) in 403.587 (403.683) seconds\n2026-12-26 16:58:39.104 xcodebuild[71115:106372188] [MT] IDETestOperationsObserverDebug: 468.508 elapsed -- Testing started completed.\n2026-12-26 16:58:39.104 xcodebuild[71115:106372188] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start\n2026-12-26 16:58:39.104 xcodebuild[71115:106372188] [MT] IDETestOperationsObserverDebug: 468.509 sec, +468.509 sec -- end\n\nTest session results, code coverage, and logs:\n\t/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/session-terminal-ia/docs/acceptance/ios-ui-20261226-164941.xcresult\n\n** TEST SUCCEEDED **\n\nTesting started\n",
+        "kind": "ios-ui",
+        "suiteStatus": "TEST SUCCEEDED",
+        "screenshots": [
+          {
+            "name": "01-session-list.png",
+            "file": "runs/screenshots/01-session-list.png",
+            "sha256": "e6181a51b6fca208fd9681aaf7f54de0b68fd6101401cbd409dfc1dcda2e775e",
+            "bytes": 516244,
+            "width": 1206,
+            "height": 2622,
+            "label": "session-list"
+          },
+          {
+            "name": "02-terminal.png",
+            "file": "runs/screenshots/02-terminal.png",
+            "sha256": "0485c3e15ca29f3b556fbde9dfb8e0ed41b33a661be6874fcab8981b4d8351e4",
+            "bytes": 141727,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal"
+          },
+          {
+            "name": "03-terminal-keyboard.png",
+            "file": "runs/screenshots/03-terminal-keyboard.png",
+            "sha256": "94bf9fca6171f4b19c87530ba8ce58e78e0462373c4625e7c950c24a37efedb5",
+            "bytes": 205686,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-keyboard"
+          },
+          {
+            "name": "04-terminal-echo.png",
+            "file": "runs/screenshots/04-terminal-echo.png",
+            "sha256": "d522a376cd84f1a04af5298ed53a232bf7ee5494c06b52d238daa4f7585f1ab1",
+            "bytes": 234263,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-echo"
+          },
+          {
+            "name": "05-new-claude-session.png",
+            "file": "runs/screenshots/05-new-claude-session.png",
+            "sha256": "440bf2be3d1aafc008bd3b641bec272f4a8f4cda5f50cf43bf826524a68c8e17",
+            "bytes": 237301,
+            "width": 1206,
+            "height": 2622,
+            "label": "new-claude-session"
+          },
+          {
+            "name": "06-chat-reply.png",
+            "file": "runs/screenshots/06-chat-reply.png",
+            "sha256": "d1e2618ecdb3f163ba9e266ddf1ae03ae6ef7489f07d5ab2a4b3eafc63da4395",
+            "bytes": 141244,
+            "width": 1206,
+            "height": 2622,
+            "label": "chat-reply"
+          },
+          {
+            "name": "07-permission-request.png",
+            "file": "runs/screenshots/07-permission-request.png",
+            "sha256": "3838c42fb3ad8cd5b284763ace850ef2010aed16c0899eaa9ca25c43f10d9042",
+            "bytes": 457139,
+            "width": 1206,
+            "height": 2622,
+            "label": "permission-request"
+          },
+          {
+            "name": "08-permission-approved.png",
+            "file": "runs/screenshots/08-permission-approved.png",
+            "sha256": "ee4bd08435e90bf86bc4001cb7896f9b0466d89f72a727f10f3d0eea194222e1",
+            "bytes": 164949,
+            "width": 1206,
+            "height": 2622,
+            "label": "permission-approved"
+          },
+          {
+            "name": "09-terminal-history.png",
+            "file": "runs/screenshots/09-terminal-history.png",
+            "sha256": "17b2b38b0e2c9a4c3c1290603ed3a55b4be45776a028af042f30acf191bd3e58",
+            "bytes": 432108,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-history"
+          },
+          {
+            "name": "10-terminal-manager.png",
+            "file": "runs/screenshots/10-terminal-manager.png",
+            "sha256": "85193f2bfe8fdd04da555f16d8ddb8fd434c930ef23021a669d5f14aaa812342",
+            "bytes": 448442,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-manager"
+          },
+          {
+            "name": "11-settings.png",
+            "file": "runs/screenshots/11-settings.png",
+            "sha256": "8e5e0a19027975bb616457a1610aff40e27e4d47980d34ed24468d2674cf7e1c",
+            "bytes": 401876,
+            "width": 1206,
+            "height": 2622,
+            "label": "settings"
+          },
+          {
+            "name": "12-settings-terminal-history.png",
+            "file": "runs/screenshots/12-settings-terminal-history.png",
+            "sha256": "939639db1468578ea1c4fc7e4658a5a42f672533fd73856e44df04f4992e4125",
+            "bytes": 223797,
+            "width": 1206,
+            "height": 2622,
+            "label": "settings-terminal-history"
+          },
+          {
+            "name": "13-settings-more.png",
+            "file": "runs/screenshots/13-settings-more.png",
+            "sha256": "076223b36db109a4c5b871dc7866de225ad73920d8c655aa6b47b528d0ec7fc4",
+            "bytes": 719624,
+            "width": 1206,
+            "height": 2622,
+            "label": "settings-more"
+          },
+          {
+            "name": "14-terminal-shortcuts.png",
+            "file": "runs/screenshots/14-terminal-shortcuts.png",
+            "sha256": "a53343ab22f77be7c6c63fa50ea5ea91789d8c5d62ce278bc7c8b9ebec3110d0",
+            "bytes": 295546,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-shortcuts"
+          },
+          {
+            "name": "15-terminal-ctrl-armed.png",
+            "file": "runs/screenshots/15-terminal-ctrl-armed.png",
+            "sha256": "e6e8b5f12f262b670c2ab62d32475c94ee330531a156810c864aac6bf0099e77",
+            "bytes": 245048,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-ctrl-armed"
+          },
+          {
+            "name": "16-terminal-directory-picker.png",
+            "file": "runs/screenshots/16-terminal-directory-picker.png",
+            "sha256": "58f6bad7421ef599b9a0ebb83d2295cafebce7a9b257a5595e36eeb1595e949e",
+            "bytes": 187564,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-directory-picker"
+          },
+          {
+            "name": "17-terminal-renamed.png",
+            "file": "runs/screenshots/17-terminal-renamed.png",
+            "sha256": "15cfec8f238dfe9af9fe69150d0dd4b90faaf7f00b0155c9f5dea628dbbf7811",
+            "bytes": 128983,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-renamed"
+          },
+          {
+            "name": "18-terminal-swipe-history.png",
+            "file": "runs/screenshots/18-terminal-swipe-history.png",
+            "sha256": "f767970c330e9d901460189675bbd4b75d807e287dbfc8e9e2c2d78b75d88b4d",
+            "bytes": 343102,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-swipe-history"
+          },
+          {
+            "name": "19-terminal-back-to-latest.png",
+            "file": "runs/screenshots/19-terminal-back-to-latest.png",
+            "sha256": "9cf0e1e7c5610c700e46e201bd67cbb50ebf4e1bf0aa86ceda3a354098b3fc8f",
+            "bytes": 311128,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-back-to-latest"
+          },
+          {
+            "name": "20-terminal-tui-swipe-history.png",
+            "file": "runs/screenshots/20-terminal-tui-swipe-history.png",
+            "sha256": "adfb531b16a491e24d13d42f57f4e97433f7f17d6fbdcad602a3782320b02c0f",
+            "bytes": 235364,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-tui-swipe-history"
+          },
+          {
+            "name": "21-terminal-swipe-with-keyboard.png",
+            "file": "runs/screenshots/21-terminal-swipe-with-keyboard.png",
+            "sha256": "878a5d969ce3d1ddff7e07dbbbe681f3199bb9ec87226b86b16893d5efb5acaa",
+            "bytes": 327199,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-swipe-with-keyboard"
+          }
+        ],
+        "screenshotNames": [
+          "01-session-list.png",
+          "02-terminal.png",
+          "03-terminal-keyboard.png",
+          "04-terminal-echo.png",
+          "05-new-claude-session.png",
+          "06-chat-reply.png",
+          "07-permission-request.png",
+          "08-permission-approved.png",
+          "09-terminal-history.png",
+          "10-terminal-manager.png",
+          "11-settings.png",
+          "12-settings-terminal-history.png",
+          "13-settings-more.png",
+          "14-terminal-shortcuts.png",
+          "15-terminal-ctrl-armed.png",
+          "16-terminal-directory-picker.png",
+          "17-terminal-renamed.png",
+          "18-terminal-swipe-history.png",
+          "19-terminal-back-to-latest.png",
+          "20-terminal-tui-swipe-history.png",
+          "21-terminal-swipe-with-keyboard.png"
+        ],
+        "screenshotCount": 21,
+        "allShotsOk": true,
+        "missingShots": []
+      },
+      "error": null,
+      "payloadSha256": "08407b55174341886b143b8282158ff2431a64191b1426e16a3dbe8b456f386d"
+    }
+  }
+}

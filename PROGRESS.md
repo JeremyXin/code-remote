@@ -4,7 +4,7 @@
 
 ## 当前分支
 
-`worktree-session-terminal-ia`（基于 `main 5d11c88`）；工作区包含「会话与终端信息架构收拢 + 历史会话 7 天窗口」主题改动（`docs/plans/2026-12-25-session-terminal-ia/`），已通过 review r1–r3（Critical=0 / Major=0）与验收评测（publishable=true、语义审计 PASS），待按逻辑拆分提交并开 PR。
+`fix/collapse-history-default`（基于已合并到 main 的 `6427e1d`）；「会话与终端信息架构收拢 + 历史会话 7 天窗口」已通过 PR #4 合并；当前工作区追加修复用户真机反馈的「历史分区默认全量展开」——默认折叠最新 3 条 + `toggleAllHistoryButton`「展开全部历史会话（共 N 个）」/「收起历史会话」，展开更早不强制铺开 recent。通过 review r4（Critical=0 / Major=0，5 Minor 已修）与验收评测（4/4 PASS、publishable=true、语义审计 PASS，runId `RUN_1798366279776`），待提交/PR。
 
 ## 本轮工作（2026-12-26 会话与终端 IA + 历史 7 天窗口，待提交）
 

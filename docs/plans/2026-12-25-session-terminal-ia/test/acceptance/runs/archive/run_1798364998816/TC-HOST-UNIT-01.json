@@ -1,0 +1,50 @@
+{
+  "caseId": "TC-HOST-UNIT-01",
+  "evidenceLayout": "per-verify",
+  "scenario": "core",
+  "title": "Host 全量单元（52 用例）：历史窗口/分页游标/搜索排除活跃、terminalKind 持久化与既有回归",
+  "runId": "RUN_1798362158483",
+  "executedAt": "2026-12-27T09:02:38.000Z",
+  "complete": true,
+  "url": "",
+  "request": null,
+  "httpStatus": null,
+  "responseText": "",
+  "durationMs": null,
+  "requestSha256": null,
+  "responseSha256": null,
+  "dbRaw": "",
+  "dbSha256": null,
+  "logRaw": "",
+  "logSha256": null,
+  "keys": [],
+  "verifications": {
+    "node-host-unit": {
+      "caseId": "TC-HOST-UNIT-01",
+      "verifyId": "node-host-unit",
+      "type": "code-remote",
+      "runId": "RUN_1798362158483",
+      "startedAt": "2026-12-27T09:02:38.000Z",
+      "finishedAt": "2026-12-27T09:05:38.534Z",
+      "executedAt": "2026-12-27T09:02:38.000Z",
+      "durationMs": 180024,
+      "status": "BLOCKED",
+      "raw": "NODE_TEST TIMEOUT: node --test host/test/*.test.ts\n✔ phaseForStatus and safeParseAgents normalize CLI and managed statuses (3.578916ms)\n✔ session.list attaches phase, keeps waiting agents and drops ended entries (594.7975ms)\n✔ external agent status changes broadcast session.updated while a client is online (820.008583ms)\n✔ first poll with existing external agents broadcasts a baseline refresh (43.889917ms)\n✔ managed claude.status changes and idle sweeps broadcast session.updated once (148.216042ms)\n✔ listAgentsResult reports discovery failure instead of an empty success (10.088833ms)\n✔ managed sessions are removed from the active list when the SDK loop ends or errors (59.626084ms)\n✔ sweepIdle closes only idle managed sessions past the TTL (28.738333ms)\n✔ teardown denies pending permissions and notifies clients (27.954792ms)\n✔ reopened forked session keeps its origin and disposeAll clears origins (1.048792ms)\n✔ claude.close emits exactly one session.updated through the managed status bridge (108.424125ms)\n✔ claude.send on a closed session returns the session_closed code over the protocol (7.786208ms)\n✔ real agent discovery filters ended entries and keeps phases (287.605583ms)\n✔ fork origin metadata is capped and evicts the oldest entry (22.921875ms)\n✔ reopened fork keeps the original fork cwd for history fallback (23.974042ms)\n✔ listManaged exposes normalized phase and lastActivityAt for managed statuses (39.110083ms)\n✔ concurrent agent discovery calls share a single CLI subprocess (277.336042ms)\n✔ internal validation errors use Chinese user-facing copy (30.4205ms)\n✔ loadSessionActivityTimes picks the newest metadata timestamp and ignores broken files (4.07675ms)\n✔ external agents get lastActivityAt from session metadata with startedAt fallback (510.415333ms)\n✔ openChecked grace ignores only our own lingering process, never new or pre-existing external ones (415.574708ms)\n✔ openChecked grace expires and concurrent reopen is idempotent (978.493458ms)\n✔ history window filters recent 7 days before limit and paginates/searches older sessions (3.153291ms)\n✔ history pagination keeps same-millisecond sessions via sessionId tie-break cursor (0.598625ms)\n✔ server claude.historyList validates scope and forwards pagination/search options (8.779709ms)\n✔ pairing code: redeem once, returns token, token verifies (7.818417ms)\n✔ pairing code is single-use (5.005042ms)\n✔ pairing code expires (1.444666ms)\n✔ pairing code locks after max failed attempts (0.714875ms)\n✔ devices persist, token hash stored (not raw), revoke invalidates token (3.145ms)\n✔ re-pairing same deviceId rotates token (324.044209ms)\n✔ pairing payload roundtrip through coderemote:// URI (1.221875ms)\n✔ decodePairingPayload rejects garbage (0.603084ms)\n✔ base64 helpers roundtrip utf8 (0.154542ms)\n✔ RingBuffer seq starts at 1 and afterSeq boundary (0.170083ms)\n✔ RingBuffer evicts old chunks beyond maxBytes but keeps newest (0.096333ms)\n✔ tunnel URL parsers (0.42525ms)\n✔ safeParseAgents keeps agent id, kind, pid and state fallback (1.173667ms)\n✔ workspace.browse, workspace.list persistence and terminal.openClaudeSession (842.039ms)\n✔ terminal.create delivers initialCommand after the shell starts (535.323416ms)\n✔ ClaudeManager.dialogueHistory filters tools, pages whole turns with uuid cursor (3.267666ms)\n✔ ClaudeManager.open(fork:true) materializes parent transcript and history keeps latest 300 messages (1.854125ms)\n✔ terminal: create, echo output, seq monotonic, attach replay (21.259792ms)\n✖ terminal: resize updates pty size (8009.995417ms)\n✖ terminal: process exit emits exit event and marks dead (8015.562291ms)\n✔ terminal history: persisted on kill, rename live/history, delete/clear, host-restart (28.212042ms)\n✔ terminal: invalid cwd rejected (1.288958ms)\n✔ terminal: terminalKind and claudeSessionId persist in info and history (16.092542ms)\n",
+      "sha256": "78d8dd4e225fa20d1b61383faac91e0d7c365c7db1540da8e816dc55ba6e434b",
+      "facts": {
+        "ok": false,
+        "exitCode": 1,
+        "passed": 0,
+        "failed": 0,
+        "tests": 0,
+        "outputFile": "",
+        "outputSha256": "",
+        "text": "TIMEOUT after 180000ms",
+        "kind": "node-test",
+        "error": "TIMEOUT after 180000ms"
+      },
+      "error": "TIMEOUT after 180000ms",
+      "payloadSha256": "ce7c7dd0c58352cb2ca4aa1e9f8a3a941bd1436b8c1247d3bb8bca7f42712b16"
+    }
+  }
+}

@@ -72,6 +72,27 @@ final class PairingFlowUITests: XCTestCase {
             "history header accessibility label should expose window and count"
         )
 
+        // History stays collapsed to the newest few rows by default and expands on demand.
+        let toggleHistory = app.buttons["toggleAllHistoryButton"]
+        for _ in 0..<3 where !toggleHistory.exists {
+            app.swipeUp()
+        }
+        XCTAssertTrue(toggleHistory.waitForExistence(timeout: 5), "history should expose an expand toggle")
+        XCTAssertTrue(
+            toggleHistory.label.contains("展开全部历史会话"),
+            "history toggle should describe expanding the full window"
+        )
+        XCTAssertTrue(
+            app.buttons["historyClaudeRow-2"].waitForExistence(timeout: 2),
+            "collapsed history should show the newest 3 rows"
+        )
+        XCTAssertFalse(app.buttons["historyClaudeRow-3"].exists, "collapsed history should hide rows past the default limit")
+        toggleHistory.tap()
+        XCTAssertTrue(
+            app.buttons["historyClaudeRow-3"].waitForExistence(timeout: 5),
+            "expanding history should reveal rows past the default limit"
+        )
+
         // Switch to the Terminals tab
         let terminalsTab = app.buttons["tabBar-terminals"]
         XCTAssertTrue(terminalsTab.waitForExistence(timeout: 5), "floating tab bar should exist")

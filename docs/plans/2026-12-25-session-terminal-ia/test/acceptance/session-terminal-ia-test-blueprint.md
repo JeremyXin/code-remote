@@ -12,7 +12,7 @@
 |---|---|---|---|
 | REQ-1 | 会话/终端边界：终端 Tab 不再重复列出「电脑上的活跃 Claude 会话」（仅保留底部跨页引导 `terminalGoToSessionsButton`）；会话页外部会话行无重复终端按钮（`openSessionTerminalButton-*` 不存在于已确认外部会话存在的列表）；等待提示条按钮按托管/外部显示「审批/去接管」；只读详情主操作收敛为「接管为实时终端」/「分叉继续聊天」 | README REQ-1 / design/r1 | P0 |
 | REQ-2 | 终端类型区分：Host `terminalKind`/`claudeSessionId` 默认 `shell`，background attach 传 `claude-attach`、fork/resume 传 `claude-resume`，运行中信息与历史记录持久化且兼容旧记录；iOS 徽标区分「普通终端」（描边）与「Claude 接管」（暖陶），标题清洗去 `Claude · ` 前缀；历史行显示「原 Claude 接管」并说明「重新打开」启动新的普通 Shell | README REQ-2 / design/r1 | P0 |
-| REQ-3 | 历史 7 天窗口：Host `listHistoryWindow` 先按 7 天过滤再截断并排除活跃会话，返回 `claudeHistoryMeta {windowDays, hasOlder, olderCount}`；`claude.historyList` 支持 `scope=older|all`、`query`（title/cwd 大小写不敏感）、`(lastModified, sessionId)` 组合游标、`limit` clamp、`totalMatched`（游标前），统一排除活跃会话；iOS 默认 7 天、展开更早/收起/加载更多、搜索状态机（防抖/取消/迟到防护/降级重试/加载更多/失败重试）、窗口文案由 `historyWindowDays` 派生、不删除磁盘 transcript | README REQ-3 / design/r1 | P0 |
+| REQ-3 | 历史 7 天窗口：Host `listHistoryWindow` 先按 7 天过滤再截断并排除活跃会话，返回 `claudeHistoryMeta {windowDays, hasOlder, olderCount}`；`claude.historyList` 支持 `scope=older|all`、`query`（title/cwd 大小写不敏感）、`(lastModified, sessionId)` 组合游标、`limit` clamp、`totalMatched`（游标前），统一排除活跃会话；iOS 默认 7 天、历史分区默认折叠为最新 3 条并可点选展开/收起、展开更早/收起/加载更多、搜索状态机（防抖/取消/迟到防护/降级重试/加载更多/失败重试）、窗口文案由 `historyWindowDays` 派生、不删除磁盘 transcript | README REQ-3 / design/r1 | P0 |
 | REQ-4 | 既有能力回归：托管聊天、外部只读/接管基础能力、权限审批、终端键盘/滑动/历史/设置全量模拟器 UI 与 Host/iOS 单测通过；真机与公网人工项登记 L5 | README REQ-4 / ACCEPTANCE | P1（人工部分 L5） |
 
 ## 2. 变更影响面
@@ -51,6 +51,7 @@
 | 搜索输入时 `claudeHistoryMeta` 未到达或断线 | iOS 暂不请求/清空，元数据到达或重连后 `rescheduleHistorySearchIfNeeded(force:)` | 自动补发搜索，不显示「已搜索全部历史 · 共 0 条」；离线时展示本地结果与重连后补发文案 | 代码审查（状态机本身由 TC-IOS-UNIT-01 覆盖） |
 | 搜索请求失败 | controller 置 `isDegraded`、清结果、`settledQuery=query` | UI 显示「暂无法搜索 7 天前历史，当前仅展示最近 7 天结果」+ 本地匹配 + 重试按钮 | TC-IOS-UNIT-01、代码审查 |
 | 搜索还有下一页 | 点击「加载更多搜索结果」 | 转发组合游标并去重合并，`hasMore` 更新；失败显示内联重试并保留已有结果 | TC-IOS-UNIT-01、代码审查 |
+| 历史分区默认状态 | `.all` 筛选且无搜索：仅渲染最新 3 条 + `toggleAllHistoryButton`「展开全部历史会话（共 N 个）」；切到 `.history` 筛选或搜索态展示完整窗口；展开更早不强制铺开最近窗口 | 默认显示 3 条（`historyClaudeRow-2` 存在、`historyClaudeRow-3` 不存在）；点击展开在原位置出现 `historyClaudeRow-3`；不删除数据 | TC-UI-01、代码审查 |
 | 展开更早加载中收起 | `collapseOlderHistory` 取消任务并递增 generation | 迟到响应被丢弃，不自动重新展开，loading 复位 | 代码审查 + TC-HOST-UNIT-01（分页语义） |
 | 旧 Host 无 `claudeHistoryMeta` | iOS 用 `ClaudeHistoryWindow.split` 本地切分 | 仍按 7 天展示并可用 `listHistory` 历史 | TC-IOS-UNIT-01 |
 | 终端页存在外部活跃 Claude | 不显示旧区块，底部显示 `terminalGoToSessionsButton` 引导 | 点击切回会话 Tab，外部会话行存在 | TC-UI-01 |
@@ -91,7 +92,7 @@ terminal.create(default shell) / terminal.openClaudeSession(background→claude-
 | CP-HOST-TERMINAL-KIND | req | REQ-2 | terminalKind 默认/传递/持久化/旧记录 | TC-HOST-UNIT-01 |
 | CP-IOS-SEARCH-STATE | state-transition | REQ-3 | 搜索控制器防抖/取消/迟到/降级/分页/失败重试 | TC-IOS-UNIT-01 |
 | CP-IOS-MODELS-COMPAT | boundary | REQ-1、REQ-3 | 可选字段/旧 Host 兜底、窗口 split/merge、游标转发 | TC-IOS-UNIT-01 |
-| CP-UI-BOUNDARY-TERMINAL | req | REQ-1、REQ-2 | 模拟器 UI：边界、徽标、重开说明、7 天标题、跨页引导 | TC-UI-01 |
+| CP-UI-BOUNDARY-TERMINAL | req | REQ-1、REQ-2、REQ-3 | 模拟器 UI：边界、徽标、重开说明、7 天标题/默认折叠展开、跨页引导 | TC-UI-01 |
 | CP-UI-REGRESSION | req | REQ-4 | 全量 6 用例 + 21 张同次截图 | TC-UI-01、TC-E2E-01 |
 | CP-OLDER-SEARCH-VISUAL | req | REQ-3 | 22/23 截图 | notCovered（真实转录非确定夹具；Host/iOS 单测覆盖） |
 | CP-MANUAL-L5 | req | REQ-4 | 真机/公网人工验收 | notCovered（人工验收 L5） |

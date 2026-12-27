@@ -417,6 +417,41 @@ export class HostServer {
         const messages = await this.#opts.claude.history(sessionId, cwd);
         return { messages };
       }
+      case 'claude.historyList': {
+        const scope = frame.scope === 'all' || frame.scope === 'older' ? frame.scope : null;
+        if (!scope) throw new HostError('bad_request', 'scope 必须为 older 或 all');
+        const windowDays =
+          typeof frame.windowDays === 'number' && Number.isFinite(frame.windowDays) && frame.windowDays >= 0
+            ? Math.trunc(frame.windowDays)
+            : undefined;
+        const query = typeof frame.query === 'string' ? frame.query : undefined;
+        const beforeLastModified =
+          typeof frame.beforeLastModified === 'number' && Number.isFinite(frame.beforeLastModified)
+            ? frame.beforeLastModified
+            : undefined;
+        const beforeSessionId =
+          typeof frame.beforeSessionId === 'string' && frame.beforeSessionId ? frame.beforeSessionId : undefined;
+        const limit =
+          typeof frame.limit === 'number' && Number.isFinite(frame.limit) && frame.limit > 0
+            ? Math.trunc(frame.limit)
+            : undefined;
+        const [managed, agentsResult] = await Promise.all([
+          Promise.resolve(this.#opts.claude.listManaged()),
+          this.#opts.claude.listActiveFromAgentsResult(),
+        ]);
+        if (agentsResult.ok) this.#lastKnownAgents = agentsResult.agents;
+        const external = agentsResult.ok ? agentsResult.agents : (this.#lastKnownAgents ?? []);
+        const excludeSessionIds = new Set([...managed.map((m) => m.sessionId), ...external.map((a) => a.sessionId)]);
+        return this.#opts.claude.listHistoryPage({
+          scope,
+          windowDays,
+          query,
+          beforeLastModified,
+          beforeSessionId,
+          limit,
+          excludeSessionIds,
+        });
+      }
       case 'claude.sessionInfo': {
         const sessionId = this.#requireString(frame, 'sessionId');
         const status = this.#opts.claude.sessionStatus(sessionId);
@@ -511,10 +546,9 @@ export class HostServer {
   }
 
   async #sessionList(): Promise<SessionListData> {
-    const [managed, agentsResult, history] = await Promise.all([
+    const [managed, agentsResult] = await Promise.all([
       Promise.resolve(this.#opts.claude.listManaged()),
       this.#opts.claude.listActiveFromAgentsResult(),
-      this.#opts.claude.listHistory(),
     ]);
     if (agentsResult.ok) this.#lastKnownAgents = agentsResult.agents;
     // A transient `claude agents` failure keeps the last good external snapshot instead of clearing the list.
@@ -523,11 +557,16 @@ export class HostServer {
     const claudeActive = [...managed, ...external.filter((a) => !seen.has(a.sessionId))]
       .map((a): ClaudeActiveSessionInfo => (a.phase ? a : { ...a, phase: phaseForStatus(a.status) }))
       .filter((a) => a.phase !== 'ended');
+    const historyWindow = await this.#opts.claude.listHistoryWindow({
+      limit: 100,
+      excludeSessionIds: new Set(claudeActive.map((a) => a.sessionId)),
+    });
     return {
       claudeActive,
       terminal: this.#opts.terminal.list(),
       terminalHistory: this.#opts.terminal.listHistory(),
-      claudeHistory: history,
+      claudeHistory: historyWindow.sessions,
+      claudeHistoryMeta: historyWindow.meta,
     };
   }
 
@@ -652,12 +691,15 @@ export class HostServer {
     }
     const title = `Claude · ${agent.title || '会话'}`;
     this.#rememberWorkspace(cwd);
+    const terminalKind = agentKind === 'background' && !fork ? 'claude-attach' : 'claude-resume';
     const info = this.#opts.terminal.create({
       cwd,
       title,
       initialCommand: command,
       cols: 80,
       rows: 24,
+      terminalKind,
+      claudeSessionId: target,
     });
     this.broadcast('session.updated', {});
     return { sessionId: info.sessionId, title: info.title, command, agentKind };

@@ -61,6 +61,17 @@ final class PairingFlowUITests: XCTestCase {
         let app = try launchPaired()
         attachScreenshot(app, name: "01-session-list")
 
+        // History shows the 7-day window header.
+        let historyHeader = app.staticTexts["sessionHistoryWindowHeader"]
+        for _ in 0..<3 where !historyHeader.exists {
+            app.swipeUp()
+        }
+        XCTAssertTrue(historyHeader.waitForExistence(timeout: 5), "history section should expose the 7-day window header")
+        XCTAssertTrue(
+            historyHeader.label.contains("历史会话，最近 7 天，共"),
+            "history header accessibility label should expose window and count"
+        )
+
         // Switch to the Terminals tab
         let terminalsTab = app.buttons["tabBar-terminals"]
         XCTAssertTrue(terminalsTab.waitForExistence(timeout: 5), "floating tab bar should exist")
@@ -225,6 +236,8 @@ final class PairingFlowUITests: XCTestCase {
         XCTAssertTrue(terminalsTab.waitForExistence(timeout: 5))
         terminalsTab.tap()
         XCTAssertTrue(app.buttons["addTerminalButton"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.staticTexts["电脑上的活跃 Claude 会话"].exists, "terminal tab should not duplicate PC Claude sessions")
+        XCTAssertFalse(app.buttons["toggleActiveClaudeSection"].exists, "terminal tab should not expose the old active Claude section")
 
         // Create a terminal using the host directory browser and pick a new path
         app.buttons["addTerminalButton"].tap()
@@ -286,7 +299,37 @@ final class PairingFlowUITests: XCTestCase {
         tapBack(app)
         let liveRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'terminalRow-'")).firstMatch
         XCTAssertTrue(liveRow.waitForExistence(timeout: 10), "reopened terminal should be listed as running")
+        XCTAssertTrue(liveRow.label.contains("普通终端"), "plain shell terminal row should carry the 普通终端 badge")
         attachScreenshot(app, name: "10-terminal-manager")
+
+        let reopenNote = app.staticTexts["terminalHistoryReopenNote"]
+        for _ in 0..<3 where !reopenNote.exists {
+            app.swipeUp()
+        }
+        XCTAssertTrue(reopenNote.waitForExistence(timeout: 5), "terminal history should explain reopen starts a new shell")
+        XCTAssertTrue(reopenNote.label.contains("新的普通 Shell"), "reopen note should mention 新的普通 Shell")
+
+        // The UI test host injects one deterministic external active Claude session, so the
+        // cross-tab guidance must be present and tappable.
+        let goToSessions = app.buttons["terminalGoToSessionsButton"]
+        for _ in 0..<6 where !goToSessions.exists {
+            app.swipeUp()
+        }
+        XCTAssertTrue(goToSessions.waitForExistence(timeout: 5), "external active session should surface cross-tab guidance")
+        goToSessions.tap()
+        XCTAssertTrue(
+            app.staticTexts["活跃 Claude 会话"].waitForExistence(timeout: 8),
+            "cross-tab guidance should switch back to the sessions tab"
+        )
+        let externalRow = app.buttons["activeClaudeRow-11111111-2222-4333-8444-555555555555"]
+        for _ in 0..<3 where !externalRow.exists {
+            app.swipeDown()
+        }
+        XCTAssertTrue(externalRow.waitForExistence(timeout: 8), "sessions tab should list the external active Claude session")
+        XCTAssertFalse(
+            app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'openSessionTerminalButton-'")).firstMatch.exists,
+            "session rows should not duplicate the terminal takeover button"
+        )
     }
 
     func test05_Settings() throws {

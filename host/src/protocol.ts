@@ -115,6 +115,26 @@ export interface ClaudeHistorySessionInfo {
   fileSize?: number | undefined;
 }
 
+export interface ClaudeHistoryMeta {
+  /** Window (days) applied to the default claudeHistory list; 0 means no time window. */
+  windowDays: number;
+  /** True when non-archived history exists outside the window. */
+  hasOlder: boolean;
+  /** Total non-archived sessions outside the window (optional for older hosts). */
+  olderCount?: number | undefined;
+}
+
+export interface ClaudeHistoryListData {
+  sessions: ClaudeHistorySessionInfo[];
+  hasMore: boolean;
+  nextBeforeLastModified?: number | undefined;
+  /** Tie-break cursor for sessions sharing the same lastModified millisecond. */
+  nextBeforeSessionId?: string | undefined;
+  totalMatched?: number | undefined;
+}
+
+export type TerminalSessionKind = 'shell' | 'claude-attach' | 'claude-resume';
+
 export interface TerminalInfo {
   sessionId: string;
   kind: 'terminal';
@@ -125,6 +145,10 @@ export interface TerminalInfo {
   cols: number;
   rows: number;
   exitCode?: number | undefined;
+  /** Origin of this PTY: plain shell or a Claude takeover PTY. Optional for older hosts. */
+  terminalKind?: TerminalSessionKind | undefined;
+  /** Target Claude session id when this PTY was created by terminal.openClaudeSession. */
+  claudeSessionId?: string | undefined;
 }
 
 export interface TerminalHistoryInfo {
@@ -137,6 +161,8 @@ export interface TerminalHistoryInfo {
   closedAt: number;
   exitCode?: number | undefined;
   reason: 'exited' | 'closed' | 'host-restart';
+  /** Original PTY kind; optional for records persisted by older hosts. */
+  terminalKind?: TerminalSessionKind | undefined;
 }
 
 export interface SessionListData {
@@ -144,6 +170,8 @@ export interface SessionListData {
   terminal: TerminalInfo[];
   terminalHistory: TerminalHistoryInfo[];
   claudeHistory: ClaudeHistorySessionInfo[];
+  /** Window metadata for claudeHistory; optional so older hosts still decode. */
+  claudeHistoryMeta?: ClaudeHistoryMeta | undefined;
 }
 
 export function b64encode(buf: Buffer | string): string {

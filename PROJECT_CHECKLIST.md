@@ -85,3 +85,11 @@
 - xterm.js（当前打包版本）：`term.buffer.active.type` 返回 `normal/alternate`；`term.modes.mouseTrackingMode` 与 `term._core.coreMouseService.areMouseEventsActive` 可检测鼠标上报（升级 xterm.js 前重新验证）。
 - 真机：`xcrun devicectl list devices` 查状态；`unavailable/Locked` 时先插线解锁；`xcrun devicectl device install app --device <udid> <app>`；`xcrun devicectl device process launch --device <udid> dev.coderemote.app`。
 - 本机网络：项目环境常用代理 `127.0.0.1:7897`；代理 TLS/HTTP 失败时不要关闭 `sslVerify`；SSH 认证可用时可通过 `git@github.com:...` 推送并以远端 SHA 为准。
+
+
+## 9. 本轮沉淀（2026-12-26 会话/终端 IA）
+
+- 行为口径变更（如「活跃会话从历史排除」）必须同步盘点既有协议 E2E/验收断言；`npm run verify` 不含 `e2e/`，提交前需单独跑相关协议 E2E（`node --test --test-concurrency=1 --test-name-pattern ... e2e/acceptance.test.ts`）。
+- 在 Claude Code 壳内启动测试 Host 时，环境变量 `CLAUDE_CODE_EXECPATH` 会让 `#execAgents` 绕过 PATH 夹具；需 `env -u CLAUDE_CODE_EXECPATH PATH="$HOST_BIN:$PATH"` 才能稳定注入固定外部会话。
+- 异步交互状态机（防抖/取消/分页/降级）应抽成可注入 fetcher 的 `@MainActor` 控制器并配 `waitUntil` 单测，避免固定 `Task.sleep` 竞态；取消后必须复位 loading 并丢弃迟到响应，更早分页用 generation 防止收起后自动展开。
+- 无障碍分区标题的 `accessibilityLabel` 断言要包含新增格式（如「历史会话，最近 7 天，共」），仅 `contains("最近 7 天")` 会被可见标题蒙混，无法拦住回归。

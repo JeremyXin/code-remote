@@ -5,7 +5,7 @@ import { EventEmitter } from 'node:events';
 import { spawn } from 'node-pty';
 import type { IPty } from 'node-pty';
 import { createRequire } from 'node:module';
-import { clampInt, type TerminalHistoryInfo, type TerminalInfo } from './protocol.ts';
+import { clampInt, type TerminalHistoryInfo, type TerminalInfo, type TerminalSessionKind } from './protocol.ts';
 
 /** node-pty prebuilt spawn-helper sometimes lacks its executable bit after npm install. */
 function ensurePtySpawnHelperExecutable(): void {
@@ -99,6 +99,8 @@ interface SessionRecord {
   signal?: number | undefined;
   buffer: RingBuffer;
   historyRecorded: boolean;
+  terminalKind: TerminalSessionKind;
+  claudeSessionId?: string | undefined;
 }
 
 function sanitizeTitle(title: string): string {
@@ -135,6 +137,8 @@ export class TerminalManager extends EventEmitter {
     rows?: number | undefined;
     title?: string | undefined;
     initialCommand?: string | undefined;
+    terminalKind?: TerminalSessionKind | undefined;
+    claudeSessionId?: string | undefined;
   }): TerminalInfo {
     const cwd = opts.cwd && opts.cwd.trim() ? path.resolve(opts.cwd) : process.cwd();
     let stat: fs.Stats;
@@ -175,6 +179,8 @@ export class TerminalManager extends EventEmitter {
       alive: true,
       buffer: new RingBuffer(),
       historyRecorded: false,
+      terminalKind: opts.terminalKind ?? 'shell',
+      claudeSessionId: opts.claudeSessionId,
     };
     this.#sessions.set(id, record);
 
@@ -339,6 +345,7 @@ export class TerminalManager extends EventEmitter {
       closedAt: Date.now(),
       ...(record.exitCode !== undefined ? { exitCode: record.exitCode } : {}),
       reason,
+      terminalKind: record.terminalKind,
     };
     this.#history = [entry, ...this.#history.filter((h) => h.sessionId !== entry.sessionId)].slice(0, this.#maxHistory);
     this.#saveHistory();
@@ -358,6 +365,10 @@ export class TerminalManager extends EventEmitter {
           typeof h.reason === 'string' && ['exited', 'closed', 'host-restart'].includes(h.reason)
             ? (h.reason as TerminalHistoryInfo['reason'])
             : 'closed';
+        const terminalKind =
+          h.terminalKind === 'shell' || h.terminalKind === 'claude-attach' || h.terminalKind === 'claude-resume'
+            ? h.terminalKind
+            : undefined;
         entries.push({
           sessionId: h.sessionId,
           kind: 'terminal',
@@ -368,6 +379,7 @@ export class TerminalManager extends EventEmitter {
           closedAt: typeof h.closedAt === 'number' ? h.closedAt : 0,
           ...(typeof h.exitCode === 'number' ? { exitCode: h.exitCode } : {}),
           reason,
+          ...(terminalKind ? { terminalKind } : {}),
         });
       }
       this.#history = entries.slice(0, this.#maxHistory);
@@ -405,6 +417,8 @@ export class TerminalManager extends EventEmitter {
       cols: record.cols,
       rows: record.rows,
       ...(record.exitCode !== undefined ? { exitCode: record.exitCode } : {}),
+      terminalKind: record.terminalKind,
+      ...(record.claudeSessionId ? { claudeSessionId: record.claudeSessionId } : {}),
     };
   }
 }

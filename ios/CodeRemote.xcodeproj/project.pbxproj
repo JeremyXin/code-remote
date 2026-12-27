@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		038CA1612C53A191CD25723F /* Geist-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = AFA78F62129E0B0C52764653 /* Geist-Medium.ttf */; };
+		09EDF78C0FF8DB5EEB098D04 /* ClaudeHistorySearchController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05868B290B720B11517ABDE /* ClaudeHistorySearchController.swift */; };
 		0D094CD8F091BC2AAA52D086 /* PairingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF2BD935FAF102A698770F5D /* PairingView.swift */; };
 		0E37E8BA106661EC2F0A6AFF /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39679A7F6C218AD684A6A595 /* Theme.swift */; };
 		236A9DE285D3EBB5D805321B /* ClaudeChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 538B042CD5369295C5019A08 /* ClaudeChatView.swift */; };
@@ -85,6 +86,7 @@
 		ADAEE96E87E95C0B09F02444 /* HostClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HostClient.swift; sourceTree = "<group>"; };
 		AF2BD935FAF102A698770F5D /* PairingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingView.swift; sourceTree = "<group>"; };
 		AFA78F62129E0B0C52764653 /* Geist-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Geist-Medium.ttf"; sourceTree = "<group>"; };
+		B05868B290B720B11517ABDE /* ClaudeHistorySearchController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeHistorySearchController.swift; sourceTree = "<group>"; };
 		B1E3E8B5E4185A674280E496 /* ModelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelsTests.swift; sourceTree = "<group>"; };
 		C6C9FD0E4BEBACF886B0104C /* WorkspacePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspacePicker.swift; sourceTree = "<group>"; };
 		C80138878AC24D59DAF85ACB /* NewSessionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewSessionViews.swift; sourceTree = "<group>"; };
@@ -151,6 +153,7 @@
 				E447355F64D6EFE69ECB69E1 /* Assets.xcassets */,
 				A58B52091F8C20CD859A9E6D /* BackgroundConvertSheet.swift */,
 				538B042CD5369295C5019A08 /* ClaudeChatView.swift */,
+				B05868B290B720B11517ABDE /* ClaudeHistorySearchController.swift */,
 				75B475405778CC5393C8D929 /* CodeRemoteApp.swift */,
 				ADAEE96E87E95C0B09F02444 /* HostClient.swift */,
 				AC366753E8EE9A6D59302C78 /* KeychainStore.swift */,
@@ -320,6 +323,7 @@
 				B2FDEB78D4F9C370BB9A1F5C /* AppModel.swift in Sources */,
 				80939AF07244FD74AF713DE9 /* BackgroundConvertSheet.swift in Sources */,
 				236A9DE285D3EBB5D805321B /* ClaudeChatView.swift in Sources */,
+				09EDF78C0FF8DB5EEB098D04 /* ClaudeHistorySearchController.swift in Sources */,
 				B7F67DC5F36DBA014F285CBA /* CodeRemoteApp.swift in Sources */,
 				B6DABC0F95D209F816B3330F /* HostClient.swift in Sources */,
 				50B2A70C195282C09D4F025E /* KeychainStore.swift in Sources */,

@@ -51,6 +51,15 @@ class FakeClaude extends EventEmitter {
   listHistory() {
     return Promise.resolve([]);
   }
+  listHistoryWindow() {
+    return Promise.resolve({
+      sessions: [],
+      meta: { windowDays: 7, hasOlder: false, olderCount: 0 },
+    });
+  }
+  listHistoryPage() {
+    return Promise.resolve({ sessions: [], hasMore: false });
+  }
   dialogueHistory(sessionId: string, cwd?: string, opts?: unknown) {
     this.lastDialogueArgs = { sessionId, cwd, opts };
     return Promise.resolve({
@@ -201,6 +210,8 @@ test('workspace.browse, workspace.list persistence and terminal.openClaudeSessio
     const bgInfo = terminal.attach(openedBg.sessionId).info;
     assert.equal(bgInfo.cwd, alpha);
     assert.equal(bgInfo.title, 'Claude · bg-task');
+    assert.equal(bgInfo.terminalKind, 'claude-attach');
+    assert.equal(bgInfo.claudeSessionId, bgId);
 
     // Interactive sessions cannot be taken over concurrently: guide to `claude --bg --resume`.
     const terminalsBefore = terminal.list().length;
@@ -224,11 +235,18 @@ test('workspace.browse, workspace.list persistence and terminal.openClaudeSessio
       fork: true,
     });
     assert.equal(forked.command, `claude --resume '${bgId}' --fork-session`);
-    const forkedInteractive = await client.request<{ command: string }>('terminal.openClaudeSession', {
-      sessionId: cliId,
-      fork: true,
-    });
+    assert.equal(terminal.attach(forked.sessionId).info.terminalKind, 'claude-resume');
+    assert.equal(terminal.attach(forked.sessionId).info.claudeSessionId, bgId);
+    const forkedInteractive = await client.request<{ sessionId: string; command: string }>(
+      'terminal.openClaudeSession',
+      {
+        sessionId: cliId,
+        fork: true,
+      },
+    );
     assert.equal(forkedInteractive.command, `claude --resume '${cliId}' --fork-session`);
+    assert.equal(terminal.attach(forkedInteractive.sessionId).info.terminalKind, 'claude-resume');
+    assert.equal(terminal.attach(forkedInteractive.sessionId).info.claudeSessionId, cliId);
 
     // claude.history view=dialogue forwards validated before/limit parameters.
     await client.request('claude.history', {

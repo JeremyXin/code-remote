@@ -44,6 +44,7 @@ private enum SessionFilter: String, CaseIterable, Identifiable {
 
 struct SessionListView: View {
     @EnvironmentObject var model: AppModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var selectedTab: MainTab
     @State private var path: [AppRoute] = []
     @State private var searchText = ""
@@ -56,6 +57,16 @@ struct SessionListView: View {
     @State private var alert: SessionAlert?
     @State private var openingSessionId: String?
     @State private var guidanceSession: ClaudeActiveSession?
+    @State private var showOlderHistory = false
+    @State private var olderHistorySessions: [ClaudeHistorySession] = []
+    @State private var olderHistoryCursor: Double?
+    @State private var olderHistoryCursorSessionId: String?
+    @State private var olderHistoryHasMore = false
+    @State private var olderHistoryLoading = false
+    @State private var olderHistoryError: String?
+    @State private var olderHistoryTask: Task<Void, Never>?
+    @State private var olderHistoryGeneration = 0
+    @StateObject private var historySearch = ClaudeHistorySearchController()
 
     private let defaultIdleLimit = 3
 
@@ -80,11 +91,136 @@ struct SessionListView: View {
         workingSessions.first { $0.isWaiting }
     }
 
-    private var allHistorySessions: [ClaudeHistorySession] {
-        let activeIds = Set(allProcessSessions.map(\.sessionId))
-        return (model.sessionList?.claudeHistory ?? [])
-            .filter { !activeIds.contains($0.sessionId) }
+    private var activeSessionIds: Set<String> {
+        Set(allProcessSessions.map(\.sessionId))
+    }
+
+    private var historyMeta: ClaudeHistoryMeta? {
+        model.sessionList?.claudeHistoryMeta
+    }
+
+    private var historyWindowDays: Int {
+        historyMeta?.windowDays ?? ClaudeHistoryWindow.defaultDays
+    }
+
+    private var rawHistorySessions: [ClaudeHistorySession] {
+        (model.sessionList?.claudeHistory ?? [])
+            .filter { !activeSessionIds.contains($0.sessionId) }
             .sorted { $0.lastModified > $1.lastModified }
+    }
+
+    private var localHistorySplit: (
+        recent: [ClaudeHistorySession],
+        older: [ClaudeHistorySession]
+    ) {
+        ClaudeHistoryWindow.split(rawHistorySessions, windowDays: historyWindowDays)
+    }
+
+    private var recentHistorySessions: [ClaudeHistorySession] {
+        historyMeta == nil ? localHistorySplit.recent : rawHistorySessions
+    }
+
+    private var displayedOlderSessions: [ClaudeHistorySession] {
+        historyMeta == nil ? localHistorySplit.older : olderHistorySessions
+    }
+
+    private var historyHasOlder: Bool {
+        if let meta = historyMeta { return meta.hasOlder || meta.olderCount ?? 0 > 0 }
+        return !localHistorySplit.older.isEmpty
+    }
+
+    private var historyOlderCount: Int {
+        if let meta = historyMeta {
+            if let count = meta.olderCount { return count }
+            return olderHistorySessions.count
+        }
+        return localHistorySplit.older.count
+    }
+
+    private var isHistorySearchActive: Bool {
+        !searchQueryRaw.isEmpty
+    }
+
+    private var searchQueryRaw: String {
+        searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private func matchesHistoryQuery(_ session: ClaudeHistorySession, _ query: String) -> Bool {
+        session.title.lowercased().contains(query) || (session.cwd ?? "").lowercased().contains(query)
+    }
+
+    private var isHistorySearchOffline: Bool {
+        model.state != .connected
+    }
+
+    private var isHistorySearchUnavailable: Bool {
+        historySearch.isDegraded || isHistorySearchOffline
+    }
+
+    private func historyAnimation(_ animation: Animation) -> Animation {
+        reduceMotion ? .easeOut(duration: 0.15) : animation
+    }
+
+    /// Search results across all history (server search) or local fallback/degraded 7-day match.
+    private var displayedHistorySearchResults: [ClaudeHistorySession] {
+        if historyMeta == nil {
+            return rawHistorySessions.filter { matchesHistoryQuery($0, trimmedQuery) }
+        }
+        if isHistorySearchUnavailable {
+            return recentHistorySessions.filter { matchesHistoryQuery($0, trimmedQuery) }
+        }
+        return historySearch.results
+            .filter { !activeSessionIds.contains($0.sessionId) }
+            .sorted { $0.lastModified > $1.lastModified }
+    }
+
+    private var historySearchCount: Int {
+        if historyMeta == nil || isHistorySearchUnavailable {
+            return displayedHistorySearchResults.count
+        }
+        if historySearch.isSettled(for: searchQueryRaw) {
+            return historySearch.totalMatched ?? displayedHistorySearchResults.count
+        }
+        return displayedHistorySearchResults.count
+    }
+
+    private var historyOlderSegmentTitle: String {
+        historyWindowDays > 0 ? "\(historyWindowDays) 天以前" : "更早会话"
+    }
+
+    private var historyBackToWindowLabel: String {
+        historyWindowDays > 0 ? "回到最近 \(historyWindowDays) 天" : "收起更早会话"
+    }
+
+    private var historySectionAccessibilityLabel: String {
+        if isHistorySearchActive {
+            return "历史会话，全部历史匹配，共 \(displayedHistoryCount) 个"
+        }
+        if historyWindowDays > 0 {
+            return "历史会话，最近 \(historyWindowDays) 天，共 \(displayedHistoryCount) 个"
+        }
+        return "历史会话，共 \(displayedHistoryCount) 个"
+    }
+
+    private var displayedHistoryCount: Int {
+        if isHistorySearchActive {
+            return historySearchCount
+        }
+        return recentHistorySessions.count
+    }
+
+    private var workingCountForFilter: Int {
+        guard !trimmedQuery.isEmpty else { return workingSessions.count }
+        return workingSessions.filter {
+            $0.title.lowercased().contains(trimmedQuery) || $0.cwd.lowercased().contains(trimmedQuery)
+        }.count
+    }
+
+    private var idleCountForFilter: Int {
+        guard !trimmedQuery.isEmpty else { return idleSessions.count }
+        return idleSessions.filter {
+            $0.title.lowercased().contains(trimmedQuery) || $0.cwd.lowercased().contains(trimmedQuery)
+        }.count
     }
 
     private var trimmedQuery: String {
@@ -120,10 +256,16 @@ struct SessionListView: View {
 
     private var filteredHistorySessions: [ClaudeHistorySession] {
         guard filter == .all || filter == .history else { return [] }
-        guard !trimmedQuery.isEmpty else { return allHistorySessions }
-        return allHistorySessions.filter {
-            $0.title.lowercased().contains(trimmedQuery) || ($0.cwd ?? "").lowercased().contains(trimmedQuery)
+        if isHistorySearchActive {
+            return displayedHistorySearchResults
         }
+        return recentHistorySessions
+    }
+
+    private var historySectionTitle: String {
+        if isHistorySearchActive { return "历史会话 · 全部匹配" }
+        if historyWindowDays > 0 { return "历史会话 · 最近 \(historyWindowDays) 天" }
+        return "历史会话"
     }
 
     private var showActiveSection: Bool {
@@ -140,11 +282,15 @@ struct SessionListView: View {
 
     private func filterCount(_ item: SessionFilter) -> Int {
         switch item {
-        case .all: return workingSessions.count + idleSessions.count + allHistorySessions.count
-        case .active: return workingSessions.count
-        case .idle: return idleSessions.count
-        case .history: return allHistorySessions.count
+        case .all: return workingCountForFilter + idleCountForFilter + historySearchCountForFilter
+        case .active: return workingCountForFilter
+        case .idle: return idleCountForFilter
+        case .history: return historySearchCountForFilter
         }
+    }
+
+    private var historySearchCountForFilter: Int {
+        isHistorySearchActive ? historySearchCount : recentHistorySessions.count
     }
 
     var body: some View {
@@ -157,9 +303,15 @@ struct SessionListView: View {
 
                 if showSearch {
                     inlineSearchRow
-                        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 10, trailing: 20))
+                        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: isHistorySearchActive ? 4 : 10, trailing: 20))
                         .listRowSeparator(.hidden)
                         .listRowBackground(Theme.canvas)
+                    if isHistorySearchActive {
+                        searchScopeBannerRow
+                            .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 8, trailing: 20))
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Theme.canvas)
+                    }
                 }
 
                 filterPillsRow
@@ -210,7 +362,7 @@ struct SessionListView: View {
                             }
                             if shouldShowIdleExpandToggle {
                                 Button {
-                                    withAnimation(.snappy(duration: 0.22)) {
+                                    withAnimation(historyAnimation(.snappy(duration: 0.22))) {
                                         showAllIdle.toggle()
                                     }
                                 } label: {
@@ -239,30 +391,18 @@ struct SessionListView: View {
 
                 if showHistorySection {
                     Section {
-                        if filteredHistorySessions.isEmpty {
-                            emptyRow(model.isRefreshing ? "加载中…" : "没有历史会话")
-                                .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 20))
-                                .listRowSeparator(.hidden)
-                                .listRowBackground(Theme.canvas)
+                        if isHistorySearchActive {
+                            historySearchRows
                         } else {
-                            ForEach(Array(filteredHistorySessions.enumerated()), id: \.element.id) { index, session in
-                                Button {
-                                    path.append(.claudeHistory(sessionId: session.sessionId, cwd: session.cwd, title: session.title))
-                                } label: {
-                                    historyRow(session)
-                                        .contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain)
-                                .accessibilityIdentifier("historyClaudeRow-\(index)")
-                                .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 20))
-                                .listRowBackground(Theme.canvas)
-                                .listRowSeparator(index == filteredHistorySessions.count - 1 ? .hidden : .visible)
-                                .listRowSeparatorTint(Theme.border)
-                                .alignmentGuide(.listRowSeparatorLeading) { _ in 19 }
-                            }
+                            historyWindowRows
                         }
                     } header: {
-                        sectionHeader("历史会话", count: filteredHistorySessions.count)
+                        sectionHeader(
+                            historySectionTitle,
+                            count: displayedHistoryCount,
+                            titleIdentifier: "sessionHistoryWindowHeader",
+                            accessibilityLabel: historySectionAccessibilityLabel
+                        )
                     }
                 }
             }
@@ -350,6 +490,25 @@ struct SessionListView: View {
             .task {
                 await model.refreshSessions()
             }
+            .onChange(of: searchText) { _, _ in
+                scheduleHistorySearch()
+            }
+            .onChange(of: model.state) { _, _ in
+                rescheduleHistorySearchIfNeeded(force: true)
+            }
+            .onChange(of: model.sessionList?.claudeHistoryMeta) { _, _ in
+                rescheduleHistorySearchIfNeeded()
+            }
+            .onAppear {
+                rescheduleHistorySearchIfNeeded()
+            }
+            .onDisappear {
+                historySearch.cancel()
+                olderHistoryGeneration += 1
+                olderHistoryTask?.cancel()
+                olderHistoryTask = nil
+                olderHistoryLoading = false
+            }
         }
     }
 
@@ -385,7 +544,7 @@ struct SessionListView: View {
             Spacer(minLength: 8)
 
             Button {
-                withAnimation(.snappy(duration: 0.22)) {
+                withAnimation(historyAnimation(.snappy(duration: 0.22))) {
                     showSearch.toggle()
                     if showSearch {
                         searchFocused = true
@@ -446,7 +605,7 @@ struct SessionListView: View {
                     let isSelected = filter == item
                     let count = filterCount(item)
                     Button {
-                        withAnimation(.snappy(duration: 0.2)) {
+                        withAnimation(historyAnimation(.snappy(duration: 0.2))) {
                             filter = item
                         }
                     } label: {
@@ -517,7 +676,7 @@ struct SessionListView: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 6)
-            Button("审批") {
+            Button(blocked.managed ? "审批" : "去接管") {
                 if blocked.managed {
                     path.append(.claudeActive(
                         sessionId: blocked.sessionId,
@@ -534,6 +693,7 @@ struct SessionListView: View {
             }
             .buttonStyle(MonolithPrimaryButtonStyle(compact: true, pill: true))
             .accessibilityIdentifier("liveCardOpenBlockedButton")
+            .accessibilityLabel(blocked.managed ? "前往审批托管会话" : "前往接管等待中的电脑会话")
         }
         .padding(.horizontal, 13)
         .padding(.vertical, 11)
@@ -542,11 +702,27 @@ struct SessionListView: View {
 
     // MARK: - Section & Rows
 
-    private func sectionHeader(_ title: String, count: Int) -> some View {
+    private func sectionHeader(
+        _ title: String,
+        count: Int,
+        titleIdentifier: String? = nil,
+        accessibilityLabel: String? = nil
+    ) -> some View {
         HStack {
-            Text(title)
-                .font(Theme.caption(12, weight: .medium))
-                .foregroundStyle(Theme.inkTertiary)
+            Group {
+                if let titleIdentifier {
+                    Text(title)
+                        .font(Theme.caption(12, weight: .medium))
+                        .foregroundStyle(Theme.inkTertiary)
+                        .accessibilityIdentifier(titleIdentifier)
+                        .accessibilityLabel(accessibilityLabel ?? title)
+                } else {
+                    Text(title)
+                        .font(Theme.caption(12, weight: .medium))
+                        .foregroundStyle(Theme.inkTertiary)
+                        .accessibilityLabel(accessibilityLabel ?? title)
+                }
+            }
             Spacer()
             if count > 0 {
                 Text("\(count)")
@@ -564,48 +740,23 @@ struct SessionListView: View {
     }
 
     private func processSessionListRow(_ session: ClaudeActiveSession, isLast: Bool) -> some View {
-        HStack(spacing: 8) {
-            Button {
-                path.append(.claudeActive(
-                    sessionId: session.sessionId,
-                    cwd: session.cwd,
-                    title: session.title,
-                    managed: session.managed,
-                    externalStatus: session.managed ? nil : session.status,
-                    isBackground: session.isBackground,
-                    initialPrompt: nil
-                ))
-            } label: {
-                activeRow(session)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("activeClaudeRow-\(session.sessionId)")
-
-            if !session.managed {
-                Button {
-                    requestTerminal(session)
-                } label: {
-                    Group {
-                        if openingSessionId == session.sessionId {
-                            ProgressView()
-                                .controlSize(.small)
-                        } else {
-                            Image(systemName: "terminal")
-                                .font(.system(size: 14, weight: .medium))
-                        }
-                    }
-                    .foregroundStyle(Theme.inkTertiary)
-                    .frame(width: 34, height: 34)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .disabled(openingSessionId != nil)
-                .accessibilityIdentifier("openSessionTerminalButton-\(session.sessionId)")
-                .accessibilityLabel("终端接管")
-            }
+        Button {
+            path.append(.claudeActive(
+                sessionId: session.sessionId,
+                cwd: session.cwd,
+                title: session.title,
+                managed: session.managed,
+                externalStatus: session.managed ? nil : session.status,
+                isBackground: session.isBackground,
+                initialPrompt: nil
+            ))
+        } label: {
+            activeRow(session)
+                .contentShape(Rectangle())
         }
-        .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 16))
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("activeClaudeRow-\(session.sessionId)")
+        .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 20))
         .listRowBackground(Theme.canvas)
         .listRowSeparator(isLast ? .hidden : .visible)
         .listRowSeparatorTint(Theme.border)
@@ -639,6 +790,9 @@ struct SessionListView: View {
                 }
             }
             Spacer(minLength: 4)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 11.5, weight: .medium))
+                .foregroundStyle(Theme.inkTertiary)
         }
     }
 
@@ -655,6 +809,347 @@ struct SessionListView: View {
                 .foregroundStyle(Theme.inkSecondary)
                 .lineLimit(1)
         }
+    }
+
+    private var searchScopeBannerRow: some View {
+        HStack(spacing: 8) {
+            if historySearch.isLoading && !isHistorySearchUnavailable {
+                ProgressView()
+                    .controlSize(.small)
+            }
+            Text(historySearchBannerText)
+                .font(Theme.caption(11.5))
+                .foregroundStyle(isHistorySearchUnavailable ? Theme.warn : Theme.inkSecondary)
+                .accessibilityIdentifier("sessionSearchScopeBanner")
+            Spacer(minLength: 6)
+            if isHistorySearchUnavailable && !isHistorySearchOffline {
+                Button("重试") {
+                    retryHistorySearch()
+                }
+                .font(Theme.caption(11.5, weight: .medium))
+                .foregroundStyle(Theme.ink)
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("retryHistorySearchButton")
+            }
+        }
+        .padding(.horizontal, 4)
+        .padding(.vertical, 2)
+    }
+
+    private var historySearchBannerText: String {
+        if historySearch.isLoading && !isHistorySearchUnavailable {
+            return "正在搜索全部历史会话…"
+        }
+        if isHistorySearchOffline {
+            if historyWindowDays > 0 {
+                return "当前离线，仅展示最近 \(historyWindowDays) 天本地结果，重连后自动搜索全部历史"
+            }
+            return "当前离线，仅展示已加载本地结果，重连后自动搜索全部历史"
+        }
+        if historySearch.isDegraded {
+            if historyWindowDays > 0 {
+                return "暂无法搜索 \(historyWindowDays) 天前历史，当前仅展示最近 \(historyWindowDays) 天结果"
+            }
+            return "暂无法搜索更早历史，当前仅展示已加载结果"
+        }
+        if historyMeta == nil || model.state != .connected {
+            return "已搜索当前可用历史 · 共 \(displayedHistorySearchResults.count) 条"
+        }
+        let count = historySearch.isSettled(for: searchQueryRaw)
+            ? (historySearch.totalMatched ?? displayedHistorySearchResults.count)
+            : displayedHistorySearchResults.count
+        if historyWindowDays > 0 {
+            return "已搜索全部历史（含 \(historyWindowDays) 天前）· 共 \(count) 条"
+        }
+        return "已搜索全部历史 · 共 \(count) 条"
+    }
+
+    @ViewBuilder
+    private var historySearchRows: some View {
+        if historySearch.isLoading && displayedHistorySearchResults.isEmpty && !isHistorySearchUnavailable {
+            emptyRow("正在搜索全部历史会话…")
+                .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 20))
+                .listRowSeparator(.hidden)
+                .listRowBackground(Theme.canvas)
+        } else if filteredHistorySessions.isEmpty {
+            VStack(alignment: .leading, spacing: 5) {
+                Text("未找到与「\(searchQueryRaw)」匹配的会话")
+                    .font(Theme.subhead(13.5))
+                    .foregroundStyle(Theme.inkSecondary)
+                Text(isHistorySearchOffline ? "当前离线，仅展示已加载结果" : "已搜索运行中与全部历史会话")
+                    .font(Theme.caption(12))
+                    .foregroundStyle(Theme.inkTertiary)
+                Button("清空搜索") {
+                    searchText = ""
+                }
+                .font(Theme.subhead(13, weight: .medium))
+                .foregroundStyle(Theme.ink)
+                .buttonStyle(.plain)
+                .frame(minHeight: 44)
+            }
+            .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 20))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Theme.canvas)
+        } else {
+            ForEach(Array(filteredHistorySessions.enumerated()), id: \.element.id) { index, session in
+                let showSearchFooter = historyMeta != nil && !isHistorySearchUnavailable
+                historyListRow(
+                    session,
+                    identifier: "historyClaudeRow-\(index)",
+                    isLast: !showSearchFooter && index == filteredHistorySessions.count - 1
+                )
+            }
+        }
+        if historyMeta != nil && model.state == .connected && !historySearch.isDegraded {
+            if let error = historySearch.loadMoreError, !filteredHistorySessions.isEmpty {
+                searchLoadMoreErrorRow(error)
+            } else if historySearch.hasMore && !filteredHistorySessions.isEmpty {
+                if historySearch.isLoadingMore {
+                    searchLoadingMoreRow
+                } else {
+                    searchLoadMoreButton
+                }
+            }
+        }
+    }
+
+    private func searchLoadMoreErrorRow(_ message: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.footnote)
+                .foregroundStyle(Theme.warn)
+            Text(message)
+                .font(Theme.subhead(13, weight: .medium))
+                .foregroundStyle(Theme.inkSecondary)
+            Spacer(minLength: 6)
+            Button("重试") {
+                historySearch.loadMore()
+            }
+            .buttonStyle(MonolithSecondaryButtonStyle(compact: true, pill: true))
+            .accessibilityIdentifier("retryLoadMoreSearchButton")
+        }
+        .listRowInsets(EdgeInsets(top: 6, leading: 20, bottom: 10, trailing: 20))
+        .listRowSeparator(.hidden)
+        .listRowBackground(Theme.canvas)
+    }
+
+    private var searchLoadingMoreRow: some View {
+        HStack(spacing: 8) {
+            ProgressView()
+                .controlSize(.small)
+            Text("正在加载更多搜索结果…")
+                .font(Theme.subhead(13, weight: .medium))
+                .foregroundStyle(Theme.inkSecondary)
+            Spacer()
+        }
+        .listRowInsets(EdgeInsets(top: 6, leading: 20, bottom: 10, trailing: 20))
+        .listRowSeparator(.hidden)
+        .listRowBackground(Theme.canvas)
+    }
+
+    private var searchLoadMoreButton: some View {
+        Button {
+            historySearch.loadMore()
+        } label: {
+            HStack(spacing: 6) {
+                Text("加载更多搜索结果")
+                    .font(Theme.subhead(13, weight: .medium))
+                    .foregroundStyle(Theme.inkSecondary)
+                Spacer()
+            }
+            .contentShape(Rectangle())
+            .frame(minHeight: 44)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("loadMoreHistorySearchButton")
+        .accessibilityLabel("继续加载更多搜索匹配的历史会话")
+        .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 10, trailing: 20))
+        .listRowSeparator(.hidden)
+        .listRowBackground(Theme.canvas)
+    }
+
+    @ViewBuilder
+    private var historyWindowRows: some View {
+        if model.isRefreshing && recentHistorySessions.isEmpty {
+            emptyRow("加载中…")
+                .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 20))
+                .listRowSeparator(.hidden)
+                .listRowBackground(Theme.canvas)
+        } else if recentHistorySessions.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(historyHasOlder ? (historyWindowDays > 0 ? "最近 \(historyWindowDays) 天没有历史会话" : "没有历史会话") : "还没有历史会话")
+                    .font(Theme.subhead(13.5))
+                    .foregroundStyle(Theme.inkSecondary)
+                Text(historyHasOlder ? "更早的会话仍保存在电脑上，不会被删除。" : "新建或结束对话后，历史记录会保留在这里。")
+                    .font(Theme.caption(12))
+                    .foregroundStyle(Theme.inkTertiary)
+            }
+            .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 8, trailing: 20))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Theme.canvas)
+        } else {
+            ForEach(Array(recentHistorySessions.enumerated()), id: \.element.id) { index, session in
+                let isLast = !showOlderHistory && !historyHasOlder && index == recentHistorySessions.count - 1
+                historyListRow(
+                    session,
+                    identifier: "historyClaudeRow-\(index)",
+                    isLast: isLast
+                )
+            }
+        }
+
+        if !showOlderHistory {
+            if historyHasOlder {
+                if olderHistoryLoading {
+                    loadingOlderRow
+                } else if let error = olderHistoryError {
+                    olderHistoryErrorRow(error, reset: true)
+                } else {
+                    loadOlderHistoryRow
+                }
+            }
+        } else {
+            olderHistorySectionRows
+        }
+    }
+
+    private var loadOlderHistoryRow: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Button {
+                loadOlderHistory(reset: true)
+            } label: {
+                HStack(spacing: 6) {
+                    Text(historyOlderCount > 0 ? "查看更早会话（共 \(historyOlderCount) 个）" : "查看更早会话")
+                        .font(Theme.subhead(13, weight: .medium))
+                        .foregroundStyle(Theme.inkSecondary)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 10.5, weight: .semibold))
+                        .foregroundStyle(Theme.inkTertiary)
+                    Spacer()
+                }
+                .contentShape(Rectangle())
+                .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("loadOlderHistoryButton")
+            .accessibilityLabel(historyWindowDays > 0 ? "展开 \(historyWindowDays) 天以前的更早历史会话" : "展开更早历史会话")
+            Text("仅按时间筛选展示，不会删除电脑上的历史记录。")
+                .font(Theme.caption(11.5))
+                .foregroundStyle(Theme.inkTertiary)
+        }
+        .listRowInsets(EdgeInsets(top: 4, leading: 39, bottom: 10, trailing: 20))
+        .listRowSeparator(.hidden)
+        .listRowBackground(Theme.canvas)
+    }
+
+    private var loadingOlderRow: some View {
+        HStack(spacing: 8) {
+            ProgressView()
+                .controlSize(.small)
+            Text("正在加载更早会话…")
+                .font(Theme.subhead(13, weight: .medium))
+                .foregroundStyle(Theme.inkSecondary)
+            Spacer()
+        }
+        .listRowInsets(EdgeInsets(top: 6, leading: 39, bottom: 10, trailing: 20))
+        .listRowSeparator(.hidden)
+        .listRowBackground(Theme.canvas)
+    }
+
+    private func olderHistoryErrorRow(_ message: String, reset: Bool) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.footnote)
+                .foregroundStyle(Theme.warn)
+            Text(message)
+                .font(Theme.subhead(13, weight: .medium))
+                .foregroundStyle(Theme.inkSecondary)
+            Spacer(minLength: 6)
+            Button("重试") {
+                loadOlderHistory(reset: reset)
+            }
+            .buttonStyle(MonolithSecondaryButtonStyle(compact: true, pill: true))
+            .accessibilityIdentifier("retryOlderHistoryButton")
+        }
+        .listRowInsets(EdgeInsets(top: 6, leading: 39, bottom: 10, trailing: 20))
+        .listRowSeparator(.hidden)
+        .listRowBackground(Theme.canvas)
+    }
+
+    @ViewBuilder
+    private var olderHistorySectionRows: some View {
+        HStack(spacing: 8) {
+            Text("\(historyOlderSegmentTitle) · \(max(historyOlderCount, displayedOlderSessions.count))")
+                .font(Theme.caption(12, weight: .medium))
+                .foregroundStyle(Theme.inkTertiary)
+            Spacer()
+            Button(historyBackToWindowLabel) {
+                collapseOlderHistory()
+            }
+            .font(Theme.caption(12, weight: .medium))
+            .foregroundStyle(Theme.inkSecondary)
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("collapseOlderHistoryButton")
+            .accessibilityLabel(historyWindowDays > 0 ? "收起更早会话，回到最近 \(historyWindowDays) 天窗口" : "收起更早会话")
+        }
+        .listRowInsets(EdgeInsets(top: 10, leading: 39, bottom: 4, trailing: 20))
+        .listRowSeparator(.hidden)
+        .listRowBackground(Theme.canvas)
+
+        if olderHistoryLoading && displayedOlderSessions.isEmpty {
+            loadingOlderRow
+        }
+        ForEach(Array(displayedOlderSessions.enumerated()), id: \.element.id) { index, session in
+            let hasFooter = historyMeta != nil && olderHistoryHasMore
+            historyListRow(
+                session,
+                identifier: "olderHistoryClaudeRow-\(index)",
+                isLast: !hasFooter && index == displayedOlderSessions.count - 1
+            )
+        }
+        if let error = olderHistoryError, !displayedOlderSessions.isEmpty {
+            olderHistoryErrorRow(error, reset: false)
+        }
+        if historyMeta != nil && olderHistoryHasMore {
+            if olderHistoryLoading {
+                loadingOlderRow
+            } else {
+                Button {
+                    loadOlderHistory(reset: false)
+                } label: {
+                    HStack(spacing: 6) {
+                        Text("加载更多更早会话")
+                            .font(Theme.subhead(13, weight: .medium))
+                            .foregroundStyle(Theme.inkSecondary)
+                        Spacer()
+                    }
+                    .contentShape(Rectangle())
+                    .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("loadMoreOlderHistoryButton")
+                .accessibilityLabel("继续加载更早的历史会话")
+                .listRowInsets(EdgeInsets(top: 4, leading: 39, bottom: 10, trailing: 20))
+                .listRowSeparator(.hidden)
+                .listRowBackground(Theme.canvas)
+            }
+        }
+    }
+
+    private func historyListRow(_ session: ClaudeHistorySession, identifier: String, isLast: Bool) -> some View {
+        Button {
+            path.append(.claudeHistory(sessionId: session.sessionId, cwd: session.cwd, title: session.title))
+        } label: {
+            historyRow(session)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
+        .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 20))
+        .listRowBackground(Theme.canvas)
+        .listRowSeparator(isLast ? .hidden : .visible)
+        .listRowSeparatorTint(Theme.border)
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 19 }
     }
 
     private func historyRow(_ session: ClaudeHistorySession) -> some View {
@@ -705,6 +1200,115 @@ struct SessionListView: View {
     private func shortDirName(_ path: String) -> String {
         let name = URL(fileURLWithPath: path).lastPathComponent
         return name.isEmpty ? path : name
+    }
+
+    private func scheduleHistorySearch() {
+        let query = searchQueryRaw
+        if query.isEmpty {
+            historySearch.clear()
+            return
+        }
+        guard historyMeta != nil, model.state == .connected else {
+            historySearch.clear()
+            return
+        }
+        let windowDays = historyWindowDays
+        let activeIds = activeSessionIds
+        let appModel = model
+        historySearch.schedule(
+            query: query,
+            activeIds: activeIds,
+            fetcher: { searchQuery, beforeLastModified, beforeSessionId, limit in
+                try await appModel.searchHistory(
+                    query: searchQuery,
+                    windowDays: windowDays,
+                    beforeLastModified: beforeLastModified,
+                    beforeSessionId: beforeSessionId,
+                    limit: limit
+                )
+            }
+        )
+    }
+
+    private func rescheduleHistorySearchIfNeeded(force: Bool = false) {
+        let query = searchQueryRaw
+        guard !query.isEmpty else { return }
+        guard historyMeta != nil, model.state == .connected else { return }
+        if force || (!historySearch.isLoading && !historySearch.isSettled(for: query)) {
+            scheduleHistorySearch()
+        }
+    }
+
+    private func retryHistorySearch() {
+        let query = searchQueryRaw
+        guard !query.isEmpty else { return }
+        guard historyMeta != nil, model.state == .connected else { return }
+        if historySearch.isDegraded {
+            historySearch.retry()
+        } else {
+            scheduleHistorySearch()
+        }
+    }
+
+    private func collapseOlderHistory() {
+        olderHistoryGeneration += 1
+        olderHistoryTask?.cancel()
+        olderHistoryTask = nil
+        olderHistoryLoading = false
+        olderHistoryError = nil
+        withAnimation(historyAnimation(.snappy(duration: 0.24))) {
+            showOlderHistory = false
+        }
+    }
+
+    private func loadOlderHistory(reset: Bool) {
+        guard !olderHistoryLoading else { return }
+        if historyMeta == nil {
+            withAnimation(historyAnimation(.snappy(duration: 0.24))) {
+                showOlderHistory = true
+            }
+            return
+        }
+        if reset {
+            olderHistoryTask?.cancel()
+            olderHistorySessions = []
+            olderHistoryCursor = nil
+            olderHistoryCursorSessionId = nil
+            olderHistoryHasMore = false
+        }
+        olderHistoryGeneration += 1
+        let generation = olderHistoryGeneration
+        olderHistoryLoading = true
+        olderHistoryError = nil
+        let windowDays = historyWindowDays
+        let cursorLast = olderHistoryCursor
+        let cursorId = olderHistoryCursorSessionId
+        let appModel = model
+        olderHistoryTask = Task { @MainActor in
+            do {
+                let response = try await appModel.fetchOlderHistory(
+                    windowDays: windowDays,
+                    beforeLastModified: cursorLast,
+                    beforeSessionId: cursorId
+                )
+                guard !Task.isCancelled, generation == olderHistoryGeneration else { return }
+                let fresh = response.sessions.filter { !activeSessionIds.contains($0.sessionId) }
+                olderHistorySessions = ClaudeHistoryWindow.mergeUnique(olderHistorySessions, fresh)
+                olderHistoryCursor = response.nextBeforeLastModified
+                olderHistoryCursorSessionId = response.nextBeforeSessionId
+                olderHistoryHasMore = response.hasMore
+                olderHistoryError = nil
+                withAnimation(historyAnimation(.snappy(duration: 0.24))) {
+                    showOlderHistory = true
+                }
+            } catch {
+                guard !Task.isCancelled, generation == olderHistoryGeneration else { return }
+                olderHistoryError = "加载更早会话失败"
+            }
+            if generation == olderHistoryGeneration {
+                olderHistoryLoading = false
+            }
+        }
     }
 
     private func requestTerminal(_ session: ClaudeActiveSession) {

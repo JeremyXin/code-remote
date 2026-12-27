@@ -439,13 +439,29 @@ struct ClaudeChatView: View {
         return formatter.string(from: date)
     }
 
+    private var snapshotLabelText: String {
+        if let kind = snapshotKindLabel {
+            return "只读快照 · \(kind) · 加载于 \(snapshotTimeText)"
+        }
+        return "只读快照 · 加载于 \(snapshotTimeText)"
+    }
+
+    private var snapshotKindLabel: String? {
+        if let current = currentExternalSession {
+            if current.isBackground { return "后台会话" }
+            if current.kind == .interactive { return "终端交互" }
+            return nil
+        }
+        return isExternalBackground ? "后台会话" : "终端交互"
+    }
+
     private var externalSessionActionBar: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 Circle()
                     .fill(statusColor)
                     .frame(width: 6, height: 6)
-                Text("只读快照 · 加载于 \(snapshotTimeText)")
+                Text(snapshotLabelText)
                     .font(Theme.caption(12))
                     .monospacedDigit()
                     .foregroundStyle(Theme.inkSecondary)
@@ -488,7 +504,7 @@ struct ClaudeChatView: View {
                                 Image(systemName: "terminal")
                                     .font(.system(size: 12.5, weight: .medium))
                             }
-                            Text("终端接管")
+                            Text(isOpeningTerminal ? "正在打开终端…" : "接管为实时终端")
                         }
                         .frame(maxWidth: .infinity)
                     }
@@ -509,7 +525,7 @@ struct ClaudeChatView: View {
                             Image(systemName: "arrow.triangle.branch")
                                 .font(.system(size: 12.5, weight: .semibold))
                         }
-                        Text(isForking ? "正在创建分支…" : "分叉继续")
+                        Text(isForking ? "正在创建分支…" : "分叉继续聊天")
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -671,7 +687,7 @@ struct ClaudeChatView: View {
                     .font(Theme.caption(12))
                     .foregroundStyle(Theme.inkTertiary)
             } else if isReadOnlyExternal {
-                Text("该会话暂未落盘对话记录，可点下方「分叉继续」或「终端接管」")
+                Text("该会话暂未落盘对话记录，可点下方「接管为实时终端」或「分叉继续聊天」")
                     .font(Theme.subhead(13.5))
                     .foregroundStyle(Theme.inkTertiary)
                     .accessibilityIdentifier("chatEmptyState")

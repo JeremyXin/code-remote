@@ -20,6 +20,8 @@ final class AppModel: ObservableObject {
 
     /// Test seam: replaces the WebSocket request used by `refreshSessions`.
     var sessionListFetcher: (@MainActor () async throws -> [String: Any])?
+    /// Test seam: replaces the WebSocket request used by `claude.historyList`.
+    var historyListFetcher: (@MainActor ([String: Any]) async throws -> [String: Any])?
 
     init(autoConnect: Bool = true) {
         loadMachines()
@@ -138,6 +140,44 @@ final class AppModel: ObservableObject {
         }
         let title = response["title"] as? String ?? "Claude"
         return (terminalId, title)
+    }
+
+    func fetchOlderHistory(
+        windowDays: Int = ClaudeHistoryWindow.defaultDays,
+        beforeLastModified: Double? = nil,
+        beforeSessionId: String? = nil,
+        limit: Int = ClaudeHistoryWindow.defaultPageSize
+    ) async throws -> ClaudeHistoryListResponse {
+        var params: [String: Any] = ["scope": "older", "windowDays": windowDays, "limit": limit]
+        if let beforeLastModified { params["beforeLastModified"] = beforeLastModified }
+        if let beforeSessionId { params["beforeSessionId"] = beforeSessionId }
+        return try await fetchHistoryList(params)
+    }
+
+    func searchHistory(
+        query: String,
+        windowDays: Int = ClaudeHistoryWindow.defaultDays,
+        beforeLastModified: Double? = nil,
+        beforeSessionId: String? = nil,
+        limit: Int = ClaudeHistoryWindow.defaultPageSize
+    ) async throws -> ClaudeHistoryListResponse {
+        var params: [String: Any] = ["scope": "all", "windowDays": windowDays, "query": query, "limit": limit]
+        if let beforeLastModified { params["beforeLastModified"] = beforeLastModified }
+        if let beforeSessionId { params["beforeSessionId"] = beforeSessionId }
+        return try await fetchHistoryList(params)
+    }
+
+    private func fetchHistoryList(_ params: [String: Any]) async throws -> ClaudeHistoryListResponse {
+        let data: [String: Any]
+        if let historyListFetcher {
+            data = try await historyListFetcher(params)
+        } else {
+            data = try await request("claude.historyList", params, timeout: 20)
+        }
+        guard let response = JSONHelper.decode(ClaudeHistoryListResponse.self, from: data) else {
+            throw HostError.invalidResponse
+        }
+        return response
     }
 
     private var refreshInFlight = false

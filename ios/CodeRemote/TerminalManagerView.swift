@@ -33,18 +33,13 @@ struct TerminalManagerView: View {
     @State private var showClearConfirm = false
     @State private var errorMessage: String?
     @State private var didAppear = false
-    @State private var guidanceSession: ClaudeActiveSession?
-    @State private var openingSessionId: String?
-    @State private var showActiveClaude = false
 
     private var liveTerminals: [TerminalInfo] {
         model.sessionList?.liveTerminals ?? []
     }
 
-    private var activeClaudeSessions: [ClaudeActiveSession] {
-        (model.sessionList?.claudeActive ?? [])
-            .filter { !$0.managed }
-            .sortedByWaitingThenRecentActivity()
+    private var externalActiveClaudeCount: Int {
+        (model.sessionList?.claudeActive ?? []).filter { !$0.managed }.count
     }
 
     private var historyItems: [TerminalHistoryInfo] {
@@ -76,56 +71,9 @@ struct TerminalManagerView: View {
                 }
             }
 
-            if !activeClaudeSessions.isEmpty {
-                Section {
-                    if showActiveClaude {
-                        ForEach(activeClaudeSessions) { session in
-                            Button {
-                                requestClaudeTerminal(session)
-                            } label: {
-                                activeClaudeRow(session)
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(openingSessionId != nil)
-                            .accessibilityIdentifier("activeClaudeTerminalRow-\(session.sessionId)")
-                            .listRowBackground(Theme.surface)
-                        }
-                    }
-                } header: {
-                    Button {
-                        withAnimation(.snappy(duration: 0.2)) {
-                            showActiveClaude.toggle()
-                        }
-                    } label: {
-                        HStack(spacing: 6) {
-                            Text("电脑上的活跃 Claude 会话")
-                                .font(Theme.caption(12, weight: .medium))
-                                .foregroundStyle(Theme.inkSecondary)
-                            Spacer()
-                            Text("\(activeClaudeSessions.count)")
-                                .font(Theme.caption(12))
-                                .monospacedDigit()
-                                .foregroundStyle(Theme.inkTertiary)
-                            Image(systemName: showActiveClaude ? "chevron.up" : "chevron.down")
-                                .font(.system(size: 10, weight: .medium))
-                                .foregroundStyle(Theme.inkTertiary)
-                        }
-                        .textCase(nil)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("toggleActiveClaudeSection")
-                } footer: {
-                    if showActiveClaude {
-                        Text("点击接管会话：后台会话直接 claude attach 实时同步；终端交互会话需先在电脑转为后台会话。")
-                            .font(Theme.caption(11.5))
-                    }
-                }
-            }
-
             Section {
                 if liveTerminals.isEmpty {
-                    emptyRow(icon: "terminal", title: "没有运行中的终端", subtitle: "点右下角 + 新建一个终端会话")
+                    emptyRow(icon: "terminal", title: "没有运行中的终端", subtitle: tabSelection == nil ? "点右上角 + 新建普通终端" : "点右下角 + 新建普通终端")
                         .listRowBackground(Theme.surface)
                 } else {
                     ForEach(liveTerminals) { terminal in
@@ -170,7 +118,7 @@ struct TerminalManagerView: View {
 
             Section {
                 if historyItems.isEmpty {
-                    emptyRow(icon: "clock.arrow.circlepath", title: "暂无历史终端", subtitle: "结束或退出的终端会保留在这里，随时重新打开")
+                    emptyRow(icon: "clock.arrow.circlepath", title: "暂无历史终端", subtitle: "结束或退出的终端记录会保留在这里，可随时在原目录重新打开新 Shell")
                         .listRowBackground(Theme.surface)
                 } else {
                     ForEach(Array(historyItems.enumerated()), id: \.element.id) { index, item in
@@ -182,8 +130,28 @@ struct TerminalManagerView: View {
                 sectionHeader("历史终端", count: historyItems.count)
             } footer: {
                 if !historyItems.isEmpty {
-                    Text("历史记录保存在电脑端 ~/.code-remote/terminals.json。「重新打开」会在同一目录启动一个新的终端会话。")
+                    Text("仅保存目录与记录，不恢复原进程输出；「重新打开」会在原目录启动新的普通 Shell。历史记录保存在电脑端 ~/.code-remote/terminals.json。")
                         .font(Theme.caption(11.5))
+                        .accessibilityIdentifier("terminalHistoryReopenNote")
+                }
+            }
+
+            if externalActiveClaudeCount > 0 {
+                Section {
+                    if let tabSelection {
+                        Button {
+                            tabSelection.wrappedValue = .sessions
+                        } label: {
+                            crossTabGuidanceRow(interactive: true)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("terminalGoToSessionsButton")
+                        .accessibilityLabel("前往会话标签页查看或接管电脑上的 Claude 会话")
+                        .listRowBackground(Theme.surface)
+                    } else {
+                        crossTabGuidanceRow(interactive: false)
+                            .listRowBackground(Theme.surface)
+                    }
                 }
             }
         }
@@ -256,12 +224,6 @@ struct TerminalManagerView: View {
             Button("取消", role: .cancel) { renameTarget = nil }
             Button("保存") { commitRename() }
         }
-        .sheet(item: $guidanceSession) { session in
-            BackgroundConvertSheet(session: session) { termId, termTitle in
-                openedTerminal = TerminalRouteRef(id: termId, title: termTitle)
-            }
-            .environmentObject(model)
-        }
         .confirmationDialog(
             "清除全部历史终端记录？",
             isPresented: $showClearConfirm,
@@ -306,90 +268,36 @@ struct TerminalManagerView: View {
         .textCase(nil)
     }
 
-    private func activeClaudeRow(_ session: ClaudeActiveSession) -> some View {
-        HStack(spacing: 12) {
-            Circle()
-                .fill(claudeStatusColor(session))
-                .frame(width: 7, height: 7)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(session.title)
-                    .font(Theme.rowTitle(15))
-                    .tracking(-0.15)
-                    .foregroundStyle(Theme.ink)
-                    .lineLimit(1)
-                if let badge = session.kindBadgeLabel {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 6) {
-                            SessionKindBadge(label: badge, kind: session.kind)
-                            activeClaudeStatusMeta(session)
-                        }
-                        VStack(alignment: .leading, spacing: 4) {
-                            SessionKindBadge(label: badge, kind: session.kind)
-                            activeClaudeStatusMeta(session)
-                        }
-                    }
-                } else {
-                    activeClaudeStatusMeta(session)
-                }
-            }
-            Spacer(minLength: 6)
-            if openingSessionId == session.sessionId {
-                ProgressView()
-                    .controlSize(.small)
-            } else {
-                Image(systemName: "terminal")
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(Theme.inkTertiary)
-            }
-        }
-        .padding(.vertical, 3)
-        .contentShape(Rectangle())
-    }
-
-    private func activeClaudeStatusMeta(_ session: ClaudeActiveSession) -> some View {
-        HStack(spacing: 5) {
-            Text(claudeStatusLabel(session))
-                .font(Theme.caption(12))
-                .foregroundStyle(Theme.inkSecondary)
-            Text("·")
-                .font(Theme.caption(12))
-                .foregroundStyle(Theme.inkTertiary)
-            Text(shortDirName(session.cwd))
-                .font(Theme.geistMono(11.5))
-                .foregroundStyle(Theme.inkSecondary)
-                .lineLimit(1)
-        }
-    }
-
-    private func claudeStatusColor(_ session: ClaudeActiveSession) -> Color {
-        switch ClaudeStatusPresentation.tone(for: session) {
-        case .running: return Theme.live
-        case .waiting: return Theme.warn
-        case .error: return Theme.danger
-        case .idle: return Theme.inkTertiary.opacity(0.45)
-        }
-    }
-
-    private func claudeStatusLabel(_ session: ClaudeActiveSession) -> String {
-        ClaudeStatusPresentation.label(for: session)
-    }
-
     private func liveTerminalRow(_ terminal: TerminalInfo) -> some View {
         HStack(spacing: 12) {
             Circle()
                 .fill(Theme.live)
                 .frame(width: 7, height: 7)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(terminalDisplayTitle(terminal))
                     .font(Theme.rowTitle(15))
                     .tracking(-0.15)
                     .foregroundStyle(Theme.ink)
                     .lineLimit(1)
-                Text("\(shortDirName(terminal.cwd)) · \(terminal.cols)×\(terminal.rows)")
-                    .font(Theme.geistMono(11.5))
-                    .monospacedDigit()
-                    .foregroundStyle(Theme.inkSecondary)
-                    .lineLimit(1)
+                let meta = "\(shortDirName(terminal.cwd)) · \(terminal.cols)×\(terminal.rows)"
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6) {
+                        runningTerminalKindBadge(terminal)
+                        Text(meta)
+                            .font(Theme.geistMono(11.5))
+                            .monospacedDigit()
+                            .foregroundStyle(Theme.inkSecondary)
+                            .lineLimit(1)
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        runningTerminalKindBadge(terminal)
+                        Text(meta)
+                            .font(Theme.geistMono(11.5))
+                            .monospacedDigit()
+                            .foregroundStyle(Theme.inkSecondary)
+                            .lineLimit(1)
+                    }
+                }
             }
             Spacer()
             Image(systemName: "chevron.right")
@@ -397,6 +305,48 @@ struct TerminalManagerView: View {
                 .foregroundStyle(Theme.inkTertiary)
         }
         .padding(.vertical, 3)
+    }
+
+    private func runningTerminalKindBadge(_ terminal: TerminalInfo) -> some View {
+        let takeover = terminal.isClaudeTakeover
+        return Text(takeover ? "Claude 接管" : "普通终端")
+            .font(Theme.geist(10.5, weight: .medium, relativeTo: .footnote))
+            .foregroundStyle(takeover ? Theme.accent : Theme.inkSecondary)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(
+                takeover ? Theme.accentSoft : Color.clear,
+                in: RoundedRectangle(cornerRadius: 5, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    .strokeBorder(takeover ? Color.clear : Theme.borderStrong, lineWidth: 0.8)
+            )
+    }
+
+    private func historyTakeoverBadge() -> some View {
+        Text("原 Claude 接管")
+            .font(Theme.geist(10.5, weight: .medium, relativeTo: .footnote))
+            .foregroundStyle(Theme.inkTertiary)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(Theme.surfaceSecondary, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+    }
+
+    private func crossTabGuidanceRow(interactive: Bool) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("电脑上有 \(externalActiveClaudeCount) 个活跃 Claude 会话")
+                    .font(Theme.subhead(13.5, weight: .medium))
+                    .foregroundStyle(Theme.ink)
+                Text(interactive ? "前往「会话」查看或接管 →" : "电脑上的 Claude 会话请在「会话」页查看与接管。")
+                    .font(Theme.caption(12))
+                    .foregroundStyle(interactive ? Theme.inkSecondary : Theme.inkTertiary)
+            }
+            Spacer(minLength: 6)
+        }
+        .contentShape(Rectangle())
+        .padding(.vertical, 2)
     }
 
     private func historyRow(_ item: TerminalHistoryInfo, index: Int) -> some View {
@@ -410,18 +360,15 @@ struct TerminalManagerView: View {
                     .tracking(-0.15)
                     .foregroundStyle(Theme.ink)
                     .lineLimit(1)
-                HStack(spacing: 5) {
-                    Text(shortDirName(item.cwd))
-                        .font(Theme.geistMono(11.5))
-                        .foregroundStyle(Theme.inkSecondary)
-                        .lineLimit(1)
-                    Text("·")
-                        .font(Theme.caption(11.5))
-                        .foregroundStyle(Theme.inkTertiary)
-                    Text(item.relativeClosedDate)
-                        .font(Theme.caption(11.5))
-                        .monospacedDigit()
-                        .foregroundStyle(Theme.inkTertiary)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 5) {
+                        if item.wasClaudeTakeover { historyTakeoverBadge() }
+                        historyMetaText(item)
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        if item.wasClaudeTakeover { historyTakeoverBadge() }
+                        historyMetaText(item)
+                    }
                 }
             }
             Spacer(minLength: 6)
@@ -432,6 +379,7 @@ struct TerminalManagerView: View {
             }
             .buttonStyle(MonolithSecondaryButtonStyle(compact: true, pill: true))
             .accessibilityIdentifier("reopenHistoryButton-\(index)")
+            .accessibilityLabel("在原目录重新打开为新的普通 Shell")
         }
         .padding(.vertical, 3)
         .accessibilityElement(children: .contain)
@@ -468,6 +416,22 @@ struct TerminalManagerView: View {
         }
     }
 
+    private func historyMetaText(_ item: TerminalHistoryInfo) -> some View {
+        HStack(spacing: 5) {
+            Text(shortDirName(item.cwd))
+                .font(Theme.geistMono(11.5))
+                .foregroundStyle(Theme.inkSecondary)
+                .lineLimit(1)
+            Text("·")
+                .font(Theme.caption(11.5))
+                .foregroundStyle(Theme.inkTertiary)
+            Text(item.relativeClosedDate)
+                .font(Theme.caption(11.5))
+                .monospacedDigit()
+                .foregroundStyle(Theme.inkTertiary)
+        }
+    }
+
     private func emptyRow(icon: String, title: String, subtitle: String) -> some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
@@ -496,8 +460,10 @@ struct TerminalManagerView: View {
     /// (the host's default title is the shell basename, which is not meaningful to the user).
     private func terminalRouteTitle(_ terminal: TerminalInfo) -> String {
         let dir = URL(fileURLWithPath: terminal.cwd).lastPathComponent
-        let shellDefaults: Set<String> = ["zsh", "bash", "sh", "fish", "shell"]
-        if terminal.title.isEmpty || shellDefaults.contains(terminal.title) {
+        if let takeoverTitle = terminal.claudeTakeoverTitle, !takeoverTitle.isEmpty {
+            return takeoverTitle
+        }
+        if terminal.title.isEmpty || Self.shellDefaultTitles.contains(terminal.title) {
             return dir.isEmpty ? "终端" : dir
         }
         return terminal.title
@@ -505,9 +471,17 @@ struct TerminalManagerView: View {
 
     private func terminalDisplayTitle(_ terminal: TerminalInfo) -> String {
         let dir = URL(fileURLWithPath: terminal.cwd).lastPathComponent
+        if let takeoverTitle = terminal.claudeTakeoverTitle, !takeoverTitle.isEmpty {
+            return takeoverTitle
+        }
         if terminal.title.isEmpty { return dir.isEmpty ? "终端" : dir }
-        return dir.isEmpty ? terminal.title : "\(terminal.title) · \(dir)"
+        if Self.shellDefaultTitles.contains(terminal.title) {
+            return dir.isEmpty ? terminal.title : "\(terminal.title) · \(dir)"
+        }
+        return terminal.title
     }
+
+    private static let shellDefaultTitles: Set<String> = ["zsh", "bash", "sh", "fish", "shell"]
 
     // MARK: - Actions
 
@@ -527,33 +501,6 @@ struct TerminalManagerView: View {
                 await model.refreshSessions()
             } catch {
                 errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
-            }
-        }
-    }
-
-    private func requestClaudeTerminal(_ session: ClaudeActiveSession) {
-        if session.requiresBackgroundConversion {
-            guidanceSession = session
-        } else {
-            openClaudeTerminal(session)
-        }
-    }
-
-    private func openClaudeTerminal(_ session: ClaudeActiveSession) {
-        guard openingSessionId == nil else { return }
-        openingSessionId = session.sessionId
-        Task {
-            defer { openingSessionId = nil }
-            do {
-                let opened = try await model.openClaudeSessionInTerminal(sessionId: session.sessionId, fork: false)
-                openedTerminal = TerminalRouteRef(id: opened.sessionId, title: opened.title)
-                await model.refreshSessions()
-            } catch {
-                if let hostError = error as? HostError, hostError.serverCode == "background_required" {
-                    guidanceSession = session
-                } else {
-                    errorMessage = HostError.userMessage(for: error)
-                }
             }
         }
     }

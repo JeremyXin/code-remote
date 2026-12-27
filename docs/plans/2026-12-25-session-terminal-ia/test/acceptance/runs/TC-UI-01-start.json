@@ -1,0 +1,12 @@
+{
+  "caseId": "TC-UI-01",
+  "runId": "RUN_1798274790159",
+  "startedAt": "2026-12-26T08:48:16.842Z",
+  "verifies": [
+    {
+      "id": "ios-ui-suite",
+      "type": "code-remote"
+    }
+  ],
+  "request": null
+}

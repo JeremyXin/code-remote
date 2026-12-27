@@ -52,6 +52,7 @@ struct SessionListView: View {
     @FocusState private var searchFocused: Bool
     @State private var filter: SessionFilter = .all
     @State private var showAllIdle = false
+    @State private var showAllHistory = false
     @State private var showNewClaude = false
     @State private var showMachineSheet = false
     @State private var alert: SessionAlert?
@@ -69,6 +70,7 @@ struct SessionListView: View {
     @StateObject private var historySearch = ClaudeHistorySearchController()
 
     private let defaultIdleLimit = 3
+    private let defaultHistoryLimit = 3
 
     private var allProcessSessions: [ClaudeActiveSession] {
         model.sessionList?.claudeActive ?? []
@@ -259,7 +261,20 @@ struct SessionListView: View {
         if isHistorySearchActive {
             return displayedHistorySearchResults
         }
-        return recentHistorySessions
+        return visibleRecentHistorySessions
+    }
+
+    /// The 7-day history section stays collapsed to the newest few rows by default,
+    /// mirroring the idle section; expanding the window or opening older history reveals everything.
+    private var visibleRecentHistorySessions: [ClaudeHistorySession] {
+        if showAllHistory || isHistorySearchActive || filter == .history || !trimmedQuery.isEmpty {
+            return recentHistorySessions
+        }
+        return Array(recentHistorySessions.prefix(defaultHistoryLimit))
+    }
+
+    private var shouldShowHistoryExpandToggle: Bool {
+        filter == .all && trimmedQuery.isEmpty && recentHistorySessions.count > defaultHistoryLimit
     }
 
     private var historySectionTitle: String {
@@ -988,13 +1003,41 @@ struct SessionListView: View {
             .listRowSeparator(.hidden)
             .listRowBackground(Theme.canvas)
         } else {
-            ForEach(Array(recentHistorySessions.enumerated()), id: \.element.id) { index, session in
-                let isLast = !showOlderHistory && !historyHasOlder && index == recentHistorySessions.count - 1
+            ForEach(Array(visibleRecentHistorySessions.enumerated()), id: \.element.id) { index, session in
+                let isLast = !shouldShowHistoryExpandToggle
+                    && !showOlderHistory
+                    && !historyHasOlder
+                    && index == visibleRecentHistorySessions.count - 1
                 historyListRow(
                     session,
                     identifier: "historyClaudeRow-\(index)",
                     isLast: isLast
                 )
+            }
+            if shouldShowHistoryExpandToggle {
+                Button {
+                    withAnimation(historyAnimation(.snappy(duration: 0.22))) {
+                        showAllHistory.toggle()
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(showAllHistory ? "收起历史会话" : "展开全部历史会话（共 \(recentHistorySessions.count) 个）")
+                            .font(Theme.subhead(13, weight: .medium))
+                            .foregroundStyle(Theme.inkSecondary)
+                        Image(systemName: showAllHistory ? "chevron.up" : "chevron.down")
+                            .font(.system(size: 10.5, weight: .semibold))
+                            .foregroundStyle(Theme.inkTertiary)
+                        Spacer()
+                    }
+                    .contentShape(Rectangle())
+                    .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("toggleAllHistoryButton")
+                .accessibilityLabel(showAllHistory ? "收起历史会话" : "展开全部历史会话，共 \(recentHistorySessions.count) 个")
+                .listRowInsets(EdgeInsets(top: 11, leading: 39, bottom: 11, trailing: 20))
+                .listRowBackground(Theme.canvas)
+                .listRowSeparator(.hidden)
             }
         }
 

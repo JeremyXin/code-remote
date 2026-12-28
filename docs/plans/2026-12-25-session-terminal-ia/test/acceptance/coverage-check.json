@@ -1,6 +1,6 @@
 {
   "dir": "/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/session-terminal-ia/docs/plans/2026-12-25-session-terminal-ia/test/acceptance",
-  "generatedAt": "2026-12-27T18:28:00",
+  "generatedAt": "2026-12-28T00:25:25",
   "items": [
     {
       "id": "CP-HOST-HISTORY-WINDOW",
@@ -103,10 +103,24 @@
       "status": "covered"
     },
     {
+      "id": "CP-UI-HISTORY-DISCLOSURE",
+      "type": "req",
+      "requirement": "REQ-3",
+      "description": "模拟器全量 UI：历史分区标题行披露（默认折叠 0 行、点击展开完整窗口、再点收起、历史筛选静态完整展示、无旧底部展开按钮、23 张同次截图）",
+      "coveredBy": [
+        "TC-UI-01"
+      ],
+      "coversReferencedBy": [
+        "TC-UI-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
       "id": "CP-UI-REGRESSION",
       "type": "req",
       "requirement": "REQ-4",
-      "description": "模拟器全量 6 用例 + 21 张整屏截图：键盘/聊天/审批/终端历史/设置/滑动回归",
+      "description": "模拟器全量 6 用例 + 23 张整屏截图：键盘/聊天/审批/终端历史/设置/滑动回归",
       "coveredBy": [
         "TC-E2E-01",
         "TC-UI-01"
@@ -122,7 +136,7 @@
       "id": "CP-OLDER-SEARCH-VISUAL",
       "type": "req",
       "requirement": "REQ-3",
-      "description": "更早会话展开与全历史搜索的模拟器截图 22/23",
+      "description": "更早会话展开（可选 24）与全历史搜索的模拟器截图",
       "coveredBy": [],
       "coversReferencedBy": [],
       "notCovered": {
@@ -168,8 +182,8 @@
     }
   ],
   "summary": {
-    "total": 10,
-    "covered": 8,
+    "total": 11,
+    "covered": 9,
     "registered": 2,
     "unclosed": 0,
     "unclosedItems": [],

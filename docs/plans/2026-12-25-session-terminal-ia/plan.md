@@ -18,8 +18,19 @@
 
 ## 测试与门禁
 - [x] `npm run verify`、`CodeRemoteTests`
-- [x] UI 测试更新（终端 IA/历史重开说明/7 天窗口标题无障碍标签含「历史会话，最近 7 天，共」/固定外部会话夹具与跨页引导/会话行无重复终端按钮断言；22/23 截图因真实 ~/.claude 历史非确定性改由 Host/iOS 单测覆盖并在验收蓝图 notCovered 登记）
+- [x] UI 测试更新（终端 IA/历史重开说明/7 天窗口标题无障碍标签含「历史会话，最近 7 天，共」/固定外部会话夹具与跨页引导/会话行无重复终端按钮断言；可选 24 截图（展开更早分段）因真实 ~/.claude 历史非确定性改由 Host/iOS 单测覆盖并在验收蓝图 notCovered 登记；新增 22/23 已产出）
 - [x] 协议 E2E 同步：活跃会话不出现在 `claudeHistory`，`claude.close` 后离开 `claudeActive` 并出现在 `claudeHistory`；Host 单测断言 `#sessionList` 转发 `excludeSessionIds`
-- [x] `/code-remote-review`（r1–r3，未决 Critical=0 / Major=0）
-- [x] `/code-remote-test-evaluation`（4/4 PASS，`publishable=true`，断言强度 1.0，语义审计 PASS，21 截图）
+- [x] `/code-remote-review`（r1–r7，未决 Critical=0 / Major=0）
+- [x] `/code-remote-test-evaluation`（4/4 PASS，`publishable=true`，断言强度 1.0，机械+语义审计 PASS，23 截图）
 - [x] 文档、验收产物与提交
+
+
+## r2 历史分区标题行披露优化（2026-12-27 用户确认）
+
+- [x] 设计稿与原型：`design/r2.md` + `design/prototype-r2.html`（用户确认 D1–D6）
+- [x] `SessionListView.swift`：`.all` 无搜索 N>3 默认折叠 0 行；标题行 `sessionHistoryWindowHeader` 为可点 Button（chevron + 计数 + 44pt + 按压 `Theme.surfaceSecondary` + `.sensoryFeedback(.selection)` + VoiceOver 状态标签）；展开/收起（`.onChange(of: isHistoryExpanded)` 进入折叠态 + 展开分支先 `collapseOlderHistory()` 复位更早分段并取消任务，r6 M1 彻底修复）；N≤3/`.history`/搜索静态完整展示；折叠隐藏「查看更早」；移除了 `toggleAllHistoryButton`
+- [x] UI 测试：test01 改写标题行披露断言（默认 0 行负控、点标题展开 row-0/3、滚动后吸顶标题收起、历史筛选静态完整展示、切回全部恢复折叠），新增截图 22/23（共 23 张）
+- [x] 验收证据：`testcases.yaml`/蓝图更新（新增 CP-UI-HISTORY-DISCLOSURE、23 张截图、可选 24 notCovered）
+- [x] r5–r7 复审修复确认（0 Critical / 0 Major）
+- [x] `/code-remote-test-evaluation` 重跑（runId `RUN_1798387861023`：4/4 PASS、publishable=true、强度 1.0、语义审计 PASS、23 截图）
+- [x] 文档与提交

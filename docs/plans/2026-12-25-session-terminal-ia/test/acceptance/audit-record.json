@@ -1,62 +1,57 @@
 {
   "verdict": "PASS",
-  "auditedAt": "2026-12-27T10:32:59Z",
+  "auditedAt": "2026-12-28T10:02:46+08:00",
   "auditor": "test-evidence-auditor",
   "fingerprint": {
-    "report": "76473eb1906c4135464a51bfb28efb573c1b450fbb2d371b7fe347752b182806",
-    "validation": "f1cd5c54efd930d42723dc436953e7265e254da1498fb2c90dae7a138784a495",
+    "report": "ab099620d6b123289651983f5ce50fb24cd26e2be6670b6b8e0d9e5c5c835677",
+    "validation": "300a1945cf2c1e99200895b2cf96526e696b31bb5781204c7c3e1410892ad410",
     "runs": {
-      "TC-E2E-01-node-protocol-e2e.json": "c5f7b44a98237f145c80836cf40d066a2ba65ef989deb372eb2a8dd0344b7617",
-      "TC-E2E-01-start.json": "cf4ae19f9d9b55121b863cb88922fbb3be342809d70634273b05461ddfeca1ee",
-      "TC-E2E-01.json": "31ea1fda79ec270c2c99d96073fcb2a1a0850c0b215c76ae514aa984f46c0f62",
-      "TC-HOST-UNIT-01-node-host-unit.json": "0ae4328c36cbef8792da77f9f4d22259bc3d16e0407a9f1cbfb3f0f81f9f153e",
-      "TC-HOST-UNIT-01-start.json": "ffe0620d5320da394c8091e1b6c37d098b43fefd2b4dad88b355c1329985e566",
-      "TC-HOST-UNIT-01.json": "475cfc7ba517063b71c06564d0ca8de5cb5e0ff890f5fdf0d60f52374318fd98",
-      "TC-IOS-UNIT-01-start.json": "61efdd92adb96a6b4337c67fd69088b721e6471461cfea9a03896492111d69f2",
-      "TC-IOS-UNIT-01-xcode-unit-tests.json": "aa1e9c5a631437e7a5bdbcd8b92f5f6ce766acd5895cbb25ec27eab2a155246a",
-      "TC-IOS-UNIT-01.json": "7d7a949a79510cf505ab945fd706b97267570d591a3b31a786877d6ece74e895",
-      "TC-UI-01-ios-ui-suite.json": "ff7dd5a4df4265323af9740c65930307f6b095de0361515050e175eb098ceefb",
-      "TC-UI-01-start.json": "e15ade4414d804356d8156e969eba0d2f6605c9129a901b878604bbd8575ac0b",
-      "TC-UI-01.json": "2c8e465061d0d42858a7d43063881a85182f71eed19e11d127aa533d5d77201c"
+      "TC-E2E-01-node-protocol-e2e.json": "b0c2198f22f2c7c09143a3ac5a08c25c307626c3651662405d5b9073fa3c2955",
+      "TC-E2E-01-start.json": "c8b672cf57bc0e392420fcafc01f54dcbf2f7b63e68f61763aa35d374f7cd5fe",
+      "TC-E2E-01.json": "41946977b6c699f190507fb7e003a5996dca095169ca3ce1982a7ccc2ba50a50",
+      "TC-HOST-UNIT-01-node-host-unit.json": "31b37aadc54dbb67a9b030620a6e607c397977dae79aae1913018f49324cbaf0",
+      "TC-HOST-UNIT-01-start.json": "371e5126cf0943c0823f311ae31dd17fdbd2f0a7c2bdb4dc98fc4911bc539010",
+      "TC-HOST-UNIT-01.json": "821b0228991820f3cb75cd7df2e64ddd9bfa26a9e1ab3f1cb509556903233664",
+      "TC-IOS-UNIT-01-start.json": "c2e75b1f6f58d1d81a5dfe9c2d79256b10cca16ada53e3ccc75d893c87673aa5",
+      "TC-IOS-UNIT-01-xcode-unit-tests.json": "3094bd5582cbbe8f438277331ab03f581c103fc17fe9e64a965622f03b7c163a",
+      "TC-IOS-UNIT-01.json": "b3e2feb951191a528c5f07d2fa0475c960692f2ad80eaf7231735789e2b2401d",
+      "TC-UI-01-ios-ui-suite.json": "83580a9be8c4698555060c5441eb7df1e94fdb0bcaebd078dd9f470d8280bd5b",
+      "TC-UI-01-start.json": "e2431eb476239b997a63eb1d9e8fd8af01e00e52ae8389c06bb02e35ae9aa129",
+      "TC-UI-01.json": "530f18303c101c4e66272a3a916cd38fd0184e8a467021fa2756d44303e1cd6a"
     },
-    "snapshot": "6695dadfeeb90194cfca77bf7971b8f416abe19cb2e8d3622829f9b7ba8579aa",
-    "source": "f4d7761b4b7078247c4f2b94cf0c81d4ed02891eb7abcf1c535ab4ff229d2d33",
+    "snapshot": "8a5dc9a34dda0e34e52d45b6acc906f7db5dde70e9326a78d412e40b58bc8bbf",
+    "source": "d602f18f1acee4d588ea43d708b6b523a2584b1f8ac67cd3fe85179d31530490",
     "contracts": {},
-    "strength": "afe433821cc34544b71c8a4301858b7f5aadc51f804eeb3e8f9fbddaab576e18",
-    "coverage": "11ee7a68ad64ec348a8e9fe472ec4a685119734daa992b639427019b3c594f9b",
-    "scope": "41f47c22af75aa52e9e046c7a69c3a883c5e62e10afd45200404484103895e6c"
+    "strength": "bd1b0562395cea4cc89395a8dd01fcd07d60b430006b3088d0ceedfa68d2b873",
+    "coverage": "fefe249227353fefafc54f4b701dbbd71afdf0fe31f2de79ace04b108864edba",
+    "scope": "6e8b4ad654b7a7f6c23e8332dbced830a246f29554507df70610413bc66d8ca4"
   },
   "issues": [
     {
-      "code": "S1",
-      "severity": "minor",
-      "detail": "TC-UI-01 报告级 facts_contains（testcases.yaml:236-242、报告 cases[3] 第 10 条断言）仅含 TEST SUCCEEDED 与 5 个截图名，未包含 toggleAllHistoryButton / historyClaudeRow-3；本轮新折叠行为由 PairingFlowUITests.swift:76-94 的真实 XCTAssert 与完整日志 runs/evidence/TC-UI-01-ios-ui-suite.log:206-225 佐证（日志 sha 887af7c7… 已绑定 facts），断言强度 score=1.0 无 weak。建议 facts_contains 增补上述标记以闭环报告级溯源。"
-    },
-    {
       "code": "S2",
       "severity": "minor",
-      "detail": "折叠后「收起历史会话」回退（toggle 二次点击/收起 label）、.history 筛选与搜索态完整展示、以及「点击查看更早会话只展开更早分段、不强制铺开最近 100 条且 toggle 仍可用」三个子状态无自动化断言，也未逐项在 notCovered 点名；更早展开视觉已由 CP-OLDER-SEARCH-VISUAL（真实转录非确定夹具，owner 人工抽查）登记。session-terminal-ia-test-blueprint.md 新增状态行把「展开更早不强制铺开最近窗口」列为 TC-UI-01 覆盖，但 PairingFlowUITests.swift 未点击查看更早会话，覆盖指针不准确；review/r4.md:36 m1 的「收起回退」后续注记「已修复」与实际测试不一致。主路径（默认折叠 3 条 + 展开第 4 条 + 7 天标题）已断言，不阻断。"
+      "detail": "r2 历史分区披露状态机边界（N≤3 自动完整展示且标题静态、搜索态静态、windowDays==0、筛选/搜索 5 步复位）无自动化断言，仅在蓝图 §4 标为「代码审查」与 review/final.md 残余项，未登记到 testcases.yaml notCovered 机器列表；吸顶收起后仅断言标题 label=「已收起」，未断言行消失/「查看更早」隐藏（r7 m4）。"
     },
     {
       "code": "S3",
       "severity": "minor",
-      "detail": "报告 meta.commit=2e85a00（report.json:13）为 HEAD，但被测修复位于未提交工作区改动（git status: M ios/CodeRemote/SessionListView.swift、M ios/CodeRemoteUITests/PairingFlowUITests.swift，mtime 16:52:52；2e85a00 不含 toggleAllHistoryButton；source 指纹仅覆盖用例源不覆盖产品源码），按该 commit 无法复现，建议提交后标注真实 commit/工作区 diff。另 meta.executedAt 上界 10:14:02 取自各 verify 开始时间，runs/TC-UI-01.json:27-30 实际 finishedAt 为 10:28:00.161Z（durationMs=837575），属生成器口径，建议说明区间含执行耗时。"
+      "detail": "TC-UI-01 requirementStatement 写「再次点击吸顶标题行收起为 0 行」，但 ios/CodeRemoteUITests/PairingFlowUITests.swift:93-94 点击后只断言 label 含「已收起」；收起后 0 行渲染由折叠初态负控（:78-79）间接支撑，措辞略超直接断言。"
     },
     {
       "code": "S4",
       "severity": "minor",
-      "detail": "报告 executionHistory（report.json:24-60）第 2 轮仅写「已执行」、第 4 轮「已执行」且 time=—，未写 BLOCKED/TIMEOUT 900000ms 的根因（共享宿主机高负载）与 timeoutMs 900000→1200000 调整（testcases.yaml:202）；对照归档证据齐备（runs/archive/RUN_1798360887971、RUN_1798364998814 的 run-summary.json error=\"TIMEOUT after 900000ms\"，第 3 轮 validation TC-UI-01 FAIL exitCode 1）。最终轮 4/4 PASS、无 FAIL/BLOCKED，未隐藏失败，建议补根因说明。"
+      "detail": "报告 executionHistory 第 5 轮（run_1798364998816）时间显示「—」、verdict「已执行」，且排在 round 4（RUN_1798366279776，10:28Z）之后，实际 started 2026-12-27T09:02:38Z 早于 round 4；report conditions 为空，未在报告内记录归档中断轮根因（根因说明仅见 review/final.md:37 与 review/r7.md）。"
     },
     {
       "code": "S5",
       "severity": "minor",
-      "detail": "review/final.md（mtime 2026-12-26 17:05）尚未包含 r4 行，仍引用 RUN_1798274790159；review/r4.md 已存在（Critical 0/Major 0/Minor 5，mtime 16:56，含后续修复注记），且 r4.md 快照描述截图「查看更早会话（共 143 个）」而最终 18:16–18:27 轮截图 01 显示「共 155 个」（本机真实历史随运行变化）。属文档收尾滞后与快照差异，不影响证据结论；主会话计划审计后更新 final.md。"
+      "detail": "归档 runs/archive 实含 3 次中断尝试（round2 TC-UI-01 TIMEOUT 900000ms、round3 TC-UI-01 TIMEOUT 900000ms→validation FAIL、round5 TC-HOST-UNIT-01 TIMEOUT 180000ms），而 PROGRESS.md/README/DECISIONS/审查文字写「两轮 BLOCKED/TIMEOUT」；实际均已保留在 archive 与 executionHistory，未隐藏失败。"
     },
     {
-      "code": "S7",
+      "code": "S3",
       "severity": "minor",
-      "detail": "notCovered 理由「真实 ~/.claude/projects 历史不是确定性 UI 夹具」表述偏绝对（技术上可用临时 CLAUDE_CONFIG_DIR 构造确定性转录夹具），且本轮新增的「查看更早保持 recent 折叠」也被该理由一并涵盖却未点名；两项 notCovered 均有 reason+owner，未写成通过。preflight status=WARN 的 http_health FAIL 为非必需项（本地 adapters 不依赖 127.0.0.1/health），non-blocking。"
+      "detail": "报告 meta.executedAt 为 2026-12-27T16:11:01.000Z ~ 16:13:51.000Z，结束值等于 TC-UI-01 startedAt；runs/TC-UI-01-ios-ui-suite.json finishedAt=16:25:25.496Z（durationMs 693880），实际执行区间应覆盖到 16:25:25。metadata 范围截断，不影响用例断言与截图同次性（截图/日志 mtime 00:25:24-25 同次）。"
     }
   ],
-  "contentSha256": "265adc325c77107b49fdb82ff0d8305fdcb6123761b2f25f7f7716f5f7084fb8"
+  "contentSha256": "6e7c0109fe3a129a200fd999d49967b16217c6330fedd64c58e22def4448d6e0"
 }

@@ -31,13 +31,14 @@
 
 ## 状态
 
-- [x] UI 设计门禁：design/r1.md + prototype.html（用户已确认 2026-12-26）
+- [x] UI 设计门禁：design/r1.md + prototype.html（用户已确认 2026-12-26）；r2 优化 design/r2.md + prototype-r2.html（用户已确认 2026-12-27）
 - [x] 实现与单测
-- [x] `/code-remote-review`（r1–r3，未决 Critical=0 / Major=0）
-- [x] `/code-remote-test-evaluation`（4/4 PASS，`publishable=true`，断言强度 1.0，机械审计 + 独立语义审计 PASS，21 截图）
+- [x] `/code-remote-review`（r1–r7，未决 Critical=0 / Major=0；r2 披露实现经 r5–r7）
+- [x] `/code-remote-test-evaluation`（r2 披露实现 runId `RUN_1798387861023`：4/4 PASS，`publishable=true`，断言强度 1.0，机械审计 + 独立语义审计 PASS，23 截图）
 - [x] 文档与提交
 
 ## 产物索引
 
-- `design/r1.md`、`design/prototype.html`（设计门禁产物，确认后收敛 `design.md`）
+- `design/r1.md`、`design/prototype.html`（基线设计，确认后收敛 `design.md`）
+- `design/r2.md`、`design/prototype-r2.html`（历史分区标题行披露优化，用户 2026-12-27 确认）
 - `plan.md`、`review/`、`test/acceptance/`

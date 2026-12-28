@@ -1,7 +1,7 @@
 {
   "status": "WARN",
   "code": "WARN",
-  "checkedAt": "2026-12-27T10:11:19.246Z",
+  "checkedAt": "2026-12-27T16:11:00.554Z",
   "projectRoot": ".",
   "env": "local",
   "configPath": ".claude/test-evidence.config.json",

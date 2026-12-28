@@ -61,37 +61,61 @@ final class PairingFlowUITests: XCTestCase {
         let app = try launchPaired()
         attachScreenshot(app, name: "01-session-list")
 
-        // History shows the 7-day window header.
-        let historyHeader = app.staticTexts["sessionHistoryWindowHeader"]
+        // History collapses behind its section header by default; the header row is the disclosure control.
+        let historyHeader = app.descendants(matching: .any)["sessionHistoryWindowHeader"]
         for _ in 0..<3 where !historyHeader.exists {
             app.swipeUp()
         }
         XCTAssertTrue(historyHeader.waitForExistence(timeout: 5), "history section should expose the 7-day window header")
+        let collapsibleHeader = app.buttons["sessionHistoryWindowHeader"]
+        XCTAssertTrue(collapsibleHeader.waitForExistence(timeout: 5), "collapsible history header should be a button")
         XCTAssertTrue(
-            historyHeader.label.contains("历史会话，最近 7 天，共"),
+            collapsibleHeader.label.contains("历史会话，最近 7 天，共"),
             "history header accessibility label should expose window and count"
         )
+        XCTAssertTrue(collapsibleHeader.label.contains("已收起"), "collapsed history header should expose state")
+        XCTAssertFalse(app.buttons["toggleAllHistoryButton"].exists, "old bottom expand toggle should be removed")
+        XCTAssertFalse(app.buttons["historyClaudeRow-0"].exists, "collapsed history must render 0 rows")
+        XCTAssertFalse(app.buttons["historyClaudeRow-2"].exists, "collapsed history must not pre-render 3 rows")
+        XCTAssertFalse(app.buttons["loadOlderHistoryButton"].exists, "查看更早 should be hidden while collapsed")
 
-        // History stays collapsed to the newest few rows by default and expands on demand.
-        let toggleHistory = app.buttons["toggleAllHistoryButton"]
-        for _ in 0..<3 where !toggleHistory.exists {
-            app.swipeUp()
+        // Tap the header row to expand the full 7-day window.
+        collapsibleHeader.tap()
+        XCTAssertTrue(app.buttons["historyClaudeRow-0"].waitForExistence(timeout: 5), "expanding reveals newest history row")
+        XCTAssertTrue(app.buttons["historyClaudeRow-3"].waitForExistence(timeout: 5), "expanding reveals rows past 3")
+        XCTAssertTrue(collapsibleHeader.label.contains("已展开"), "expanded history header should expose state")
+        attachScreenshot(app, name: "22-session-history-expanded")
+
+        // Scroll into the expanded rows; the sticky header remains tappable and collapses the whole section.
+        app.swipeUp()
+        app.swipeUp()
+        XCTAssertTrue(collapsibleHeader.exists, "sticky history header should stay visible while scrolled")
+        collapsibleHeader.tap()
+        XCTAssertTrue(collapsibleHeader.label.contains("已收起"), "collapsed history header should expose state again")
+
+        // "历史" filter shows the full window directly with a static header.
+        let historyFilter = app.buttons["sessionFilter-history"]
+        for _ in 0..<4 where !historyFilter.exists {
+            app.swipeDown()
         }
-        XCTAssertTrue(toggleHistory.waitForExistence(timeout: 5), "history should expose an expand toggle")
-        XCTAssertTrue(
-            toggleHistory.label.contains("展开全部历史会话"),
-            "history toggle should describe expanding the full window"
-        )
-        XCTAssertTrue(
-            app.buttons["historyClaudeRow-2"].waitForExistence(timeout: 2),
-            "collapsed history should show the newest 3 rows"
-        )
-        XCTAssertFalse(app.buttons["historyClaudeRow-3"].exists, "collapsed history should hide rows past the default limit")
-        toggleHistory.tap()
-        XCTAssertTrue(
-            app.buttons["historyClaudeRow-3"].waitForExistence(timeout: 5),
-            "expanding history should reveal rows past the default limit"
-        )
+        XCTAssertTrue(historyFilter.waitForExistence(timeout: 5), "history filter pill should exist")
+        historyFilter.tap()
+        XCTAssertTrue(app.buttons["historyClaudeRow-0"].waitForExistence(timeout: 5), "history filter should show full window")
+        XCTAssertTrue(app.buttons["historyClaudeRow-3"].waitForExistence(timeout: 5), "history filter should show rows past 3")
+        let filteredHeader = app.descendants(matching: .any)["sessionHistoryWindowHeader"]
+        XCTAssertTrue(filteredHeader.waitForExistence(timeout: 5))
+        XCTAssertTrue(filteredHeader.label.contains("历史会话，最近 7 天，共"), "filtered header keeps window label")
+        XCTAssertFalse(app.buttons["sessionHistoryWindowHeader"].exists, "history filter header should be static")
+        attachScreenshot(app, name: "23-session-history-filter-full")
+
+        // Returning to 全部 restores the collapsed disclosure header.
+        let allFilter = app.buttons["sessionFilter-all"]
+        for _ in 0..<4 where !allFilter.exists {
+            app.swipeDown()
+        }
+        allFilter.tap()
+        XCTAssertTrue(app.buttons["sessionHistoryWindowHeader"].waitForExistence(timeout: 5), "back to 全部 returns collapsible header")
+        XCTAssertFalse(app.buttons["historyClaudeRow-0"].exists, "back to 全部 restores collapsed state")
 
         // Switch to the Terminals tab
         let terminalsTab = app.buttons["tabBar-terminals"]

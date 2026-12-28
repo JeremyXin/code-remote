@@ -4,7 +4,7 @@
 
 ## 当前分支
 
-`fix/collapse-history-default`（基于已合并到 main 的 `6427e1d`）；「会话与终端信息架构收拢 + 历史会话 7 天窗口」已通过 PR #4 合并；当前工作区追加修复用户真机反馈的「历史分区默认全量展开」——默认折叠最新 3 条 + `toggleAllHistoryButton`「展开全部历史会话（共 N 个）」/「收起历史会话」，展开更早不强制铺开 recent。通过 review r4（Critical=0 / Major=0，5 Minor 已修）与验收评测（4/4 PASS、publishable=true、语义审计 PASS，runId `RUN_1798366279776`），待提交/PR。
+`feat/history-disclosure-header`（基于已合并 main `329edc8`）；D-38「默认折叠 3 条 + 底部展开按钮」已通过 PR #5 合并并安装真机；用户进一步确认 r2 设计（D-39）：历史分区改为**标题行披露**——默认折叠 0 行，点击「历史会话 · 最近 7 天」标题行展开完整窗口/再点收起（含吸顶），N≤3/历史筛选/搜索静态完整展示，折叠态隐藏「查看更早」，移除 `toggleAllHistoryButton`，新增截图 22/23。已完成实现、UI 断言、r5–r7 复审（0 Critical / 0 Major）、全量验收重跑（runId `RUN_1798387861023`：4/4 PASS、publishable=true、强度 1.0、机械+语义审计 PASS、23 张同次截图）、文档追溯（D-39/README/plan/design.md）与提交，待推送/PR。
 
 ## 本轮工作（2026-12-26 会话与终端 IA + 历史 7 天窗口，待提交）
 

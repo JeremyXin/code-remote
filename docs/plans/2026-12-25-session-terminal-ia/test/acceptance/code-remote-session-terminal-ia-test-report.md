@@ -1,7 +1,7 @@
 # 会话与终端信息架构收拢 + 历史会话 7 天窗口 + 终端类型区分 测试报告
 
 - 环境：local
-- 执行时间：2026-12-27T10:11:19.000Z ~ 2026-12-27T10:14:02.000Z
+- 执行时间：2026-12-27T16:11:01.000Z ~ 2026-12-27T16:13:51.000Z
 - 结论：4/4 PASS；机读断言由 validate-evidence.py 计算；断言强度 1；独立审计 PASS
 - publishable：`true`
 
@@ -20,15 +20,15 @@
 
 ## 未覆盖
 
-- 更早会话展开与全历史搜索的模拟器整屏截图 22/23（及真实转录数据下的目视手感）: 真实 ~/.claude/projects 历史不是确定性 UI 夹具；更早分页、搜索、排除活跃、同毫秒游标与搜索状态机由 Host 单测与 iOS ClaudeHistorySearchController/ClaudeHistoryWindow 单测覆盖，模拟器全量 UI 已覆盖 7 天窗口标题与终端/会话边界（人工抽查（Host/iOS 单测覆盖））
+- 更早会话展开（可选 24）与全历史搜索的模拟器整屏截图（及真实转录数据下的目视手感）: 真实 ~/.claude/projects 历史不是确定性 UI 夹具；更早分页、搜索、排除活跃、同毫秒游标与搜索状态机由 Host 单测与 iOS ClaudeHistorySearchController/ClaudeHistoryWindow 单测覆盖，模拟器全量 UI 已覆盖 7 天窗口标题与终端/会话边界（人工抽查（Host/iOS 单测覆盖））
 - 真机交互、长时间运行与公网隧道（ngrok/cloudflare）人工验收: 需要真机与人工交互/公网网络；本主题自动化使用模拟器、固定外部会话夹具与本地协议 E2E（人工验收 L5）
 
 ## 质量门禁
 
 - 断言强度：score=1，低于阈值用例=无，0 击杀断言=0
-- 覆盖闭环：total=10 covered=8 registered=2 unclosed=0 reqCoverage=1
-- 独立审计：verdict=PASS pass=true auditor=test-evidence-auditor auditedAt=2026-12-27T10:32:59Z reportFingerprint=76473eb1906c4135464a51bfb28efb573c1b450fbb2d371b7fe347752b182806
-- 执行历史：共 5 轮
+- 覆盖闭环：total=11 covered=9 registered=2 unclosed=0 reqCoverage=1
+- 独立审计：verdict=PASS pass=true auditor=test-evidence-auditor auditedAt=2026-12-28T10:02:46+08:00 reportFingerprint=ab099620d6b123289651983f5ce50fb24cd26e2be6670b6b8e0d9e5c5c835677
+- 执行历史：共 6 轮
 
 ## 数据清理
 

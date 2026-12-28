@@ -299,3 +299,11 @@
 - **问题**：真机反馈历史会话默认全量展开（7 天窗口 100 条），首屏被历史列表淹没，不符合「默认收起、点选展开」的预期。
 - **方案**：复用空闲分区模式——`.all` 且无搜索时历史分区默认只渲染最新 3 条 + `toggleAllHistoryButton`「展开全部历史会话（共 N 个）」/「收起历史会话」；切到「历史」筛选或搜索态完整展示；点击「查看更早会话」只展开更早分段，不强制铺开 recent 100 条；toggle 补 44pt 命中高度与 Reduce Motion 动画。
 - **验证与取舍**：review r4（0 Critical/0 Major，5 Minor 均修复：精确 3 条断言、44pt、REQ-3/CP 追溯、展开更早不铺开、`.gitignore` `ios/DerivedData*/`）；验收 runId `RUN_1798366279776` 4/4 PASS、publishable=true、断言强度 1.0、机械+语义审计 PASS（共享宿主机高负载导致前两轮 BLOCKED/TIMEOUT 归档在 `runs/archive/`，UI timeoutMs 调整至 1200000）。真机签名安装因 Mac 钥匙串授权弹窗等待用户确认。
+
+
+## D-39 历史分区改为标题行披露，取代 D-38 的「默认 3 行 + 底部展开按钮」（2026-12-27）
+
+- **问题**：D-38 真机验证后用户反馈「先单独显示 3 条、下面再放展开全部历史会话」仍不够自然，希望展开入口直接位于「历史会话 · 最近 7 天」分区标题处。
+- **方案（用户 2026-12-27 确认 r2 设计 D1–D6）**：`.all` 且无搜索且最近 7 天 N>3 时标题行整行可点（标题 + 旋转 chevron + 右侧计数，≥44pt，按压 `Theme.surfaceSecondary`，轻触觉 `.selection`，VoiceOver 状态化 label），默认折叠为 **0 行**；点标题展开完整 N 行 + 底部「查看更早会话」，再点（含吸顶）收起整段并取消/重置更早分段；N≤3、`.history` 筛选、搜索态自动完整展示且标题静态；折叠态隐藏「查看更早」；移除 `toggleAllHistoryButton`；空闲分区本次不改；新增 22/23 截图，可选 24 仍登记 notCovered。
+- **实现取舍**：`showAllHistory` 仅视图 `@State`，筛选/搜索/清空搜索不重置以保留折叠/展开偏好；进入折叠态（`.onChange(of: isHistoryExpanded)`）+ 展开分支先 `collapseOlderHistory()` 双路径清更早分段与 generation（修复 r5/r6 M1 状态泄漏）；非折叠态（N≤3/`.history`/搜索）切换筛选保留更早分段展开（状态自洽可逆，设计明示边界）；设计稿中的 `Theme.subtle` 复用现有 `Theme.surfaceSecondary`。
+- **验证**：review r5（0 Critical / 2 Major）→ r6（0 Critical / 1 Major 残留）→ r7（0 Critical / 0 Major，5 Minor 其中 m1/m2/m5 文档收尾、m3/m4 记为遗留）；验收 runId `RUN_1798387861023` 4/4 PASS、publishable=true、断言强度 1.0、机械+语义审计 PASS、23 张同次截图；全量 UI 6/6；iOS 单测 42/42。

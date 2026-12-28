@@ -2,14 +2,14 @@
   "caseId": "TC-E2E-01",
   "verifyId": "node-protocol-e2e",
   "type": "code-remote",
-  "runId": "RUN_1798366279776",
-  "startedAt": "2026-12-27T10:11:25.000Z",
-  "finishedAt": "2026-12-27T10:11:59.045Z",
-  "executedAt": "2026-12-27T10:11:25.000Z",
-  "durationMs": 33924,
+  "runId": "RUN_1798387861023",
+  "startedAt": "2026-12-27T16:11:06.000Z",
+  "finishedAt": "2026-12-27T16:11:47.875Z",
+  "executedAt": "2026-12-27T16:11:06.000Z",
+  "durationMs": 41328,
   "status": "OK",
-  "raw": "NODE_TEST exit=0 tests=3 passed=3 failed=0 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts\nlog: runs/evidence/TC-E2E-01-node-protocol-e2e.log\n\n✔ auth + pairing + device revoke over WebSocket (1359.670625ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (2204.869209ms)\n✔ Claude sessions: create, stream, history, resume, permission allow/deny, interrupt (30212.412166ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33886.337667\n",
-  "sha256": "4ca026d51114f29a813bf38f465e17d9f0798c307567eddc80736f88510244c5",
+  "raw": "NODE_TEST exit=0 tests=3 passed=3 failed=0 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts\nlog: runs/evidence/TC-E2E-01-node-protocol-e2e.log\n\n✔ auth + pairing + device revoke over WebSocket (2976.728375ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (2052.546083ms)\n✔ Claude sessions: create, stream, history, resume, permission allow/deny, interrupt (36067.4815ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41240.915667\n",
+  "sha256": "70e7ffcf8ad9cb311be9272389407be7e820fde611feeb0b09295962097eb8b2",
   "facts": {
     "ok": true,
     "exitCode": 0,
@@ -17,12 +17,12 @@
     "failed": 0,
     "tests": 3,
     "outputFile": "runs/evidence/TC-E2E-01-node-protocol-e2e.log",
-    "outputSha256": "367a0a48f0a65190d3bd94c66a11984f443663e6b0b9ed9678864d7ce0d65c28",
-    "text": "NODE_TEST exit=0 tests=3 passed=3 failed=0 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts\n✔ auth + pairing + device revoke over WebSocket (1359.670625ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (2204.869209ms)\n✔ Claude sessions: create, stream, history, resume, permission allow/deny, interrupt (30212.412166ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33886.337667\n",
+    "outputSha256": "895c445678ca0aa3a000d6fa10ddfa3e363dd52740499f66e855ee93c5a0f253",
+    "text": "NODE_TEST exit=0 tests=3 passed=3 failed=0 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts\n✔ auth + pairing + device revoke over WebSocket (2976.728375ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (2052.546083ms)\n✔ Claude sessions: create, stream, history, resume, permission allow/deny, interrupt (36067.4815ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41240.915667\n",
     "kind": "node-test",
     "skipped": 0,
     "command": "node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts"
   },
   "error": null,
-  "payloadSha256": "7390a6caa816051da7d5cb312a07f978236dfaf72266f8676c2b6199b929ec97"
+  "payloadSha256": "480ca67766480b3cf55fffeb475de4933080f7f39638a3992bb303e3e734a874"
 }

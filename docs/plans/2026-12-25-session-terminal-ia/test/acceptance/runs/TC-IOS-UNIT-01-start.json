@@ -1,7 +1,7 @@
 {
   "caseId": "TC-IOS-UNIT-01",
-  "runId": "RUN_1798366279776",
-  "startedAt": "2026-12-27T10:11:59.047Z",
+  "runId": "RUN_1798387861023",
+  "startedAt": "2026-12-27T16:11:47.876Z",
   "verifies": [
     {
       "id": "xcode-unit-tests",

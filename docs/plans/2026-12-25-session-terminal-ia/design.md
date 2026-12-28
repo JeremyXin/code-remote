@@ -1,6 +1,7 @@
 # 设计定稿：会话与终端信息架构收拢 + 历史会话 7 天窗口
 
 > 状态：用户已确认（2026-12-26）· 详见 `design/r1.md`（完整交互/线框/文案/状态矩阵/原型 `design/prototype.html`）。
+> r2 优化（2026-12-27 用户确认）：历史分区改为标题行披露（默认折叠 0 行、点标题行展开/收起），详见 `design/r2.md` 与 `design/prototype-r2.html`，as-built 见下方「iOS 实现」历史分区披露条目。
 
 ## 用户确认项
 
@@ -44,10 +45,10 @@
   - 历史终端行：`原 Claude 接管` 弱徽标（`terminalKind` 或旧标题前缀）；保留 `reopenHistoryButton-i`，页脚/说明标识 `terminalHistoryReopenNote` 明确重开为新 Shell。
   - 底部跨页引导 `terminalGoToSessionsButton`（有外部活跃会话时显示数量；`tabSelection == nil` 静态说明）。
 - 动效：会话页搜索展开/收起、空闲展开、历史展开/收起、筛选切换、更早展开/收起读取 `@Environment(\.accessibilityReduceMotion)`，开启时降级为 `.easeOut(duration: 0.15)` 无弹簧位移动画。
-- 历史分区默认折叠为最新 3 条（与空闲分区默认 3 条一致），底部提供 `toggleAllHistoryButton`「展开全部历史会话（共 N 个）」/「收起历史会话」；切到「历史」筛选或搜索态时展示完整窗口；点击「查看更早会话」只展开更早分段、不强制铺开最近窗口（折叠状态保持，toggle 仍可用）；`historyClaudeRow-i` 在折叠态仅渲染前 3 条。r1 §6.1/§8.1 为确认基线，新增 `toggleAllHistoryButton` 标识与文案以本 as-built 为准。
-- 无障碍标识按 `design/r1.md §8.1` 新增/移除/保留（历史分区 `accessibilityLabel` 为「历史会话，最近 N 天，共 M 个」，0 时收起标签不显示天数），既有 21 张 UI 截图全量回归。
+- 历史分区披露（r2 优化，用户 2026-12-27 确认）：`.all` 且无搜索且最近 7 天 N>3 时标题行 `sessionHistoryWindowHeader` 为可点 Button（标题 + 旋转 chevron + 计数，≥44pt，按压 `Theme.surfaceSecondary`，轻触觉 `.selection`，VoiceOver「历史会话，最近 7 天，共 N 个，已收起/已展开，轻点展开/收起」），默认折叠为 0 行；点击展开完整 N 行 + 底部「查看更早会话」，再次点击吸顶标题行收起整段并取消/重置更早分段；N≤3、`.history` 筛选、搜索态自动完整展示且标题为静态 Text；折叠态隐藏「查看更早」；移除 `toggleAllHistoryButton`；`historyClaudeRow-i` 折叠态不渲染；`loadOlderHistoryButton`/`collapseOlderHistoryButton` 行为保持（查看更早保持最近窗口展开，回到最近 7 天只收起更早）。r2 文案与标识以本 as-built 为准；新增截图 `22-session-history-expanded.png`、`23-session-history-filter-full.png`。非折叠态（N≤3、「历史」筛选、搜索）下切换筛选保留已展开的更早分段（状态自洽可逆，可点「回到最近 7 天」或收起标题）；进入折叠态或再次展开标题时重置更早分段（r7 m5 注记）。
+- 无障碍标识按 `design/r1.md §8.1` 新增/移除/保留（历史分区 `accessibilityLabel` 为「历史会话，最近 N 天，共 M 个」，可折叠态追加「已收起/已展开，轻点展开/收起」，0 时不显示天数），全量 UI 回归并输出 23 张截图（既有 01–21 + 新增 22/23）。
 - UI 测试夹具：`e2e/run-ios-ui-tests.sh` 通过临时 `claude` 包装脚本只拦截 `claude agents --json`，返回固定外部会话 `11111111-2222-4333-8444-555555555555`（其余命令转发真实 CLI；启动 Host 时移除继承的 `CLAUDE_CODE_EXECPATH` 以免绕过 PATH），使外部会话行与跨页引导断言确定化，不依赖本机真实 Claude 会话。
-- 22/23 截图（更早会话展开 / 全历史搜索）未产出：真实 `~/.claude/projects` 历史并非确定夹具，展开/搜索分页交互由 Host 单测（含同毫秒游标、排除活跃、搜索分页）与 iOS `ClaudeHistorySearchController` 单测覆盖，并在验收蓝图 `notCovered` 登记。
+- 可选 24 截图（展开更早分段后的模拟器整屏）未产出：真实 `~/.claude/projects` 历史并非确定夹具，展开/搜索分页交互由 Host 单测（含同毫秒游标、排除活跃、搜索分页）与 iOS `ClaudeHistorySearchController` 单测覆盖，并在验收蓝图 `notCovered` 登记；新增 22（标题行展开完整 7 天窗口）/23（历史筛选完整展示）已随全量 UI 输出。
 
 ## 兼容与回滚
 - 所有协议字段可选；旧 Host 无 `claudeHistoryMeta` 时 iOS 本地按 7 天切分已返回历史；旧 Host 无 `terminalKind` 时按标题兜底；旧 App 忽略新字段。

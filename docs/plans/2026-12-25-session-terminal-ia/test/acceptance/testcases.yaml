@@ -12,11 +12,11 @@ target:
 requirements:
   - { id: REQ-1, title: "会话/终端边界：终端 Tab 移除重复的活跃 Claude 会话区块（保留跨页引导）；会话页外部会话行无重复终端按钮；等待提示条按托管/外部显示「审批/去接管」；只读详情动作收敛为「接管为实时终端」/「分叉继续聊天」", critical: true }
   - { id: REQ-2, title: "终端类型区分：运行中终端带 terminalKind（普通终端描边 / Claude 接管暖陶徽标）与标题清洗；历史终端显示原 Claude 接管徽标并说明「重新打开」启动新的普通 Shell", critical: true }
-  - { id: REQ-3, title: "历史 7 天窗口：Host 先按窗口过滤再截断并排除活跃会话；更早/全部搜索分页使用 (lastModified, sessionId) 组合游标；iOS 默认 7 天、展开更早/收起、搜索状态机（防抖/取消/迟到防护/降级重试/加载更多）、动态窗口文案；不删除磁盘 transcript", critical: true }
+  - { id: REQ-3, title: "历史 7 天窗口：Host 先按窗口过滤再截断并排除活跃会话；更早/全部搜索分页使用 (lastModified, sessionId) 组合游标；iOS 默认 7 天、历史分区标题行披露（默认折叠 0 行/点击展开完整窗口/再点收起）、展开更早/收起、搜索状态机（防抖/取消/迟到防护/降级重试/加载更多）、动态窗口文案；不删除磁盘 transcript", critical: true }
   - { id: REQ-4, title: "既有能力回归：托管聊天、权限审批、终端键盘/滑动/历史/设置、外部会话只读/接管基础能力在全量模拟器 UI、协议 E2E 与单测中无回归；真机/公网人工项 L5", critical: true }
 
 notCovered:
-  - item: "更早会话展开与全历史搜索的模拟器整屏截图 22/23（及真实转录数据下的目视手感）"
+  - item: "更早会话展开（可选 24）与全历史搜索的模拟器整屏截图（及真实转录数据下的目视手感）"
     reason: "真实 ~/.claude/projects 历史不是确定性 UI 夹具；更早分页、搜索、排除活跃、同毫秒游标与搜索状态机由 Host 单测与 iOS ClaudeHistorySearchController/ClaudeHistoryWindow 单测覆盖，模拟器全量 UI 已覆盖 7 天窗口标题与终端/会话边界"
     requirements: [REQ-3]
     owner: "人工抽查（Host/iOS 单测覆盖）"
@@ -47,8 +47,9 @@ coveragePlan:
   - { id: CP-IOS-SEARCH-STATE, type: state-transition, requirement: REQ-3, description: "ClaudeHistorySearchController 防抖/取消/迟到响应/降级重试/加载更多合并/失败保留与重试" }
   - { id: CP-IOS-MODELS-COMPAT, type: boundary, requirement: REQ-1, description: "iOS terminalKind 与 history meta 可选解码/旧 Host 兼容、ClaudeHistoryWindow split/merge、beforeSessionId 转发" }
   - { id: CP-UI-BOUNDARY-TERMINAL, type: req, requirement: REQ-1, description: "模拟器全量 UI：终端页无重复活跃 Claude 区块、跨页引导与外部行、无重复终端按钮、普通终端徽标与重开说明、7 天窗口标题" }
-  - { id: CP-UI-REGRESSION, type: req, requirement: REQ-4, description: "模拟器全量 6 用例 + 21 张整屏截图：键盘/聊天/审批/终端历史/设置/滑动回归" }
-  - { id: CP-OLDER-SEARCH-VISUAL, type: req, requirement: REQ-3, description: "更早会话展开与全历史搜索的模拟器截图 22/23", notCovered: { reason: "真实转录历史非确定夹具；分页与搜索状态机由 Host/iOS 单测覆盖", owner: "人工抽查（Host/iOS 单测覆盖）" } }
+  - { id: CP-UI-HISTORY-DISCLOSURE, type: req, requirement: REQ-3, description: "模拟器全量 UI：历史分区标题行披露（默认折叠 0 行、点击展开完整窗口、再点收起、历史筛选静态完整展示、无旧底部展开按钮、23 张同次截图）" }
+  - { id: CP-UI-REGRESSION, type: req, requirement: REQ-4, description: "模拟器全量 6 用例 + 23 张整屏截图：键盘/聊天/审批/终端历史/设置/滑动回归" }
+  - { id: CP-OLDER-SEARCH-VISUAL, type: req, requirement: REQ-3, description: "更早会话展开（可选 24）与全历史搜索的模拟器截图", notCovered: { reason: "真实转录历史非确定夹具；分页与搜索状态机由 Host/iOS 单测覆盖", owner: "人工抽查（Host/iOS 单测覆盖）" } }
   - id: CP-MANUAL-L5
     type: req
     requirement: REQ-4
@@ -189,10 +190,10 @@ cases:
     scenario: core
     priority: P0
     core: true
-    title: "iOS 模拟器 UI 全量端到端（6 用例 / 21 张截图）：会话/终端边界、终端类型徽标、7 天窗口与既有流程回归"
+    title: "iOS 模拟器 UI 全量端到端（6 用例 / 23 张截图）：会话/终端边界、终端类型徽标、历史标题行披露与既有流程回归"
     requirements: [REQ-1, REQ-2, REQ-3, REQ-4]
-    covers: [CP-UI-BOUNDARY-TERMINAL, CP-UI-REGRESSION]
-    requirementStatement: "真实临时 Host + 固定外部会话夹具 + iPhone 17 模拟器全量 XCUITest 通过（6/6，TEST SUCCEEDED）并导出 21 张整屏截图：会话页显示「历史会话 · 最近 7 天」标题（accessibilityLabel 含「历史会话，最近 7 天，共」）、历史分区默认折叠为最新 3 条并提供「展开全部历史会话」切换、点击后在原位置展开出第 4 条历史行；固定外部会话行存在且会话行无重复终端接管按钮；终端页不出现「电脑上的活跃 Claude 会话」/旧折叠区块、普通终端行带「普通终端」徽标、历史重开说明含「新的普通 Shell」、跨页引导按钮存在并可切回会话 Tab；创建终端/重命名/历史重开/目录选择；新建会话 PONG-OK；权限审批写 ui-approve.txt；设置页；终端滑动历史与回 TUI 底部"
+    covers: [CP-UI-BOUNDARY-TERMINAL, CP-UI-HISTORY-DISCLOSURE, CP-UI-REGRESSION]
+    requirementStatement: "真实临时 Host + 固定外部会话夹具 + iPhone 17 模拟器全量 XCUITest 通过（6/6，TEST SUCCEEDED）并导出 23 张整屏截图：会话页历史分区标题行即可点披露控件（accessibilityLabel 含「历史会话，最近 7 天，共」与「已收起」，无旧 toggleAllHistoryButton），默认折叠为 0 行（historyClaudeRow-0/2 不存在、loadOlderHistoryButton 隐藏），点击标题行后展开完整 7 天窗口（historyClaudeRow-0 与 historyClaudeRow-3 出现、label 含「已展开」、截图 22-session-history-expanded.png），再次点击吸顶标题行收起为 0 行；切到「历史」筛选自动完整展示（historyClaudeRow-0/3 出现、标题为静态非 Button、截图 23-session-history-filter-full.png），切回「全部」恢复折叠；固定外部会话行存在且会话行无重复终端接管按钮；终端页不出现「电脑上的活跃 Claude 会话」/旧折叠区块、普通终端行带「普通终端」徽标、历史重开说明含「新的普通 Shell」、跨页引导按钮存在并可切回会话 Tab；创建终端/重命名/历史重开/目录选择；新建会话 PONG-OK；权限审批写 ui-approve.txt；设置页；终端滑动历史与回 TUI 底部"
     verify:
       - id: ios-ui-suite
         type: code-remote
@@ -222,6 +223,8 @@ cases:
             - 19-terminal-back-to-latest.png
             - 20-terminal-tui-swipe-history.png
             - 21-terminal-swipe-with-keyboard.png
+            - 22-session-history-expanded.png
+            - 23-session-history-filter-full.png
         expect:
           json_path:
             "$.ok": true
@@ -230,9 +233,9 @@ cases:
             "$.failed": 0
             "$.tests": 6
             "$.suiteStatus": "TEST SUCCEEDED"
-            "$.screenshotCount": 21
+            "$.screenshotCount": 23
             "$.allShotsOk": true
-            "$.screenshotNames": { contains: "01-session-list.png" }
+            "$.screenshotNames": { contains: "23-session-history-filter-full.png" }
           facts_contains:
             - "TEST SUCCEEDED"
             - "01-session-list.png"
@@ -240,11 +243,13 @@ cases:
             - "10-terminal-manager.png"
             - "17-terminal-renamed.png"
             - "21-terminal-swipe-with-keyboard.png"
+            - "22-session-history-expanded.png"
+            - "23-session-history-filter-full.png"
     flow:
       direction: LR
       nodes:
         - { id: start, type: start, label: 开始 }
-        - { id: list, type: service, label: "会话列表 7 天窗口标题 + 外部会话行无重复终端按钮", detail: "test01 / 01-session-list.png", evidenceRefs: ["E-ios-ui-suite"] }
+        - { id: list, type: service, label: "会话列表历史标题行披露折叠/展开/收起 + 历史筛选完整展示 + 外部会话行无重复终端按钮", detail: "test01 / 01、22、23 截图", evidenceRefs: ["E-ios-ui-suite"] }
         - { id: terminal, type: service, label: "终端键盘/快捷键/回显与普通终端徽标", detail: "test01_TerminalAndStandardKeyboard / 02-04、14、15", evidenceRefs: ["E-ios-ui-suite"] }
         - { id: chat, type: service, label: "新建会话键盘 + PONG-OK", detail: "test02_NewClaudeSessionKeyboardAndReply / 05-06", evidenceRefs: ["E-ios-ui-suite"] }
         - { id: permission, type: service, label: "权限允许 + APPROVED-DONE", detail: "test03_PermissionApproval / 07-08", evidenceRefs: ["E-ios-ui-suite"] }

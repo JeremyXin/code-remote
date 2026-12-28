@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
   "legacy": false,
-  "runId": "RUN_1798366279776",
-  "checkedAt": "2026-12-27T18:28:00",
+  "runId": "RUN_1798387861023",
+  "checkedAt": "2026-12-28T00:25:25",
   "exitCode": 0,
   "devFeedback": false,
   "complete": true,
@@ -208,7 +208,7 @@
     {
       "id": "TC-UI-01",
       "scenario": "core",
-      "title": "iOS 模拟器 UI 全量端到端（6 用例 / 21 张截图）：会话/终端边界、终端类型徽标、7 天窗口与既有流程回归",
+      "title": "iOS 模拟器 UI 全量端到端（6 用例 / 23 张截图）：会话/终端边界、终端类型徽标、历史标题行披露与既有流程回归",
       "verdict": "PASS",
       "assertions": [
         {
@@ -266,8 +266,8 @@
           "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
         },
         {
-          "expected": "facts $.screenshotCount = 21",
-          "actual": "21",
+          "expected": "facts $.screenshotCount = 23",
+          "actual": "23",
           "layer": "自定义层",
           "matches": true,
           "evidence_source": "custom",
@@ -284,8 +284,8 @@
           "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
         },
         {
-          "expected": "facts $.screenshotNames = {\"contains\":\"01-session-list.png\"}",
-          "actual": "[\"01-session-list.png\",\"02-terminal.png\",\"03-terminal-keyboard.png\",\"04-terminal-echo.png\",\"05-new-claude-session.png\",\"06-chat-reply.png\",\"07-permission-request.png\",\"08-permission-approved.png\",\"09-terminal-history.png\",\"10-terminal-manager.png\",\"11-settings.png\",\"12-settings-terminal-history.png\",\"13-settings-more.png\",\"14-terminal-shortcuts.png\",\"15-terminal-ctrl-armed.png\",\"16-terminal-directory-picker.png\",\"17-terminal-renamed.png\",\"18-terminal-swipe-history.png\",\"19-terminal-back-to-latest.png\",\"20-terminal-tui-swipe-history.png\",\"21-terminal-swipe-with-keyboard.png\"]",
+          "expected": "facts $.screenshotNames = {\"contains\":\"23-session-history-filter-full.png\"}",
+          "actual": "[\"01-session-list.png\",\"02-terminal.png\",\"03-terminal-keyboard.png\",\"04-terminal-echo.png\",\"05-new-claude-session.png\",\"06-chat-reply.png\",\"07-permission-request.png\",\"08-permission-approved.png\",\"09-terminal-history.png\",\"10-terminal-manager.png\",\"11-settings.png\",\"12-settings-terminal-history.png\",\"13-settings-more.png\",\"14-terminal-shortcuts.png\",\"15-terminal-ctrl-armed.png\",\"16-terminal-directory-picker.png\",\"17-terminal-renamed.png\",\"18-terminal-swipe-history.png\",\"19-terminal-back-to-latest.png\",\"20-terminal-tui-swipe-history.png\",\"21-terminal-swipe-with-keyboard.png\",\"22-session-history-expanded.png\",\"23-session-history-filter-full.png\"]",
           "layer": "自定义层",
           "matches": true,
           "evidence_source": "custom",
@@ -293,7 +293,7 @@
           "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
         },
         {
-          "expected": "facts 含 TEST SUCCEEDED、01-session-list.png、09-terminal-history.png、10-terminal-manager.png、17-terminal-renamed.png、21-terminal-swipe-with-keyboard.png",
+          "expected": "facts 含 TEST SUCCEEDED、01-session-list.png、09-terminal-history.png、10-terminal-manager.png、17-terminal-renamed.png、21-terminal-swipe-with-keyboard.png、22-session-history-expanded.png、23-session-history-filter-full.png",
           "actual": "found",
           "layer": "自定义层",
           "matches": true,

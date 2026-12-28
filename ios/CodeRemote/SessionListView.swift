@@ -198,10 +198,11 @@ struct SessionListView: View {
         if isHistorySearchActive {
             return "历史会话，全部历史匹配，共 \(displayedHistoryCount) 个"
         }
-        if historyWindowDays > 0 {
-            return "历史会话，最近 \(historyWindowDays) 天，共 \(displayedHistoryCount) 个"
-        }
-        return "历史会话，共 \(displayedHistoryCount) 个"
+        let base = historyWindowDays > 0
+            ? "历史会话，最近 \(historyWindowDays) 天，共 \(displayedHistoryCount) 个"
+            : "历史会话，共 \(displayedHistoryCount) 个"
+        guard canCollapseHistory else { return base }
+        return base + (showAllHistory ? "，已展开，轻点收起" : "，已收起，轻点展开")
     }
 
     private var displayedHistoryCount: Int {
@@ -264,17 +265,18 @@ struct SessionListView: View {
         return visibleRecentHistorySessions
     }
 
-    /// The 7-day history section stays collapsed to the newest few rows by default,
-    /// mirroring the idle section; expanding the window or opening older history reveals everything.
-    private var visibleRecentHistorySessions: [ClaudeHistorySession] {
-        if showAllHistory || isHistorySearchActive || filter == .history || !trimmedQuery.isEmpty {
-            return recentHistorySessions
-        }
-        return Array(recentHistorySessions.prefix(defaultHistoryLimit))
+    /// With the "全部" filter and no search, a long 7-day window collapses behind its section
+    /// header; small windows (≤ 3 rows), the history filter and search show the full list directly.
+    private var canCollapseHistory: Bool {
+        filter == .all && trimmedQuery.isEmpty && recentHistorySessions.count > defaultHistoryLimit
     }
 
-    private var shouldShowHistoryExpandToggle: Bool {
-        filter == .all && trimmedQuery.isEmpty && recentHistorySessions.count > defaultHistoryLimit
+    private var isHistoryExpanded: Bool {
+        !canCollapseHistory || showAllHistory
+    }
+
+    private var visibleRecentHistorySessions: [ClaudeHistorySession] {
+        isHistoryExpanded ? recentHistorySessions : []
     }
 
     private var historySectionTitle: String {
@@ -412,12 +414,7 @@ struct SessionListView: View {
                             historyWindowRows
                         }
                     } header: {
-                        sectionHeader(
-                            historySectionTitle,
-                            count: displayedHistoryCount,
-                            titleIdentifier: "sessionHistoryWindowHeader",
-                            accessibilityLabel: historySectionAccessibilityLabel
-                        )
+                        historySectionHeader
                     }
                 }
             }
@@ -507,6 +504,11 @@ struct SessionListView: View {
             }
             .onChange(of: searchText) { _, _ in
                 scheduleHistorySearch()
+            }
+            .onChange(of: isHistoryExpanded) { _, expanded in
+                if !expanded {
+                    collapseOlderHistory()
+                }
             }
             .onChange(of: model.state) { _, _ in
                 rescheduleHistorySearchIfNeeded(force: true)
@@ -717,27 +719,11 @@ struct SessionListView: View {
 
     // MARK: - Section & Rows
 
-    private func sectionHeader(
-        _ title: String,
-        count: Int,
-        titleIdentifier: String? = nil,
-        accessibilityLabel: String? = nil
-    ) -> some View {
+    private func sectionHeader(_ title: String, count: Int) -> some View {
         HStack {
-            Group {
-                if let titleIdentifier {
-                    Text(title)
-                        .font(Theme.caption(12, weight: .medium))
-                        .foregroundStyle(Theme.inkTertiary)
-                        .accessibilityIdentifier(titleIdentifier)
-                        .accessibilityLabel(accessibilityLabel ?? title)
-                } else {
-                    Text(title)
-                        .font(Theme.caption(12, weight: .medium))
-                        .foregroundStyle(Theme.inkTertiary)
-                        .accessibilityLabel(accessibilityLabel ?? title)
-                }
-            }
+            Text(title)
+                .font(Theme.caption(12, weight: .medium))
+                .foregroundStyle(Theme.inkTertiary)
             Spacer()
             if count > 0 {
                 Text("\(count)")
@@ -752,6 +738,86 @@ struct SessionListView: View {
         .padding(.bottom, 4)
         .listRowInsets(EdgeInsets())
         .background(Theme.canvas)
+    }
+
+    private var historySectionHeader: some View {
+        Group {
+            if canCollapseHistory {
+                Button {
+                    toggleHistoryExpanded()
+                } label: {
+                    historyHeaderContent(showsChevron: true, isExpanded: showAllHistory, titleIdentifier: nil)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(HistoryHeaderButtonStyle())
+                .accessibilityIdentifier("sessionHistoryWindowHeader")
+                .accessibilityLabel(historySectionAccessibilityLabel)
+                .sensoryFeedback(.selection, trigger: showAllHistory)
+            } else {
+                historyHeaderContent(
+                    showsChevron: false,
+                    isExpanded: true,
+                    titleIdentifier: "sessionHistoryWindowHeader"
+                )
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            }
+        }
+        .textCase(nil)
+        .background(Theme.canvas)
+        .listRowInsets(EdgeInsets())
+    }
+
+    private func historyHeaderContent(
+        showsChevron: Bool,
+        isExpanded: Bool,
+        titleIdentifier: String?
+    ) -> some View {
+        HStack(spacing: 6) {
+            if let titleIdentifier {
+                Text(historySectionTitle)
+                    .font(Theme.caption(12, weight: .medium))
+                    .foregroundStyle(Theme.inkTertiary)
+                    .accessibilityIdentifier(titleIdentifier)
+                    .accessibilityLabel(historySectionAccessibilityLabel)
+            } else {
+                Text(historySectionTitle)
+                    .font(Theme.caption(12, weight: .medium))
+                    .foregroundStyle(Theme.inkTertiary)
+            }
+            if showsChevron {
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .foregroundStyle(Theme.inkTertiary)
+                    .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                    .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: isExpanded)
+                    .fixedSize()
+            }
+            Spacer(minLength: 8)
+            if displayedHistoryCount > 0 {
+                Text("\(displayedHistoryCount)")
+                    .font(Theme.caption(12, weight: .regular))
+                    .monospacedDigit()
+                    .foregroundStyle(Theme.inkTertiary)
+                    .fixedSize()
+            }
+        }
+        .padding(.horizontal, 20)
+    }
+
+    private func toggleHistoryExpanded() {
+        if showAllHistory {
+            collapseOlderHistory()
+            withAnimation(historyAnimation(.snappy(duration: 0.22))) {
+                showAllHistory = false
+            }
+        } else {
+            // Expanding always starts from the recent window only; older rows need a fresh tap.
+            collapseOlderHistory()
+            withAnimation(historyAnimation(.snappy(duration: 0.22))) {
+                showAllHistory = true
+            }
+        }
     }
 
     private func processSessionListRow(_ session: ClaudeActiveSession, isLast: Bool) -> some View {
@@ -1004,8 +1070,7 @@ struct SessionListView: View {
             .listRowBackground(Theme.canvas)
         } else {
             ForEach(Array(visibleRecentHistorySessions.enumerated()), id: \.element.id) { index, session in
-                let isLast = !shouldShowHistoryExpandToggle
-                    && !showOlderHistory
+                let isLast = !showOlderHistory
                     && !historyHasOlder
                     && index == visibleRecentHistorySessions.count - 1
                 historyListRow(
@@ -1014,35 +1079,10 @@ struct SessionListView: View {
                     isLast: isLast
                 )
             }
-            if shouldShowHistoryExpandToggle {
-                Button {
-                    withAnimation(historyAnimation(.snappy(duration: 0.22))) {
-                        showAllHistory.toggle()
-                    }
-                } label: {
-                    HStack(spacing: 6) {
-                        Text(showAllHistory ? "收起历史会话" : "展开全部历史会话（共 \(recentHistorySessions.count) 个）")
-                            .font(Theme.subhead(13, weight: .medium))
-                            .foregroundStyle(Theme.inkSecondary)
-                        Image(systemName: showAllHistory ? "chevron.up" : "chevron.down")
-                            .font(.system(size: 10.5, weight: .semibold))
-                            .foregroundStyle(Theme.inkTertiary)
-                        Spacer()
-                    }
-                    .contentShape(Rectangle())
-                    .frame(minHeight: 44)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("toggleAllHistoryButton")
-                .accessibilityLabel(showAllHistory ? "收起历史会话" : "展开全部历史会话，共 \(recentHistorySessions.count) 个")
-                .listRowInsets(EdgeInsets(top: 11, leading: 39, bottom: 11, trailing: 20))
-                .listRowBackground(Theme.canvas)
-                .listRowSeparator(.hidden)
-            }
         }
 
         if !showOlderHistory {
-            if historyHasOlder {
+            if isHistoryExpanded && historyHasOlder {
                 if olderHistoryLoading {
                     loadingOlderRow
                 } else if let error = olderHistoryError {
@@ -1051,7 +1091,7 @@ struct SessionListView: View {
                     loadOlderHistoryRow
                 }
             }
-        } else {
+        } else if isHistoryExpanded {
             olderHistorySectionRows
         }
     }
@@ -1495,5 +1535,14 @@ struct MachineSwitcherSheet: View {
                     .environmentObject(model)
             }
         }
+    }
+}
+
+
+private struct HistoryHeaderButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(configuration.isPressed ? Theme.surfaceSecondary : Color.clear)
+            .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
     }
 }

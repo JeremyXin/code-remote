@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Code Remote · 历史会话分区展开交互优化 · Route B 交互预览</title>
+<style>
+  @font-face { font-family: Geist; src: url('assets/chat-reading-fonts/Geist-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: Geist; src: url('assets/chat-reading-fonts/Geist-Medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
+  @font-face { font-family: Geist; src: url('assets/chat-reading-fonts/Geist-SemiBold.ttf') format('truetype'); font-weight: 600 800; font-display: swap; }
+  @font-face { font-family: GeistMono; src: url('assets/chat-reading-fonts/GeistMono-Regular.ttf') format('truetype'); font-weight: 400 600; font-display: swap; }
+
+  :root {
+    --geist: "Geist", -apple-system, "PingFang SC", sans-serif;
+    --geist-mono: "GeistMono", ui-monospace, "SF Mono", monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --page-bg: #EFEFF1;
+    --page-ink: #111113;
+    --page-muted: #6C6C75;
+    --ctrl-bg: #FFFFFF;
+    --ctrl-bd: rgba(0, 0, 0, 0.08);
+  }
+  html[data-mode="dark"] {
+    --page-bg: #070709;
+    --page-ink: #F5F5F7;
+    --page-muted: #8E8E98;
+    --ctrl-bg: #151518;
+    --ctrl-bd: rgba(255, 255, 255, 0.10);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--geist);
+    background: var(--page-bg);
+    color: var(--page-ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition: background 0.25s var(--ease), color 0.2s;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: transparent; touch-action: manipulation; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  button:active:not(:disabled) { transform: scale(0.975); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--page-ink); outline-offset: 2px; }
+  svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  button svg { pointer-events: none; }
+  [hidden] { display: none !important; }
+
+  /* TOP CONTROL BAR */
+  .top-bar {
+    max-width: 1320px; margin: 0 auto; padding: 20px 24px 12px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .top-bar h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.025em; margin: 0; }
+  .top-bar p { font-size: 12.5px; color: var(--page-muted); margin: 4px 0 0; line-height: 1.45; }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill-group {
+    display: inline-flex; padding: 3px; border-radius: 999px; background: var(--ctrl-bg);
+    border: 1px solid var(--ctrl-bd); gap: 2px;
+  }
+  .pill-group button {
+    font-family: inherit; font-size: 12px; font-weight: 500; color: var(--page-muted);
+    padding: 5.5px 11px; border-radius: 999px; transition: background 0.16s, color 0.16s;
+    white-space: nowrap;
+  }
+  .pill-group button.active { background: var(--page-ink); color: var(--page-bg); font-weight: 600; }
+
+  /* 3-COLUMN STAGE */
+  .compare {
+    max-width: 1320px; margin: 0 auto; padding: 6px 24px 48px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; justify-items: center;
+  }
+  .col { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 396px; }
+  .col-head { width: 100%; max-width: 368px; margin-bottom: 12px; padding: 0 2px; }
+  .col-head .tag {
+    display: inline-block; font-family: var(--geist-mono); font-size: 10px; font-weight: 500;
+    letter-spacing: 0.04em; padding: 3px 8px; border-radius: 6px; margin-bottom: 6px;
+    background: var(--ctrl-bg); border: 1px solid var(--ctrl-bd); color: var(--page-ink);
+  }
+  .col-head .tag.rec { background: #111113; color: #FFFFFF; border-color: transparent; }
+  html[data-mode="dark"] .col-head .tag.rec { background: #F5F5F7; color: #0B0B0D; }
+  .col-head h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+  .col-head p { margin: 3px 0 0; font-size: 12px; color: var(--page-muted); line-height: 1.5; }
+
+  /* IPHONE SHELL */
+  .phone {
+    width: 368px; height: 790px; border-radius: 52px;
+    background: linear-gradient(145deg, #2B2C30, #111214 45%, #1D1E22);
+    padding: 9px;
+    box-shadow: 0 26px 64px rgba(0, 0, 0, 0.16), inset 0 0 0 1.5px rgba(255,255,255,0.16);
+    position: relative;
+    transition: box-shadow 0.28s var(--ease);
+  }
+  html[data-mode="dark"] .phone {
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72), inset 0 0 0 1.5px rgba(255,255,255,0.14);
+  }
+  .screen {
+    width: 100%; height: 100%; border-radius: 43px; overflow: hidden;
+    background: var(--bg); color: var(--ink); position: relative; display: flex; flex-direction: column;
+    transition: background 0.25s var(--ease), color 0.2s;
+    --bg: #FFFFFF; --bg-grouped: #F2F2F7; --surface: #FFFFFF; --subtle: #F4F4F6;
+    --line: #EFEFF2; --line-strong: #DCDCE2;
+    --ink: #111113; --ink-2: #6E6E77; --ink-3: #A8A8B2;
+    --cta: #111113; --cta-ink: #FFFFFF;
+    --accent: #C85934; --accent-bg: #FAECE6;
+    --live: #16A34A; --warn: #C27803; --warn-bg: #FDF6E7; --danger: #DC2626;
+    --glass: rgba(255, 255, 255, 0.86); --glass-bd: rgba(17, 17, 19, 0.08);
+    --tab-active: #F4F4F6;
+  }
+  html[data-mode="dark"] .screen {
+    --bg: #0B0B0D; --bg-grouped: #000000; --surface: #16161A; --subtle: #1D1D22;
+    --line: #232329; --line-strong: #32323B;
+    --ink: #F3F3F6; --ink-2: #8E8E98; --ink-3: #575761;
+    --cta: #F5F5F7; --cta-ink: #0B0B0D;
+    --accent: #E06D46; --accent-bg: #2D1D17;
+    --live: #22C55E; --warn: #F59E0B; --warn-bg: rgba(245, 158, 11, 0.14); --danger: #EF4444;
+    --glass: rgba(22, 22, 26, 0.86); --glass-bd: rgba(255, 255, 255, 0.11);
+    --tab-active: #1D1D22;
+  }
+  .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 106px; height: 29px; border-radius: 17px; background: #000; z-index: 40; }
+  .sb { height: 48px; padding: 15px 24px 0 26px; display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); flex-shrink: 0; }
+  .sb-r { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+  .batt { width: 22px; height: 11px; border: 1.4px solid currentColor; border-radius: 3px; padding: 1.4px; position: relative; }
+  .batt::after { content: ""; position: absolute; right: -3.2px; top: 2.3px; width: 2px; height: 4px; background: currentColor; border-radius: 0 1px 1px 0; }
+  .batt i { display: block; width: 82%; height: 100%; background: currentColor; border-radius: 2px; }
+
+  /* APP LAYOUT */
+  .app { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+  .scroll { flex: 1; overflow-y: auto; scrollbar-width: none; padding-bottom: 88px; position: relative; }
+  .scroll::-webkit-scrollbar { display: none; }
+
+  /* SESSIONS HEADER */
+  .hd { padding: 8px 20px 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .wordmark { font-family: var(--geist); font-size: 25px; letter-spacing: -0.038em; line-height: 1.08; margin: 0; display: flex; align-items: baseline; gap: 4.5px; }
+  .wordmark .b { font-weight: 600; color: var(--ink); }
+  .wordmark .l { font-weight: 400; color: var(--ink-2); }
+  .host { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; color: var(--ink-2); }
+  .host .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--live); flex-shrink: 0; }
+  .icon-circle {
+    width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); display: grid; place-items: center; flex-shrink: 0;
+  }
+  .icon-circle.active { background: var(--subtle); border-color: transparent; }
+  .icon-circle svg { width: 15px; height: 15px; }
+
+  /* SEARCH BAR + SCOPE */
+  .search-wrap { padding: 2px 20px 8px; }
+  .search-box {
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px;
+    background: var(--subtle);
+  }
+  .search-box svg { width: 14px; height: 14px; color: var(--ink-3); }
+  .search-box input {
+    flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink);
+    font: 14px/1.3 var(--geist); outline: none;
+  }
+  .search-box input::placeholder { color: var(--ink-3); }
+  .search-clear { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-3); }
+  .scope-banner {
+    margin-top: 6px; padding: 6px 10px; border-radius: 9px; background: var(--subtle);
+    font-size: 11.5px; color: var(--ink-2); display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .scope-banner.warn { background: var(--warn-bg); color: var(--warn); }
+  .scope-banner .retry-link { font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; flex-shrink: 0; }
+
+  /* FILTER PILLS */
+  .filter-row { display: flex; gap: 6px; padding: 2px 20px 10px; overflow-x: auto; scrollbar-width: none; }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .fpill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px;
+    border: 1px solid var(--line); background: transparent; color: var(--ink-2);
+    font-size: 12px; font-weight: 500; white-space: nowrap; flex-shrink: 0;
+  }
+  .fpill .cnt { font-size: 11px; font-variant-numeric: tabular-nums; color: var(--ink-3); font-weight: 400; }
+  .fpill.active { background: var(--subtle); border-color: transparent; color: var(--ink); font-weight: 600; }
+  .fpill.active .cnt { color: var(--ink-2); }
+
+  /* APPROVAL BANNER */
+  .approval-banner {
+    margin: 0 20px 8px; padding: 10px 12px; border-radius: 14px; background: var(--warn-bg);
+    display: flex; align-items: center; gap: 9px;
+  }
+  .approval-banner .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); flex-shrink: 0; }
+  .approval-banner .info { flex: 1; min-width: 0; }
+  .approval-banner .t { font-size: 12.5px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .approval-banner .d { font-family: var(--geist-mono); font-size: 11px; color: var(--ink-2); margin-top: 1px; }
+  .mini-cta {
+    padding: 6px 12px; border-radius: 999px; background: var(--cta); color: var(--cta-ink);
+    font-size: 11.5px; font-weight: 600; white-space: nowrap; flex-shrink: 0;
+  }
+
+  /* SECTIONS & ROWS (SESSIONS) */
+  .sect-cap {
+    padding: 12px 20px 4px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 11.5px; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums;
+  }
+  .sect-cap .cnt { font-weight: 400; }
+  .list-row {
+    width: 100%; display: flex; align-items: center; gap: 11px; padding: 11.5px 20px;
+    text-align: left; position: relative;
+  }
+  .list-row + .list-row::before {
+    content: ""; position: absolute; top: 0; left: 38px; right: 20px; height: 0.75px; background: var(--line);
+  }
+  .sdot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--ink-3); opacity: 0.45; }
+  .sdot.run { background: var(--live); opacity: 1; }
+  .sdot.wait { background: var(--warn); opacity: 1; }
+  .row-body { flex: 1; min-width: 0; }
+  .row-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .r-title { font-size: 15px; font-weight: 500; letter-spacing: -0.012em; color: var(--ink); line-height: 1.32; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .r-time { font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .r-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin-top: 3.5px; font-size: 11.5px; color: var(--ink-2); line-height: 1.35; }
+  .r-meta .dir { font-family: var(--geist-mono); font-size: 11px; }
+  .r-meta .state-warn { color: var(--warn); font-weight: 500; }
+  .r-meta .state-run { color: var(--ink); font-weight: 500; }
+  .chev { width: 13px; height: 13px; color: var(--ink-3); flex-shrink: 0; }
+
+  /* BADGES */
+  .kind {
+    display: inline-flex; align-items: center; border-radius: 5px; padding: 1.5px 6px;
+    font-size: 10px; font-weight: 500; letter-spacing: 0.2px; line-height: 1.35; flex-shrink: 0; white-space: nowrap;
+  }
+  .kind.background { background: var(--subtle); color: var(--ink-2); }
+  .kind.interactive { color: var(--ink-2); border: 0.8px solid var(--line-strong); }
+  .kind.managed { color: var(--ink-3); border: 0.8px solid var(--line); }
+
+  /* r2: HISTORY SECTION HEADER-ROW DISCLOSURE */
+  .history-head {
+    position: sticky; top: 0; z-index: 8;
+    width: 100%; min-height: 44px; padding: 0 20px;
+    display: flex; align-items: center; gap: 6px; text-align: left;
+    background: var(--bg);
+    font-size: 11.5px; font-weight: 500; color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+  }
+  button.history-head { transition: background 0.16s; }
+  button.history-head:active { transform: none; background: var(--subtle); }
+  .history-head .h-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .history-head .s-chev {
+    width: 11px; height: 11px; color: var(--ink-3); flex-shrink: 0;
+    transition: transform 0.22s var(--ease);
+  }
+  .history-head[aria-expanded="true"] .s-chev { transform: rotate(180deg); }
+  .history-head .h-cnt {
+    margin-left: auto; padding-left: 8px; flex-shrink: 0;
+    font-size: 11.5px; font-weight: 400; color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .history-rows.reveal { animation: reveal 0.22s var(--ease); }
+  @keyframes reveal { from { opacity: 0; transform: translateY(-4px); } }
+
+  /* EXPAND / OLDER HISTORY CONTROLS */
+  .inline-toggle {
+    width: 100%; display: flex; align-items: center; gap: 6px; padding: 11px 20px 10px 38px;
+    font-size: 12.5px; font-weight: 500; color: var(--ink-2); text-align: left; min-height: 44px;
+  }
+  .inline-toggle svg { width: 12px; height: 12px; color: var(--ink-3); }
+  .window-note { padding: 0 20px 10px 38px; font-size: 11px; line-height: 1.5; color: var(--ink-3); margin: 0; }
+  .older-divider {
+    margin: 6px 20px 2px; padding: 8px 0 4px; border-top: 0.75px dashed var(--line-strong);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .older-divider .lbl { font-size: 11px; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .older-divider .collapse-btn {
+    font-size: 11.5px; font-weight: 500; color: var(--ink); padding: 4px 10px; border-radius: 999px;
+    background: var(--subtle); min-height: 28px;
+  }
+  .older-error {
+    margin: 4px 20px 10px 38px; padding: 9px 12px; border-radius: 10px; background: var(--warn-bg);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--warn);
+  }
+  .older-error button { font-size: 11.5px; font-weight: 600; color: var(--ink); padding: 4px 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line-strong); }
+  .empty-block { padding: 14px 20px 12px 38px; }
+  .empty-block .et { font-size: 13.5px; font-weight: 500; color: var(--ink-2); }
+  .empty-block .et.muted { color: var(--ink-3); font-weight: 400; }
+  .empty-block .es { font-size: 11.5px; color: var(--ink-3); margin-top: 3px; line-height: 1.5; }
+  .empty-block .ebtn {
+    margin-top: 10px; display: inline-flex; align-items: center; gap: 5px;
+    padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-strong);
+    font-size: 12px; font-weight: 500; color: var(--ink); min-height: 36px;
+  }
+
+  /* FLOATING LIQUID GLASS DOCK */
+  .dock-wrap {
+    position: absolute; left: 0; right: 0; bottom: 14px; padding: 0 18px;
+    display: flex; align-items: center; justify-content: center; gap: 10px; z-index: 20; pointer-events: none;
+  }
+  .dock-pill {
+    pointer-events: auto; flex: 1; max-width: 248px; padding: 4px; border-radius: 999px;
+    background: var(--glass); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 0.7px solid var(--glass-bd); box-shadow: 0 8px 22px rgba(0,0,0,0.10);
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px;
+  }
+  .dock-tab {
+    padding: 6.5px 4px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    color: var(--ink-2); font-size: 9.5px; font-weight: 500;
+  }
+  .dock-tab svg { width: 15px; height: 15px; }
+  .dock-tab.active { background: var(--tab-active); color: var(--ink); font-weight: 600; }
+  .dock-plus {
+    pointer-events: auto; width: 50px; height: 50px; border-radius: 50%;
+    background: var(--glass); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 0.7px solid var(--glass-bd); box-shadow: 0 8px 22px rgba(0,0,0,0.10);
+    color: var(--ink); display: grid; place-items: center; flex-shrink: 0;
+  }
+  .dock-plus svg { width: 19px; height: 19px; }
+
+  .spinner { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--line-strong); border-top-color: var(--ink); animation: spin 0.75s linear infinite; display: inline-block; flex-shrink: 0; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .home-indicator { position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); width: 100px; height: 4px; border-radius: 4px; background: var(--ink); opacity: 0.78; z-index: 45; pointer-events: none; }
+  .toast {
+    position: absolute; left: 50%; bottom: 78px; transform: translateX(-50%); z-index: 50;
+    background: var(--cta); color: var(--cta-ink); padding: 8px 13px; border-radius: 10px;
+    font-size: 11.5px; max-width: calc(100% - 34px); text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    line-height: 1.45;
+  }
+
+  @media (max-width: 1180px) { .compare { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 800px) {
+    .top-bar { padding: 16px 16px 10px; }
+    .compare { grid-template-columns: 1fr; padding: 6px 12px 40px; }
+    .phone { width: min(368px, 94vw); height: min(790px, 192vw); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chev-u" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H5l2.2-3A8 8 0 1 1 21 12Z"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 16"><path d="M3 12v2m5-6v6m5-10v10m5-14v14"/></symbol>
+</svg>
+
+<header class="top-bar">
+  <div>
+    <h1>历史会话分区展开交互优化 · Route B 交互预览</h1>
+    <p>展开入口上移到「历史会话 · 最近 7 天」标题行 · 默认折叠 0 行 · 点标题行展开/收起 ·「查看更早」留在窗口底部 · 演示数据：最近 7 天 8 条 / 更早 12 条</p>
+  </div>
+  <div class="controls">
+    <div class="pill-group" id="scenarioGroup" title="切换历史窗口演示数据态">
+      <button data-scenario="normal" class="active">常规数据</button>
+      <button data-scenario="empty7d">7天内无历史</button>
+      <button data-scenario="loading">加载中</button>
+      <button data-scenario="error">加载失败态</button>
+    </div>
+    <div class="pill-group" id="modeGroup">
+      <button data-mode="light" class="active">浅色</button>
+      <button data-mode="dark">深色</button>
+    </div>
+    <div class="pill-group"><button id="reset-demo">重置演示</button></div>
+  </div>
+</header>
+
+<main class="compare">
+  <div class="col">
+    <div class="col-head">
+      <span class="tag rec">默认折叠态 · 可点击</span>
+      <h2>标题行披露：默认折叠为 0 行</h2>
+      <p>历史分区默认只剩一行标题（计数 + 展开箭头，整行 44pt 可点）；点标题行展开完整最近 7 天窗口并出现底部「查看更早会话」，再点标题行收起；折叠态不再显示 3 条预览或底部展开行。</p>
+    </div>
+    <div class="phone" id="phone-wrap-collapsed"><div class="island"></div><div class="screen" data-phone="collapsed"></div></div>
+  </div>
+
+  <div class="col">
+    <div class="col-head">
+      <span class="tag">展开更早 · 可点击</span>
+      <h2>最近 7 天保持展开 + 7 天以前分段</h2>
+      <p>从已展开的最近 7 天窗口开始（已滚到历史分区）：向下点「查看更早会话」加载 7 天以前分段；「回到最近 7 天」只收起更早分段，最近 7 天保持展开；点标题行则整段收起为 0 行。</p>
+    </div>
+    <div class="phone" id="phone-wrap-expanded"><div class="island"></div><div class="screen" data-phone="expanded"></div></div>
+  </div>
+
+  <div class="col">
+    <div class="col-head">
+      <span class="tag">历史筛选 / 搜索 · 可点击</span>
+      <h2>筛选与搜索自动完整展示</h2>
+      <p>切到「历史」筛选或输入搜索词时自动完整展示，标题行静态不可折叠；搜索跨全部历史（含 7 天前）并显示范围提示。可点右上角搜索输入 flink，或切回「全部」看折叠态；顶栏可切空态/加载中/失败态。</p>
+    </div>
+    <div class="phone" id="phone-wrap-filter"><div class="island"></div><div class="screen" data-phone="filter"></div></div>
+  </div>
+</main>
+
+<script>
+const icon = (name, cls = '') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+
+const INITIAL_ACTIVE = [
+  { id: 'cec3488e-2e63-4bf5-b08e-2e8cbab5b41d', title: 'bdinfra flink 日志排查', status: '等待确认', statusClass: 'wait', working: true, dir: 'cf-leads-dataflow', kind: 'background' },
+  { id: 'ab97c15c-20e9-4ee6-85cf-8c2f21af2e2d', title: 'code-remote-fa', status: '运行中', statusClass: 'run', working: true, dir: 'code-remote', kind: 'interactive' },
+  { id: '3aaf7fe5-b304-4fa7-be8e-386d89697c2a', title: '语义层优化能力建设', status: '空闲', statusClass: 'idle', working: false, dir: 'cf-semantic-layer', kind: 'background' },
+  { id: 'e6a246bd-97ba-4883-8e84-bc162820b55c', title: '发布前检查清单', status: '空闲', statusClass: 'idle', working: false, dir: 'sample-api', kind: 'managed' },
+  { id: 'f1a93c22-6c7b-4d0e-9a44-2f7b8e1c9d01', title: '历史会话展开交互评审', status: '空闲', statusClass: 'idle', working: false, dir: 'session-terminal-ia', kind: 'managed' },
+  { id: 'b2c84d33-7d8c-5e1f-8b55-3a8c9f2d0e12', title: '终端历史重开说明补充', status: '空闲', statusClass: 'idle', working: false, dir: 'code-remote', kind: 'managed' },
+];
+
+const RECENT_HISTORY = [
+  { id: 'h-1', title: '终端滑动边界补偿修复', dir: 'code-remote', rel: '12分钟前' },
+  { id: 'h-2', title: '空闲会话按活跃时间排序', dir: 'code-remote', rel: '1小时前' },
+  { id: 'h-3', title: '历史会话分区展开交互优化', dir: 'session-terminal-ia', rel: '2小时前' },
+  { id: 'h-4', title: 'CI 严格类型预算清零', dir: 'code-remote', rel: '5小时前' },
+  { id: 'h-5', title: '历史会话默认折叠最新三条', dir: 'code-remote', rel: '昨天' },
+  { id: 'h-6', title: '会话与终端信息架构收拢', dir: 'session-terminal-ia', rel: '2天前' },
+  { id: 'h-7', title: '全历史搜索降级与重试', dir: 'code-remote', rel: '3天前' },
+  { id: 'h-8', title: '同毫秒游标分页修复', dir: 'code-remote', rel: '5天前' },
+];
+
+const OLDER_HISTORY = [
+  { id: 'o-1', title: 'Flink checkpoint 超时排查', dir: 'cf-leads-dataflow', rel: '9天前' },
+  { id: 'o-2', title: '真机扫码黑屏排查', dir: 'code-remote', rel: '12天前' },
+  { id: 'o-3', title: 'Route B 字体与正文阅读减法', dir: 'code-remote', rel: '16天前' },
+  { id: 'o-4', title: 'Flink SQL 维表关联调优', dir: 'cf-leads-dataflow', rel: '3周前' },
+  { id: 'o-5', title: 'Cloudflare 429 回退诊断', dir: 'code-remote', rel: '1个月前' },
+  { id: 'o-6', title: '终端环形缓冲 seq 增量回放', dir: 'code-remote', rel: '1个月前' },
+  { id: 'o-7', title: '会话与终端边界梳理', dir: 'code-remote', rel: '6周前' },
+  { id: 'o-8', title: '审批提示条快捷直达调整', dir: 'code-remote', rel: '2个月前' },
+  { id: 'o-9', title: '分叉继续聊天流程验证', dir: 'code-remote', rel: '2个月前' },
+  { id: 'o-10', title: '语义层口径对齐回归', dir: 'cf-semantic-layer', rel: '3个月前' },
+  { id: 'o-11', title: '只读快照刷新竞态修复', dir: 'code-remote', rel: '3个月前' },
+  { id: 'o-12', title: '终端历史重开说明补充', dir: 'code-remote', rel: '4个月前' },
+];
+
+const OLDER_PAGE_SIZE = 6;
+const HISTORY_WINDOW_DAYS = 7;
+const COLLAPSE_THRESHOLD = 3; // 与现有 defaultHistoryLimit = 3 一致：仅 N > 3 才折叠
+
+let scenario = 'normal'; // normal | empty7d | loading | error
+
+function createSessionsState(overrides = {}) {
+  return {
+    filter: 'all', // all | active | idle | history
+    showSearch: false,
+    query: '',
+    showAllIdle: false,
+    historyExpanded: false,
+    olderExpanded: false,
+    olderBusy: false,
+    olderError: false,
+    olderPage: 1,
+    searchDegraded: false,
+    chevronFrom: undefined,
+    revealRows: false,
+    scrollToHistory: false,
+    resetScroll: false,
+    toast: '',
+    toastTimer: null,
+    ...overrides,
+  };
+}
+
+const state = {
+  collapsed: createSessionsState(),
+  expanded: createSessionsState({ historyExpanded: true, scrollToHistory: true }),
+  filter: createSessionsState({ filter: 'history' }),
+};
+const PHONE_KEYS = ['collapsed', 'expanded', 'filter'];
+
+function recentHistoryData() {
+  return (scenario === 'empty7d' || scenario === 'loading') ? [] : RECENT_HISTORY;
+}
+function olderHistoryData() {
+  return scenario === 'loading' ? [] : OLDER_HISTORY;
+}
+function prefersReducedMotion() {
+  return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+function esc(str) {
+  return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function kindLabel(k) {
+  return k === 'background' ? '后台会话' : k === 'interactive' ? '终端交互' : '应用托管';
+}
+function showToast(key, msg) {
+  const p = state[key];
+  p.toast = msg;
+  clearTimeout(p.toastTimer);
+  p.toastTimer = setTimeout(() => { p.toast = ''; renderPhone(key); }, 2300);
+  renderPhone(key);
+}
+function statusBarHTML() {
+  return `<div class="sb"><span>15:32</span><div class="sb-r">${icon('signal')}<span>5G</span><span class="batt"><i></i></span></div></div>`;
+}
+function dockHTML(key) {
+  return `<div class="dock-wrap">
+    <div class="dock-pill">
+      <button class="dock-tab active" data-dock="${key}:sessions">${icon('chat')}<span>会话</span></button>
+      <button class="dock-tab" data-dock="${key}:terminals">${icon('terminal')}<span>终端</span></button>
+      <button class="dock-tab" data-dock="${key}:settings">${icon('gear')}<span>设置</span></button>
+    </div>
+    <button class="dock-plus" data-plus="${key}" aria-label="新建 Claude 会话">${icon('plus')}</button>
+  </div>`;
+}
+
+function activeRow(key, s) {
+  const stCls = s.statusClass === 'run' ? 'state-run' : s.statusClass === 'wait' ? 'state-warn' : '';
+  return `<button class="list-row" data-open-active="${key}:${s.id}">
+    <span class="sdot ${s.statusClass}"></span>
+    <span class="row-body">
+      <div class="r-title">${esc(s.title)}</div>
+      <div class="r-meta">
+        <span class="kind ${s.kind}">${kindLabel(s.kind)}</span>
+        <span class="${stCls}">${s.status}</span>
+        <span>·</span>
+        <span class="dir">${esc(s.dir)}</span>
+      </div>
+    </span>
+    ${icon('chev-r', 'chev')}
+  </button>`;
+}
+
+function histRow(key, h, prefix) {
+  return `<button class="list-row" data-open-hist="${key}:${prefix}:${h.id}">
+    <span class="sdot"></span>
+    <span class="row-body">
+      <div class="row-top">
+        <span class="r-title">${esc(h.title)}</span>
+        <span class="r-time">${esc(h.rel)}</span>
+      </div>
+      <div class="r-meta"><span class="dir">${esc(h.dir)}</span></div>
+    </span>
+  </button>`;
+}
+
+function historyHeadHTML(key, { interactive, expanded, title, count, label }) {
+  const inner = `<span class="h-title">${esc(title)}</span>${interactive ? icon('chev-d', 's-chev') : ''}${count > 0 ? `<span class="h-cnt">${count}</span>` : ''}`;
+  if (interactive) {
+    return `<button class="history-head" type="button" data-toggle-history="${key}" aria-expanded="${expanded ? 'true' : 'false'}" aria-label="${esc(label)}">${inner}</button>`;
+  }
+  return `<div class="history-head" role="heading" aria-level="2" aria-label="${esc(label)}">${inner}</div>`;
+}
+
+function loadingOlderRowHTML() {
+  return `<div class="inline-toggle" aria-live="polite"><span class="spinner"></span><span>正在加载更早会话…</span></div>`;
+}
+function olderErrorRowHTML(key, reset) {
+  return `<div class="older-error"><span>加载更早会话失败</span><button type="button" ${reset ? `data-load-older="${key}"` : `data-load-more-older="${key}"`}>重试</button></div>`;
+}
+function loadOlderRowHTML(key, olderTotal) {
+  return `<button class="inline-toggle" type="button" data-load-older="${key}" aria-label="展开 ${HISTORY_WINDOW_DAYS} 天以前的更早历史会话">
+    <span>查看更早会话（共 ${olderTotal} 个）</span>${icon('chev-d')}
+  </button>
+  <p class="window-note">仅按时间筛选展示，不会删除电脑上的历史记录。</p>`;
+}
+function olderSectionHTML(key, p, olderAll, reveal) {
+  const visible = olderAll.slice(0, p.olderPage * OLDER_PAGE_SIZE);
+  const hasMore = visible.length < olderAll.length;
+  let html = `<div class="older-divider">
+    <span class="lbl">7 天以前 · ${olderAll.length}</span>
+    <button class="collapse-btn" type="button" data-collapse-older="${key}" aria-label="收起更早会话，回到最近 ${HISTORY_WINDOW_DAYS} 天窗口">回到最近 ${HISTORY_WINDOW_DAYS} 天</button>
+  </div>`;
+  html += `<div class="history-rows ${reveal ? 'reveal' : ''}">${visible.map(h => histRow(key, h, 'older')).join('')}</div>`;
+  if (p.olderBusy) {
+    html += loadingOlderRowHTML();
+  } else if (p.olderError) {
+    html += olderErrorRowHTML(key, false);
+  } else if (hasMore) {
+    html += `<button class="inline-toggle" type="button" data-load-more-older="${key}" aria-label="继续加载更早的历史会话"><span>加载更多更早会话</span></button>`;
+  }
+  return html;
+}
+
+function renderSessionListHTML(key) {
+  const p = state[key];
+  const q = p.query.trim().toLowerCase();
+  const isSearching = q.length > 0;
+  const loadingInitial = scenario === 'loading';
+  const working = INITIAL_ACTIVE.filter(s => s.working);
+  const idle = INITIAL_ACTIVE.filter(s => !s.working);
+  const recent = recentHistoryData();
+  const olderAll = olderHistoryData();
+  const searchDegraded = isSearching && p.searchDegraded;
+
+  const match = s => s.title.toLowerCase().includes(q) || s.dir.toLowerCase().includes(q);
+  const matchWorking = isSearching ? working.filter(match) : working;
+  const matchIdle = isSearching ? idle.filter(match) : idle;
+  const searchSource = searchDegraded ? recent : [...recent, ...olderAll];
+  const matchHistory = isSearching ? searchSource.filter(match) : recent;
+
+  const fWorking = (p.filter === 'all' || p.filter === 'active') ? matchWorking : [];
+  const fIdle = (p.filter === 'all' || p.filter === 'idle') ? matchIdle : [];
+  const fHistory = (p.filter === 'all' || p.filter === 'history') ? matchHistory : [];
+
+  const visibleIdle = (p.filter === 'idle' || isSearching || p.showAllIdle) ? fIdle : fIdle.slice(0, 3);
+  const showIdleToggle = p.filter === 'all' && !isSearching && fIdle.length > 3;
+
+  const counts = {
+    all: matchWorking.length + matchIdle.length + matchHistory.length,
+    active: matchWorking.length,
+    idle: matchIdle.length,
+    history: matchHistory.length,
+  };
+  const waiting = working.find(s => s.statusClass === 'wait');
+
+  // r2: only collapse in .all + no search when recent window exceeds 3 rows.
+  const canCollapse = !isSearching && p.filter === 'all' && recent.length > COLLAPSE_THRESHOLD;
+  const effectiveExpanded = !canCollapse || p.historyExpanded;
+
+  let searchBlock = '';
+  if (p.showSearch) {
+    let scope = '';
+    if (isSearching) {
+      if (searchDegraded) {
+        scope = `<div class="scope-banner warn"><span>暂无法搜索 7 天前历史，当前仅展示最近 7 天结果</span><button class="retry-link" type="button" data-retry-search="${key}">重试</button></div>`;
+      } else {
+        scope = `<div class="scope-banner"><span>已搜索全部历史（含 7 天前）· 共 ${matchHistory.length} 条</span></div>`;
+      }
+    } else {
+      scope = `<div class="scope-banner"><span>搜索范围：运行中 + 全部历史会话（不受 7 天窗口限制）</span></div>`;
+    }
+    searchBlock = `<div class="search-wrap">
+      <div class="search-box">
+        ${icon('search')}
+        <input type="text" data-search-input="${key}" value="${esc(p.query)}" placeholder="搜索会话标题或目录（如 flink）…" aria-label="搜索会话">
+        ${p.query ? `<button class="search-clear" type="button" data-clear-search="${key}" aria-label="清空搜索">${icon('close')}</button>` : ''}
+      </div>
+      ${scope}
+    </div>`;
+  }
+
+  let historySection = '';
+  if (p.filter === 'all' || p.filter === 'history') {
+    const title = isSearching ? '历史会话 · 全部匹配' : `历史会话 · 最近 ${HISTORY_WINDOW_DAYS} 天`;
+    const headerCount = isSearching ? matchHistory.length : recent.length;
+    let headerLabel;
+    if (isSearching) {
+      headerLabel = `历史会话，全部历史匹配，共 ${matchHistory.length} 个`;
+    } else if (canCollapse) {
+      headerLabel = `历史会话，最近 ${HISTORY_WINDOW_DAYS} 天，共 ${recent.length} 个，${p.historyExpanded ? '已展开，轻点收起' : '已收起，轻点展开'}`;
+    } else {
+      headerLabel = `历史会话，最近 ${HISTORY_WINDOW_DAYS} 天，共 ${recent.length} 个`;
+    }
+    const head = historyHeadHTML(key, {
+      interactive: canCollapse,
+      expanded: p.historyExpanded,
+      title,
+      count: headerCount,
+      label: headerLabel,
+    });
+
+    let body = '';
+    if (isSearching) {
+      if (matchHistory.length === 0) {
+        if (matchWorking.length === 0 && matchIdle.length === 0) {
+          body = `<div class="empty-block">
+            <div class="et">未找到与「${esc(p.query)}」匹配的会话</div>
+            <div class="es">已搜索运行中与全部历史会话。</div>
+            <button class="ebtn" type="button" data-clear-search="${key}">清空搜索</button>
+          </div>`;
+        } else {
+          body = `<div class="empty-block"><div class="es">历史会话中无匹配结果</div></div>`;
+        }
+      } else {
+        body = `<div class="history-rows">${matchHistory.map(h => histRow(key, h, 'search')).join('')}</div>`;
+      }
+    } else if (loadingInitial) {
+      body = `<div class="empty-block"><div class="et muted">加载中…</div></div>`;
+    } else if (recent.length === 0) {
+      body = `<div class="empty-block">
+        <div class="et">最近 ${HISTORY_WINDOW_DAYS} 天没有历史会话</div>
+        <div class="es">更早的会话仍保存在电脑上，不会被删除。</div>
+      </div>`;
+      if (p.olderExpanded) {
+        body += olderSectionHTML(key, p, olderAll, p.revealRows);
+      } else if (p.olderBusy) {
+        body += loadingOlderRowHTML();
+      } else if (p.olderError) {
+        body += olderErrorRowHTML(key, true);
+      } else if (olderAll.length > 0) {
+        body += loadOlderRowHTML(key, olderAll.length);
+      }
+    } else if (effectiveExpanded) {
+      body += `<div class="history-rows ${p.revealRows ? 'reveal' : ''}">${recent.map(h => histRow(key, h, 'recent')).join('')}</div>`;
+      if (p.olderExpanded) {
+        body += olderSectionHTML(key, p, olderAll, false);
+      } else if (p.olderBusy) {
+        body += loadingOlderRowHTML();
+      } else if (p.olderError) {
+        body += olderErrorRowHTML(key, true);
+      } else if (olderAll.length > 0) {
+        body += loadOlderRowHTML(key, olderAll.length);
+      }
+    }
+    historySection = head + body;
+  }
+
+  return `<div class="scroll">
+    <div class="hd">
+      <div>
+        <div class="wordmark"><span class="b">Code</span><span class="l">Remote</span></div>
+        <div class="host"><span class="dot"></span><span>MacBook Pro 1370</span><span style="color:var(--ink-3)">⌄</span></div>
+      </div>
+      <button class="icon-circle ${p.showSearch ? 'active' : ''}" type="button" data-toggle-search="${key}" aria-label="${p.showSearch ? '关闭搜索' : '搜索会话'}">${icon(p.showSearch ? 'close' : 'search')}</button>
+    </div>
+    ${searchBlock}
+    <div class="filter-row">
+      ${[['all', '全部'], ['active', '活跃'], ['idle', '空闲'], ['history', '历史']].map(([id, lbl]) =>
+        `<button class="fpill ${p.filter === id ? 'active' : ''}" type="button" data-filter="${key}:${id}" aria-pressed="${p.filter === id}"><span>${lbl}</span><span class="cnt">${counts[id]}</span></button>`
+      ).join('')}
+    </div>
+    ${waiting && p.filter !== 'idle' && p.filter !== 'history' && !isSearching ? `
+      <div class="approval-banner">
+        <span class="dot"></span>
+        <div class="info"><div class="t">${esc(waiting.title)}</div><div class="d">${esc(waiting.dir)} · 等待确认</div></div>
+        <button class="mini-cta" type="button" data-takeover="${key}:${waiting.id}">去接管</button>
+      </div>` : ''}
+    ${(p.filter === 'all' || p.filter === 'active') ? `
+      <div class="sect-cap"><span>活跃 Claude 会话</span><span class="cnt">${fWorking.length}</span></div>
+      ${fWorking.length ? fWorking.map(s => activeRow(key, s)).join('') : `<div class="empty-block"><div class="es">当前没有运行中的 Claude 会话</div></div>`}
+    ` : ''}
+    ${(p.filter === 'idle' || (p.filter === 'all' && fIdle.length > 0)) ? `
+      <div class="sect-cap"><span>空闲会话</span><span class="cnt">${fIdle.length}</span></div>
+      ${visibleIdle.map(s => activeRow(key, s)).join('')}
+      ${showIdleToggle ? `<button class="inline-toggle" type="button" data-toggle-idle="${key}"><span>${p.showAllIdle ? '收起空闲会话' : `展开全部空闲会话（共 ${fIdle.length} 个）`}</span>${icon(p.showAllIdle ? 'chev-u' : 'chev-d')}</button>` : ''}
+    ` : ''}
+    ${historySection}
+  </div>${dockHTML(key)}`;
+}
+
+function renderPhone(key) {
+  const root = document.querySelector(`[data-phone="${key}"]`);
+  if (!root) return;
+  const p = state[key];
+  const prevScrollEl = root.querySelector('.scroll');
+  const prevScrollTop = prevScrollEl ? prevScrollEl.scrollTop : 0;
+
+  let refocusSearch = false;
+  let caretPos = 0;
+  const activeEl = document.activeElement;
+  if (activeEl && activeEl.dataset && activeEl.dataset.searchInput === key) {
+    refocusSearch = true;
+    caretPos = activeEl.selectionStart || activeEl.value.length;
+  }
+
+  root.innerHTML = `${statusBarHTML()}
+    <div class="app">${renderSessionListHTML(key)}</div>
+    <div class="home-indicator" aria-hidden="true"></div>
+    ${p.toast ? `<div class="toast" role="status">${esc(p.toast)}</div>` : ''}`;
+
+  const newScrollEl = root.querySelector('.scroll');
+  if (newScrollEl) {
+    if (p.scrollToHistory) {
+      p.scrollToHistory = false;
+      const head = newScrollEl.querySelector('.history-head');
+      if (head) {
+        // offsetTop is the natural layout offset (unaffected by the sticky header itself).
+        newScrollEl.scrollTop = Math.max(0, head.offsetTop - 2);
+      }
+    } else if (p.resetScroll) {
+      p.resetScroll = false;
+      newScrollEl.scrollTop = 0;
+    } else {
+      newScrollEl.scrollTop = prevScrollTop;
+    }
+  }
+
+  if (p.chevronFrom !== undefined) {
+    const from = p.chevronFrom;
+    p.chevronFrom = undefined;
+    const to = p.historyExpanded ? 180 : 0;
+    const chev = root.querySelector('.history-head .s-chev');
+    if (chev && chev.animate && from !== to && !prefersReducedMotion()) {
+      chev.animate(
+        [{ transform: `rotate(${from}deg)` }, { transform: `rotate(${to}deg)` }],
+        { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+    }
+  }
+  p.revealRows = false;
+
+  if (refocusSearch) {
+    const inp = root.querySelector(`[data-search-input="${key}"]`);
+    if (inp) { inp.focus(); inp.setSelectionRange(caretPos, caretPos); }
+  }
+}
+
+function renderAll() {
+  PHONE_KEYS.forEach(renderPhone);
+}
+
+function resetOlderState(p) {
+  clearTimeout(p.olderTimer);
+  p.olderTimer = null;
+  p.olderExpanded = false;
+  p.olderBusy = false;
+  p.olderError = false;
+  p.olderPage = 1;
+  p.revealRows = false;
+}
+
+document.addEventListener('input', e => {
+  const searchInp = e.target.closest('[data-search-input]');
+  if (!searchInp) return;
+  const key = searchInp.dataset.searchInput;
+  state[key].interacted = true;
+  state[key].query = searchInp.value;
+  state[key].searchDegraded = scenario === 'error' && searchInp.value.trim().length > 0;
+  renderPhone(key);
+});
+
+document.addEventListener('click', e => {
+  PHONE_KEYS.forEach(k => { state[k].interacted = true; });
+  const t = e.target;
+
+  const filterBtn = t.closest('[data-filter]');
+  if (filterBtn) {
+    const [key, f] = filterBtn.dataset.filter.split(':');
+    const p = state[key];
+    p.filter = f;
+    p.resetScroll = true;
+    renderPhone(key);
+    return;
+  }
+
+  const toggleSearch = t.closest('[data-toggle-search]');
+  if (toggleSearch) {
+    const key = toggleSearch.dataset.toggleSearch;
+    const p = state[key];
+    p.showSearch = !p.showSearch;
+    if (!p.showSearch) { p.query = ''; p.searchDegraded = false; }
+    p.resetScroll = true;
+    renderPhone(key);
+    if (p.showSearch) {
+      const inp = document.querySelector(`[data-search-input="${key}"]`);
+      if (inp) inp.focus();
+    }
+    return;
+  }
+
+  const clearSearch = t.closest('[data-clear-search]');
+  if (clearSearch) {
+    const key = clearSearch.dataset.clearSearch;
+    state[key].query = '';
+    state[key].searchDegraded = false;
+    state[key].resetScroll = true;
+    renderPhone(key);
+    return;
+  }
+
+  const retrySearch = t.closest('[data-retry-search]');
+  if (retrySearch) {
+    const key = retrySearch.dataset.retrySearch;
+    if (scenario === 'error') {
+      showToast(key, '仍处于「加载失败态」演示，切换顶栏「常规数据」即可成功');
+    } else {
+      state[key].searchDegraded = false;
+      renderPhone(key);
+    }
+    return;
+  }
+
+  const toggleIdle = t.closest('[data-toggle-idle]');
+  if (toggleIdle) {
+    const key = toggleIdle.dataset.toggleIdle;
+    state[key].showAllIdle = !state[key].showAllIdle;
+    renderPhone(key);
+    return;
+  }
+
+  const toggleHistory = t.closest('[data-toggle-history]');
+  if (toggleHistory) {
+    const key = toggleHistory.dataset.toggleHistory;
+    const p = state[key];
+    p.chevronFrom = p.historyExpanded ? 180 : 0;
+    const next = !p.historyExpanded;
+    if (next) {
+      p.revealRows = true;
+    } else {
+      resetOlderState(p);
+    }
+    p.historyExpanded = next;
+    renderPhone(key);
+    return;
+  }
+
+  const loadOlder = t.closest('[data-load-older]');
+  if (loadOlder) {
+    const key = loadOlder.dataset.loadOlder;
+    const p = state[key];
+    if (p.olderBusy) return;
+    p.olderBusy = true;
+    p.olderError = false;
+    renderPhone(key);
+    clearTimeout(p.olderTimer);
+    p.olderTimer = setTimeout(() => {
+      p.olderBusy = false;
+      if (scenario === 'error') {
+        p.olderError = true;
+      } else {
+        p.olderExpanded = true;
+        p.olderPage = 1;
+        p.revealRows = true;
+      }
+      renderPhone(key);
+    }, 420);
+    return;
+  }
+
+  const loadMoreOlder = t.closest('[data-load-more-older]');
+  if (loadMoreOlder) {
+    const key = loadMoreOlder.dataset.loadMoreOlder;
+    const p = state[key];
+    if (p.olderBusy) return;
+    p.olderBusy = true;
+    p.olderError = false;
+    renderPhone(key);
+    clearTimeout(p.olderTimer);
+    p.olderTimer = setTimeout(() => {
+      p.olderBusy = false;
+      if (scenario === 'error') {
+        p.olderError = true;
+      } else {
+        p.olderPage += 1;
+      }
+      renderPhone(key);
+    }, 380);
+    return;
+  }
+
+  const collapseOlder = t.closest('[data-collapse-older]');
+  if (collapseOlder) {
+    const key = collapseOlder.dataset.collapseOlder;
+    resetOlderState(state[key]);
+    showToast(key, `已回到最近 ${HISTORY_WINDOW_DAYS} 天窗口（最近 7 天保持展开）`);
+    return;
+  }
+
+  const openActive = t.closest('[data-open-active]');
+  if (openActive) {
+    const [key, id] = openActive.dataset.openActive.split(':');
+    const s = INITIAL_ACTIVE.find(x => x.id === id);
+    if (s) showToast(key, `演示：点击会话「${s.title}」进入详情（本原型聚焦历史分区交互）`);
+    return;
+  }
+
+  const openHist = t.closest('[data-open-hist]');
+  if (openHist) {
+    const parts = openHist.dataset.openHist.split(':');
+    const [key, , id] = parts;
+    const h = [...RECENT_HISTORY, ...OLDER_HISTORY].find(x => x.id === id);
+    if (h) showToast(key, `演示：点击历史「${h.title}」恢复聊天（不改磁盘文件）`);
+    return;
+  }
+
+  const takeover = t.closest('[data-takeover]');
+  if (takeover) {
+    showToast(takeover.dataset.takeover.split(':')[0], '演示：外部会话需先转后台再接管（本原型聚焦历史分区交互）');
+    return;
+  }
+
+  const dock = t.closest('[data-dock]');
+  if (dock) {
+    const [key, tab] = dock.dataset.dock.split(':');
+    if (tab === 'sessions') showToast(key, '当前位于「会话」Tab');
+    else if (tab === 'terminals') showToast(key, '演示：终端 Tab 保持不变（D-37 已定稿）');
+    else showToast(key, '演示：设置 Tab 保持不变');
+    return;
+  }
+
+  const plus = t.closest('[data-plus]');
+  if (plus) {
+    showToast(plus.dataset.plus, '演示：点击 + 打开「新建 Claude 会话」面板');
+    return;
+  }
+});
+
+document.querySelectorAll('#scenarioGroup button').forEach(btn => btn.addEventListener('click', () => {
+  scenario = btn.dataset.scenario;
+  document.querySelectorAll('#scenarioGroup button').forEach(b => b.classList.toggle('active', b === btn));
+  PHONE_KEYS.forEach(key => {
+    const p = state[key];
+    resetOlderState(p);
+    p.searchDegraded = scenario === 'error' && p.query.trim().length > 0;
+    if (key === 'expanded') {
+      p.scrollToHistory = true;
+    } else {
+      p.resetScroll = true;
+    }
+  });
+  renderAll();
+}));
+
+document.querySelectorAll('#modeGroup button').forEach(btn => btn.addEventListener('click', () => {
+  document.documentElement.dataset.mode = btn.dataset.mode;
+  document.querySelectorAll('#modeGroup button').forEach(b => b.classList.toggle('active', b === btn));
+}));
+
+document.getElementById('reset-demo').addEventListener('click', () => {
+  scenario = 'normal';
+  PHONE_KEYS.forEach(key => {
+    clearTimeout(state[key].olderTimer);
+    clearTimeout(state[key].toastTimer);
+  });
+  state.collapsed = createSessionsState();
+  state.expanded = createSessionsState({ historyExpanded: true, scrollToHistory: true });
+  state.filter = createSessionsState({ filter: 'history' });
+  document.querySelectorAll('#scenarioGroup button').forEach(b => b.classList.toggle('active', b.dataset.scenario === 'normal'));
+  document.documentElement.dataset.mode = 'light';
+  document.querySelectorAll('#modeGroup button').forEach(b => b.classList.toggle('active', b.dataset.mode === 'light'));
+  renderAll();
+});
+
+renderAll();
+
+function anchorExpandedColumn() {
+  if (state.expanded.interacted || !state.expanded.historyExpanded || scenario !== 'normal') return;
+  state.expanded.scrollToHistory = true;
+  renderPhone('expanded');
+}
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(anchorExpandedColumn);
+}
+window.addEventListener('load', () => setTimeout(anchorExpandedColumn, 80));
+setTimeout(anchorExpandedColumn, 350);
+</script>
+</body>
+</html>

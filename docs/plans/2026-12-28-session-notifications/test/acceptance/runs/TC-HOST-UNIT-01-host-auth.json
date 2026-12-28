@@ -1,0 +1,28 @@
+{
+  "caseId": "TC-HOST-UNIT-01",
+  "verifyId": "host-auth",
+  "type": "code-remote",
+  "runId": "RUN_1798467950961",
+  "startedAt": "2026-12-28T14:25:55.000Z",
+  "finishedAt": "2026-12-28T14:25:55.295Z",
+  "executedAt": "2026-12-28T14:25:55.000Z",
+  "durationMs": 149,
+  "status": "OK",
+  "raw": "NODE_TEST exit=0 tests=6 passed=6 failed=0 skipped=0\ncommand: node --test host/test/auth.test.ts\nlog: runs/evidence/TC-HOST-UNIT-01-host-auth.log\n\n✔ pairing code: redeem once, returns token, token verifies (3.188583ms)\n✔ pairing code is single-use (0.864375ms)\n✔ pairing code expires (0.240875ms)\n✔ pairing code locks after max failed attempts (0.215708ms)\n✔ devices persist, token hash stored (not raw), revoke invalidates token (1.331416ms)\n✔ re-pairing same deviceId rotates token (1.404667ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 102.513875\n",
+  "sha256": "f4f5d303a71bb1d8ddebf7ed31893a909e4b608393e64300c774ede8dbc1af6a",
+  "facts": {
+    "ok": true,
+    "exitCode": 0,
+    "passed": 6,
+    "failed": 0,
+    "tests": 6,
+    "outputFile": "runs/evidence/TC-HOST-UNIT-01-host-auth.log",
+    "outputSha256": "ff9ec38bfcc6f66115e80b89508c335a621263f82a5bad1e191831d566ed0bdf",
+    "text": "NODE_TEST exit=0 tests=6 passed=6 failed=0 skipped=0\ncommand: node --test host/test/auth.test.ts\n✔ pairing code: redeem once, returns token, token verifies (3.188583ms)\n✔ pairing code is single-use (0.864375ms)\n✔ pairing code expires (0.240875ms)\n✔ pairing code locks after max failed attempts (0.215708ms)\n✔ devices persist, token hash stored (not raw), revoke invalidates token (1.331416ms)\n✔ re-pairing same deviceId rotates token (1.404667ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 102.513875\n",
+    "kind": "node-test",
+    "skipped": 0,
+    "command": "node --test host/test/auth.test.ts"
+  },
+  "error": null,
+  "payloadSha256": "f79f1d4432b6a16e34fc39a36e96a16c5df1e19e05413fa751796f54b252a6de"
+}

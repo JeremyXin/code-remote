@@ -1,0 +1,38 @@
+{
+  "dir": "/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/session-terminal-ia/docs/plans/2026-12-28-session-notifications/test/acceptance",
+  "checkedAt": "2026-12-28T22:46:15",
+  "fingerprint": {
+    "report": "cba9e0df6ef9921432c7c4c4f46f5990005f23a65edd1c1941b7f239a2ac903e",
+    "validation": "f7ba174377e0642b3cabd1cea00bea405bc7b85264d0c1e0257ec4abd0826596",
+    "runs": {
+      "TC-ARTIFACT-01-attention-artifact.json": "c67b2830a55e225b718b5ac10708e3b2f8b014b31b33ed9df3a1576e8ce51c72",
+      "TC-ARTIFACT-01-start.json": "219711cb4f0ad7c2c9092870fa88d8a5c386ed13384502f82360d8d46f204ac5",
+      "TC-ARTIFACT-01.json": "e5b31b6cfe7dba8cde8e21eca7c4bf06878fd31ebd70ea936f20ba354e53379f",
+      "TC-HOST-UNIT-01-host-active-sessions.json": "9c177ef687e2d7ea05d03699f9ddc303050be941bb6c89ceae36eaf022c40e2d",
+      "TC-HOST-UNIT-01-host-auth.json": "577ece606bdfab896a11169c61f515c6bff9eab0de1fa86978a6e7c672c105f1",
+      "TC-HOST-UNIT-01-host-protocol.json": "dd3229cfe98f09c2c58b29371750fe751836613619271c13caf26b4e338b0ca4",
+      "TC-HOST-UNIT-01-host-session-continuity.json": "7068286a134bb4835ba4dca922fd69b8e40e054f19a5ac35a6e5e6e0fa6b3c16",
+      "TC-HOST-UNIT-01-host-terminal.json": "557d57da163c8023e090c78db66bb67756a1bbdabb9593379234b93281f811bc",
+      "TC-HOST-UNIT-01-host-tunnels.json": "1c2f40b008d87a79ecb0fd9fd727ef2de2039fe656a4ffd2f417a7cf6cefe24c",
+      "TC-HOST-UNIT-01-start.json": "5cbc66ad1a5d55e507d661eae277e62f2585d547c178e42ff532d93ebcf4965e",
+      "TC-HOST-UNIT-01.json": "7e8f8858048d905d250c957ba9a7999e27b199f4692b88942a1af641a6d6013e",
+      "TC-IOS-UNIT-01-start.json": "1f3192dcdc928650d26e081eb1e7c6765c765eaa59501d5bf178d5a72e51ba5d",
+      "TC-IOS-UNIT-01-xcode-unit-tests.json": "c7b1c520810e95316d8758411c09cd8754b8bf050695bd832e3c409f546f2a34",
+      "TC-IOS-UNIT-01.json": "21c91f9d134e55911787b575593c8dd976dbfa4a40240a9d94f75f76c3a3f089",
+      "TC-PROTOCOL-E2E-01-node-protocol-e2e.json": "426e42114680fd19b27643b814262ba76dd81b68ef694b35cf4b5947b296a79d",
+      "TC-PROTOCOL-E2E-01-start.json": "6ec9ff1686dd58efb43e608c1defeec4f795c7a84f3f0ab954d0992423246de7",
+      "TC-PROTOCOL-E2E-01.json": "43185f7268afdc555179f2cfa283f53fddfd06162e10a821ac2cd4affda6b780",
+      "TC-UI-01-ios-ui-suite.json": "3eda23e02451d0f703bc6fce427683930e3dd4463b685cb01afd32f1a09b2aad",
+      "TC-UI-01-start.json": "8d05afe412ec710fda12e6d5a5ea5584cff9427dbe44cd33faa8a73fedd5cf9b",
+      "TC-UI-01.json": "8751637da909e64a7e0fd54584273989c1b8f82e21c04e256b887d099f94e188"
+    },
+    "snapshot": "522957577a13f3d3ea7490c281ab0b37703a43c183b3a972b23b7c9893d01786",
+    "source": "75d16490a164d2aac7e5efe19cf1f9cefb9cd9571483e9a09e5c7ee26a2731c2",
+    "contracts": {},
+    "strength": "0af10fd3225498d10b7cbc7bbe8028f078cf61d98dd3cc138c4660917725c927",
+    "coverage": "b25a4378682ce95252d92a7a167c47e161ddd27c1f7ff463e0a835458224e012",
+    "scope": "c96563a46904205eaab33d3963a8372ad3bb48393532e2af1d71d4adc9788f3a"
+  },
+  "verdict": "PASS",
+  "issues": []
+}

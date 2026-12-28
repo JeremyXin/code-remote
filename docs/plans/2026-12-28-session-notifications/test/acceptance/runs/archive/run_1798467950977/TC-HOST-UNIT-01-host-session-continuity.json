@@ -1,0 +1,28 @@
+{
+  "caseId": "TC-HOST-UNIT-01",
+  "verifyId": "host-session-continuity",
+  "type": "code-remote",
+  "runId": "RUN_1798466112621",
+  "startedAt": "2026-12-28T13:55:34.000Z",
+  "finishedAt": "2026-12-28T13:55:49.120Z",
+  "executedAt": "2026-12-28T13:55:34.000Z",
+  "durationMs": 14375,
+  "status": "OK",
+  "raw": "NODE_TEST exit=0 tests=5 passed=5 failed=0 skipped=0\ncommand: node --test host/test/session-continuity.test.ts\nlog: runs/evidence/TC-HOST-UNIT-01-host-session-continuity.log\n\n✔ safeParseAgents keeps agent id, kind, pid and state fallback (10.446417ms)\n✔ workspace.browse, workspace.list persistence and terminal.openClaudeSession (2174.436916ms)\n✔ terminal.create delivers initialCommand after the shell starts (1983.684667ms)\n✔ ClaudeManager.dialogueHistory filters tools, pages whole turns with uuid cursor (447.26525ms)\n✔ ClaudeManager.open(fork:true) materializes parent transcript and history keeps latest 300 messages (245.021584ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 13779.161375\n",
+  "sha256": "f783aae5fb0d29d57ae87fa177d8fe3ecc947e92e680d50ed19153c0e8a8a0ad",
+  "facts": {
+    "ok": true,
+    "exitCode": 0,
+    "passed": 5,
+    "failed": 0,
+    "tests": 5,
+    "outputFile": "runs/evidence/TC-HOST-UNIT-01-host-session-continuity.log",
+    "outputSha256": "596cf3dd00864df66973a16c431a56826875afa3fa463c0f9a4045994befffca",
+    "text": "NODE_TEST exit=0 tests=5 passed=5 failed=0 skipped=0\ncommand: node --test host/test/session-continuity.test.ts\n✔ safeParseAgents keeps agent id, kind, pid and state fallback (10.446417ms)\n✔ workspace.browse, workspace.list persistence and terminal.openClaudeSession (2174.436916ms)\n✔ terminal.create delivers initialCommand after the shell starts (1983.684667ms)\n✔ ClaudeManager.dialogueHistory filters tools, pages whole turns with uuid cursor (447.26525ms)\n✔ ClaudeManager.open(fork:true) materializes parent transcript and history keeps latest 300 messages (245.021584ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 13779.161375\n",
+    "kind": "node-test",
+    "skipped": 0,
+    "command": "node --test host/test/session-continuity.test.ts"
+  },
+  "error": null,
+  "payloadSha256": "afc71dff0ec1119bb66c947ca453539e381b06ce803ccade96a4e5ce372da915"
+}

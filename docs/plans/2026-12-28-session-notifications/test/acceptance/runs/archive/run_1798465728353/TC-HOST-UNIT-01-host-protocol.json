@@ -1,0 +1,28 @@
+{
+  "caseId": "TC-HOST-UNIT-01",
+  "verifyId": "host-protocol",
+  "type": "code-remote",
+  "runId": "RUN_1798463410742",
+  "startedAt": "2026-12-28T13:10:14.000Z",
+  "finishedAt": "2026-12-28T13:10:14.888Z",
+  "executedAt": "2026-12-28T13:10:14.000Z",
+  "durationMs": 145,
+  "status": "OK",
+  "raw": "NODE_TEST exit=0 tests=6 passed=6 failed=0 skipped=0\ncommand: node --test host/test/protocol.test.ts\nlog: runs/evidence/TC-HOST-UNIT-01-host-protocol.log\n\n✔ pairing payload roundtrip through coderemote:// URI (0.826334ms)\n✔ decodePairingPayload rejects garbage (0.164916ms)\n✔ base64 helpers roundtrip utf8 (0.095ms)\n✔ RingBuffer seq starts at 1 and afterSeq boundary (0.146209ms)\n✔ RingBuffer evicts old chunks beyond maxBytes but keeps newest (0.080958ms)\n✔ tunnel URL parsers (0.377042ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 110.014375\n",
+  "sha256": "a8e8d3941472bef5d30e8f7f975c4579ec59496cc33b568527fd3f4bf51811da",
+  "facts": {
+    "ok": true,
+    "exitCode": 0,
+    "passed": 6,
+    "failed": 0,
+    "tests": 6,
+    "outputFile": "runs/evidence/TC-HOST-UNIT-01-host-protocol.log",
+    "outputSha256": "332e311c5a022c7a905f8c2b3f2271ace97a13ce3279443aa6e09eeee3de9b59",
+    "text": "NODE_TEST exit=0 tests=6 passed=6 failed=0 skipped=0\ncommand: node --test host/test/protocol.test.ts\n✔ pairing payload roundtrip through coderemote:// URI (0.826334ms)\n✔ decodePairingPayload rejects garbage (0.164916ms)\n✔ base64 helpers roundtrip utf8 (0.095ms)\n✔ RingBuffer seq starts at 1 and afterSeq boundary (0.146209ms)\n✔ RingBuffer evicts old chunks beyond maxBytes but keeps newest (0.080958ms)\n✔ tunnel URL parsers (0.377042ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 110.014375\n",
+    "kind": "node-test",
+    "skipped": 0,
+    "command": "node --test host/test/protocol.test.ts"
+  },
+  "error": null,
+  "payloadSha256": "2564adc1e591f26ef432ba589f5eb70f4dab880e27c1129141a2e42e863580bf"
+}

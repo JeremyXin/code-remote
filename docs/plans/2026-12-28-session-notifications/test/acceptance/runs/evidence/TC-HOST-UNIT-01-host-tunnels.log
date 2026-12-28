@@ -1,0 +1,14 @@
+$ node --test host/test/tunnels.test.ts
+
+✔ ngrok without authtoken gives actionable setup guidance (2.93125ms)
+✔ devtunnel without CLI gives install + login guidance (32.656167ms)
+✔ tunnel registry + help text (0.304083ms)
+✔ cloudflared URL parser ignores non-matching lines (0.483208ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 197.760792

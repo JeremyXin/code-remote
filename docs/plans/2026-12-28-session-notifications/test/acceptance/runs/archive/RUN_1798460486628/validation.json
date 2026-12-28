@@ -1,0 +1,688 @@
+{
+  "schemaVersion": 2,
+  "legacy": false,
+  "runId": "RUN_1798460486628",
+  "checkedAt": "2026-12-28T20:43:42",
+  "exitCode": 1,
+  "devFeedback": false,
+  "complete": true,
+  "cases": [
+    {
+      "id": "TC-HOST-UNIT-01",
+      "scenario": "core",
+      "title": "Host 单元测试全量回归（52/52，Host 零改动）",
+      "verdict": "PASS",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-active-sessions",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-active-sessions.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-active-sessions",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-active-sessions.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-active-sessions",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-active-sessions.json#raw"
+        },
+        {
+          "expected": "facts $.tests = 25",
+          "actual": "25",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-active-sessions",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-active-sessions.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 25",
+          "actual": "25",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-active-sessions",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-active-sessions.json#raw"
+        },
+        {
+          "expected": "facts 含 NODE_TEST exit=0 tests=25 passed=25 failed=0、phaseForStatus and safeParseAgents normalize CLI and managed statuses",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-active-sessions",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-active-sessions.json#raw"
+        },
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-auth",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-auth.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-auth",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-auth.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-auth",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-auth.json#raw"
+        },
+        {
+          "expected": "facts $.tests = 6",
+          "actual": "6",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-auth",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-auth.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 6",
+          "actual": "6",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-auth",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-auth.json#raw"
+        },
+        {
+          "expected": "facts 含 NODE_TEST exit=0 tests=6 passed=6 failed=0、pairing code: redeem once, returns token, token verifies",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-auth",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-auth.json#raw"
+        },
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-protocol",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-protocol.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-protocol",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-protocol.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-protocol",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-protocol.json#raw"
+        },
+        {
+          "expected": "facts $.tests = 6",
+          "actual": "6",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-protocol",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-protocol.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 6",
+          "actual": "6",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-protocol",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-protocol.json#raw"
+        },
+        {
+          "expected": "facts 含 NODE_TEST exit=0 tests=6 passed=6 failed=0、pairing payload roundtrip through coderemote:// URI",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-protocol",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-protocol.json#raw"
+        },
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-session-continuity",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-session-continuity.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-session-continuity",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-session-continuity.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-session-continuity",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-session-continuity.json#raw"
+        },
+        {
+          "expected": "facts $.tests = 5",
+          "actual": "5",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-session-continuity",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-session-continuity.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 5",
+          "actual": "5",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-session-continuity",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-session-continuity.json#raw"
+        },
+        {
+          "expected": "facts 含 NODE_TEST exit=0 tests=5 passed=5 failed=0、safeParseAgents keeps agent id, kind, pid and state fallback",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-session-continuity",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-session-continuity.json#raw"
+        },
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-terminal",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-terminal.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-terminal",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-terminal.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-terminal",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-terminal.json#raw"
+        },
+        {
+          "expected": "facts $.tests = 6",
+          "actual": "6",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-terminal",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-terminal.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 6",
+          "actual": "6",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-terminal",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-terminal.json#raw"
+        },
+        {
+          "expected": "facts 含 NODE_TEST exit=0 tests=6 passed=6 failed=0、terminal history: persisted on kill",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-terminal",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-terminal.json#raw"
+        },
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-tunnels",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-tunnels.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-tunnels",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-tunnels.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-tunnels",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-tunnels.json#raw"
+        },
+        {
+          "expected": "facts $.tests = 4",
+          "actual": "4",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-tunnels",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-tunnels.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 4",
+          "actual": "4",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-tunnels",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-tunnels.json#raw"
+        },
+        {
+          "expected": "facts 含 NODE_TEST exit=0 tests=4 passed=4 failed=0、ngrok without authtoken gives actionable setup guidance",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "host-tunnels",
+          "raw_output_ref": "runs/TC-HOST-UNIT-01-host-tunnels.json#raw"
+        }
+      ],
+      "runFile": "runs/TC-HOST-UNIT-01.json"
+    },
+    {
+      "id": "TC-PROTOCOL-E2E-01",
+      "scenario": "core",
+      "title": "协议级 E2E 回归：配对鉴权 + 终端会话 + Claude 会话（真实 Host，3/3）",
+      "verdict": "PASS",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-PROTOCOL-E2E-01-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-PROTOCOL-E2E-01-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-PROTOCOL-E2E-01-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts $.skipped = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-PROTOCOL-E2E-01-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts $.tests = 3",
+          "actual": "3",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-PROTOCOL-E2E-01-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 3",
+          "actual": "3",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-PROTOCOL-E2E-01-node-protocol-e2e.json#raw"
+        },
+        {
+          "expected": "facts 含 NODE_TEST exit=0 tests=3 passed=3 failed=0、auth + pairing + device revoke over WebSocket、terminal session over WebSocket、Claude sessions: create, stream, history, resume, permission allow/deny, interrupt",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "node-protocol-e2e",
+          "raw_output_ref": "runs/TC-PROTOCOL-E2E-01-node-protocol-e2e.json#raw"
+        }
+      ],
+      "runFile": "runs/TC-PROTOCOL-E2E-01.json"
+    },
+    {
+      "id": "TC-IOS-UNIT-01",
+      "scenario": "core",
+      "title": "iOS 单元测试：AttentionCenterTests 25 条 + AppModel resync 集成 + 既有 42 条（68/68）",
+      "verdict": "PASS",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "0",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.tests = 68",
+          "actual": "68",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 68",
+          "actual": "68",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts $.suiteStatus = TEST SUCCEEDED",
+          "actual": "TEST SUCCEEDED",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        },
+        {
+          "expected": "facts 含 XCODE_TEST exit=0 suite=TEST SUCCEEDED passed=68 failed=0、TEST SUCCEEDED、AttentionCenterTests、AppModelAttentionIntegrationTests、testColdStartBaselineRestoresWaitingOnly、testManagedPendingPermissionsRestoredOnResync、testManagedApprovalAndResultLifecycle、testPermissionResolutionKeepsOtherPendingRequests、testExternalWorkingToIdleCreatesCompletedP1、testExternalWaitingTransitions、testResyncNoBannerButAliveBaselineBackfillsCard、testMarkReadAndMarkAllReadOnlyClearP1、testBannerMergeSummaryUpgradeAndDismiss、testResyncRestoresManagedPendingOnceWithoutBanner、ModelsTests testSessionListDecoding",
+          "actual": "found",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "xcode-unit-tests",
+          "raw_output_ref": "runs/TC-IOS-UNIT-01-xcode-unit-tests.json#raw"
+        }
+      ],
+      "runFile": "runs/TC-IOS-UNIT-01.json"
+    },
+    {
+      "id": "TC-UI-01",
+      "scenario": "core",
+      "title": "iOS 模拟器 UI 全套：test01–test07 + 同次 27 张截图（含 test07 关注卡片/横幅/角标/已读）",
+      "verdict": "FAIL",
+      "assertions": [
+        {
+          "expected": "facts $.ok = true",
+          "actual": "false",
+          "layer": "自定义层",
+          "matches": false,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.exitCode = 0",
+          "actual": "65",
+          "layer": "自定义层",
+          "matches": false,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.passed = 7",
+          "actual": "5",
+          "layer": "自定义层",
+          "matches": false,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.failed = 0",
+          "actual": "2",
+          "layer": "自定义层",
+          "matches": false,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.tests = 7",
+          "actual": "7",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.suiteStatus = TEST SUCCEEDED",
+          "actual": "NOT_SUCCEEDED",
+          "layer": "自定义层",
+          "matches": false,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotCount = 27",
+          "actual": "20",
+          "layer": "自定义层",
+          "matches": false,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.allShotsOk = true",
+          "actual": "false",
+          "layer": "自定义层",
+          "matches": false,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotNames[23] = 24-session-attention-card.png",
+          "actual": "<缺失>",
+          "layer": "自定义层",
+          "matches": false,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotNames[24] = 26-in-app-notice-banner.png",
+          "actual": "<缺失>",
+          "layer": "自定义层",
+          "matches": false,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotNames[25] = 27-session-read-cleared.png",
+          "actual": "<缺失>",
+          "layer": "自定义层",
+          "matches": false,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts $.screenshotNames[26] = 28-session-attention-filter-hidden.png",
+          "actual": "<缺失>",
+          "layer": "自定义层",
+          "matches": false,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        },
+        {
+          "expected": "facts 含 IOS_UI exit=0 status=0 suite=TEST SUCCEEDED passed=7 failed=0 screenshots=27 missingScreenshots=0、TEST SUCCEEDED、test01_TerminalAndStandardKeyboard、test06_TerminalSwipeScroll、test07_SessionAttention、24-session-attention-card.png、26-in-app-notice-banner.png、27-session-read-cleared.png、28-session-attention-filter-hidden.png",
+          "actual": "missing",
+          "layer": "自定义层",
+          "matches": false,
+          "evidence_source": "custom",
+          "verify_id": "ios-ui-suite",
+          "raw_output_ref": "runs/TC-UI-01-ios-ui-suite.json#raw"
+        }
+      ],
+      "runFile": "runs/TC-UI-01.json"
+    },
+    {
+      "id": "TC-ARTIFACT-01",
+      "scenario": "core",
+      "title": "托管审批副作用产物：ui-attention.txt 内容为 ok（2 字节）",
+      "verdict": "PASS",
+      "assertions": [
+        {
+          "expected": "facts $.exists = true",
+          "actual": "true",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "attention-artifact",
+          "raw_output_ref": "runs/TC-ARTIFACT-01-attention-artifact.json#raw"
+        },
+        {
+          "expected": "facts $.content = ok",
+          "actual": "ok",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "attention-artifact",
+          "raw_output_ref": "runs/TC-ARTIFACT-01-attention-artifact.json#raw"
+        },
+        {
+          "expected": "facts $.size = 2",
+          "actual": "2",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "attention-artifact",
+          "raw_output_ref": "runs/TC-ARTIFACT-01-attention-artifact.json#raw"
+        },
+        {
+          "expected": "facts $.trimmedContent = ok",
+          "actual": "ok",
+          "layer": "自定义层",
+          "matches": true,
+          "evidence_source": "custom",
+          "verify_id": "attention-artifact",
+          "raw_output_ref": "runs/TC-ARTIFACT-01-attention-artifact.json#raw"
+        }
+      ],
+      "runFile": "runs/TC-ARTIFACT-01.json"
+    }
+  ],
+  "skipped": [],
+  "failures": [
+    "TC-UI-01"
+  ],
+  "fakeSignals": [],
+  "errors": [],
+  "warnings": [
+    {
+      "code": "ASSERTION_STRENGTH_LOW",
+      "detail": "TC-UI-01: 断言强度 0.1429 < 阈值 0.6（weak 12 项）",
+      "caseId": "TC-UI-01"
+    }
+  ],
+  "conditions": [
+    {
+      "code": "ASSERTION_STRENGTH_LOW",
+      "severity": "warning",
+      "detail": "TC-UI-01: 断言强度 0.1429 < 阈值 0.6（weak 12 项）",
+      "caseId": "TC-UI-01"
+    }
+  ],
+  "accounting": {
+    "cases": 5,
+    "executable": 5,
+    "runs": 5,
+    "reported": 5,
+    "skipped": 0,
+    "consistent": true
+  }
+}

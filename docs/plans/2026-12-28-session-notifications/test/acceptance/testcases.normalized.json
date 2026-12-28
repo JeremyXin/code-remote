@@ -1,0 +1,972 @@
+{
+  "version": 2,
+  "configFile": ".claude/test-evidence.config.json",
+  "configSha256": "01d13c8e3bf39a10489f282268fdb3a667d909c74605ca1e4b12b0be42ce3487",
+  "resolvedEnv": "local",
+  "sourceFile": "testcases.yaml",
+  "sourceSha256": "75d16490a164d2aac7e5efe19cf1f9cefb9cd9571483e9a09e5c7ee26a2731c2",
+  "protocol": "code-remote-acceptance-v1",
+  "requirement": "会话消息提示与「需要关注」优先展示（iOS 应用内提示/状态机，Host 零改动）",
+  "env": "local",
+  "reportName": "code-remote-session-notifications",
+  "carrier": "",
+  "baseUrl": "http://127.0.0.1",
+  "path": "/health",
+  "runId": "RUN",
+  "target": {
+    "platform": "macOS + iOS Simulator (iPhone 17)",
+    "workspace": "/tmp/cr-ui-workspace"
+  },
+  "storage": {},
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "title": "冷启动基线：已有 idle 外部/托管会话不产生 P1/卡片/角标；waiting 生成 P0；基线不弹横幅",
+      "critical": true
+    },
+    {
+      "id": "REQ-2",
+      "title": "托管事件闭环：审批 P0 精确清除、result P1、running/用户消息清理、error/exited P2、查看中自动已读",
+      "critical": true
+    },
+    {
+      "id": "REQ-3",
+      "title": "外部跃迁：working→idle P1、waiting P0 与清除、消失清项、resync 只补卡片不弹横幅、去接管抑制",
+      "critical": true
+    },
+    {
+      "id": "REQ-4",
+      "title": "展示：卡片折叠/全部已读、筛选隐藏、行徽标、Tab 角标计数配色、轻提示合并/升级/关闭/安静模式",
+      "critical": true
+    },
+    {
+      "id": "REQ-5",
+      "title": "兼容与回归：旧 Host 无新字段可用、无协议强依赖；Host 单测/协议 E2E/iOS 单测/UI 01–23 全部通过"
+    }
+  ],
+  "notCovered": [
+    {
+      "item": "Dynamic Type AX1–AX5 卡片堆叠布局视觉核验",
+      "reason": "代码已实现 dynamicTypeSize.isAccessibilitySize 堆叠分支（review M1 CONFIRMED），默认字号由截图 24 核对；AX1–AX5 视觉需人工切换字号核验",
+      "requirements": [
+        "REQ-4"
+      ],
+      "owner": "人工验收 L5"
+    },
+    {
+      "item": "截图 25（>3 条「查看全部 N 条 / 收起」UI 展开）",
+      "reason": "模拟器 UI 未构造 ≥4 条关注项；折叠上限/排序/已读由 AttentionCenterTests 覆盖，展开/收起为视图本地状态",
+      "requirements": [
+        "REQ-4"
+      ],
+      "owner": "人工验收 L5（人工抽查 + AttentionCenterTests 覆盖）"
+    },
+    {
+      "item": "外部 waiting P0 / 去接管 / interactive 转后台引导 / waiting→working·idle 清除 UI 流程",
+      "reason": "夹具已支持 waiting 但 test07 未驱动；AttentionCenterTests 覆盖等待状态机与 suppressWaiting，openTerminal 清除路径经代码/审查核对",
+      "requirements": [
+        "REQ-3"
+      ],
+      "owner": "人工验收 L5"
+    },
+    {
+      "item": "横幅合并/汇总态/P0 升级替换 P1/上滑关闭/汇总 5s 自动过期/点击主体与操作按钮跳转/安静上下文收起",
+      "reason": "UI 仅断言单条自动过期与手动关闭保留条目；合并/升级/导航请求/安静上下文由 AttentionCenterTests 覆盖",
+      "requirements": [
+        "REQ-4"
+      ],
+      "owner": "人工验收 L5"
+    },
+    {
+      "item": "「全部已读」按钮、卡片行主体点按、卡片展开/收起交互",
+      "reason": "UI 未覆盖；markAllRead 仅清 P1 由 AttentionCenterTests 覆盖，行主体点按与展开为视图层交互",
+      "requirements": [
+        "REQ-4"
+      ],
+      "owner": "人工验收 L5"
+    },
+    {
+      "item": "离线保留卡片 / 操作禁用 / 全部已读可用",
+      "reason": "UI 未构造断线场景；实现由代码审查与 isOffline 透传核对",
+      "requirements": [
+        "REQ-4"
+      ],
+      "owner": "人工验收 L5"
+    },
+    {
+      "item": "VoiceOver 播报、Reduce Motion 动画、触觉（含 D5 触觉 1s 批次严格合并为已登记 defer 差异）",
+      "reason": "需人工辅助功能/真机感知验证；触觉当前实现为升级时立即再触发一次较高优先级，与 D5 字面不同（design.md §3#16、review/final.md defer 待用户确认），本验收不宣称 D5 触觉批次完全满足",
+      "requirements": [
+        "REQ-4"
+      ],
+      "owner": "人工验收 L5"
+    },
+    {
+      "item": "P0 行主体点按打开内联审批",
+      "reason": "test07 仅点卡片操作按钮 attentionAction-* 打开聊天并审批；行主体点按未单独 UI 断言",
+      "requirements": [
+        "REQ-2"
+      ],
+      "owner": "人工验收 L5"
+    },
+    {
+      "item": "首次连接/回前台/重连 resync 恢复托管 P0 卡片（不弹横幅）",
+      "reason": "由 AppModelAttentionIntegrationTests 与 AttentionCenterTests 覆盖；模拟器 UI 未构造回前台/重连",
+      "requirements": [
+        "REQ-3"
+      ],
+      "owner": "人工验收 L5"
+    },
+    {
+      "item": "真机签名安装、公网 ngrok 隧道、真机软键盘、切后台重连、设备撤销",
+      "reason": "需要用户 Apple 签名 Team 与真机交互，自动化环境（模拟器 + 本机 localhost）无法执行",
+      "requirements": [
+        "REQ-5"
+      ],
+      "owner": "人工验收 L5"
+    }
+  ],
+  "data": {
+    "provision": [
+      "ios-ui adapter 启动临时 Host（独立临时 CODE_REMOTE_HOME、--tunnel none、随机端口、claude agents --json stub 状态文件）并自动创建 /tmp/cr-ui-workspace；xcode-test 使用 iOS Simulator（iPhone 17）"
+    ],
+    "cleanup": [
+      "测试使用独立临时 HOME 与 /tmp/cr-ui-workspace；不写业务数据库；/tmp/cr-ui-workspace/ui-attention.txt 作为本轮副作用证据生成并保留（运行前清理旧文件）"
+    ],
+    "retained": [
+      "docs/acceptance/screenshots/ 与 docs/acceptance/ios-ui-test.log：由 ios-ui 脚本每次覆盖重建并复制到 runs/ 作为证据"
+    ]
+  },
+  "cleanup": {},
+  "sqlTemplates": {},
+  "logTemplates": {},
+  "contracts": [],
+  "contractsIndex": {},
+  "coveragePlan": [
+    {
+      "id": "CP-COLD-BASELINE",
+      "type": "state-transition",
+      "requirement": "REQ-1",
+      "description": "冷启动仅恢复 waiting P0；idle 外部/托管不产生 P1/卡片/角标；基线不弹横幅/触觉"
+    },
+    {
+      "id": "CP-PRIORITY-DECISION",
+      "type": "decision-table",
+      "requirement": "REQ-1",
+      "description": "P0>P1 覆盖、每会话最多 1 项、出错排完成前、P2 只清不提示、已读/全部已读仅清 P1"
+    },
+    {
+      "id": "CP-MANAGED-STATE",
+      "type": "state-transition",
+      "requirement": "REQ-2",
+      "description": "托管 permissionRequest/result/status/用户消息生命周期、多 requestId 精确清除、查看中自动已读"
+    },
+    {
+      "id": "CP-MANAGED-UI",
+      "type": "req",
+      "requirement": "REQ-2",
+      "description": "模拟器 UI 托管审批 P0 卡片/行胶囊/角标、审批后清除与自动已读、ui-attention.txt 副作用"
+    },
+    {
+      "id": "CP-EXTERNAL-TRANSITIONS",
+      "type": "state-transition",
+      "requirement": "REQ-3",
+      "description": "外部 working→idle/waiting、waiting→working/idle、消失、suppressWaiting、resync 不弹横幅"
+    },
+    {
+      "id": "CP-EXTERNAL-UI",
+      "type": "req",
+      "requirement": "REQ-3",
+      "description": "模拟器 UI 夹具驱动外部 working→idle 两轮 → 横幅/角标/卡片/只读打开已读"
+    },
+    {
+      "id": "CP-DISPLAY-UNIT",
+      "type": "decision-table",
+      "requirement": "REQ-4",
+      "description": "折叠上限/排序/全部已读/横幅合并·升级·安静上下文/prune/徽标/文案"
+    },
+    {
+      "id": "CP-DISPLAY-UI",
+      "type": "req",
+      "requirement": "REQ-4",
+      "description": "模拟器 UI 卡片展示、筛选隐藏保留角标、徽标、角标计数、横幅自动过期/手动关闭保留条目"
+    },
+    {
+      "id": "CP-REGRESSION-HOST",
+      "type": "req",
+      "requirement": "REQ-5",
+      "description": "Host 单测 52/52 + 协议 E2E 3/3 回归（Host 零改动）"
+    },
+    {
+      "id": "CP-REGRESSION-IOS",
+      "type": "req",
+      "requirement": "REQ-5",
+      "description": "iOS 单测 68/68 + 模拟器 UI 7 用例与 27 张截图回归"
+    },
+    {
+      "id": "CP-COMPAT-LEGACY",
+      "type": "boundary",
+      "requirement": "REQ-5",
+      "description": "无新 Host 字段；旧载荷可选字段解码兼容（Models 未改、既有单测通过）"
+    },
+    {
+      "id": "CP-UI-CARD-EXPAND",
+      "type": "boundary",
+      "requirement": "REQ-4",
+      "description": "截图 25：>3 条「查看全部 N 条 / 收起」UI 展开/折叠",
+      "notCovered": {
+        "reason": "模拟器 UI 未构造 ≥4 条关注项；折叠上限/排序/已读由 AttentionCenterTests 覆盖，展开为视图本地状态",
+        "owner": "人工验收 L5（人工抽查 + AttentionCenterTests 覆盖）"
+      }
+    },
+    {
+      "id": "CP-UI-WAITING-TAKEOVER",
+      "type": "state-transition",
+      "requirement": "REQ-3",
+      "description": "外部 waiting P0 / 去接管 / interactive 转后台引导 / waiting→working·idle 清除 UI 流程",
+      "notCovered": {
+        "reason": "夹具已支持 waiting 但 test07 未驱动；AttentionCenterTests 覆盖等待状态机与 suppressWaiting，openTerminal 清除路径经代码/审查核对",
+        "owner": "人工验收 L5"
+      }
+    },
+    {
+      "id": "CP-UI-BANNER-VARIANTS",
+      "type": "decision-table",
+      "requirement": "REQ-4",
+      "description": "横幅合并/汇总态/P0 升级替换 P1/上滑关闭/汇总 5s 自动过期/点击主体与操作按钮跳转/安静上下文",
+      "notCovered": {
+        "reason": "UI 仅覆盖单条自动过期与手动关闭保留条目；合并/升级/导航请求/安静上下文由 AttentionCenterTests 覆盖",
+        "owner": "人工验收 L5"
+      }
+    },
+    {
+      "id": "CP-UI-MARKALLREAD",
+      "type": "req",
+      "requirement": "REQ-4",
+      "description": "「全部已读」按钮、卡片行主体点按与展开/收起交互",
+      "notCovered": {
+        "reason": "UI 未覆盖；markAllRead 仅清 P1 由 AttentionCenterTests 覆盖，行主体点按与展开为视图层交互",
+        "owner": "人工验收 L5"
+      }
+    },
+    {
+      "id": "CP-UI-OFFLINE",
+      "type": "boundary",
+      "requirement": "REQ-4",
+      "description": "离线保留卡片 / 操作禁用 / 全部已读可用",
+      "notCovered": {
+        "reason": "UI 未构造断线场景；实现由代码审查与 isOffline 透传核对",
+        "owner": "人工验收 L5"
+      }
+    },
+    {
+      "id": "CP-DYNAMIC-TYPE",
+      "type": "boundary",
+      "requirement": "REQ-4",
+      "description": "Dynamic Type AX1–AX5 卡片堆叠布局视觉核验",
+      "notCovered": {
+        "reason": "代码已实现 dynamicTypeSize.isAccessibilitySize 堆叠分支（review M1 CONFIRMED），默认字号由截图 24 核对；AX1–AX5 视觉需人工切换字号核验",
+        "owner": "人工验收 L5"
+      }
+    },
+    {
+      "id": "CP-UI-A11Y-HAPTIC",
+      "type": "req",
+      "requirement": "REQ-4",
+      "description": "VoiceOver 播报、Reduce Motion 动画、触觉（D5 触觉 1s 批次严格合并为已登记 defer 差异，不宣称完全满足）",
+      "notCovered": {
+        "reason": "需人工辅助功能/真机感知验证；触觉当前实现为升级时立即再触发一次较高优先级，与 D5 字面不同（design.md §3#16、review/final.md defer 待用户确认）",
+        "owner": "人工验收 L5"
+      }
+    },
+    {
+      "id": "CP-UI-P0ROW-TAP",
+      "type": "req",
+      "requirement": "REQ-2",
+      "description": "P0 行主体点按打开内联审批（test07 仅点卡片操作按钮 attentionAction-*）",
+      "notCovered": {
+        "reason": "test07 仅点卡片操作按钮 attentionAction-* 打开聊天并审批；行主体点按未单独 UI 断言",
+        "owner": "人工验收 L5"
+      }
+    },
+    {
+      "id": "CP-RESYNC-UI",
+      "type": "state-transition",
+      "requirement": "REQ-3",
+      "description": "首次连接/回前台/重连 resync 恢复托管 P0 卡片（不弹横幅）",
+      "notCovered": {
+        "reason": "由 AppModelAttentionIntegrationTests 与 AttentionCenterTests 覆盖；模拟器 UI 未构造回前台/重连",
+        "owner": "人工验收 L5"
+      }
+    },
+    {
+      "id": "CP-L5-MANUAL",
+      "type": "req",
+      "requirement": "REQ-5",
+      "description": "真机签名/公网隧道/真机软键盘/切后台重连/设备撤销人工验收",
+      "notCovered": {
+        "reason": "需要 Apple 签名 Team 与真机，自动化环境不可执行",
+        "owner": "人工验收 L5"
+      }
+    }
+  ],
+  "coveragePolicy": {
+    "requiredTypes": [
+      "req",
+      "boundary",
+      "decision-table",
+      "state-transition"
+    ]
+  },
+  "assertionStrength": {
+    "threshold": 0.6
+  },
+  "adapters": {
+    "code-remote": "/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/session-terminal-ia/.claude/adapters/code-remote.mjs"
+  },
+  "reportConfig": {
+    "payloadLayers": [],
+    "layerFields": {},
+    "flowRequired": true
+  },
+  "logHighlight": [],
+  "cases": [
+    {
+      "id": "TC-HOST-UNIT-01",
+      "scenario": "core",
+      "title": "Host 单元测试全量回归（52/52，Host 零改动）",
+      "priority": "P0",
+      "requirements": [
+        "REQ-5"
+      ],
+      "requirementStatement": "Host 既有鉴权/协议/会话/终端历史/隧道单元测试 52 条全部通过，0 失败",
+      "covers": [
+        "CP-REGRESSION-HOST"
+      ],
+      "core": true,
+      "legacy": false,
+      "verify": [
+        {
+          "id": "host-active-sessions",
+          "type": "code-remote",
+          "with": {
+            "kind": "node-test",
+            "testFile": "host/test/active-sessions.test.ts",
+            "timeoutMs": 180000
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.failed": 0,
+              "$.tests": 25,
+              "$.passed": 25
+            },
+            "facts_contains": [
+              "NODE_TEST exit=0 tests=25 passed=25 failed=0",
+              "phaseForStatus and safeParseAgents normalize CLI and managed statuses"
+            ]
+          }
+        },
+        {
+          "id": "host-auth",
+          "type": "code-remote",
+          "with": {
+            "kind": "node-test",
+            "testFile": "host/test/auth.test.ts",
+            "timeoutMs": 180000
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.failed": 0,
+              "$.tests": 6,
+              "$.passed": 6
+            },
+            "facts_contains": [
+              "NODE_TEST exit=0 tests=6 passed=6 failed=0",
+              "pairing code: redeem once, returns token, token verifies"
+            ]
+          }
+        },
+        {
+          "id": "host-protocol",
+          "type": "code-remote",
+          "with": {
+            "kind": "node-test",
+            "testFile": "host/test/protocol.test.ts",
+            "timeoutMs": 180000
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.failed": 0,
+              "$.tests": 6,
+              "$.passed": 6
+            },
+            "facts_contains": [
+              "NODE_TEST exit=0 tests=6 passed=6 failed=0",
+              "pairing payload roundtrip through coderemote:// URI"
+            ]
+          }
+        },
+        {
+          "id": "host-session-continuity",
+          "type": "code-remote",
+          "with": {
+            "kind": "node-test",
+            "testFile": "host/test/session-continuity.test.ts",
+            "timeoutMs": 180000
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.failed": 0,
+              "$.tests": 5,
+              "$.passed": 5
+            },
+            "facts_contains": [
+              "NODE_TEST exit=0 tests=5 passed=5 failed=0",
+              "safeParseAgents keeps agent id, kind, pid and state fallback"
+            ]
+          }
+        },
+        {
+          "id": "host-terminal",
+          "type": "code-remote",
+          "with": {
+            "kind": "node-test",
+            "testFile": "host/test/terminal.test.ts",
+            "timeoutMs": 180000
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.failed": 0,
+              "$.tests": 6,
+              "$.passed": 6
+            },
+            "facts_contains": [
+              "NODE_TEST exit=0 tests=6 passed=6 failed=0",
+              "terminal history: persisted on kill"
+            ]
+          }
+        },
+        {
+          "id": "host-tunnels",
+          "type": "code-remote",
+          "with": {
+            "kind": "node-test",
+            "testFile": "host/test/tunnels.test.ts",
+            "timeoutMs": 180000
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.failed": 0,
+              "$.tests": 4,
+              "$.passed": 4
+            },
+            "facts_contains": [
+              "NODE_TEST exit=0 tests=4 passed=4 failed=0",
+              "ngrok without authtoken gives actionable setup guidance"
+            ]
+          }
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "unit",
+            "type": "service",
+            "label": "node --test host/test/*.test.ts（按 6 个测试文件分别执行，合计 52）",
+            "detail": "Host 全量单测（52）",
+            "evidenceRefs": [
+              "E-host-active-sessions",
+              "E-host-auth",
+              "E-host-protocol",
+              "E-host-session-continuity",
+              "E-host-terminal",
+              "E-host-tunnels"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "unit"
+          },
+          {
+            "from": "unit",
+            "to": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-PROTOCOL-E2E-01",
+      "scenario": "core",
+      "title": "协议级 E2E 回归：配对鉴权 + 终端会话 + Claude 会话（真实 Host，3/3）",
+      "priority": "P0",
+      "requirements": [
+        "REQ-5"
+      ],
+      "requirementStatement": "真实 Host 子进程下 auth+pairing、terminal session、Claude sessions 三条协议 E2E 全部通过",
+      "covers": [
+        "CP-REGRESSION-HOST"
+      ],
+      "core": true,
+      "legacy": false,
+      "verify": [
+        {
+          "id": "node-protocol-e2e",
+          "type": "code-remote",
+          "with": {
+            "kind": "node-test",
+            "concurrency": 1,
+            "testNamePattern": "auth \\+ pairing|terminal session|Claude sessions",
+            "testFile": "e2e/acceptance.test.ts",
+            "timeoutMs": 600000
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.failed": 0,
+              "$.skipped": 0,
+              "$.tests": 3,
+              "$.passed": 3
+            },
+            "facts_contains": [
+              "NODE_TEST exit=0 tests=3 passed=3 failed=0",
+              "auth + pairing + device revoke over WebSocket",
+              "terminal session over WebSocket",
+              "Claude sessions: create, stream, history, resume, permission allow/deny, interrupt"
+            ]
+          }
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "e2e",
+            "type": "service",
+            "label": "node --test acceptance.test.ts (auth|terminal|Claude sessions)",
+            "detail": "真实 Host 协议级 E2E（3 用例）",
+            "evidenceRefs": [
+              "E-node-protocol-e2e"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "e2e"
+          },
+          {
+            "from": "e2e",
+            "to": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-IOS-UNIT-01",
+      "scenario": "core",
+      "title": "iOS 单元测试：AttentionCenterTests 25 条 + AppModel resync 集成 + 既有 42 条（68/68）",
+      "priority": "P0",
+      "requirements": [
+        "REQ-1",
+        "REQ-2",
+        "REQ-3",
+        "REQ-4",
+        "REQ-5"
+      ],
+      "requirementStatement": "AttentionCenter 状态机（冷启动基线、托管生命周期、多 requestId、外部跃迁/resync、排序/已读/横幅/触觉/reset）与 AppModel resync 集成单测及既有模型/Keychain/终端单测 68 条全部通过",
+      "covers": [
+        "CP-COLD-BASELINE",
+        "CP-PRIORITY-DECISION",
+        "CP-MANAGED-STATE",
+        "CP-EXTERNAL-TRANSITIONS",
+        "CP-DISPLAY-UNIT",
+        "CP-REGRESSION-IOS",
+        "CP-COMPAT-LEGACY"
+      ],
+      "core": true,
+      "legacy": false,
+      "verify": [
+        {
+          "id": "xcode-unit-tests",
+          "type": "code-remote",
+          "with": {
+            "kind": "xcode-test",
+            "onlyTesting": "CodeRemoteTests",
+            "timeoutMs": 600000
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.failed": 0,
+              "$.tests": 68,
+              "$.passed": 68,
+              "$.suiteStatus": "TEST SUCCEEDED"
+            },
+            "facts_contains": [
+              "XCODE_TEST exit=0 suite=TEST SUCCEEDED passed=68 failed=0",
+              "TEST SUCCEEDED",
+              "AttentionCenterTests",
+              "AppModelAttentionIntegrationTests",
+              "testColdStartBaselineRestoresWaitingOnly",
+              "testManagedPendingPermissionsRestoredOnResync",
+              "testManagedApprovalAndResultLifecycle",
+              "testPermissionResolutionKeepsOtherPendingRequests",
+              "testExternalWorkingToIdleCreatesCompletedP1",
+              "testExternalWaitingTransitions",
+              "testResyncNoBannerButAliveBaselineBackfillsCard",
+              "testMarkReadAndMarkAllReadOnlyClearP1",
+              "testBannerMergeSummaryUpgradeAndDismiss",
+              "testResyncRestoresManagedPendingOnceWithoutBanner",
+              "ModelsTests testSessionListDecoding"
+            ]
+          }
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "baseline",
+            "type": "service",
+            "label": "AttentionCenterTests：冷启动基线 / 托管生命周期 / 外部跃迁 / 排序已读",
+            "detail": "25 条状态机断言",
+            "evidenceRefs": [
+              "E-xcode-unit-tests"
+            ]
+          },
+          {
+            "id": "integration",
+            "type": "service",
+            "label": "AppModelAttentionIntegrationTests：resync 恢复托管 P0 且不弹横幅",
+            "detail": "AppModel + sessionInfoFetcher 注入",
+            "evidenceRefs": [
+              "E-xcode-unit-tests"
+            ]
+          },
+          {
+            "id": "regression",
+            "type": "service",
+            "label": "既有 Models / Keychain / 终端 / 主题单测回归",
+            "detail": "42 条既有单测",
+            "evidenceRefs": [
+              "E-xcode-unit-tests"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "baseline"
+          },
+          {
+            "from": "baseline",
+            "to": "integration"
+          },
+          {
+            "from": "integration",
+            "to": "regression"
+          },
+          {
+            "from": "regression",
+            "to": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-UI-01",
+      "scenario": "core",
+      "title": "iOS 模拟器 UI 全套：test01–test07 + 同次 27 张截图（含 test07 关注卡片/横幅/角标/已读）",
+      "priority": "P0",
+      "requirements": [
+        "REQ-1",
+        "REQ-2",
+        "REQ-3",
+        "REQ-4",
+        "REQ-5"
+      ],
+      "requirementStatement": "真实 Host + iPhone 17 模拟器：7 条 UI 用例全部通过；test07 验证冷启动基线无卡片/角标、外部 working→idle 两轮横幅自动过期与手动关闭均保留条目、托管审批 P0 混排卡片与行胶囊、筛选隐藏卡片保留角标、审批后清除并自动已读、打开只读 P1 已读清除；同次导出 27 张截图（01–24、26–28）",
+      "covers": [
+        "CP-COLD-BASELINE",
+        "CP-MANAGED-UI",
+        "CP-EXTERNAL-UI",
+        "CP-DISPLAY-UI",
+        "CP-REGRESSION-IOS",
+        "CP-COMPAT-LEGACY"
+      ],
+      "core": true,
+      "legacy": false,
+      "verify": [
+        {
+          "id": "ios-ui-suite",
+          "type": "code-remote",
+          "with": {
+            "kind": "ios-ui",
+            "workspace": "/tmp/cr-ui-workspace",
+            "timeoutMs": 2400000,
+            "expectScreenshots": [
+              "01-session-list.png",
+              "02-terminal.png",
+              "03-terminal-keyboard.png",
+              "04-terminal-echo.png",
+              "05-new-claude-session.png",
+              "06-chat-reply.png",
+              "07-permission-request.png",
+              "08-permission-approved.png",
+              "09-terminal-history.png",
+              "10-terminal-manager.png",
+              "11-settings.png",
+              "12-settings-terminal-history.png",
+              "13-settings-more.png",
+              "14-terminal-shortcuts.png",
+              "15-terminal-ctrl-armed.png",
+              "16-terminal-directory-picker.png",
+              "17-terminal-renamed.png",
+              "18-terminal-swipe-history.png",
+              "19-terminal-back-to-latest.png",
+              "20-terminal-tui-swipe-history.png",
+              "21-terminal-swipe-with-keyboard.png",
+              "22-session-history-expanded.png",
+              "23-session-history-filter-full.png",
+              "24-session-attention-card.png",
+              "26-in-app-notice-banner.png",
+              "27-session-read-cleared.png",
+              "28-session-attention-filter-hidden.png"
+            ]
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.passed": 7,
+              "$.failed": 0,
+              "$.tests": 7,
+              "$.suiteStatus": "TEST SUCCEEDED",
+              "$.screenshotCount": 27,
+              "$.allShotsOk": true,
+              "$.screenshotNames[23]": "24-session-attention-card.png",
+              "$.screenshotNames[24]": "26-in-app-notice-banner.png",
+              "$.screenshotNames[25]": "27-session-read-cleared.png",
+              "$.screenshotNames[26]": "28-session-attention-filter-hidden.png"
+            },
+            "facts_contains": [
+              "IOS_UI exit=0 status=0 suite=TEST SUCCEEDED passed=7 failed=0 screenshots=27 missingScreenshots=0",
+              "TEST SUCCEEDED",
+              "test01_TerminalAndStandardKeyboard",
+              "test06_TerminalSwipeScroll",
+              "test07_SessionAttention",
+              "24-session-attention-card.png",
+              "26-in-app-notice-banner.png",
+              "27-session-read-cleared.png",
+              "28-session-attention-filter-hidden.png"
+            ]
+          }
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "regression",
+            "type": "service",
+            "label": "test01–test06 既有终端/会话/权限/历史/设置/手势回归",
+            "detail": "截图 01–23",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "baseline",
+            "type": "service",
+            "label": "test07 A 冷启动基线：无卡片/无角标",
+            "detail": "idle 外部会话不产生 P1",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "external",
+            "type": "service",
+            "label": "test07 B 外部 working→idle 两轮：横幅自动过期/手动关闭保留条目 + 角标",
+            "detail": "stub 状态文件 + 后台子 shell；截图 26",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "managed",
+            "type": "service",
+            "label": "test07 C/D 托管 P0 审批混排卡片 + 行胶囊 + 筛选隐藏保留角标",
+            "detail": "截图 24、28；角标 2 项",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "read",
+            "type": "service",
+            "label": "test07 D/E 审批后清除与自动已读 + 只读打开 P1 清除",
+            "detail": "截图 27；角标归零消失",
+            "evidenceRefs": [
+              "E-ios-ui-suite"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "regression"
+          },
+          {
+            "from": "regression",
+            "to": "baseline"
+          },
+          {
+            "from": "baseline",
+            "to": "external"
+          },
+          {
+            "from": "external",
+            "to": "managed"
+          },
+          {
+            "from": "managed",
+            "to": "read"
+          },
+          {
+            "from": "read",
+            "to": "end"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-ARTIFACT-01",
+      "scenario": "core",
+      "title": "托管审批副作用产物：ui-attention.txt 内容去除换行为 ok（3 字节）",
+      "priority": "P1",
+      "requirements": [
+        "REQ-2"
+      ],
+      "requirementStatement": "test07 在聊天内联权限卡点击「允许」后，Host 工作区实际生成 ui-attention.txt：去除末尾换行后内容为 ok（原始文件 3 字节含换行）",
+      "covers": [
+        "CP-MANAGED-UI"
+      ],
+      "core": true,
+      "legacy": false,
+      "verify": [
+        {
+          "id": "attention-artifact",
+          "type": "code-remote",
+          "with": {
+            "kind": "artifact",
+            "path": "/tmp/cr-ui-workspace/ui-attention.txt"
+          },
+          "expect": {
+            "json_path": {
+              "$.ok": true,
+              "$.exitCode": 0,
+              "$.exists": true,
+              "$.content": "ok\n",
+              "$.size": 3
+            },
+            "facts_equals": {
+              "$.trimmedContent": "ok"
+            }
+          }
+        }
+      ],
+      "flow": {
+        "direction": "LR",
+        "nodes": [
+          {
+            "id": "start",
+            "type": "start",
+            "label": "开始"
+          },
+          {
+            "id": "artifact",
+            "type": "service",
+            "label": "读取 /tmp/cr-ui-workspace/ui-attention.txt 产物",
+            "detail": "test07 审批允许 Write 工具写入",
+            "evidenceRefs": [
+              "E-attention-artifact"
+            ]
+          },
+          {
+            "id": "end",
+            "type": "end",
+            "label": "结束"
+          }
+        ],
+        "edges": [
+          {
+            "from": "start",
+            "to": "artifact"
+          },
+          {
+            "from": "artifact",
+            "to": "end"
+          }
+        ]
+      }
+    }
+  ]
+}

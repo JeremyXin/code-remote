@@ -1,0 +1,28 @@
+{
+  "caseId": "TC-HOST-UNIT-01",
+  "verifyId": "host-auth",
+  "type": "code-remote",
+  "runId": "RUN_1798463410742",
+  "startedAt": "2026-12-28T13:10:14.000Z",
+  "finishedAt": "2026-12-28T13:10:14.741Z",
+  "executedAt": "2026-12-28T13:10:14.000Z",
+  "durationMs": 125,
+  "status": "OK",
+  "raw": "NODE_TEST exit=0 tests=6 passed=6 failed=0 skipped=0\ncommand: node --test host/test/auth.test.ts\nlog: runs/evidence/TC-HOST-UNIT-01-host-auth.log\n\n✔ pairing code: redeem once, returns token, token verifies (2.3735ms)\n✔ pairing code is single-use (1.137083ms)\n✔ pairing code expires (0.365084ms)\n✔ pairing code locks after max failed attempts (0.243625ms)\n✔ devices persist, token hash stored (not raw), revoke invalidates token (1.592375ms)\n✔ re-pairing same deviceId rotates token (1.761ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 92.232833\n",
+  "sha256": "269188d495f5c261366ad78f337d073cff160deb220aade547390e3866ba1c09",
+  "facts": {
+    "ok": true,
+    "exitCode": 0,
+    "passed": 6,
+    "failed": 0,
+    "tests": 6,
+    "outputFile": "runs/evidence/TC-HOST-UNIT-01-host-auth.log",
+    "outputSha256": "5870c345f726e8c2fbe0b638355c2378ebdb726df4b68bd536464a6ac3dc41d2",
+    "text": "NODE_TEST exit=0 tests=6 passed=6 failed=0 skipped=0\ncommand: node --test host/test/auth.test.ts\n✔ pairing code: redeem once, returns token, token verifies (2.3735ms)\n✔ pairing code is single-use (1.137083ms)\n✔ pairing code expires (0.365084ms)\n✔ pairing code locks after max failed attempts (0.243625ms)\n✔ devices persist, token hash stored (not raw), revoke invalidates token (1.592375ms)\n✔ re-pairing same deviceId rotates token (1.761ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 92.232833\n",
+    "kind": "node-test",
+    "skipped": 0,
+    "command": "node --test host/test/auth.test.ts"
+  },
+  "error": null,
+  "payloadSha256": "ed3eb1f2afd2743e985d1ee424917e91904d95f969e4df3e4af5d5347e770307"
+}

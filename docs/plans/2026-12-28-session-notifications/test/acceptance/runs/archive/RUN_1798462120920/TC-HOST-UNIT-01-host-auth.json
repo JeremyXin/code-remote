@@ -1,0 +1,28 @@
+{
+  "caseId": "TC-HOST-UNIT-01",
+  "verifyId": "host-auth",
+  "type": "code-remote",
+  "runId": "RUN_1798462120920",
+  "startedAt": "2026-12-28T12:48:44.000Z",
+  "finishedAt": "2026-12-28T12:48:45.280Z",
+  "executedAt": "2026-12-28T12:48:44.000Z",
+  "durationMs": 904,
+  "status": "OK",
+  "raw": "NODE_TEST exit=0 tests=6 passed=6 failed=0 skipped=0\ncommand: node --test host/test/auth.test.ts\nlog: runs/evidence/TC-HOST-UNIT-01-host-auth.log\n\n✔ pairing code: redeem once, returns token, token verifies (25.216083ms)\n✔ pairing code is single-use (4.982167ms)\n✔ pairing code expires (6.343667ms)\n✔ pairing code locks after max failed attempts (13.021084ms)\n✔ devices persist, token hash stored (not raw), revoke invalidates token (12.389458ms)\n✔ re-pairing same deviceId rotates token (17.528459ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 700.123375\n",
+  "sha256": "0d3924fa7a661192b5b9a9792a3cbba4b73b7263ec64077e0702efd2b9043f64",
+  "facts": {
+    "ok": true,
+    "exitCode": 0,
+    "passed": 6,
+    "failed": 0,
+    "tests": 6,
+    "outputFile": "runs/evidence/TC-HOST-UNIT-01-host-auth.log",
+    "outputSha256": "8de0cc64a0a0d0cca9c57bbfa6ef4beb102497090c15a3ea67bb138f732de678",
+    "text": "NODE_TEST exit=0 tests=6 passed=6 failed=0 skipped=0\ncommand: node --test host/test/auth.test.ts\n✔ pairing code: redeem once, returns token, token verifies (25.216083ms)\n✔ pairing code is single-use (4.982167ms)\n✔ pairing code expires (6.343667ms)\n✔ pairing code locks after max failed attempts (13.021084ms)\n✔ devices persist, token hash stored (not raw), revoke invalidates token (12.389458ms)\n✔ re-pairing same deviceId rotates token (17.528459ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 700.123375\n",
+    "kind": "node-test",
+    "skipped": 0,
+    "command": "node --test host/test/auth.test.ts"
+  },
+  "error": null,
+  "payloadSha256": "637d06dd0e0b88c4f6f8c0d6b115216e8e69ffce712324cc38003de029e61eb7"
+}

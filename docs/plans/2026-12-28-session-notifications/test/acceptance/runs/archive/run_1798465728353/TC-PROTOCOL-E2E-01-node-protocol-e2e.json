@@ -1,0 +1,28 @@
+{
+  "caseId": "TC-PROTOCOL-E2E-01",
+  "verifyId": "node-protocol-e2e",
+  "type": "code-remote",
+  "runId": "RUN_1798463410742",
+  "startedAt": "2026-12-28T13:10:20.000Z",
+  "finishedAt": "2026-12-28T13:10:59.199Z",
+  "executedAt": "2026-12-28T13:10:20.000Z",
+  "durationMs": 39131,
+  "status": "OK",
+  "raw": "NODE_TEST exit=0 tests=3 passed=3 failed=0 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts\nlog: runs/evidence/TC-PROTOCOL-E2E-01-node-protocol-e2e.log\n\n✔ auth + pairing + device revoke over WebSocket (2153.05475ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (2043.176416ms)\n✔ Claude sessions: create, stream, history, resume, permission allow/deny, interrupt (34787.022875ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39097.455042\n",
+  "sha256": "4bb02d90e8da2c9f7bae038d577e0ae04a09f2566777bc6b9c8d9c602bb07567",
+  "facts": {
+    "ok": true,
+    "exitCode": 0,
+    "passed": 3,
+    "failed": 0,
+    "tests": 3,
+    "outputFile": "runs/evidence/TC-PROTOCOL-E2E-01-node-protocol-e2e.log",
+    "outputSha256": "325d3b70b59856be05931142ee45b58c56edf4cb0c43cb3eea6dc22730699d78",
+    "text": "NODE_TEST exit=0 tests=3 passed=3 failed=0 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts\n✔ auth + pairing + device revoke over WebSocket (2153.05475ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (2043.176416ms)\n✔ Claude sessions: create, stream, history, resume, permission allow/deny, interrupt (34787.022875ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39097.455042\n",
+    "kind": "node-test",
+    "skipped": 0,
+    "command": "node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts"
+  },
+  "error": null,
+  "payloadSha256": "e50a712968e8cf6d21943bfbdb83cbf5d5b3c5c9745ee88207959925592e7575"
+}

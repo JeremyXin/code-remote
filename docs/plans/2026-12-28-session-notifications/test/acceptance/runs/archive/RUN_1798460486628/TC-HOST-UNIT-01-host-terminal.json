@@ -1,0 +1,28 @@
+{
+  "caseId": "TC-HOST-UNIT-01",
+  "verifyId": "host-terminal",
+  "type": "code-remote",
+  "runId": "RUN_1798460486628",
+  "startedAt": "2026-12-28T12:21:32.000Z",
+  "finishedAt": "2026-12-28T12:21:36.062Z",
+  "executedAt": "2026-12-28T12:21:32.000Z",
+  "durationMs": 3586,
+  "status": "OK",
+  "raw": "NODE_TEST exit=0 tests=6 passed=6 failed=0 skipped=0\ncommand: node --test host/test/terminal.test.ts\nlog: runs/evidence/TC-HOST-UNIT-01-host-terminal.log\n\n✔ terminal: create, echo output, seq monotonic, attach replay (5.593375ms)\n✔ terminal: resize updates pty size (1736.825166ms)\n✔ terminal: process exit emits exit event and marks dead (1400.502125ms)\n✔ terminal history: persisted on kill, rename live/history, delete/clear, host-restart (6.588334ms)\n✔ terminal: invalid cwd rejected (0.257083ms)\n✔ terminal: terminalKind and claudeSessionId persist in info and history (6.166ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3535.828291\n",
+  "sha256": "7ff0b73ca009df7d40465176d69c46248fe1841a52116ba30e39e13f456b19ae",
+  "facts": {
+    "ok": true,
+    "exitCode": 0,
+    "passed": 6,
+    "failed": 0,
+    "tests": 6,
+    "outputFile": "runs/evidence/TC-HOST-UNIT-01-host-terminal.log",
+    "outputSha256": "a2d2f2350f635b1b809aabf3769856bd8e5a4ccb84f81b2bd22033096038e187",
+    "text": "NODE_TEST exit=0 tests=6 passed=6 failed=0 skipped=0\ncommand: node --test host/test/terminal.test.ts\n✔ terminal: create, echo output, seq monotonic, attach replay (5.593375ms)\n✔ terminal: resize updates pty size (1736.825166ms)\n✔ terminal: process exit emits exit event and marks dead (1400.502125ms)\n✔ terminal history: persisted on kill, rename live/history, delete/clear, host-restart (6.588334ms)\n✔ terminal: invalid cwd rejected (0.257083ms)\n✔ terminal: terminalKind and claudeSessionId persist in info and history (6.166ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3535.828291\n",
+    "kind": "node-test",
+    "skipped": 0,
+    "command": "node --test host/test/terminal.test.ts"
+  },
+  "error": null,
+  "payloadSha256": "64bd626a28e38dfc1ebe0ebc9ab7823f372854e97f51d23714e82d091604ed29"
+}

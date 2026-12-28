@@ -1,0 +1,27 @@
+{
+  "caseId": "TC-HOST-UNIT-01",
+  "verifyId": "host-terminal",
+  "type": "code-remote",
+  "runId": "RUN_1798466112621",
+  "startedAt": "2026-12-28T13:55:49.000Z",
+  "finishedAt": "2026-12-28T13:56:50.062Z",
+  "executedAt": "2026-12-28T13:55:49.000Z",
+  "durationMs": 60920,
+  "status": "BLOCKED",
+  "raw": "NODE_TEST TIMEOUT: node --test host/test/terminal.test.ts\n✔ terminal: create, echo output, seq monotonic, attach replay (637.14925ms)\n✖ terminal: resize updates pty size (8069.464791ms)\n✖ terminal: process exit emits exit event and marks dead (8213.274542ms)\n✔ terminal history: persisted on kill, rename live/history, delete/clear, host-restart (179.127541ms)\n✔ terminal: invalid cwd rejected (0.578209ms)\n✔ terminal: terminalKind and claudeSessionId persist in info and history (569.382709ms)\n",
+  "sha256": "cdc1ae0c464fb5f7177782cc09334d72aff078116becd3281172cd498f59b07a",
+  "facts": {
+    "ok": false,
+    "exitCode": 1,
+    "passed": 0,
+    "failed": 0,
+    "tests": 0,
+    "outputFile": "",
+    "outputSha256": "",
+    "text": "TIMEOUT after 60000ms",
+    "kind": "node-test",
+    "error": "TIMEOUT after 60000ms"
+  },
+  "error": "TIMEOUT after 60000ms",
+  "payloadSha256": "3cd0774fba18867adb3ec79a9e5381af649c4ea96239b198348223dadb2617bd"
+}

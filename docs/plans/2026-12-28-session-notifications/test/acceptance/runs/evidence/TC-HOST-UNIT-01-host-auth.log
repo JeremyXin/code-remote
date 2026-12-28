@@ -1,0 +1,16 @@
+$ node --test host/test/auth.test.ts
+
+✔ pairing code: redeem once, returns token, token verifies (3.188583ms)
+✔ pairing code is single-use (0.864375ms)
+✔ pairing code expires (0.240875ms)
+✔ pairing code locks after max failed attempts (0.215708ms)
+✔ devices persist, token hash stored (not raw), revoke invalidates token (1.331416ms)
+✔ re-pairing same deviceId rotates token (1.404667ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.513875

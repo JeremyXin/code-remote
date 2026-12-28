@@ -1,0 +1,28 @@
+{
+  "caseId": "TC-HOST-UNIT-01",
+  "verifyId": "host-protocol",
+  "type": "code-remote",
+  "runId": "RUN_1798460486628",
+  "startedAt": "2026-12-28T12:21:30.000Z",
+  "finishedAt": "2026-12-28T12:21:30.693Z",
+  "executedAt": "2026-12-28T12:21:30.000Z",
+  "durationMs": 153,
+  "status": "OK",
+  "raw": "NODE_TEST exit=0 tests=6 passed=6 failed=0 skipped=0\ncommand: node --test host/test/protocol.test.ts\nlog: runs/evidence/TC-HOST-UNIT-01-host-protocol.log\n\n✔ pairing payload roundtrip through coderemote:// URI (0.829709ms)\n✔ decodePairingPayload rejects garbage (0.16325ms)\n✔ base64 helpers roundtrip utf8 (0.115458ms)\n✔ RingBuffer seq starts at 1 and afterSeq boundary (0.1455ms)\n✔ RingBuffer evicts old chunks beyond maxBytes but keeps newest (0.082125ms)\n✔ tunnel URL parsers (0.408709ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 112.875\n",
+  "sha256": "1d8e1c8f831970c926d032801f24088ffffb1adb1245e1d5228950a801df5f99",
+  "facts": {
+    "ok": true,
+    "exitCode": 0,
+    "passed": 6,
+    "failed": 0,
+    "tests": 6,
+    "outputFile": "runs/evidence/TC-HOST-UNIT-01-host-protocol.log",
+    "outputSha256": "1cbfa35d495373d03895d3e76abf5a6b8bca90c5c1eb27750311828dc668e59c",
+    "text": "NODE_TEST exit=0 tests=6 passed=6 failed=0 skipped=0\ncommand: node --test host/test/protocol.test.ts\n✔ pairing payload roundtrip through coderemote:// URI (0.829709ms)\n✔ decodePairingPayload rejects garbage (0.16325ms)\n✔ base64 helpers roundtrip utf8 (0.115458ms)\n✔ RingBuffer seq starts at 1 and afterSeq boundary (0.1455ms)\n✔ RingBuffer evicts old chunks beyond maxBytes but keeps newest (0.082125ms)\n✔ tunnel URL parsers (0.408709ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 112.875\n",
+    "kind": "node-test",
+    "skipped": 0,
+    "command": "node --test host/test/protocol.test.ts"
+  },
+  "error": null,
+  "payloadSha256": "5a13e7b6128e948ccb222f7fe0228489917301e85b6f3d249ab5a10db2217000"
+}

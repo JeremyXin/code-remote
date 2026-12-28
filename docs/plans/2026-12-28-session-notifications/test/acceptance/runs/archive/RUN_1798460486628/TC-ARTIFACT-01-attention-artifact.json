@@ -1,0 +1,32 @@
+{
+  "caseId": "TC-ARTIFACT-01",
+  "verifyId": "attention-artifact",
+  "type": "code-remote",
+  "runId": "RUN_1798460486628",
+  "startedAt": "2026-12-28T12:42:40.000Z",
+  "finishedAt": "2026-12-28T12:42:40.134Z",
+  "executedAt": "2026-12-28T12:42:40.000Z",
+  "durationMs": 1,
+  "status": "OK",
+  "raw": "ARTIFACT path=/tmp/cr-ui-workspace/ui-attention.txt\nsize=2\nsha256=2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df\n\nok",
+  "sha256": "43c152a05213e6728fd08dca84018b3efb71c9721b290fa973d000365d792e27",
+  "facts": {
+    "ok": true,
+    "exitCode": 0,
+    "passed": 1,
+    "failed": 0,
+    "tests": 1,
+    "outputFile": "/tmp/cr-ui-workspace/ui-attention.txt",
+    "outputSha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+    "text": "ARTIFACT exists=/tmp/cr-ui-workspace/ui-attention.txt size=2 sha256=2689367b205c16ce content=\"ok\"",
+    "kind": "artifact",
+    "exists": true,
+    "path": "/tmp/cr-ui-workspace/ui-attention.txt",
+    "content": "ok",
+    "trimmedContent": "ok",
+    "size": 2,
+    "sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df"
+  },
+  "error": null,
+  "payloadSha256": "5e23c1de1134225e6e68b99995ce32d5db261639387a47e05ea4f357f2ebe28f"
+}

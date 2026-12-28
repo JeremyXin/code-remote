@@ -16,9 +16,13 @@ if [[ -z "${SIM_UDID:-}" ]]; then echo "No simulator found"; exit 1; fi
 HOST_LOG="$(mktemp -t coderemote-host)"
 HOST_HOME="$(mktemp -d -t coderemote-home)"
 HOST_BIN="$(mktemp -d -t coderemote-bin)"
+AGENTS_STATE="$(mktemp -t coderemote-agents-state)"
+: > "$AGENTS_STATE"
 REAL_CLAUDE="$(command -v claude || true)"
 # Deterministic external Claude session for UI tests: only `claude agents --json` is stubbed,
 # every other invocation is forwarded to the real CLI. The SDK uses its own bundled executable.
+# Tests can drive the external session status by writing working|waiting|idle to $CR_UI_FAKE_AGENTS_STATE
+# (defaults to idle when the state file is empty).
 python3 - "$HOST_BIN/claude" "$REAL_CLAUDE" <<'PY'
 import sys, shlex
 target, real = sys.argv[1], sys.argv[2]
@@ -26,7 +30,17 @@ forward = f'exec {shlex.quote(real)} "$@"' if real else 'exit 1'
 script = f"""#!/bin/sh
 if [ "${{1:-}}" = "agents" ] && [ "${{2:-}}" = "--json" ]; then
   NOW_MS="$(( $(date +%s) * 1000 ))"
-  printf '[{{"pid":99999,"cwd":"%s","kind":"interactive","startedAt":%s,"sessionId":"11111111-2222-4333-8444-555555555555","name":"UI 外部会话","status":"idle"}}]' "$CR_UI_FAKE_AGENTS_CWD" "$NOW_MS"
+  STATUS="idle"
+  STATE_FILE="${{CR_UI_FAKE_AGENTS_STATE:-}}"
+  if [ -n "$STATE_FILE" ] && [ -f "$STATE_FILE" ]; then
+    RAW="$(tr -d '[:space:]' < "$STATE_FILE" 2>/dev/null || true)"
+    case "$RAW" in
+      working|running) STATUS="running" ;;
+      waiting) STATUS="waiting" ;;
+      idle) STATUS="idle" ;;
+    esac
+  fi
+  printf '[{{"pid":99999,"cwd":"%s","kind":"interactive","startedAt":%s,"sessionId":"11111111-2222-4333-8444-555555555555","name":"UI 外部会话","status":"%s"}}]' "$CR_UI_FAKE_AGENTS_CWD" "$NOW_MS" "$STATUS"
   exit 0
 fi
 {forward}
@@ -36,12 +50,14 @@ PY
 chmod +x "$HOST_BIN/claude"
 echo "Starting host for workspace: $WORKSPACE"
 # Drop CLAUDE_CODE_EXECPATH (set inside Claude Code shells) so `claude agents --json` resolves to the fixture stub.
-env -u CLAUDE_CODE_EXECPATH PATH="$HOST_BIN:$PATH" CR_UI_FAKE_AGENTS_CWD="$WORKSPACE" CODE_REMOTE_HOME="$HOST_HOME" CODE_REMOTE_NO_QR=1 node "$ROOT/host/src/index.ts" start --tunnel none --port 0 "$WORKSPACE" > "$HOST_LOG" 2>&1 &
+env -u CLAUDE_CODE_EXECPATH PATH="$HOST_BIN:$PATH" CR_UI_FAKE_AGENTS_CWD="$WORKSPACE" CR_UI_FAKE_AGENTS_STATE="$AGENTS_STATE" CODE_REMOTE_HOME="$HOST_HOME" CODE_REMOTE_NO_QR=1 node "$ROOT/host/src/index.ts" start --tunnel none --port 0 "$WORKSPACE" > "$HOST_LOG" 2>&1 &
 HOST_PID=$!
 cleanup() {
   kill "$HOST_PID" 2>/dev/null || true
   rm -rf "$HOST_BIN"
+  rm -f "$AGENTS_STATE"
   rm -f /tmp/coderemote-e2e-pairing.txt
+  rm -f /tmp/coderemote-e2e-agents-state.txt
 }
 trap cleanup EXIT
 
@@ -54,6 +70,7 @@ if [[ -z "$PAIRING" ]]; then
   echo "Host failed to print PAIRING line:"; cat "$HOST_LOG"; exit 1
 fi
 echo "$PAIRING" > /tmp/coderemote-e2e-pairing.txt
+echo "$AGENTS_STATE" > /tmp/coderemote-e2e-agents-state.txt
 echo "Pairing string saved."
 
 xcrun simctl boot "$SIM_UDID" 2>/dev/null || true
@@ -85,7 +102,9 @@ xcodebuild test \
   -resultBundlePath "$RESULT_BUNDLE" \
   -parallel-testing-enabled NO \
   TEST_RUNNER_CR_PAIRING_STRING="$PAIRING" \
-  CR_PAIRING_STRING="$PAIRING" 2>&1 | tee "$ROOT/docs/acceptance/ios-ui-test.log" | grep -E "Test Case|Test Suite|TEST (SUCCEEDED|FAILED)|error:|failed|passed" | tail -60
+  CR_PAIRING_STRING="$PAIRING" \
+  TEST_RUNNER_CR_UI_FAKE_AGENTS_STATE="$AGENTS_STATE" \
+  CR_UI_FAKE_AGENTS_STATE="$AGENTS_STATE" 2>&1 | tee "$ROOT/docs/acceptance/ios-ui-test.log" | grep -E "Test Case|Test Suite|TEST (SUCCEEDED|FAILED)|error:|failed|passed" | tail -60
 TEST_STATUS=${pipestatus[1]}
 set -e
 cp "$HOST_LOG" "$ROOT/docs/acceptance/ios-host.log" 2>/dev/null || true

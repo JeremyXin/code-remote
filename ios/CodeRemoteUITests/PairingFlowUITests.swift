@@ -35,17 +35,32 @@ final class PairingFlowUITests: XCTestCase {
         add(attachment)
     }
 
-    private func launchPaired() throws -> XCUIApplication {
+    private func launchPaired(extraEnvironment: [String: String] = [:]) throws -> XCUIApplication {
         let pairing = pairingString()
         guard !pairing.isEmpty else {
             throw XCTSkip("No pairing string provided; set CR_PAIRING_STRING to run simulator E2E flows.")
         }
         let app = XCUIApplication()
         app.launchEnvironment["CR_PAIRING_STRING"] = pairing
+        for (key, value) in extraEnvironment {
+            app.launchEnvironment[key] = value
+        }
         app.launch()
         let activeHeader = app.staticTexts["活跃 Claude 会话"]
         XCTAssertTrue(activeHeader.waitForExistence(timeout: 25), "session list should appear after pairing")
         return app
+    }
+
+    private func agentsStatePath() -> String? {
+        let env = ProcessInfo.processInfo.environment
+        for key in ["CR_UI_FAKE_AGENTS_STATE", "TEST_RUNNER_CR_UI_FAKE_AGENTS_STATE"] {
+            if let value = env[key], !value.isEmpty { return value }
+        }
+        if let text = try? String(contentsOfFile: "/tmp/coderemote-e2e-agents-state.txt", encoding: .utf8) {
+            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty { return trimmed }
+        }
+        return nil
     }
 
     private func tapBack(_ app: XCUIApplication) {
@@ -560,5 +575,160 @@ final class PairingFlowUITests: XCTestCase {
         backToLatest.tap()
         XCTAssertTrue(backToLatest.waitForNonExistence(timeout: 6), "back-to-latest should hide after TUI return")
         XCTAssertTrue(latestMarker.waitForExistence(timeout: 6), "TUI should return to its latest page")
+    }
+
+    private func waitForLabel(
+        _ element: XCUIElement,
+        contains text: String,
+        timeout: TimeInterval
+    ) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if element.exists, element.label.contains(text) { return true }
+            Thread.sleep(forTimeInterval: 0.3)
+        }
+        return false
+    }
+
+    private func waitForChatIdle(_ app: XCUIApplication, timeout: TimeInterval = 30) -> Bool {
+        let status = app.descendants(matching: .any)["chatStatusLabel"]
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if status.exists, status.label.contains("空闲") { return true }
+            Thread.sleep(forTimeInterval: 0.25)
+        }
+        return false
+    }
+
+    /// Types one shell command that schedules two external working→idle cycles in a background
+    /// subshell (first idle at ~8s, second at ~36s) and immediately returns to the terminal
+    /// manager, so banners can only surface there (never over the terminal page's back button).
+    private func armAgentsCycles(_ app: XCUIApplication, path: String) {
+        let webView = app.webViews.firstMatch
+        XCTAssertTrue(webView.waitForExistence(timeout: 10), "terminal web view should exist")
+        let prompt = webView.staticTexts.containing(NSPredicate(format: "label CONTAINS 'cr-ui-workspace'")).firstMatch
+        XCTAssertTrue(prompt.waitForExistence(timeout: 15), "shell prompt should be rendered by xterm")
+        webView.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)).tap()
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 8), "keyboard should open to type the fixture state")
+        dismissKeyboardIntroIfNeeded(app)
+        app.typeText(
+            "echo working > \(path); (sleep 8; echo idle > \(path); sleep 20; echo working > \(path); sleep 8; echo idle > \(path)) >/dev/null 2>&1 &\n"
+        )
+        Thread.sleep(forTimeInterval: 0.4)
+        tapBack(app)
+    }
+
+    func test07_SessionAttention() throws {
+        guard let statePath = agentsStatePath() else {
+            throw XCTSkip("CR_UI_FAKE_AGENTS_STATE is required for the deterministic attention UI flow.")
+        }
+        // Lengthen the banner lifetime in UI tests so screenshot/dismiss steps are not racing the 4s default.
+        let app = try launchPaired(extraEnvironment: ["CR_ATTENTION_BANNER_SECONDS": "12"])
+
+        // A. Cold-start baseline: the idle external session + leftover managed sessions must not become unread completions.
+        let card = app.staticTexts["attentionCard"]
+        XCTAssertFalse(card.waitForExistence(timeout: 3), "cold-start idle sessions must not create attention items")
+        let sessionsTab = app.buttons["tabBar-sessions"]
+        XCTAssertTrue(sessionsTab.waitForExistence(timeout: 5))
+        XCTAssertEqual((sessionsTab.value as? String) ?? "", "", "tab badge should start empty")
+
+        // B. External working→idle while off the sessions tab: deterministic via the agents stub state file.
+        let webView = try openFreshTerminal(app)
+        XCTAssertTrue(webView.exists)
+        armAgentsCycles(app, path: statePath)
+
+        let banner = app.buttons["inAppNoticeBanner"]
+        XCTAssertTrue(banner.waitForExistence(timeout: 25), "external working→idle should show the top notice while off the sessions tab")
+        attachScreenshot(app, name: "26-in-app-notice-banner")
+        XCTAssertTrue(banner.label.contains("本轮结束"), "P1 banner should describe the finished turn: \(banner.label)")
+        XCTAssertTrue(banner.label.contains("本轮已完成"), "P1 banner should carry the completed reason: \(banner.label)")
+        XCTAssertTrue(app.buttons["inAppNoticeActionButton"].label.contains("查看"), "P1 banner action should be 查看")
+        XCTAssertEqual(sessionsTab.value as? String, "1 项需要关注", "tab badge should count the unread P1")
+
+        // Auto-expiry hides the banner only; the item stays in the badge.
+        XCTAssertTrue(banner.waitForNonExistence(timeout: 20), "banner should auto-dismiss after its duration")
+        XCTAssertEqual(sessionsTab.value as? String, "1 项需要关注", "auto-dismiss must keep the attention item")
+
+        // Second completion from the background schedule: manual dismiss hides the banner only, item stays.
+        XCTAssertTrue(banner.waitForExistence(timeout: 30), "a second working→idle cycle should present a fresh banner")
+        let dismiss = app.buttons["inAppNoticeDismissButton"]
+        XCTAssertTrue(dismiss.exists, "banner should be dismissible")
+        XCTAssertEqual(sessionsTab.value as? String, "1 项需要关注", "second completion should be counted")
+        dismiss.tap()
+        XCTAssertTrue(banner.waitForNonExistence(timeout: 3), "manual dismiss should hide the banner")
+        XCTAssertEqual(sessionsTab.value as? String, "1 项需要关注", "manual dismiss must keep the item")
+
+        // Back on the session list root: the card shows the external completed P1.
+        sessionsTab.tap()
+        XCTAssertTrue(card.waitForExistence(timeout: 8), "需要关注 card should appear on the session list root")
+        XCTAssertTrue(waitForLabel(card, contains: "需要关注，共 1 项", timeout: 5), "card header should expose the count: \(card.label)")
+        let p1Row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'attentionRow-'")).firstMatch
+        XCTAssertTrue(p1Row.waitForExistence(timeout: 5), "P1 entry should be tappable")
+        XCTAssertTrue(p1Row.label.contains("本轮已完成"), "P1 row label should explain the reason: \(p1Row.label)")
+        XCTAssertTrue(p1Row.label.contains("终端交互"), "external P1 row should include its source badge label: \(p1Row.label)")
+        XCTAssertTrue(
+            app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'activeClaudeRow-' AND label CONTAINS '本轮已完成，未查看'")).firstMatch.waitForExistence(timeout: 5),
+            "idle row should show the unread completion badge"
+        )
+
+        // C. Managed P0 approval request: card + row capsule + warm badge; 2 items mixed with P1.
+        app.buttons["addSessionButton"].tap()
+        let writingPrompt = app.textViews["promptField"]
+        XCTAssertTrue(writingPrompt.waitForExistence(timeout: 10))
+        writingPrompt.tap()
+        dismissKeyboardIntroIfNeeded(app)
+        writingPrompt.typeText("Use the Write tool to create a file named ui-attention.txt in the current directory with content ok. Do not use Bash. Then reply with exactly ATTENTION-APPROVED.")
+        app.buttons["createClaudeButton"].tap()
+        XCTAssertTrue(app.textFields["chatInputField"].waitForExistence(timeout: 15), "chat view should open")
+        XCTAssertTrue(app.buttons["allowPermissionButton"].waitForExistence(timeout: 90), "permission card should appear")
+        tapBack(app)
+
+        XCTAssertTrue(waitForLabel(card, contains: "需要关注，共 2 项", timeout: 15), "P0 approval should join the pending P1 in the card: \(card.label)")
+        let approveAction = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'attentionAction-' AND label BEGINSWITH '审批 '")).firstMatch
+        XCTAssertTrue(approveAction.waitForExistence(timeout: 8), "P0 approval row should expose an 审批 action")
+        XCTAssertTrue(
+            app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'attentionAction-' AND label BEGINSWITH '查看 '")).firstMatch.exists,
+            "P1 row should expose a 查看 action"
+        )
+        XCTAssertEqual(sessionsTab.value as? String, "2 项需要关注", "badge should count P0 + P1")
+        let p0SessionRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'activeClaudeRow-' AND label CONTAINS '待审批'")).firstMatch
+        XCTAssertTrue(p0SessionRow.waitForExistence(timeout: 5), "active row should show the 待审批 capsule")
+        XCTAssertTrue(p0SessionRow.label.contains("需要确认"), "P0 row label should announce 需要确认: \(p0SessionRow.label)")
+        attachScreenshot(app, name: "24-session-attention-card")
+
+        // D. Filtering hides the card but keeps row badges and the tab badge.
+        app.buttons["sessionFilter-history"].tap()
+        XCTAssertTrue(card.waitForNonExistence(timeout: 5), "card should hide under the history filter")
+        XCTAssertEqual(sessionsTab.value as? String, "2 项需要关注", "tab badge should remain under filters")
+        attachScreenshot(app, name: "28-session-attention-filter-hidden")
+        app.buttons["sessionFilter-all"].tap()
+        XCTAssertTrue(card.waitForExistence(timeout: 5), "card should return under 全部")
+
+        // Approving opens the chat inline; resolving P0 and finishing while viewing auto-reads the new P1.
+        let approveAgain = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'attentionAction-' AND label BEGINSWITH '审批 '")).firstMatch
+        XCTAssertTrue(approveAgain.waitForExistence(timeout: 5))
+        approveAgain.tap()
+        XCTAssertTrue(app.buttons["allowPermissionButton"].waitForExistence(timeout: 15), "审批 should open the chat with the inline permission card")
+        app.buttons["allowPermissionButton"].tap()
+        XCTAssertTrue(app.staticTexts["ATTENTION-APPROVED"].waitForExistence(timeout: 90), "approved turn should finish")
+        XCTAssertTrue(waitForChatIdle(app, timeout: 30), "chat should report 空闲 before leaving so the result is processed")
+        tapBack(app)
+        XCTAssertTrue(waitForLabel(card, contains: "需要关注，共 1 项", timeout: 15), "approving should clear P0 and auto-read the in-chat completion: \(card.label)")
+        XCTAssertFalse(
+            app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'attentionAction-' AND label BEGINSWITH '审批 '")).firstMatch.exists,
+            "approved P0 action should be gone"
+        )
+
+        // E. Opening the remaining external P1 opens its read-only snapshot and marks it read.
+        let remainingRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'attentionRow-'")).firstMatch
+        XCTAssertTrue(remainingRow.waitForExistence(timeout: 5), "remaining P1 entry should be tappable")
+        XCTAssertTrue(remainingRow.label.contains("本轮已完成"), "remaining entry should be the completed P1")
+        remainingRow.tap()
+        XCTAssertTrue(app.buttons["chatRefreshButton"].waitForExistence(timeout: 15), "查看 should open the external read-only snapshot")
+        tapBack(app)
+        XCTAssertTrue(card.waitForNonExistence(timeout: 8), "opening a completed session should clear its unread item")
+        XCTAssertEqual((sessionsTab.value as? String) ?? "", "", "tab badge should disappear once nothing needs attention")
+        attachScreenshot(app, name: "27-session-read-cleared")
     }
 }

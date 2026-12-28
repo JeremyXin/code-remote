@@ -44,6 +44,7 @@ private enum SessionFilter: String, CaseIterable, Identifiable {
 
 struct SessionListView: View {
     @EnvironmentObject var model: AppModel
+    @EnvironmentObject var attention: AttentionCenter
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Binding var selectedTab: MainTab
     @State private var path: [AppRoute] = []
@@ -53,6 +54,7 @@ struct SessionListView: View {
     @State private var filter: SessionFilter = .all
     @State private var showAllIdle = false
     @State private var showAllHistory = false
+    @State private var showAllAttention = false
     @State private var showNewClaude = false
     @State private var showMachineSheet = false
     @State private var alert: SessionAlert?
@@ -81,7 +83,10 @@ struct SessionListView: View {
             .filter(\.isWorking)
             .sorted { lhs, rhs in
                 if lhs.isWaiting != rhs.isWaiting { return lhs.isWaiting }
-                return false
+                let lhsActivity = lhs.activityTimestamp
+                let rhsActivity = rhs.activityTimestamp
+                if lhsActivity != rhsActivity { return lhsActivity > rhsActivity }
+                return lhs.sessionId < rhs.sessionId
             }
     }
 
@@ -89,8 +94,12 @@ struct SessionListView: View {
         allProcessSessions.filter { !$0.isWorking }.sortedByRecentActivity()
     }
 
-    private var blockedSession: ClaudeActiveSession? {
-        workingSessions.first { $0.isWaiting }
+    private var attentionItems: [AttentionItem] {
+        attention.orderedItems
+    }
+
+    private var showAttentionCard: Bool {
+        filter == .all && trimmedQuery.isEmpty && !attentionItems.isEmpty
     }
 
     private var activeSessionIds: Set<String> {
@@ -341,11 +350,27 @@ struct SessionListView: View {
                         .listRowInsets(EdgeInsets(top: 2, leading: 20, bottom: 10, trailing: 20))
                         .listRowSeparator(.hidden)
                         .listRowBackground(Theme.canvas)
-                } else if let blocked = blockedSession, filter != .history && filter != .idle {
-                    approvalNoticeRow(blocked)
-                        .listRowInsets(EdgeInsets(top: 2, leading: 20, bottom: 10, trailing: 20))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Theme.canvas)
+                }
+
+                if showAttentionCard {
+                    AttentionCardView(
+                        items: attentionItems,
+                        expanded: $showAllAttention,
+                        isOffline: model.state != .connected,
+                        busySessionId: openingSessionId,
+                        onMarkAllRead: {
+                            attention.markAllRead()
+                        },
+                        onRowTap: { item in
+                            openAttentionChat(sessionId: item.sessionId)
+                        },
+                        onActionTap: { item in
+                            performAttentionAction(item)
+                        }
+                    )
+                    .listRowInsets(EdgeInsets(top: 2, leading: 20, bottom: 10, trailing: 20))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Theme.canvas)
                 }
 
                 if showActiveSection {
@@ -429,6 +454,7 @@ struct SessionListView: View {
                     actionIcon: "plus",
                     actionLabel: "新建 Claude 会话",
                     actionIdentifier: "addSessionButton",
+                    sessionBadge: attention.badge,
                     onAction: { showNewClaude = true }
                 )
             }
@@ -485,6 +511,11 @@ struct SessionListView: View {
             }
             .sheet(item: $guidanceSession) { session in
                 BackgroundConvertSheet(session: session) { termId, termTitle in
+                    if attention.item(for: session.sessionId)?.reason.isWaiting == true {
+                        attention.clear(sessionId: session.sessionId)
+                        attention.suppressWaiting(sessionId: session.sessionId)
+                        attention.showToast("已去接管，已从需要关注移除")
+                    }
                     path.append(.terminal(sessionId: termId, title: termTitle))
                 }
                 .environmentObject(model)
@@ -516,10 +547,35 @@ struct SessionListView: View {
             .onChange(of: model.sessionList?.claudeHistoryMeta) { _, _ in
                 rescheduleHistorySearchIfNeeded()
             }
+            .onChange(of: filter) { _, newFilter in
+                if newFilter != .all { showAllAttention = false }
+            }
+            .onChange(of: trimmedQuery) { _, newQuery in
+                if !newQuery.isEmpty { showAllAttention = false }
+            }
+            .onChange(of: path.isEmpty) { _, _ in
+                syncSessionListRootVisibility()
+            }
+            .onChange(of: showNewClaude) { _, _ in
+                syncSessionListRootVisibility()
+            }
+            .onChange(of: showMachineSheet) { _, _ in
+                syncSessionListRootVisibility()
+            }
+            .onChange(of: guidanceSession?.sessionId) { _, _ in
+                syncSessionListRootVisibility()
+            }
+            .onChange(of: attention.navigationRequest) { _, request in
+                guard request != nil else { return }
+                consumeAttentionNavigationIfNeeded()
+            }
             .onAppear {
+                syncSessionListRootVisibility()
+                consumeAttentionNavigationIfNeeded()
                 rescheduleHistorySearchIfNeeded()
             }
             .onDisappear {
+                attention.setSessionListRootVisible(false)
                 historySearch.cancel()
                 olderHistoryGeneration += 1
                 olderHistoryTask?.cancel()
@@ -677,47 +733,15 @@ struct SessionListView: View {
         .background(Theme.surfaceSecondary, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
     }
 
-    private func approvalNoticeRow(_ blocked: ClaudeActiveSession) -> some View {
-        HStack(spacing: 10) {
-            Circle()
-                .fill(Theme.warn)
-                .frame(width: 7, height: 7)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(blocked.title)
-                    .font(Theme.subhead(13, weight: .medium))
-                    .foregroundStyle(Theme.ink)
-                    .lineLimit(1)
-                Text(shortDirName(blocked.cwd))
-                    .font(Theme.geistMono(11.5))
-                    .foregroundStyle(Theme.inkSecondary)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 6)
-            Button(blocked.managed ? "审批" : "去接管") {
-                if blocked.managed {
-                    path.append(.claudeActive(
-                        sessionId: blocked.sessionId,
-                        cwd: blocked.cwd,
-                        title: blocked.title,
-                        managed: true,
-                        externalStatus: nil,
-                        isBackground: false,
-                        initialPrompt: nil
-                    ))
-                } else {
-                    requestTerminal(blocked)
-                }
-            }
-            .buttonStyle(MonolithPrimaryButtonStyle(compact: true, pill: true))
-            .accessibilityIdentifier("liveCardOpenBlockedButton")
-            .accessibilityLabel(blocked.managed ? "前往审批托管会话" : "前往接管等待中的电脑会话")
-        }
-        .padding(.horizontal, 13)
-        .padding(.vertical, 11)
-        .background(Theme.warnSoft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+
+    private var isSessionListRootVisible: Bool {
+        path.isEmpty && !showNewClaude && !showMachineSheet && guidanceSession == nil
     }
 
-    // MARK: - Section & Rows
+    private func syncSessionListRootVisibility() {
+        attention.setSessionListRootVisible(isSessionListRootVisible)
+    }
 
     private func sectionHeader(_ title: String, count: Int) -> some View {
         HStack {
@@ -837,6 +861,7 @@ struct SessionListView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("activeClaudeRow-\(session.sessionId)")
+        .accessibilityLabel(activeRowAccessibilityLabel(session))
         .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 20))
         .listRowBackground(Theme.canvas)
         .listRowSeparator(isLast ? .hidden : .visible)
@@ -845,7 +870,8 @@ struct SessionListView: View {
     }
 
     private func activeRow(_ session: ClaudeActiveSession) -> some View {
-        HStack(spacing: 12) {
+        let attentionItem = attention.item(for: session.sessionId)
+        return HStack(spacing: 12) {
             Circle()
                 .fill(statusColor(session))
                 .frame(width: 7, height: 7)
@@ -859,29 +885,51 @@ struct SessionListView: View {
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 6) {
                             SessionKindBadge(label: badge, kind: session.kind)
-                            activeStatusMeta(session)
+                            activeStatusMeta(session, attentionItem: attentionItem)
                         }
                         VStack(alignment: .leading, spacing: 4) {
                             SessionKindBadge(label: badge, kind: session.kind)
-                            activeStatusMeta(session)
+                            activeStatusMeta(session, attentionItem: attentionItem)
                         }
                     }
                 } else {
-                    activeStatusMeta(session)
+                    activeStatusMeta(session, attentionItem: attentionItem)
                 }
             }
             Spacer(minLength: 4)
+            if let attentionItem {
+                attentionRowTail(attentionItem)
+            }
             Image(systemName: "chevron.right")
                 .font(.system(size: 11.5, weight: .medium))
                 .foregroundStyle(Theme.inkTertiary)
         }
     }
 
-    private func activeStatusMeta(_ session: ClaudeActiveSession) -> some View {
+    @ViewBuilder
+    private func attentionRowTail(_ item: AttentionItem) -> some View {
+        if let badgeText = item.reason.rowBadgeText {
+            Text(badgeText)
+                .font(Theme.geist(10, weight: .semibold, relativeTo: .caption2))
+                .foregroundStyle(Theme.warn)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 2)
+                .background(Theme.warnSoft, in: Capsule())
+                .fixedSize()
+                .accessibilityHidden(true)
+        } else if item.reason.statusOverrideText != nil {
+            Circle()
+                .fill(item.reason.isFailed ? Theme.danger : Theme.ink)
+                .frame(width: 7, height: 7)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private func activeStatusMeta(_ session: ClaudeActiveSession, attentionItem: AttentionItem?) -> some View {
         HStack(spacing: 5) {
-            Text(sessionStatusLabel(session))
-                .font(Theme.caption(12, weight: statusEmphasisWeight(session)))
-                .foregroundStyle(statusTextColor(session))
+            Text(sessionStatusLabel(session, attentionItem: attentionItem))
+                .font(Theme.caption(12, weight: statusEmphasisWeight(session, attentionItem: attentionItem)))
+                .foregroundStyle(statusTextColor(session, attentionItem: attentionItem))
             Text("·")
                 .font(Theme.caption(12))
                 .foregroundStyle(Theme.inkTertiary)
@@ -890,6 +938,28 @@ struct SessionListView: View {
                 .foregroundStyle(Theme.inkSecondary)
                 .lineLimit(1)
         }
+    }
+
+    private func activeRowAccessibilityLabel(_ session: ClaudeActiveSession) -> String {
+        let item = attention.item(for: session.sessionId)
+        var parts: [String] = [session.title]
+        if let item, let override = item.reason.statusOverrideText {
+            parts.append(override)
+        } else {
+            parts.append(sessionStatusLabel(session))
+        }
+        let dir = shortDirName(session.cwd)
+        if !dir.isEmpty { parts.append(dir) }
+        if let badge = session.kindBadgeLabel { parts.append(badge) }
+        if let item {
+            if item.isP0 {
+                parts.append("需要确认")
+                if let badge = item.reason.rowBadgeText { parts.append(badge) }
+            } else if let suffix = item.reason.unreadAccessibilitySuffix {
+                parts.append(suffix)
+            }
+        }
+        return parts.joined(separator: "，")
     }
 
     private var searchScopeBannerRow: some View {
@@ -1394,23 +1464,28 @@ struct SessionListView: View {
         }
     }
 
-    private func requestTerminal(_ session: ClaudeActiveSession) {
+    private func requestTerminal(_ session: ClaudeActiveSession, clearsAttentionOnSuccess: Bool = false) {
         if session.requiresBackgroundConversion {
             // Interactive PC windows cannot be attached: show the convert-to-background guide.
             guidanceSession = session
         } else {
             // Background agents support real `claude attach <agentId>`.
-            openTerminal(session)
+            openTerminal(session, clearsAttentionOnSuccess: clearsAttentionOnSuccess)
         }
     }
 
-    private func openTerminal(_ session: ClaudeActiveSession) {
+    private func openTerminal(_ session: ClaudeActiveSession, clearsAttentionOnSuccess: Bool = false) {
         guard openingSessionId == nil else { return }
         openingSessionId = session.sessionId
         Task {
             defer { openingSessionId = nil }
             do {
                 let opened = try await model.openClaudeSessionInTerminal(sessionId: session.sessionId)
+                if clearsAttentionOnSuccess {
+                    attention.clear(sessionId: session.sessionId)
+                    attention.suppressWaiting(sessionId: session.sessionId)
+                    attention.showToast("已去接管，已从需要关注移除")
+                }
                 path.append(.terminal(sessionId: opened.sessionId, title: opened.title))
                 await model.refreshSessions()
             } catch {
@@ -1419,6 +1494,65 @@ struct SessionListView: View {
                 } else {
                     alert = .error(HostError.userMessage(for: error))
                 }
+            }
+        }
+    }
+
+    // MARK: - Attention actions
+
+    private func consumeAttentionNavigationIfNeeded() {
+        guard let request = attention.consumeNavigationRequest() else { return }
+        switch request.kind {
+        case .openChat(let sessionId):
+            openAttentionChat(sessionId: sessionId)
+        case .takeOver(let sessionId):
+            if let session = allProcessSessions.first(where: { $0.sessionId == sessionId }) {
+                requestTerminal(session, clearsAttentionOnSuccess: true)
+            } else {
+                attention.clear(sessionId: sessionId)
+            }
+        case .showSessionsRoot:
+            if !path.isEmpty {
+                withAnimation(historyAnimation(.snappy(duration: 0.24))) {
+                    path = []
+                }
+            }
+        }
+    }
+
+    /// Open the chat for an attention entry: P0 managed opens inline approval, external P0 opens
+    /// read-only snapshot, P1 opens the chat and marks it read (chat `onAppear` also marks read).
+    private func openAttentionChat(sessionId: String) {
+        let item = attention.item(for: sessionId)
+        let session = allProcessSessions.first { $0.sessionId == sessionId }
+        let title = session?.title ?? item?.title ?? "Claude"
+        let cwd = session?.cwd ?? item?.cwd ?? ""
+        let managed = session?.managed ?? (item?.kind == .managed)
+        let externalStatus: String? = managed ? nil : (session?.status ?? (item?.reason.isWaiting == true ? "waiting" : "idle"))
+        let isBackground = session?.isBackground ?? (item?.kind == .background)
+        if let item, !item.isP0 {
+            attention.markRead(sessionId: sessionId)
+        }
+        path.append(.claudeActive(
+            sessionId: sessionId,
+            cwd: cwd,
+            title: title,
+            managed: managed,
+            externalStatus: externalStatus,
+            isBackground: isBackground,
+            initialPrompt: nil
+        ))
+    }
+
+    private func performAttentionAction(_ item: AttentionItem) {
+        switch item.reason {
+        case .approval, .failed, .completed:
+            openAttentionChat(sessionId: item.sessionId)
+        case .waiting:
+            if let session = allProcessSessions.first(where: { $0.sessionId == item.sessionId }) {
+                requestTerminal(session, clearsAttentionOnSuccess: true)
+            } else {
+                attention.clear(sessionId: item.sessionId)
             }
         }
     }
@@ -1432,7 +1566,10 @@ struct SessionListView: View {
         }
     }
 
-    private func statusTextColor(_ session: ClaudeActiveSession) -> Color {
+    private func statusTextColor(_ session: ClaudeActiveSession, attentionItem: AttentionItem?) -> Color {
+        if let attentionItem, attentionItem.reason.statusOverrideText != nil {
+            return attentionItem.reason.isFailed ? Theme.danger : Theme.ink
+        }
         switch ClaudeStatusPresentation.tone(for: session) {
         case .running: return Theme.ink
         case .waiting: return Theme.warn
@@ -1441,15 +1578,21 @@ struct SessionListView: View {
         }
     }
 
-    private func statusEmphasisWeight(_ session: ClaudeActiveSession) -> Theme.GeistWeight {
+    private func statusEmphasisWeight(_ session: ClaudeActiveSession, attentionItem: AttentionItem?) -> Theme.GeistWeight {
+        if let attentionItem, attentionItem.reason.statusOverrideText != nil {
+            return .medium
+        }
         switch ClaudeStatusPresentation.tone(for: session) {
         case .running, .waiting, .error: return .medium
         case .idle: return .regular
         }
     }
 
-    private func sessionStatusLabel(_ session: ClaudeActiveSession) -> String {
-        ClaudeStatusPresentation.label(for: session)
+    private func sessionStatusLabel(_ session: ClaudeActiveSession, attentionItem: AttentionItem? = nil) -> String {
+        if let attentionItem, let override = attentionItem.reason.statusOverrideText {
+            return override
+        }
+        return ClaudeStatusPresentation.label(for: session)
     }
 }
 

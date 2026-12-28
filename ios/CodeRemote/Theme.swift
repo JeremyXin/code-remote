@@ -229,6 +229,8 @@ struct MonochromeIconBadge: View {
 struct SessionKindBadge: View {
     let label: String
     let kind: ClaudeSessionKind
+    /// Optional surface override so badges placed on `surfaceSecondary` cards can use `canvas`.
+    var backgroundColor: Color? = nil
 
     var body: some View {
         Text(label)
@@ -240,7 +242,7 @@ struct SessionKindBadge: View {
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .background(
-                kind == .background ? Theme.surfaceSecondary : Color.clear,
+                backgroundColor ?? (kind == .background ? Theme.surfaceSecondary : Color.clear),
                 in: RoundedRectangle(cornerRadius: 5, style: .continuous)
             )
             .overlay(

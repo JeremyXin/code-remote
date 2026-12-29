@@ -23,10 +23,10 @@ Reviewed head: `<head sha>`
 
 | Dimension | Change | Impact | Reversibility |
 |---|---|---|---|
-| Data | <new tables/columns/data reads/writes/backfill/deletion or None> | <scope/rows/rollback> | Reversible / Irreversible |
+| Data | <new tables/columns/persistence/data reads/writes/backfill/deletion or None> | <scope/rows/rollback> | Reversible / Irreversible |
 | Config | <new/changed config keys/defaults or None> | <all instances / partial entry points> | Toggle rollback / Requires release |
-| Contract | <public API, message/DTO changes, cross-repo contracts or None> | <consumers, sync status> | Reversible / Breaking |
-| Runtime | <scheduling, thread pools, connection pools, batch limits or None> | <resource/concurrency impact> | Reversible / Requires restart |
+| Contract | <public API, WS protocol/events, cross-client DTO changes or None> | <consumers, Host ↔ iOS sync status> | Reversible / Breaking |
+| Runtime | <scheduling/polling/Task/PTY/subprocess/batch limits or None> | <resource/concurrency impact> | Reversible / Requires restart |
 | Capability | <removed/replaced existing capabilities or None> | <users impacted> | Recoverable / Irreversible |
 
 **Risk level:** Low / Medium / High
@@ -55,7 +55,7 @@ Normal path: `<entry>` → `<method>` → `<method>` → `<output>`.
 
 ### 1.3 Compatibility & Contracts
 
-<Compatibility conclusion; if none, write "None" with evidence.>
+<Host protocol ↔ iOS Models, old client/old host, storage compatibility; if none, write "None" with evidence.>
 
 - **Checklist:** <item>
 - **Status:** PASS / FAIL / SKIP / N/A / UNKNOWN
@@ -63,7 +63,7 @@ Normal path: `<entry>` → `<method>` → `<method>` → `<output>`.
 
 ### 1.4 Performance & Resources
 
-<Performance conclusion and magnitude basis; mark unmeasured conclusions as inferred.>
+<Performance/resource conclusion and magnitude basis; mark unmeasured conclusions as inferred.>
 
 - **Checklist:** <item>
 - **Status:** PASS / FAIL / SKIP / N/A / UNKNOWN
@@ -71,7 +71,7 @@ Normal path: `<entry>` → `<method>` → `<method>` → `<output>`.
 
 ### 1.5 Security
 
-<Security conclusion; if no risk, write "None" with evidence.>
+<Auth/pairing/token, sensitive data, input validation, command/path safety conclusion; if no risk, write "None" with evidence.>
 
 - **Checklist:** <item>
 - **Status:** PASS / FAIL / SKIP / N/A / UNKNOWN
@@ -97,7 +97,7 @@ Normal path: `<entry>` → `<method>` → `<method>` → `<output>`.
 
 ### 2.3 Documentation
 
-<Whether design docs, migration notes, config docs, API docs are synchronized; write "Not applicable" if untouched.>
+<Whether design docs, migration notes, config docs, API docs, PROGRESS/DECISIONS are synchronized; write "Not applicable" if untouched.>
 
 - **Checklist:** <item>
 - **Status:** PASS / FAIL / SKIP / N/A / UNKNOWN
@@ -105,7 +105,7 @@ Normal path: `<entry>` → `<method>` → `<method>` → `<output>`.
 
 ## 3. Project Checklist
 
-Follow the repository `REVIEW.md` and `PROJECT_CHECKLIST.md`. This is an independent review direction and its verdict participates in the merge decision.
+Follow `REVIEW.md` and `PROJECT_CHECKLIST.md`. This is an independent review direction and its verdict participates in the merge decision.
 
 ### 3.1 High-Risk Top 10
 
@@ -118,16 +118,16 @@ Give a verdict for ALL 10 items from `REVIEW.md` (do not omit rows). Verdict val
 
 | # | Check | Verdict (PASS / VIOLATION / SKIP / UNKNOWN) | Evidence |
 |---|---|---|---|
-| 1 | <REVIEW.md Top 10 item 1> | | `file:line` or reason |
-| 2 | <REVIEW.md Top 10 item 2> | | |
-| 3 | <REVIEW.md Top 10 item 3> | | |
-| 4 | <REVIEW.md Top 10 item 4> | | |
-| 5 | <REVIEW.md Top 10 item 5> | | |
-| 6 | <REVIEW.md Top 10 item 6> | | |
-| 7 | <REVIEW.md Top 10 item 7> | | |
-| 8 | <REVIEW.md Top 10 item 8> | | |
-| 9 | <REVIEW.md Top 10 item 9> | | |
-| 10 | <REVIEW.md Top 10 item 10> | | |
+| 1 | Auth boundaries | | `file:line` or reason |
+| 2 | Protocol sync (Host protocol ↔ iOS Models) | | |
+| 3 | Claude session security & lifecycle | | |
+| 4 | Terminal PTY & history | | |
+| 5 | Credentials & sensitive data | | |
+| 6 | iOS terminal keyboard & input | | |
+| 7 | iOS persistence & reconnect | | |
+| 8 | Tunnels & external processes | | |
+| 9 | SwiftUI accessibility identifiers & E2E authenticity | | |
+| 10 | UI & Apple design guidelines | | |
 
 ### 3.2 Conditional Trigger Surfaces
 
@@ -136,11 +136,11 @@ For each surface actually touched by this diff, give a verdict; write "Not appli
 | Surface | Verdict (PASS / VIOLATION / SKIP / UNKNOWN) | Evidence |
 |---|---|---|
 | Exception & error handling | | |
-| Data & queries | | |
-| Scheduling / triggers | | |
-| Messaging & external calls | | |
+| Data, queries & persistence | | |
+| Scheduling, events & polling | | |
+| Messaging / external calls & subprocesses | | |
 | Concurrency & idempotency | | |
-| Observability | | |
+| Observability (logs / error copy) | | |
 | Domain boundaries (Host protocol ↔ iOS models / UI & accessibility) | | |
 | Architecture & layering | | |
 | Delivery & acceptance evidence | | |
@@ -151,7 +151,7 @@ For each surface actually touched by this diff, give a verdict; write "Not appli
 
 | # | Issue | Direction | Location | Severity | Pre-existing | Blocking |
 |---|---|---|---|---|---|---|
-| 1 | ... | goal_alignment / compatibility / runtime / performance / security / standards / tests / project_checklist / delivery | `file:line` | Critical / Major / Minor / Medium / Low | No | No |
+| 1 | ... | goal_alignment / compatibility / runtime / performance / security / standards / tests / project_checklist / delivery / design | `file:line` | Critical / Major / Minor / Medium / Low | No | No |
 
 If there are no issues, write: `No issues found.`
 
@@ -161,7 +161,7 @@ If there are no issues, write: `No issues found.`
 
 - **Location:** `<file:line>` or `<file>` (symbol)
 - **Problem:** <specific problem>
-- **Trigger:** <inputs/timing/config that trigger it; for pure static issues write "static">
+- **Trigger / Failure scenario:** <inputs/timing/config that trigger it; for pure static issues write "static">
 - **Evidence:** <direct evidence; mark inferred statements as "Inferred">
 - **Expected vs actual / risk:** <expected vs actual, or real consequence; if none, write "No expected risk; verification item">
 - **Best improvement:** <smallest correct fix direction; optionally Smallest safe fix / Global best fix>

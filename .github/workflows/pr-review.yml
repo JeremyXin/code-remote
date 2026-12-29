@@ -41,9 +41,16 @@ jobs:
       - name: Generate PR diff
         run: |
           git fetch origin "${{ github.base_ref }}"
-          git diff --name-only "origin/${{ github.base_ref }}...HEAD" > pr-files.txt
-          git diff --stat "origin/${{ github.base_ref }}...HEAD" > pr-stat.txt
-          git diff --unified=40 "origin/${{ github.base_ref }}...HEAD" > pr.diff
+          if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            git fetch origin "${BASE_SHA}" || true
+          fi
+          if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
+            echo "Base commit ${BASE_SHA} is not available locally; cannot compute PR diff."
+            exit 1
+          fi
+          git diff --name-only "${BASE_SHA}...${HEAD_SHA}" > pr-files.txt
+          git diff --stat "${BASE_SHA}...${HEAD_SHA}" > pr-stat.txt
+          git diff --unified=40 "${BASE_SHA}...${HEAD_SHA}" > pr.diff
           head -c 160000 pr.diff > pr.diff.capped
           if [ ! -s pr.diff.capped ]; then
             echo "PR diff is empty; nothing to review."
@@ -66,8 +73,17 @@ jobs:
           COMMENT_ID=$(gh api "repos/${{ github.repository }}/issues/$PR_NUMBER/comments" \
             --paginate --jq '.[] | select(.body | contains("<!-- pr-review-bot -->")) | .id' | tail -1)
           if [ -n "$COMMENT_ID" ]; then
+            python3 - <<'PY'
+          import json
+          import pathlib
+
+          body = pathlib.Path("review-post.md").read_text(encoding="utf-8")
+          pathlib.Path("comment-payload.json").write_text(
+              json.dumps({"body": body}, ensure_ascii=False), encoding="utf-8"
+          )
+          PY
             gh api --method PATCH "repos/${{ github.repository }}/issues/comments/$COMMENT_ID" \
-              -f body="$(cat review-post.md)" >/dev/null
+              --input comment-payload.json >/dev/null
           else
             gh pr comment "$PR_NUMBER" --body-file review-post.md
           fi

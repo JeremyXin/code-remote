@@ -3,12 +3,14 @@ import json
 import os
 import pathlib
 import subprocess
+import sys
 import tempfile
 
 MARKER = "<!-- pr-review-bot:deepseek-review -->"
 LEGACY_MARKER = "<!-- pr-review-bot -->"
 EMPTY_DIFF_NOTE = "No code changes to review in this PR (empty diff)."
 DIFF_FAILED_NOTE = "**AI review skipped:** the PR diff could not be generated; see the workflow run logs."
+SKIPPED_NOTE = "**AI review skipped:** the review steps did not run; see the workflow run logs."
 REVIEW_FAILED_NOTE = (
     "**AI review failed:** the DeepSeek request did not complete; see the workflow run logs."
 )
@@ -49,10 +51,11 @@ def lookup_comment_ids(repo: str, pr_number: str) -> list[str]:
 
 def resolve_flags(
     diff_outcome: str, review_outcome: str, validation_outcome: str
-) -> tuple[bool, bool, bool]:
-    diff_failed = diff_outcome != "success"
+) -> tuple[bool, bool, bool, bool]:
+    diff_failed = diff_outcome in ("failure", "cancelled")
+    diff_skipped = diff_outcome == "skipped"
     review_failed = review_outcome in ("failure", "cancelled") or diff_failed
-    return validation_outcome == "failure", review_failed, diff_failed
+    return validation_outcome == "failure", review_failed, diff_failed, diff_skipped
 
 
 def post_comment(
@@ -63,6 +66,7 @@ def post_comment(
     validation_failed: bool = False,
     review_failed: bool = False,
     diff_failed: bool = False,
+    skipped: bool = False,
     work_dir: str | None = None,
 ) -> None:
     review_file = pathlib.Path(review_path)
@@ -72,6 +76,9 @@ def post_comment(
             review = DIFF_FAILED_NOTE
         elif "pr review failed" not in review.lower():
             review = f"{DIFF_FAILED_NOTE}\n\n{review}"
+    elif skipped:
+        if not review.strip():
+            review = SKIPPED_NOTE
     elif review_failed:
         if not review.strip():
             review = REVIEW_FAILED_NOTE
@@ -127,8 +134,9 @@ def post_comment(
                     text=True,
                 )
                 if result.returncode != 0:
-                    raise SystemExit(
-                        f"Failed to delete duplicate PR review comment {duplicate_id}: {result.stderr.strip()}"
+                    print(
+                        f"Warning: failed to delete duplicate PR review comment {duplicate_id}: {result.stderr.strip()}",
+                        file=sys.stderr,
                     )
         else:
             result = subprocess.run(
@@ -151,7 +159,7 @@ def main() -> None:
     if os.environ.get("DIFF_OUTCOME") == "cancelled" or os.environ.get("REVIEW_OUTCOME") == "cancelled":
         print("Skipping PR review comment: workflow run was cancelled.")
         return
-    validation_failed, review_failed, diff_failed = resolve_flags(
+    validation_failed, review_failed, diff_failed, skipped = resolve_flags(
         os.environ.get("DIFF_OUTCOME", "success"),
         os.environ.get("REVIEW_OUTCOME", "success"),
         os.environ.get("VALIDATION_OUTCOME", "success"),
@@ -163,6 +171,7 @@ def main() -> None:
         validation_failed=validation_failed,
         review_failed=review_failed,
         diff_failed=diff_failed,
+        skipped=skipped,
     )
 
 

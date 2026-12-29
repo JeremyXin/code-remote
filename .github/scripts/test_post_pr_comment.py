@@ -125,6 +125,25 @@ class PostCommentTests(unittest.TestCase):
             finally:
                 os.chdir(old_cwd)
 
+    def test_diff_skipped_posts_neutral_skip_note(self):
+        old_cwd = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                with mock.patch.object(
+                    post_pr_comment.subprocess,
+                    "run",
+                    return_value=mock.Mock(returncode=0, stdout="", stderr=""),
+                ):
+                    post_pr_comment.post_comment(
+                        "owner/repo", "8", "abc123", skipped=True, work_dir=tmp
+                    )
+                body = pathlib.Path("review-post.md").read_text(encoding="utf-8")
+                self.assertIn(post_pr_comment.SKIPPED_NOTE, body)
+                self.assertNotIn(post_pr_comment.DIFF_FAILED_NOTE, body)
+            finally:
+                os.chdir(old_cwd)
+
     def test_main_skips_posting_when_cancelled(self):
         old_cwd = os.getcwd()
         with tempfile.TemporaryDirectory() as tmp:
@@ -247,22 +266,22 @@ class PostCommentTests(unittest.TestCase):
 class ResolveFlagsTests(unittest.TestCase):
     def test_review_failure_cancelled_and_diff_failure_matrix(self):
         cases = [
-            (("success", "failure", "skipped"), (False, True, False)),
-            (("success", "cancelled", "skipped"), (False, True, False)),
-            (("failure", "skipped", "skipped"), (False, True, True)),
-            (("failure", "failure", "skipped"), (False, True, True)),
-            (("cancelled", "skipped", "skipped"), (False, True, True)),
-            (("skipped", "skipped", "skipped"), (False, True, True)),
+            (("success", "failure", "skipped"), (False, True, False, False)),
+            (("success", "cancelled", "skipped"), (False, True, False, False)),
+            (("failure", "skipped", "skipped"), (False, True, True, False)),
+            (("failure", "failure", "skipped"), (False, True, True, False)),
+            (("cancelled", "skipped", "skipped"), (False, True, True, False)),
+            (("skipped", "skipped", "skipped"), (False, False, False, True)),
         ]
         for args, expected in cases:
             self.assertEqual(post_pr_comment.resolve_flags(*args), expected, args)
 
     def test_empty_diff_and_validation_failure_matrix(self):
         cases = [
-            (("success", "skipped", "skipped"), (False, False, False)),
-            (("success", "success", "failure"), (True, False, False)),
-            (("success", "success", "success"), (False, False, False)),
-            (("success", "skipped", "failure"), (True, False, False)),
+            (("success", "skipped", "skipped"), (False, False, False, False)),
+            (("success", "success", "failure"), (True, False, False, False)),
+            (("success", "success", "success"), (False, False, False, False)),
+            (("success", "skipped", "failure"), (True, False, False, False)),
         ]
         for args, expected in cases:
             self.assertEqual(post_pr_comment.resolve_flags(*args), expected, args)

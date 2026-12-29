@@ -14,15 +14,11 @@ def read_optional(path: str, limit: int = 14000) -> str:
     if len(data) <= limit:
         return data.decode("utf-8", errors="ignore")
     marker = f"\n[truncated at {limit} bytes]"
-    if len(marker.encode("utf-8")) > limit:
+    marker_bytes = len(marker.encode("utf-8"))
+    if marker_bytes > limit:
         return ""
-    cut = limit - len(marker.encode("utf-8"))
-    while cut > 0:
-        candidate = data[:cut].decode("utf-8", errors="ignore") + marker
-        if len(candidate.encode("utf-8")) <= limit:
-            return candidate
-        cut -= 1
-    return ""
+    cut = limit - marker_bytes
+    return data[:cut].decode("utf-8", errors="ignore") + marker
 
 
 def read_required(path: str) -> str:

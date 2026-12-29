@@ -59,6 +59,8 @@ jobs:
           if [ ! -s pr.diff.capped ]; then
             if [ -s pr-unreviewed.txt ]; then
               echo "> **PR review skipped:** all changed files exceed the 160000-byte diff cap." > review.md
+            else
+              echo "No code changes to review in this PR (empty diff)." > review.md
             fi
             echo "PR diff is empty or fully capped; skipping DeepSeek review."
             echo "empty=true" >> "$GITHUB_OUTPUT"

@@ -5,6 +5,7 @@ import pathlib
 import subprocess
 import sys
 import tempfile
+from typing import NamedTuple
 
 MARKER = "<!-- pr-review-bot:deepseek-review -->"
 LEGACY_MARKER = "<!-- pr-review-bot -->"
@@ -56,13 +57,25 @@ def lookup_comment_ids(repo: str, pr_number: str) -> list[str]:
     return ids
 
 
+class ReviewFlags(NamedTuple):
+    validation_failed: bool
+    review_failed: bool
+    diff_failed: bool
+    skipped: bool
+
+
 def resolve_flags(
-    diff_outcome: str, review_outcome: str, validation_outcome: str
-) -> tuple[bool, bool, bool, bool]:
+    diff_outcome: str,
+    review_outcome: str,
+    validation_outcome: str,
+    empty_diff: bool = False,
+) -> ReviewFlags:
     diff_failed = diff_outcome in ("failure", "cancelled")
-    diff_skipped = diff_outcome == "skipped"
     review_failed = review_outcome in ("failure", "cancelled") or diff_failed
-    return validation_outcome == "failure", review_failed, diff_failed, diff_skipped
+    skipped = diff_outcome == "skipped" or (
+        diff_outcome == "success" and review_outcome == "skipped" and not empty_diff
+    )
+    return ReviewFlags(validation_outcome == "failure", review_failed, diff_failed, skipped)
 
 
 def post_comment(
@@ -166,11 +179,13 @@ def main() -> None:
     if os.environ.get("DIFF_OUTCOME") == "cancelled" or os.environ.get("REVIEW_OUTCOME") == "cancelled":
         print("Skipping PR review comment: workflow run was cancelled.")
         return
-    validation_failed, review_failed, diff_failed, skipped = resolve_flags(
+    flags = resolve_flags(
         os.environ.get("DIFF_OUTCOME", "success"),
         os.environ.get("REVIEW_OUTCOME", "success"),
         os.environ.get("VALIDATION_OUTCOME", "success"),
+        os.environ.get("EMPTY_DIFF") == "true",
     )
+    validation_failed, review_failed, diff_failed, skipped = flags
     post_comment(
         repo,
         pr_number,

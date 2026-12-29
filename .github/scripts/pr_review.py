@@ -29,29 +29,37 @@ def read_required(path: str) -> str:
 
 
 DOC_BUDGET = 48000
-OMISSION_RESERVE = 256
+
+
+def _omission_note(omitted: list[str]) -> str:
+    return (
+        "### Omitted rule docs\n"
+        + f"{', '.join(omitted)}: omitted due to budget; "
+        + "mark dependent checklist items UNKNOWN with the evidence gap."
+    )
 
 
 def load_docs(changed_files: list[str], budget: int = DOC_BUDGET) -> list[str]:
     docs: list[str] = []
     doc_paths = doc_paths_for(changed_files)
-    available = max(0, budget - OMISSION_RESERVE)
-    for index, name in enumerate(doc_paths):
-        header = f"### {name}\n"
-        header_cost = len(header.encode("utf-8"))
-        if available <= header_cost:
-            omitted = doc_paths[index:]
-            docs.append(
-                "### Omitted rule docs\n"
-                + f"{', '.join(omitted)}: omitted due to budget; "
-                + "mark dependent checklist items UNKNOWN with the evidence gap."
-            )
-            break
-        content = read_optional(name, limit=min(14000, available - header_cost))
+    headers = [f"### {name}\n" for name in doc_paths]
+    header_cost_total = sum(len(h.encode("utf-8")) for h in headers)
+    reserve = len(_omission_note(doc_paths).encode("utf-8"))
+    content_budget = max(0, budget - header_cost_total - reserve)
+    omitted: list[str] = []
+    for index, (name, header) in enumerate(zip(doc_paths, headers)):
+        remaining_docs = len(doc_paths) - index
+        limit = min(14000, content_budget // remaining_docs)
+        content = read_optional(name, limit=limit)
         if content:
-            entry = header + content
-            docs.append(entry)
-            available -= len(entry.encode("utf-8"))
+            docs.append(header + content)
+            content_budget -= len(content.encode("utf-8"))
+        elif pathlib.Path(name).exists():
+            omitted.append(name)
+    if omitted:
+        note = _omission_note(omitted)
+        if len(note.encode("utf-8")) <= budget - sum(len(d.encode("utf-8")) for d in docs):
+            docs.append(note)
     return docs
 
 

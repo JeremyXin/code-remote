@@ -88,6 +88,7 @@ jobs:
           DIFF_OUTCOME: ${{ steps.diff.outcome }}
           REVIEW_OUTCOME: ${{ steps.review.outcome }}
           VALIDATION_OUTCOME: ${{ steps.validate.outcome }}
+          EMPTY_DIFF: ${{ steps.diff.outputs.empty }}
         run: python3 .github/scripts/post_pr_comment.py
 
       - name: Fail on invalid review report

@@ -232,6 +232,7 @@ class PostCommentTests(unittest.TestCase):
                     "DIFF_OUTCOME": "success",
                     "REVIEW_OUTCOME": "skipped",
                     "VALIDATION_OUTCOME": "skipped",
+                    "EMPTY_DIFF": "true",
                 }
                 with (
                     mock.patch.dict(os.environ, env, clear=False),
@@ -274,25 +275,26 @@ class PostCommentTests(unittest.TestCase):
 class ResolveFlagsTests(unittest.TestCase):
     def test_review_failure_cancelled_and_diff_failure_matrix(self):
         cases = [
-            (("success", "failure", "skipped"), (False, True, False, False)),
-            (("success", "cancelled", "skipped"), (False, True, False, False)),
-            (("failure", "skipped", "skipped"), (False, True, True, False)),
-            (("failure", "failure", "skipped"), (False, True, True, False)),
-            (("cancelled", "skipped", "skipped"), (False, True, True, False)),
-            (("skipped", "skipped", "skipped"), (False, False, False, True)),
+            (("success", "failure", "skipped", False), (False, True, False, False)),
+            (("success", "cancelled", "skipped", False), (False, True, False, False)),
+            (("failure", "skipped", "skipped", False), (False, True, True, False)),
+            (("failure", "failure", "skipped", False), (False, True, True, False)),
+            (("cancelled", "skipped", "skipped", False), (False, True, True, False)),
+            (("skipped", "skipped", "skipped", False), (False, False, False, True)),
         ]
         for args, expected in cases:
-            self.assertEqual(post_pr_comment.resolve_flags(*args), expected, args)
+            self.assertEqual(tuple(post_pr_comment.resolve_flags(*args)), expected, args)
 
     def test_empty_diff_and_validation_failure_matrix(self):
         cases = [
-            (("success", "skipped", "skipped"), (False, False, False, False)),
-            (("success", "success", "failure"), (True, False, False, False)),
-            (("success", "success", "success"), (False, False, False, False)),
-            (("success", "skipped", "failure"), (True, False, False, False)),
+            (("success", "skipped", "skipped", True), (False, False, False, False)),
+            (("success", "skipped", "skipped", False), (False, False, False, True)),
+            (("success", "success", "failure", False), (True, False, False, False)),
+            (("success", "success", "success", False), (False, False, False, False)),
+            (("success", "skipped", "failure", False), (True, False, False, True)),
         ]
         for args, expected in cases:
-            self.assertEqual(post_pr_comment.resolve_flags(*args), expected, args)
+            self.assertEqual(tuple(post_pr_comment.resolve_flags(*args)), expected, args)
 
 
 if __name__ == "__main__":

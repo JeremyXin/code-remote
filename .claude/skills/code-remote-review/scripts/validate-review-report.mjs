@@ -118,6 +118,43 @@ if (legacy) {
   if (verdictRows.length < 10) {
     fail(`Top 10 checklist table incomplete: found ${verdictRows.length} verdict rows, expected >= 10`);
   }
+  const top10Start = lines.findIndex((l) => /^###\s+3\.1\b/i.test(l));
+  const top10End = lines.findIndex((l) => /^###\s+3\.2\b/i.test(l));
+  const top10Lines = top10Start >= 0 ? lines.slice(top10Start, top10End > top10Start ? top10End : undefined) : [];
+  const flaggedTop10 = [];
+  for (const line of top10Lines) {
+    const cells = line.split('|').map((c) => c.trim());
+    if (cells.length < 5 || !/^\d+$/.test(cells[1])) continue;
+    if (/^(VIOLATION|UNKNOWN|违反)$/i.test(cells[3])) {
+      flaggedTop10.push({ row: cells[1], evidence: cells[4] || '' });
+    }
+  }
+  if (flaggedTop10.length) {
+    const issuesStart = lines.findIndex((l) => /^##\s+4\.\s+Issues/i.test(l));
+    const issuesEnd = lines.findIndex((l) => /^##\s+5\.\s+Merge Recommendation/i.test(l));
+    const issueLines =
+      issuesStart >= 0 ? lines.slice(issuesStart, issuesEnd > issuesStart ? issuesEnd : undefined) : [];
+    const issueNumbers = new Set();
+    for (const line of issueLines) {
+      const detail = line.match(/^####\s+Issue\s+(\d+)\b/i);
+      if (detail) issueNumbers.add(detail[1]);
+      const cells = line.split('|').map((c) => c.trim());
+      if (cells.length >= 4 && /^\d+$/.test(cells[1])) issueNumbers.add(cells[1]);
+    }
+    const missingRefs = [];
+    for (const { row, evidence } of flaggedTop10) {
+      for (const m of evidence.matchAll(/Issue\s+(\d+)/gi)) {
+        if (!issueNumbers.has(m[1])) missingRefs.push(`${row}->Issue ${m[1]}`);
+      }
+    }
+    if (missingRefs.length || issueNumbers.size === 0) {
+      fail(
+        `VIOLATION/UNKNOWN Top 10 verdict(s) without matching numbered issue in section 4: ${
+          missingRefs.length ? missingRefs.join(', ') : 'none found'
+        }`,
+      );
+    }
+  }
   const scopeNoteLine = lines.find((l) => /^-\s*Review scope note:/i.test(l)) || '';
   if (!scopeNoteLine) {
     fail('missing "Review scope note:" in Basic information');

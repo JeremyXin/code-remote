@@ -91,6 +91,13 @@ class PostCommentTests(unittest.TestCase):
         )
         self.assertIn(post_pr_comment.EMPTY_DIFF_NOTE, body)
 
+    def test_empty_review_file_posts_empty_diff_note(self):
+        _, body, _ = self._run(
+            lambda cmd, **kwargs: mock.Mock(returncode=0, stdout="", stderr=""),
+            review_text="   \n",
+        )
+        self.assertIn(post_pr_comment.EMPTY_DIFF_NOTE, body)
+
     def test_patch_failure_exits_loudly(self):
         def fake_run(cmd, **kwargs):
             if "--paginate" in cmd:

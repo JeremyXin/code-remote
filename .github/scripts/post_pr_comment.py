@@ -38,11 +38,9 @@ def lookup_comment_id(repo: str, pr_number: str) -> str:
 
 def post_comment(repo: str, pr_number: str, head_sha: str, review_path: str = "review.md") -> None:
     review_file = pathlib.Path(review_path)
-    review = (
-        review_file.read_text(encoding="utf-8")
-        if review_file.exists()
-        else EMPTY_DIFF_NOTE
-    )
+    review = review_file.read_text(encoding="utf-8") if review_file.exists() else ""
+    if not review.strip():
+        review = EMPTY_DIFF_NOTE
     body = build_comment(review, head_sha)
     pathlib.Path("review-post.md").write_text(body, encoding="utf-8")
     comment_id = lookup_comment_id(repo, pr_number)

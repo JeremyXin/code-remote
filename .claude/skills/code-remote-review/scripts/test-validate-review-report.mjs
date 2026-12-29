@@ -6,7 +6,9 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const validator = path.join(path.dirname(fileURLToPath(import.meta.url)), 'validate-review-report.mjs');
+const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(scriptDir, '../../../..');
+const validator = path.join(scriptDir, 'validate-review-report.mjs');
 
 function validate(content) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'review-report-test-'));
@@ -212,6 +214,43 @@ test('rejects Severity summary that only appears deep in the report', () => {
   const result = validate(moved);
   assert.equal(result.status, 1);
   assert.match(result.stdout, /Severity summary/);
+});
+
+test('rejects VIOLATION/UNKNOWN Top 10 verdict without a matching numbered issue', () => {
+  const broken = cfReport().replace('| 5 | Check 5 | PASS | `a.ts:5` |', '| 5 | Check 5 | VIOLATION | `a.ts:5` |');
+  const result = validate(broken);
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /without matching numbered issue/);
+
+  const fixed = cfReport({
+    major: 1,
+    issue: '| 1 | Check 5 violation | security | `a.ts:5` | Major | No | Yes |',
+  })
+    .replace('| 5 | Check 5 | PASS | `a.ts:5` |', '| 5 | Check 5 | VIOLATION | `a.ts:5` |')
+    .replace(
+      '### 4.2 Details\n\nNone.',
+      '### 4.2 Details\n\n#### Issue 1 (blocking): Check 5 violation\n\n- **Location:** `a.ts:5`\n- **Problem:** bad\n- **Trigger / Failure scenario:** static\n- **Best improvement:** fix it\n- **Severity:** Major\n- **Blocking:** Yes',
+    );
+  const fixedResult = validate(fixed);
+  assert.equal(fixedResult.status, 0, fixedResult.stdout);
+});
+
+test('bot template and local report template keep the same section numbering', () => {
+  const bot = fs.readFileSync(path.join(repoRoot, '.github/scripts/pr_review_template.md'), 'utf8');
+  const local = fs.readFileSync(
+    path.join(repoRoot, '.claude/skills/code-remote-review/references/report-template.md'),
+    'utf8',
+  );
+  const headings = (text) =>
+    text
+      .split(/\r?\n/)
+      .map((l) => l.match(/^#{2,3}\s+(\d+(?:\.\d+)?)\.?\s/))
+      .filter(Boolean)
+      .map((m) => m[1]);
+  assert.deepEqual(headings(bot), headings(local));
+  const rowNumbers = (text) => (text.match(/^\|\s*\d+\s*\|/gm) || []).length;
+  assert.equal(rowNumbers(bot.split('### 3.2')[0]), 10);
+  assert.equal(rowNumbers(local.split('### 3.2')[0]), 10);
 });
 
 test('rejects stub replies', () => {

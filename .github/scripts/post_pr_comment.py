@@ -26,9 +26,8 @@ def build_comment(review: str, head_sha: str) -> str:
 
 def lookup_comment_ids(repo: str, pr_number: str) -> list[str]:
     jq = (
-        '.[] | select(.user.login == "github-actions[bot]" and ('
-        '(.body | startswith("<!-- pr-review-bot:deepseek-review -->")) or '
-        '(.body | startswith("<!-- pr-review-bot -->")))) | .id'
+        '.[] | select(.user.login == "github-actions[bot]") | '
+        '"\\(.id)\\t\\(.body | split("\\n")[0])\\t\\(.body | split("\\n")[1])"'
     )
     result = subprocess.run(
         [
@@ -46,7 +45,15 @@ def lookup_comment_ids(repo: str, pr_number: str) -> list[str]:
         raise SystemExit(
             f"Failed to look up existing PR review comment: {result.stderr.strip()}"
         )
-    return [line.strip() for line in result.stdout.splitlines() if line.strip()]
+    ids = []
+    for line in result.stdout.splitlines():
+        parts = line.split("\t")
+        if len(parts) != 3:
+            continue
+        comment_id, first_line, second_line = (p.strip() for p in parts)
+        if first_line in (MARKER, LEGACY_MARKER) and second_line == "## 🤖 AI Code Review":
+            ids.append(comment_id)
+    return ids
 
 
 def resolve_flags(

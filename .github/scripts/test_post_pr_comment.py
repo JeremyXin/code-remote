@@ -10,6 +10,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import post_pr_comment  # noqa: E402
 
 
+def bot_comment_line(comment_id, first_line="<!-- pr-review-bot:deepseek-review -->", second_line="## 🤖 AI Code Review"):
+    return f"{comment_id}\t{first_line}\t{second_line}\n"
+
+
 class PostCommentTests(unittest.TestCase):
     def _run(self, fake_run, review_text="#" + " Review: ok\n"):
         old_cwd = os.getcwd()
@@ -42,7 +46,12 @@ class PostCommentTests(unittest.TestCase):
     def test_updates_existing_bot_comment_in_place(self):
         def fake_run(cmd, **kwargs):
             if cmd[:2] == ["gh", "api"] and "--paginate" in cmd:
-                return mock.Mock(returncode=0, stdout="41\n42\n", stderr="")
+                stdout = (
+                    bot_comment_line(41)
+                    + bot_comment_line(42)
+                    + bot_comment_line(99, "<!-- pr-review-bot -->", "Other automation note")
+                )
+                return mock.Mock(returncode=0, stdout=stdout, stderr="")
             return mock.Mock(returncode=0, stdout="", stderr="")
 
         calls, body, payload = self._run(fake_run)
@@ -60,8 +69,7 @@ class PostCommentTests(unittest.TestCase):
         self.assertIn("repos/owner/repo/issues/comments/42", delete)
         lookup_jq = calls[0][0][calls[0][0].index("--jq") + 1]
         self.assertIn("github-actions[bot]", lookup_jq)
-        self.assertIn("startswith", lookup_jq)
-        self.assertIn("deepseek-review", lookup_jq)
+        self.assertIn("split", lookup_jq)
 
     def test_creates_comment_when_no_bot_comment_exists(self):
         def fake_run(cmd, **kwargs):
@@ -255,7 +263,7 @@ class PostCommentTests(unittest.TestCase):
     def test_patch_failure_exits_loudly(self):
         def fake_run(cmd, **kwargs):
             if "--paginate" in cmd:
-                return mock.Mock(returncode=0, stdout="42\n", stderr="")
+                return mock.Mock(returncode=0, stdout=bot_comment_line(42), stderr="")
             return mock.Mock(returncode=1, stdout="", stderr="forbidden")
 
         with self.assertRaises(SystemExit) as ctx:

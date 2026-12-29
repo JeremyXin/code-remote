@@ -10,8 +10,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import post_pr_comment  # noqa: E402
 
 
-def bot_comment_line(comment_id, first_line="<!-- pr-review-bot:deepseek-review -->", second_line="## 🤖 AI Code Review"):
-    return f"{comment_id}\t{first_line}\t{second_line}\n"
+def bot_comment_line(comment_id, head_sha="abc123", first_line=None, second_line="## 🤖 AI Code Review"):
+    marker = first_line or post_pr_comment.marker_for(head_sha)
+    return f"{comment_id}\t{marker}\t{second_line}\n"
 
 
 class PostCommentTests(unittest.TestCase):
@@ -49,13 +50,14 @@ class PostCommentTests(unittest.TestCase):
                 stdout = (
                     bot_comment_line(41)
                     + bot_comment_line(42)
-                    + bot_comment_line(99, "<!-- pr-review-bot -->", "Other automation note")
+                    + bot_comment_line(99, "oldhead000000", None, "Other commit")
+                    + bot_comment_line(98, "oldhead000000", "<!-- pr-review-bot -->")
                 )
                 return mock.Mock(returncode=0, stdout=stdout, stderr="")
             return mock.Mock(returncode=0, stdout="", stderr="")
 
         calls, body, payload = self._run(fake_run)
-        self.assertIn(post_pr_comment.MARKER, body)
+        self.assertIn(post_pr_comment.marker_for("abc123"), body)
         self.assertIn("_Commit: `abc123`_", body)
         self.assertIn("# Review: ok", body)
         self.assertEqual(payload, {"body": body})
@@ -83,6 +85,19 @@ class PostCommentTests(unittest.TestCase):
         self.assertIn("--body-file", create)
         self.assertIsNone(payload)
         self.assertIn("# Review: ok", body)
+
+    def test_creates_new_comment_for_new_commit(self):
+        def fake_run(cmd, **kwargs):
+            if cmd[:2] == ["gh", "api"] and "--paginate" in cmd:
+                stdout = bot_comment_line(77, "prevcommit000")
+                return mock.Mock(returncode=0, stdout=stdout, stderr="")
+            return mock.Mock(returncode=0, stdout="", stderr="")
+
+        calls, body, payload = self._run(fake_run)
+        create = calls[-1][0]
+        self.assertEqual(create[:3], ["gh", "pr", "comment"])
+        self.assertIsNone(payload)
+        self.assertIn(post_pr_comment.marker_for("abc123"), body)
 
     def test_lookup_failure_exits_without_creating_duplicate(self):
         def fake_run(cmd, **kwargs):

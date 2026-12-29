@@ -7,8 +7,7 @@ import sys
 import tempfile
 from typing import NamedTuple
 
-MARKER = "<!-- pr-review-bot:deepseek-review -->"
-LEGACY_MARKER = "<!-- pr-review-bot -->"
+REVIEW_HEADER = "## 🤖 AI Code Review"
 EMPTY_DIFF_NOTE = "No code changes to review in this PR (empty diff)."
 DIFF_FAILED_NOTE = "**AI review skipped:** the PR diff could not be generated; see the workflow run logs."
 SKIPPED_NOTE = "**AI review skipped:** the review steps did not run; see the workflow run logs."
@@ -21,11 +20,15 @@ VALIDATION_WARNING = (
 )
 
 
+def marker_for(head_sha: str) -> str:
+    return f"<!-- pr-review-bot:deepseek-review:{head_sha[:12]} -->"
+
+
 def build_comment(review: str, head_sha: str) -> str:
-    return f"{MARKER}\n## 🤖 AI Code Review\n\n_Commit: `{head_sha}`_\n\n{review}\n"
+    return f"{marker_for(head_sha)}\n{REVIEW_HEADER}\n\n_Commit: `{head_sha}`_\n\n{review}\n"
 
 
-def lookup_comment_ids(repo: str, pr_number: str) -> list[str]:
+def lookup_comment_ids(repo: str, pr_number: str, head_sha: str) -> list[str]:
     jq = (
         '.[] | select(.user.login == "github-actions[bot]") | '
         '"\\(.id)\\t\\(.body | split("\\n")[0])\\t\\(.body | split("\\n")[1])"'
@@ -52,7 +55,7 @@ def lookup_comment_ids(repo: str, pr_number: str) -> list[str]:
         if len(parts) != 3:
             continue
         comment_id, first_line, second_line = (p.strip() for p in parts)
-        if first_line in (MARKER, LEGACY_MARKER) and second_line == "## 🤖 AI Code Review":
+        if first_line == marker_for(head_sha) and second_line == REVIEW_HEADER:
             ids.append(comment_id)
     return ids
 
@@ -117,7 +120,7 @@ def post_comment(
         post_path = out_dir / "review-post.md"
         payload_path = out_dir / "comment-payload.json"
         post_path.write_text(body, encoding="utf-8")
-        comment_ids = lookup_comment_ids(repo, pr_number)
+        comment_ids = lookup_comment_ids(repo, pr_number, head_sha)
         if comment_ids:
             comment_id = comment_ids[0]
             payload_path.write_text(

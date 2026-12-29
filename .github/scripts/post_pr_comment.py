@@ -5,8 +5,10 @@ import pathlib
 import subprocess
 import tempfile
 
-MARKER = "<!-- pr-review-bot -->"
+MARKER = "<!-- pr-review-bot:deepseek-review -->"
+LEGACY_MARKER = "<!-- pr-review-bot -->"
 EMPTY_DIFF_NOTE = "No code changes to review in this PR (empty diff)."
+DIFF_FAILED_NOTE = "**AI review skipped:** the PR diff could not be generated; see the workflow run logs."
 REVIEW_FAILED_NOTE = (
     "**AI review failed:** the DeepSeek request did not complete; see the workflow run logs."
 )
@@ -22,8 +24,9 @@ def build_comment(review: str, head_sha: str) -> str:
 
 def lookup_comment_ids(repo: str, pr_number: str) -> list[str]:
     jq = (
-        '.[] | select(.user.login == "github-actions[bot]" '
-        'and (.body | contains("<!-- pr-review-bot -->"))) | .id'
+        '.[] | select(.user.login == "github-actions[bot]" and ('
+        '(.body | startswith("<!-- pr-review-bot:deepseek-review -->")) or '
+        '(.body | startswith("<!-- pr-review-bot -->")))) | .id'
     )
     result = subprocess.run(
         [
@@ -46,9 +49,10 @@ def lookup_comment_ids(repo: str, pr_number: str) -> list[str]:
 
 def resolve_flags(
     diff_outcome: str, review_outcome: str, validation_outcome: str
-) -> tuple[bool, bool]:
-    review_failed = review_outcome in ("failure", "cancelled") or diff_outcome != "success"
-    return validation_outcome == "failure", review_failed
+) -> tuple[bool, bool, bool]:
+    diff_failed = diff_outcome != "success"
+    review_failed = review_outcome in ("failure", "cancelled") or diff_failed
+    return validation_outcome == "failure", review_failed, diff_failed
 
 
 def post_comment(
@@ -58,11 +62,17 @@ def post_comment(
     review_path: str = "review.md",
     validation_failed: bool = False,
     review_failed: bool = False,
+    diff_failed: bool = False,
     work_dir: str | None = None,
 ) -> None:
     review_file = pathlib.Path(review_path)
     review = review_file.read_text(encoding="utf-8") if review_file.exists() else ""
-    if review_failed:
+    if diff_failed:
+        if not review.strip():
+            review = DIFF_FAILED_NOTE
+        elif "pr review failed" not in review.lower():
+            review = f"{DIFF_FAILED_NOTE}\n\n{review}"
+    elif review_failed:
         if not review.strip():
             review = REVIEW_FAILED_NOTE
         elif "pr review failed" not in review.lower():
@@ -138,7 +148,9 @@ def main() -> None:
     head_sha = os.environ.get("HEAD_SHA", "")
     if not repo or not pr_number:
         raise SystemExit("GITHUB_REPOSITORY and PR_NUMBER are required")
-    validation_failed, review_failed = resolve_flags(
+    if os.environ.get("DIFF_OUTCOME") == "cancelled" or os.environ.get("REVIEW_OUTCOME") == "cancelled":
+        return
+    validation_failed, review_failed, diff_failed = resolve_flags(
         os.environ.get("DIFF_OUTCOME", "success"),
         os.environ.get("REVIEW_OUTCOME", "success"),
         os.environ.get("VALIDATION_OUTCOME", "success"),
@@ -149,6 +161,7 @@ def main() -> None:
         head_sha,
         validation_failed=validation_failed,
         review_failed=review_failed,
+        diff_failed=diff_failed,
     )
 
 

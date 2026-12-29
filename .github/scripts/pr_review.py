@@ -10,10 +10,10 @@ def read_optional(path: str, limit: int = 14000) -> str:
     file_path = pathlib.Path(path)
     if not file_path.exists():
         return ""
-    text = file_path.read_text(encoding="utf-8", errors="ignore")
-    if len(text) > limit:
-        return text[:limit] + f"\n[truncated at {limit} chars]"
-    return text
+    data = file_path.read_bytes()
+    if len(data) > limit:
+        return data[:limit].decode("utf-8", errors="ignore") + f"\n[truncated at {limit} bytes]"
+    return data.decode("utf-8", errors="ignore")
 
 
 def read_required(path: str) -> str:
@@ -21,6 +21,28 @@ def read_required(path: str) -> str:
     if not file_path.exists():
         raise SystemExit(f"Missing {path}; the diff generation step did not produce it")
     return file_path.read_text(encoding="utf-8", errors="ignore")
+
+
+DOC_BUDGET = 48000
+
+
+def load_docs(changed_files: list[str], budget: int = DOC_BUDGET) -> list[str]:
+    docs: list[str] = []
+    doc_paths = doc_paths_for(changed_files)
+    for index, name in enumerate(doc_paths):
+        if budget <= 0:
+            omitted = doc_paths[index:]
+            docs.append(
+                "### Rule docs omitted due to prompt budget\n"
+                + f"The following rule docs were omitted due to budget: {', '.join(omitted)}. "
+                + "Mark any checklist item that depends on them as UNKNOWN with the evidence gap."
+            )
+            break
+        content = read_optional(name, limit=min(14000, budget))
+        if content:
+            docs.append(f"### {name}\n{content}")
+            budget -= len(content)
+    return docs
 
 
 def doc_paths_for(changed_files: list[str]) -> list[str]:
@@ -129,19 +151,7 @@ def main() -> None:
     template = read_optional(".github/scripts/pr_review_template.md", limit=20000)
     unreviewed = read_optional("pr-unreviewed.txt", limit=8000)
 
-    docs = []
-    doc_budget = 36000
-    doc_paths = doc_paths_for(changed_files)
-    for index, name in enumerate(doc_paths):
-        if doc_budget <= 0:
-            docs.append(
-                f"### Additional rule docs omitted\n[prompt doc budget exhausted: {', '.join(doc_paths[index:])}]"
-            )
-            break
-        content = read_optional(name, limit=min(14000, doc_budget))
-        if content:
-            docs.append(f"### {name}\n{content}")
-            doc_budget -= len(content)
+    docs = load_docs(changed_files)
 
     meta = {
         "title": os.environ.get("PR_TITLE", ""),

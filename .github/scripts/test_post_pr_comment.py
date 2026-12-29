@@ -46,7 +46,7 @@ class PostCommentTests(unittest.TestCase):
             return mock.Mock(returncode=0, stdout="", stderr="")
 
         calls, body, payload = self._run(fake_run)
-        self.assertIn("<!-- pr-review-bot -->", body)
+        self.assertIn(post_pr_comment.MARKER, body)
         self.assertIn("_Commit: `abc123`_", body)
         self.assertIn("# Review: ok", body)
         self.assertEqual(payload, {"body": body})
@@ -60,7 +60,8 @@ class PostCommentTests(unittest.TestCase):
         self.assertIn("repos/owner/repo/issues/comments/42", delete)
         lookup_jq = calls[0][0][calls[0][0].index("--jq") + 1]
         self.assertIn("github-actions[bot]", lookup_jq)
-        self.assertIn("contains", lookup_jq)
+        self.assertIn("startswith", lookup_jq)
+        self.assertIn("deepseek-review", lookup_jq)
 
     def test_creates_comment_when_no_bot_comment_exists(self):
         def fake_run(cmd, **kwargs):
@@ -100,6 +101,49 @@ class PostCommentTests(unittest.TestCase):
             review_text="   \n",
         )
         self.assertIn(post_pr_comment.EMPTY_DIFF_NOTE, body)
+
+    def test_diff_failure_posts_diff_note(self):
+        _, body, _ = self._run(
+            lambda cmd, **kwargs: mock.Mock(returncode=0, stdout="", stderr=""),
+            review_text=None,
+        )
+        old_cwd = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                with mock.patch.object(
+                    post_pr_comment.subprocess,
+                    "run",
+                    return_value=mock.Mock(returncode=0, stdout="", stderr=""),
+                ):
+                    post_pr_comment.post_comment(
+                        "owner/repo", "8", "abc123", review_failed=True, diff_failed=True, work_dir=tmp
+                    )
+                body = pathlib.Path("review-post.md").read_text(encoding="utf-8")
+                self.assertIn(post_pr_comment.DIFF_FAILED_NOTE, body)
+                self.assertNotIn(post_pr_comment.REVIEW_FAILED_NOTE, body)
+            finally:
+                os.chdir(old_cwd)
+
+    def test_main_skips_posting_when_cancelled(self):
+        old_cwd = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                env = {
+                    "GITHUB_REPOSITORY": "owner/repo",
+                    "PR_NUMBER": "8",
+                    "HEAD_SHA": "abc123",
+                    "DIFF_OUTCOME": "cancelled",
+                }
+                with (
+                    mock.patch.dict(os.environ, env, clear=False),
+                    mock.patch.object(post_pr_comment.subprocess, "run") as run,
+                ):
+                    post_pr_comment.main()
+                run.assert_not_called()
+            finally:
+                os.chdir(old_cwd)
 
     def test_validation_failure_still_posts_warning_with_report(self):
         old_cwd = os.getcwd()
@@ -203,22 +247,22 @@ class PostCommentTests(unittest.TestCase):
 class ResolveFlagsTests(unittest.TestCase):
     def test_review_failure_cancelled_and_diff_failure_matrix(self):
         cases = [
-            (("success", "failure", "skipped"), (False, True)),
-            (("success", "cancelled", "skipped"), (False, True)),
-            (("failure", "skipped", "skipped"), (False, True)),
-            (("failure", "failure", "skipped"), (False, True)),
-            (("cancelled", "skipped", "skipped"), (False, True)),
-            (("skipped", "skipped", "skipped"), (False, True)),
+            (("success", "failure", "skipped"), (False, True, False)),
+            (("success", "cancelled", "skipped"), (False, True, False)),
+            (("failure", "skipped", "skipped"), (False, True, True)),
+            (("failure", "failure", "skipped"), (False, True, True)),
+            (("cancelled", "skipped", "skipped"), (False, True, True)),
+            (("skipped", "skipped", "skipped"), (False, True, True)),
         ]
         for args, expected in cases:
             self.assertEqual(post_pr_comment.resolve_flags(*args), expected, args)
 
     def test_empty_diff_and_validation_failure_matrix(self):
         cases = [
-            (("success", "skipped", "skipped"), (False, False)),
-            (("success", "success", "failure"), (True, False)),
-            (("success", "success", "success"), (False, False)),
-            (("success", "skipped", "failure"), (True, False)),
+            (("success", "skipped", "skipped"), (False, False, False)),
+            (("success", "success", "failure"), (True, False, False)),
+            (("success", "success", "success"), (False, False, False)),
+            (("success", "skipped", "failure"), (True, False, False)),
         ]
         for args, expected in cases:
             self.assertEqual(post_pr_comment.resolve_flags(*args), expected, args)

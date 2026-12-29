@@ -83,6 +83,22 @@ class PromptTests(unittest.TestCase):
         self.assertIn("<untrusted_diff>", prompt)
         self.assertLess(prompt.index("<untrusted_pr_metadata>"), prompt.index('"title": "feat: test"'))
 
+    def test_load_docs_marks_omitted_docs_with_unknown_instruction(self):
+        old_cwd = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                pathlib.Path("REVIEW.md").write_text("r" * 60, encoding="utf-8")
+                pathlib.Path("PROJECT_CHECKLIST.md").write_text("p" * 60, encoding="utf-8")
+                pathlib.Path("CLAUDE.md").write_text("c" * 60, encoding="utf-8")
+                docs = pr_review.load_docs(["host/a.ts"], budget=100)
+                joined = "\n".join(docs)
+                self.assertIn("omitted due to budget", joined)
+                self.assertIn("CLAUDE.md", joined)
+                self.assertIn("mark any checklist item that depends on them as unknown", joined.lower())
+            finally:
+                os.chdir(old_cwd)
+
     def test_read_required_rejects_missing_file(self):
         with self.assertRaises(SystemExit) as ctx:
             pr_review.read_required("does-not-exist.txt")
@@ -93,7 +109,7 @@ class PromptTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = pathlib.Path(tmp) / "sample.txt"
             path.write_text("abcdef", encoding="utf-8")
-            self.assertEqual(pr_review.read_optional(str(path), limit=3), "abc\n[truncated at 3 chars]")
+            self.assertEqual(pr_review.read_optional(str(path), limit=3), "abc\n[truncated at 3 bytes]")
 
 
 class MainTests(unittest.TestCase):

@@ -17,12 +17,24 @@ def doc_paths_for(changed_files: list[str]) -> list[str]:
     doc_paths = ["REVIEW.md", "PROJECT_CHECKLIST.md", "CLAUDE.md"]
     if any(path.startswith("ios/") for path in changed_files):
         doc_paths.append(".claude/skills/code-remote-review/references/swift.md")
-    if any(path.startswith(("host/", "e2e/", "scripts/", ".claude/")) for path in changed_files):
+    if any(
+        path.startswith(("host/", "e2e/", "scripts/"))
+        or (path.startswith(".claude/") and path.endswith((".mjs", ".ts", ".js")))
+        for path in changed_files
+    ):
         doc_paths.append(".claude/skills/code-remote-review/references/typescript.md")
     return doc_paths
 
 
-def build_prompt(meta: dict, template: str, docs: list[str], files_text: str, stat: str, diff: str) -> str:
+def build_prompt(
+    meta: dict,
+    template: str,
+    docs: list[str],
+    files_text: str,
+    stat: str,
+    diff: str,
+    unreviewed: str = "",
+) -> str:
     return f"""You are the Code Remote pull request review bot. Review the changes in this pull request.
 
 Follow the repository review rules and produce a COMPLETE structured review report in English.
@@ -40,6 +52,7 @@ Key rules:
 - `3.1 High-Risk Top 10` must list all 10 items from REVIEW.md (translate item names to English) and include a verdict + evidence for every row.
 - Fill `Basic information` from the metadata block below (Title, Base → Head, Scope, Review time, Severity summary).
 - Review mode: use `deep` if the diff touches auth/protocol/PTY/terminal/keyboard/state machines or exceeds 10 files/500 lines; otherwise `standard` (show it in the review scope note).
+- If the diff was truncated, do not claim the omitted files were reviewed: list them under the review scope note / Not executed and mark them unreviewed.
 - Do not modify code; this is a review-only report.
 
 === Pull request metadata ===
@@ -57,7 +70,10 @@ Key rules:
 === Diff stats ===
 {stat}
 
-=== Diff (may be truncated above the cap; say so if you cannot verify something) ===
+=== Diff truncation ===
+{("The diff exceeded the 160000-byte cap. The following files were NOT included in the diff; list them under the review scope note / Not executed and do not claim they were reviewed:\n" + unreviewed) if unreviewed.strip() else "Diff not truncated."}
+
+=== Diff ===
 {diff}
 """
 
@@ -84,6 +100,7 @@ def main() -> None:
     files_text = read_optional("pr-files.txt", limit=20000)
     changed_files = [line.strip() for line in files_text.splitlines() if line.strip()]
     template = read_optional(".github/scripts/pr_review_template.md", limit=20000)
+    unreviewed = read_optional("pr-unreviewed.txt", limit=8000)
 
     docs = []
     for name in doc_paths_for(changed_files):
@@ -101,7 +118,7 @@ def main() -> None:
         "review_time": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
     }
 
-    prompt = build_prompt(meta, template, docs, files_text, stat, diff)
+    prompt = build_prompt(meta, template, docs, files_text, stat, diff, unreviewed)
 
     payload = {
         "model": model,

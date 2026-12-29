@@ -51,8 +51,8 @@ jobs:
           fi
           git diff --name-only "${BASE_SHA}...${HEAD_SHA}" > pr-files.txt
           git diff --stat "${BASE_SHA}...${HEAD_SHA}" > pr-stat.txt
-          git diff --unified=40 "${BASE_SHA}...${HEAD_SHA}" > pr.diff
-          head -c 160000 pr.diff > pr.diff.capped
+          git diff --unified=3 "${BASE_SHA}...${HEAD_SHA}" > pr.diff
+          python3 .github/scripts/split_pr_diff.py
           if [ ! -s pr.diff.capped ]; then
             echo "PR diff is empty; skipping DeepSeek review."
             echo "empty=true" >> "$GITHUB_OUTPUT"

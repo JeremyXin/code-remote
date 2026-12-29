@@ -1,7 +1,10 @@
+import json
+import os
 import pathlib
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import pr_review  # noqa: E402
@@ -36,6 +39,10 @@ class PromptTests(unittest.TestCase):
         docs = pr_review.doc_paths_for(["docs/README.md"])
         self.assertNotIn(".claude/skills/code-remote-review/references/swift.md", docs)
         self.assertNotIn(".claude/skills/code-remote-review/references/typescript.md", docs)
+        markdown = pr_review.doc_paths_for([".claude/skills/code-remote-review/SKILL.md"])
+        self.assertNotIn(".claude/skills/code-remote-review/references/typescript.md", markdown)
+        script = pr_review.doc_paths_for([".claude/skills/code-remote-review/scripts/foo.mjs"])
+        self.assertIn(".claude/skills/code-remote-review/references/typescript.md", script)
 
     def test_build_prompt_embeds_metadata_template_rules_and_diff(self):
         meta = {"title": "feat: test", "head_sha": "abc123", "base_sha": "def456"}
@@ -46,6 +53,7 @@ class PromptTests(unittest.TestCase):
             files_text=".github/workflows/pr-review.yml\n",
             stat="1 file changed, 1 insertion(+)",
             diff="diff --git a/x b/x\n+added-line\n",
+            unreviewed="big-file.ts",
         )
         self.assertIn('"title": "feat: test"', prompt)
         self.assertIn("# Review: <template-marker>", prompt)
@@ -53,6 +61,8 @@ class PromptTests(unittest.TestCase):
         self.assertIn(".github/workflows/pr-review.yml", prompt)
         self.assertIn("+added-line", prompt)
         self.assertIn("Follow the repository review rules", prompt)
+        self.assertIn("big-file.ts", prompt)
+        self.assertIn("NOT included in the diff", prompt)
 
     def test_read_optional_missing_and_truncation(self):
         self.assertEqual(pr_review.read_optional("does-not-exist.txt"), "")
@@ -60,6 +70,58 @@ class PromptTests(unittest.TestCase):
             path = pathlib.Path(tmp) / "sample.txt"
             path.write_text("abcdef", encoding="utf-8")
             self.assertEqual(pr_review.read_optional(str(path), limit=3), "abc")
+
+
+class MainTests(unittest.TestCase):
+    def test_main_builds_payload_and_writes_review(self):
+        captured = {}
+
+        class FakeResponse:
+            def __init__(self, payload):
+                self._payload = payload
+
+            def read(self, *args):
+                return self._payload
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        def fake_urlopen(request, timeout=0):
+            captured["url"] = request.full_url
+            captured["payload"] = json.loads(request.data.decode("utf-8"))
+            captured["headers"] = dict(request.header_items())
+            body = {"choices": [{"message": {"content": " # Review: ok\n"}}]}
+            return FakeResponse(json.dumps(body).encode("utf-8"))
+
+        old_cwd = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                pathlib.Path("pr.diff.capped").write_text("diff --git a/x b/x\n+added\n", encoding="utf-8")
+                pathlib.Path("pr-stat.txt").write_text("1 file changed", encoding="utf-8")
+                pathlib.Path("pr-files.txt").write_text("x.py\n", encoding="utf-8")
+                pathlib.Path("pr-unreviewed.txt").write_text("big.ts\n", encoding="utf-8")
+                env = {
+                    "DEEPSEEK_API_KEY": "test-key",
+                    "DEEPSEEK_BASE_URL": "https://api.example.test",
+                    "DEEPSEEK_MODEL": "deepseek-flash",
+                }
+                with (
+                    mock.patch.dict(os.environ, env, clear=False),
+                    mock.patch.object(pr_review.urllib.request, "urlopen", side_effect=fake_urlopen),
+                ):
+                    pr_review.main()
+                self.assertEqual(captured["url"], "https://api.example.test/chat/completions")
+                self.assertEqual(captured["payload"]["model"], "deepseek-flash")
+                self.assertEqual(captured["payload"]["thinking"], {"type": "disabled"})
+                self.assertEqual(captured["payload"]["max_tokens"], 8192)
+                self.assertIn("Bearer test-key", captured["headers"].values())
+                self.assertEqual(pathlib.Path("review.md").read_text(encoding="utf-8"), "# Review: ok")
+            finally:
+                os.chdir(old_cwd)
 
 
 if __name__ == "__main__":

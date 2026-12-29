@@ -235,7 +235,7 @@ test('rejects VIOLATION/UNKNOWN Top 10 verdict without a matching numbered issue
     major: 1,
     issue: '| 1 | Check 5 violation | security | `a.ts:5` | Major | No | Yes |',
   })
-    .replace('| 5 | Check 5 | PASS | `a.ts:5` |', '| 5 | Check 5 | VIOLATION | `a.ts:5` |')
+    .replace('| 5 | Check 5 | PASS | `a.ts:5` |', '| 5 | Check 5 | VIOLATION | Issue 1: `a.ts:5` |')
     .replace(
       '### 4.2 Details\n\nNone.',
       '### 4.2 Details\n\n#### Issue 1 (blocking): Check 5 violation\n\n- **Location:** `a.ts:5`\n- **Problem:** bad\n- **Trigger / Failure scenario:** static\n- **Best improvement:** fix it\n- **Severity:** Major\n- **Blocking:** Yes',

@@ -11,9 +11,18 @@ def read_optional(path: str, limit: int = 14000) -> str:
     if not file_path.exists():
         return ""
     data = file_path.read_bytes()
-    if len(data) > limit:
-        return data[:limit].decode("utf-8", errors="ignore") + f"\n[truncated at {limit} bytes]"
-    return data.decode("utf-8", errors="ignore")
+    if len(data) <= limit:
+        return data.decode("utf-8", errors="ignore")
+    marker = f"\n[truncated at {limit} bytes]"
+    if len(marker.encode("utf-8")) > limit:
+        return ""
+    cut = limit - len(marker.encode("utf-8"))
+    while cut > 0:
+        candidate = data[:cut].decode("utf-8", errors="ignore") + marker
+        if len(candidate.encode("utf-8")) <= limit:
+            return candidate
+        cut -= 1
+    return ""
 
 
 def read_required(path: str) -> str:
@@ -24,24 +33,29 @@ def read_required(path: str) -> str:
 
 
 DOC_BUDGET = 48000
+OMISSION_RESERVE = 256
 
 
 def load_docs(changed_files: list[str], budget: int = DOC_BUDGET) -> list[str]:
     docs: list[str] = []
     doc_paths = doc_paths_for(changed_files)
+    available = max(0, budget - OMISSION_RESERVE)
     for index, name in enumerate(doc_paths):
-        if budget <= 0:
+        header = f"### {name}\n"
+        header_cost = len(header.encode("utf-8"))
+        if available <= header_cost:
             omitted = doc_paths[index:]
             docs.append(
-                "### Rule docs omitted due to prompt budget\n"
-                + f"The following rule docs were omitted due to budget: {', '.join(omitted)}. "
-                + "Mark any checklist item that depends on them as UNKNOWN with the evidence gap."
+                "### Omitted rule docs\n"
+                + f"{', '.join(omitted)}: omitted due to budget; "
+                + "mark dependent checklist items UNKNOWN with the evidence gap."
             )
             break
-        content = read_optional(name, limit=min(14000, budget))
+        content = read_optional(name, limit=min(14000, available - header_cost))
         if content:
-            docs.append(f"### {name}\n{content}")
-            budget -= len(content)
+            entry = header + content
+            docs.append(entry)
+            available -= len(entry.encode("utf-8"))
     return docs
 
 

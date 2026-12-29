@@ -143,15 +143,18 @@ if (legacy) {
     }
     const missingRefs = [];
     for (const { row, evidence } of flaggedTop10) {
-      for (const m of evidence.matchAll(/Issue\s+(\d+)/gi)) {
-        if (!issueNumbers.has(m[1])) missingRefs.push(`${row}->Issue ${m[1]}`);
+      const refs = [...evidence.matchAll(/Issue\s+(\d+)/gi)].map((m) => m[1]);
+      if (!refs.length) {
+        missingRefs.push(`${row}->no Issue reference`);
+        continue;
+      }
+      for (const ref of refs) {
+        if (!issueNumbers.has(ref)) missingRefs.push(`${row}->Issue ${ref}`);
       }
     }
-    if (missingRefs.length || issueNumbers.size === 0) {
+    if (missingRefs.length) {
       fail(
-        `VIOLATION/UNKNOWN Top 10 verdict(s) without matching numbered issue in section 4: ${
-          missingRefs.length ? missingRefs.join(', ') : 'none found'
-        }`,
+        `VIOLATION/UNKNOWN Top 10 verdict(s) without matching numbered issue in section 4: ${missingRefs.join(', ')}`,
       );
     }
   }

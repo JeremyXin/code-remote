@@ -149,6 +149,7 @@ def main() -> None:
     if not repo or not pr_number:
         raise SystemExit("GITHUB_REPOSITORY and PR_NUMBER are required")
     if os.environ.get("DIFF_OUTCOME") == "cancelled" or os.environ.get("REVIEW_OUTCOME") == "cancelled":
+        print("Skipping PR review comment: workflow run was cancelled.")
         return
     validation_failed, review_failed, diff_failed = resolve_flags(
         os.environ.get("DIFF_OUTCOME", "success"),

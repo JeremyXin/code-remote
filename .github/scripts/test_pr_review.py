@@ -91,11 +91,25 @@ class PromptTests(unittest.TestCase):
                 pathlib.Path("REVIEW.md").write_text("r" * 60, encoding="utf-8")
                 pathlib.Path("PROJECT_CHECKLIST.md").write_text("p" * 60, encoding="utf-8")
                 pathlib.Path("CLAUDE.md").write_text("c" * 60, encoding="utf-8")
-                docs = pr_review.load_docs(["host/a.ts"], budget=100)
+                docs = pr_review.load_docs(["host/a.ts"], budget=400)
                 joined = "\n".join(docs)
                 self.assertIn("omitted due to budget", joined)
                 self.assertIn("CLAUDE.md", joined)
-                self.assertIn("mark any checklist item that depends on them as unknown", joined.lower())
+                self.assertIn("mark dependent checklist items unknown", joined.lower())
+                self.assertLessEqual(sum(len(d.encode("utf-8")) for d in docs), 400)
+            finally:
+                os.chdir(old_cwd)
+
+    def test_load_docs_counts_utf8_bytes(self):
+        old_cwd = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                pathlib.Path("REVIEW.md").write_text("汉" * 50, encoding="utf-8")
+                docs = pr_review.load_docs(["host/a.ts"], budget=400)
+                joined = "\n".join(docs)
+                self.assertLessEqual(sum(len(d.encode("utf-8")) for d in docs), 400)
+                self.assertIn("omitted due to budget", joined)
             finally:
                 os.chdir(old_cwd)
 
@@ -108,8 +122,11 @@ class PromptTests(unittest.TestCase):
         self.assertEqual(pr_review.read_optional("does-not-exist.txt"), "")
         with tempfile.TemporaryDirectory() as tmp:
             path = pathlib.Path(tmp) / "sample.txt"
-            path.write_text("abcdef", encoding="utf-8")
-            self.assertEqual(pr_review.read_optional(str(path), limit=3), "abc\n[truncated at 3 bytes]")
+            path.write_text("x" * 100, encoding="utf-8")
+            truncated = pr_review.read_optional(str(path), limit=40)
+            self.assertTrue(truncated.endswith("[truncated at 40 bytes]"))
+            self.assertLessEqual(len(truncated.encode("utf-8")), 40)
+            self.assertEqual(pr_review.read_optional(str(path), limit=5), "")
 
 
 class MainTests(unittest.TestCase):

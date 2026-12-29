@@ -91,6 +91,6 @@ jobs:
           EMPTY_DIFF: ${{ steps.diff.outputs.empty }}
         run: python3 .github/scripts/post_pr_comment.py
 
-      - name: Fail on invalid review report
-        if: steps.validate.outcome == 'failure'
+      - name: Fail on invalid or missing review report
+        if: always() && steps.diff.outputs.empty != 'true' && steps.validate.outcome != 'success'
         run: exit 1

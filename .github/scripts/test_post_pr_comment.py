@@ -310,10 +310,10 @@ class ResolveFlagsTests(unittest.TestCase):
     def test_empty_diff_and_validation_failure_matrix(self):
         cases = [
             (("success", "skipped", "skipped", True), (False, False, False, False)),
-            (("success", "skipped", "skipped", False), (False, False, False, True)),
+            (("success", "skipped", "skipped", False), (False, True, False, False)),
             (("success", "success", "failure", False), (True, False, False, False)),
             (("success", "success", "success", False), (False, False, False, False)),
-            (("success", "skipped", "failure", False), (True, False, False, True)),
+            (("success", "skipped", "failure", False), (True, True, False, False)),
         ]
         for args, expected in cases:
             self.assertEqual(tuple(post_pr_comment.resolve_flags(*args)), expected, args)

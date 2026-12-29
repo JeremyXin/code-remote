@@ -71,10 +71,13 @@ def resolve_flags(
     empty_diff: bool = False,
 ) -> ReviewFlags:
     diff_failed = diff_outcome in ("failure", "cancelled")
-    review_failed = review_outcome in ("failure", "cancelled") or diff_failed
-    skipped = diff_outcome == "skipped" or (
+    review_skipped_with_diff = (
         diff_outcome == "success" and review_outcome == "skipped" and not empty_diff
     )
+    review_failed = (
+        review_outcome in ("failure", "cancelled") or diff_failed or review_skipped_with_diff
+    )
+    skipped = diff_outcome == "skipped"
     return ReviewFlags(validation_outcome == "failure", review_failed, diff_failed, skipped)
 
 

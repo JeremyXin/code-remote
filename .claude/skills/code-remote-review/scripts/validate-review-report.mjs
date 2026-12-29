@@ -166,7 +166,7 @@ if (legacy) {
   for (const line of summaryLines) {
     const cells = line.split('|').map((c) => c.trim());
     if (cells.length < 7 || !/^\d+$/.test(cells[1])) continue;
-    const sev = cells[5].toLowerCase();
+    const sev = cells[cells.length - 4].toLowerCase();
     if (sev === 'critical') issueCounts.Critical += 1;
     else if (sev === 'major') issueCounts.Major += 1;
     else if (sev === 'minor') issueCounts.Minor += 1;

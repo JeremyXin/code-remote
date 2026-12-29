@@ -105,7 +105,7 @@ def post_comment(
         if not review.strip():
             review = SKIPPED_NOTE
     elif review_failed:
-        review = f"{REVIEW_FAILED_NOTE}\n\n{review}" if review.strip() else REVIEW_FAILED_NOTE
+        review = REVIEW_FAILED_NOTE + (f"\n\n> {reason}" if reason else "")
     elif not review.strip():
         review = EMPTY_DIFF_NOTE
     if validation_failed:

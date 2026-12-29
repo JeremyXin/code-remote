@@ -264,6 +264,23 @@ test('rejects UNKNOWN verdict and wrong issue number references', () => {
   assert.match(wrongResult.stdout, /5->Issue 7/);
 });
 
+test('tolerates unescaped pipes in issue text when reading severity column', () => {
+  const report = cfReport({
+    major: 1,
+    minor: 2,
+    issue: [
+      '| 1 | Bad `^\\|\\s*\\d+\\s*\\|` regex | standards | `a.ts:1` | Major | No | Yes |',
+      '| 2 | Minor one | tests | `a.ts:2` | Minor | No | No |',
+      '| 3 | Minor two | docs | `a.ts:3` | Minor | No | No |',
+    ].join('\n'),
+  }).replace(
+    '### 4.2 Details\n\nNone.',
+    '### 4.2 Details\n\n#### Issue 1 (blocking): Bad regex\n\n- **Location:** `a.ts:1`\n- **Problem:** bad\n- **Trigger / Failure scenario:** static\n- **Best improvement:** fix it\n- **Severity:** Major\n- **Blocking:** Yes',
+  );
+  const result = validate(report);
+  assert.equal(result.status, 0, result.stdout);
+});
+
 test('rejects Severity summary counts that disagree with 4.1 issue rows', () => {
   const broken = cfReport({
     issue: '| 1 | Secret leak | security | `a.ts:1` | Critical | No | Yes |',

@@ -245,7 +245,7 @@ class PostCommentTests(unittest.TestCase):
                     )
                 body = pathlib.Path("review-post.md").read_text(encoding="utf-8")
                 self.assertIn(post_pr_comment.REVIEW_FAILED_NOTE, body)
-                self.assertIn("fetch failed", body)
+                self.assertNotIn("fetch failed", body)
             finally:
                 os.chdir(old_cwd)
 
@@ -277,6 +277,26 @@ class PostCommentTests(unittest.TestCase):
                 ):
                     post_pr_comment.main()
                 self.assertIn(post_pr_comment.EMPTY_DIFF_NOTE, captured["body"])
+            finally:
+                os.chdir(old_cwd)
+
+    def test_review_failure_discards_partial_or_stale_report(self):
+        old_cwd = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                pathlib.Path("review.md").write_text("# Review: stale report\n", encoding="utf-8")
+                with mock.patch.object(
+                    post_pr_comment.subprocess,
+                    "run",
+                    return_value=mock.Mock(returncode=0, stdout="", stderr=""),
+                ):
+                    post_pr_comment.post_comment(
+                        "owner/repo", "8", "abc123", review_failed=True, work_dir=tmp
+                    )
+                body = pathlib.Path("review-post.md").read_text(encoding="utf-8")
+                self.assertIn(post_pr_comment.REVIEW_FAILED_NOTE, body)
+                self.assertNotIn("stale report", body)
             finally:
                 os.chdir(old_cwd)
 

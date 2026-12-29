@@ -20,10 +20,10 @@ def build_comment(review: str, head_sha: str) -> str:
     return f"{MARKER}\n## 🤖 AI Code Review\n\n_Commit: `{head_sha}`_\n\n{review}\n"
 
 
-def lookup_comment_id(repo: str, pr_number: str) -> str:
+def lookup_comment_ids(repo: str, pr_number: str) -> list[str]:
     jq = (
         '.[] | select(.user.login == "github-actions[bot]" '
-        'and (.body | startswith("<!-- pr-review-bot -->"))) | .id'
+        'and (.body | contains("<!-- pr-review-bot -->"))) | .id'
     )
     result = subprocess.run(
         [
@@ -41,14 +41,12 @@ def lookup_comment_id(repo: str, pr_number: str) -> str:
         raise SystemExit(
             f"Failed to look up existing PR review comment: {result.stderr.strip()}"
         )
-    ids = [line.strip() for line in result.stdout.splitlines() if line.strip()]
-    return ids[-1] if ids else ""
+    return [line.strip() for line in result.stdout.splitlines() if line.strip()]
 
 
 def resolve_flags(
-    diff_outcome: str, review_outcome: str, validation_outcome: str, empty_diff: bool
+    diff_outcome: str, review_outcome: str, validation_outcome: str
 ) -> tuple[bool, bool]:
-    del empty_diff  # kept for signature stability; diff failures always mark review_failed
     review_failed = review_outcome in ("failure", "cancelled") or diff_outcome != "success"
     return validation_outcome == "failure", review_failed
 
@@ -65,7 +63,10 @@ def post_comment(
     review_file = pathlib.Path(review_path)
     review = review_file.read_text(encoding="utf-8") if review_file.exists() else ""
     if review_failed:
-        review = f"{REVIEW_FAILED_NOTE}\n\n{review}" if review.strip() else REVIEW_FAILED_NOTE
+        if not review.strip():
+            review = REVIEW_FAILED_NOTE
+        elif "pr review failed" not in review.lower():
+            review = f"{REVIEW_FAILED_NOTE}\n\n{review}"
     elif not review.strip():
         review = EMPTY_DIFF_NOTE
     if validation_failed:
@@ -80,8 +81,9 @@ def post_comment(
         post_path = out_dir / "review-post.md"
         payload_path = out_dir / "comment-payload.json"
         post_path.write_text(body, encoding="utf-8")
-        comment_id = lookup_comment_id(repo, pr_number)
-        if comment_id:
+        comment_ids = lookup_comment_ids(repo, pr_number)
+        if comment_ids:
+            comment_id = comment_ids[0]
             payload_path.write_text(
                 json.dumps({"body": body}, ensure_ascii=False), encoding="utf-8"
             )
@@ -102,6 +104,22 @@ def post_comment(
                 raise SystemExit(
                     f"Failed to update PR review comment {comment_id}: {result.stderr.strip()}"
                 )
+            for duplicate_id in comment_ids[1:]:
+                result = subprocess.run(
+                    [
+                        "gh",
+                        "api",
+                        "--method",
+                        "DELETE",
+                        f"repos/{repo}/issues/comments/{duplicate_id}",
+                    ],
+                    capture_output=True,
+                    text=True,
+                )
+                if result.returncode != 0:
+                    raise SystemExit(
+                        f"Failed to delete duplicate PR review comment {duplicate_id}: {result.stderr.strip()}"
+                    )
         else:
             result = subprocess.run(
                 ["gh", "pr", "comment", str(pr_number), "--body-file", str(post_path)],
@@ -124,7 +142,6 @@ def main() -> None:
         os.environ.get("DIFF_OUTCOME", "success"),
         os.environ.get("REVIEW_OUTCOME", "success"),
         os.environ.get("VALIDATION_OUTCOME", "success"),
-        os.environ.get("EMPTY_DIFF") == "true",
     )
     post_comment(
         repo,

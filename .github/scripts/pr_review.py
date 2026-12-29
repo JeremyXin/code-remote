@@ -33,6 +33,8 @@ def doc_paths_for(changed_files: list[str]) -> list[str]:
         for path in changed_files
     ):
         doc_paths.append(".claude/skills/code-remote-review/references/typescript.md")
+    if any(path.endswith(".py") for path in changed_files):
+        doc_paths.append(".claude/skills/code-remote-review/references/python.md")
     return doc_paths
 
 

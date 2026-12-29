@@ -179,8 +179,13 @@ if (legacy) {
   const scopeNoteLine = lines.find((l) => /^-\s*Review scope note:/i.test(l)) || '';
   if (!scopeNoteLine) {
     fail('missing "Review scope note:" in Basic information');
-  } else if (!/未执行|无法执行|没有执行|\b(not|no|none|never|without|skipped?)\b|n't/i.test(scopeNoteLine)) {
-    fail('Review scope note must state what was not run (or that no tests/commands were executed)');
+  } else {
+    const hasNegation = /未执行|无法执行|没有执行|\b(not|no|none|never|without|skipped?)\b|n't/i.test(scopeNoteLine);
+    const claimsExecution =
+      /\b(tests?|commands?|checks?)\b[^.;]*(executed|run|passed|succeeded)/i.test(scopeNoteLine) && !hasNegation;
+    if (claimsExecution) {
+      fail('Review scope note claims tests/commands ran; state what was not run instead');
+    }
   }
   if ((critical ?? 0) + (major ?? 0) > 0) {
     if (!/\.\w+:[0-9]+|文件:[0-9]+|文件:\s*[0-9]+/.test(trimmed)) {

@@ -185,6 +185,15 @@ test('accepts paraphrased not-run scope notes', () => {
   }
 });
 
+test('accepts a scope note that makes no execution claim', () => {
+  const report = cfReport().replace(
+    /^-\s*Review scope note:.*$/m,
+    '- Review scope note: 1 diff pass; files examined 1/1; mode: standard.',
+  );
+  const result = validate(report);
+  assert.equal(result.status, 0, result.stdout);
+});
+
 test('rejects a scope note claiming tests were executed without a not-run statement', () => {
   const broken = cfReport().replace('no tests or commands were executed', 'unit tests were executed successfully');
   const result = validate(broken);

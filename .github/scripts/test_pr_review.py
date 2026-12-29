@@ -55,6 +55,9 @@ class PromptTests(unittest.TestCase):
         self.assertNotIn(".claude/skills/code-remote-review/references/typescript.md", markdown)
         script = pr_review.doc_paths_for([".claude/skills/code-remote-review/scripts/foo.mjs"])
         self.assertIn(".claude/skills/code-remote-review/references/typescript.md", script)
+        python = pr_review.doc_paths_for([".github/scripts/pr_review.py"])
+        self.assertIn(".claude/skills/code-remote-review/references/python.md", python)
+        self.assertNotIn(".claude/skills/code-remote-review/references/typescript.md", python)
 
     def test_build_prompt_embeds_metadata_template_rules_and_diff(self):
         meta = {"title": "feat: test", "head_sha": "abc123", "base_sha": "def456"}

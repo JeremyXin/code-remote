@@ -46,7 +46,7 @@ jobs:
             git fetch --no-tags origin "${BASE_SHA}" 2>/dev/null || true
           fi
           if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
-            git fetch --no-tags origin "${{ github.base_ref }}" 2>/dev/null || true
+            git fetch --no-tags origin "$BASE_REF" 2>/dev/null || true
           fi
           if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
             echo "> **PR review skipped:** unable to fetch base commit \`${BASE_SHA}\`; the PR diff could not be computed." > review.md
@@ -65,12 +65,28 @@ jobs:
           fi
 
       - name: Call DeepSeek for review
+        id: review
         if: steps.diff.outputs.empty != 'true'
         run: python3 .github/scripts/pr_review.py
 
       - name: Validate review report
+        id: validate
         if: steps.diff.outputs.empty != 'true'
+        continue-on-error: true
         run: node .claude/skills/code-remote-review/scripts/validate-review-report.mjs review.md
 
       - name: Post review comment to PR
+        if: |
+          always() && (
+            steps.diff.outputs.empty == 'true' ||
+            steps.review.outcome == 'success' ||
+            steps.review.outcome == 'failure'
+          )
+        env:
+          REVIEW_OUTCOME: ${{ steps.review.outcome }}
+          VALIDATION_OUTCOME: ${{ steps.validate.outcome }}
         run: python3 .github/scripts/post_pr_comment.py
+
+      - name: Fail on invalid review report
+        if: steps.validate.outcome == 'failure'
+        run: exit 1

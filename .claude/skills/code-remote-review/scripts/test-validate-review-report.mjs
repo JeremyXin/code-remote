@@ -235,6 +235,26 @@ test('rejects VIOLATION/UNKNOWN Top 10 verdict without a matching numbered issue
   assert.equal(fixedResult.status, 0, fixedResult.stdout);
 });
 
+test('rejects UNKNOWN verdict and wrong issue number references', () => {
+  const unknown = cfReport().replace('| 5 | Check 5 | PASS | `a.ts:5` |', '| 5 | Check 5 | UNKNOWN | `a.ts:5` |');
+  const unknownResult = validate(unknown);
+  assert.equal(unknownResult.status, 1);
+  assert.match(unknownResult.stdout, /without matching numbered issue/);
+
+  const wrongRef = cfReport({
+    major: 1,
+    issue: '| 1 | Check 5 violation | security | `a.ts:5` | Major | No | Yes |',
+  })
+    .replace('| 5 | Check 5 | PASS | `a.ts:5` |', '| 5 | Check 5 | VIOLATION | Issue 7: see above |')
+    .replace(
+      '### 4.2 Details\n\nNone.',
+      '### 4.2 Details\n\n#### Issue 1 (blocking): Check 5 violation\n\n- **Location:** `a.ts:5`\n- **Problem:** bad\n- **Trigger / Failure scenario:** static\n- **Best improvement:** fix it\n- **Severity:** Major\n- **Blocking:** Yes',
+    );
+  const wrongResult = validate(wrongRef);
+  assert.equal(wrongResult.status, 1);
+  assert.match(wrongResult.stdout, /5->Issue 7/);
+});
+
 test('bot template and local report template keep the same section numbering', () => {
   const bot = fs.readFileSync(path.join(repoRoot, '.github/scripts/pr_review_template.md'), 'utf8');
   const local = fs.readFileSync(

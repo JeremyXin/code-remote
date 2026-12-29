@@ -125,10 +125,12 @@ class MainTests(unittest.TestCase):
                 pathlib.Path("pr-stat.txt").write_text("1 file changed", encoding="utf-8")
                 pathlib.Path("pr-files.txt").write_text("x.py\n", encoding="utf-8")
                 pathlib.Path("pr-unreviewed.txt").write_text("big.ts\n", encoding="utf-8")
+                pathlib.Path("REVIEW.md").write_text("review-rule-marker", encoding="utf-8")
                 env = {
                     "DEEPSEEK_API_KEY": "test-key",
                     "DEEPSEEK_BASE_URL": "https://api.example.test",
                     "DEEPSEEK_MODEL": "deepseek-flash",
+                    "PR_BODY": "a" * 4100 + "TAIL_MARKER",
                 }
                 with (
                     mock.patch.dict(os.environ, env, clear=False),
@@ -140,6 +142,10 @@ class MainTests(unittest.TestCase):
                 self.assertEqual(captured["payload"]["thinking"], {"type": "disabled"})
                 self.assertEqual(captured["payload"]["max_tokens"], 16384)
                 self.assertIn("Bearer test-key", captured["headers"].values())
+                prompt = captured["payload"]["messages"][1]["content"]
+                self.assertIn("a" * 4000, prompt)
+                self.assertNotIn("TAIL_MARKER", prompt)
+                self.assertIn("review-rule-marker", prompt)
                 self.assertEqual(pathlib.Path("review.md").read_text(encoding="utf-8"), "# Review: ok")
             finally:
                 os.chdir(old_cwd)

@@ -73,36 +73,4 @@ jobs:
         run: node .claude/skills/code-remote-review/scripts/validate-review-report.mjs review.md
 
       - name: Post review comment to PR
-        run: |
-          if [ ! -f review.md ]; then
-            echo "No code changes to review in this PR (empty diff)." > review.md
-          fi
-          {
-            echo "<!-- pr-review-bot -->"
-            echo "## 🤖 AI Code Review"
-            echo
-            echo "_Commit: \`${HEAD_SHA}\`_"
-            echo
-            cat review.md
-          } > review-post.md
-          if ! gh api "repos/${{ github.repository }}/issues/$PR_NUMBER/comments" \
-            --paginate --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-review-bot -->"))) | .id' > comment-ids.txt; then
-            echo "Failed to look up existing PR review comment." >&2
-            exit 1
-          fi
-          COMMENT_ID=$(tail -1 comment-ids.txt)
-          if [ -n "$COMMENT_ID" ]; then
-            python3 - <<'PY'
-          import json
-          import pathlib
-
-          body = pathlib.Path("review-post.md").read_text(encoding="utf-8")
-          pathlib.Path("comment-payload.json").write_text(
-              json.dumps({"body": body}, ensure_ascii=False), encoding="utf-8"
-          )
-          PY
-            gh api --method PATCH "repos/${{ github.repository }}/issues/comments/$COMMENT_ID" \
-              --input comment-payload.json >/dev/null
-          else
-            gh pr comment "$PR_NUMBER" --body-file review-post.md
-          fi
+        run: python3 .github/scripts/post_pr_comment.py

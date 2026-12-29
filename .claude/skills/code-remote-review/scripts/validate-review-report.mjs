@@ -121,11 +121,7 @@ if (legacy) {
   const scopeNoteLine = lines.find((l) => /^-\s*Review scope note:/i.test(l)) || '';
   if (!scopeNoteLine) {
     fail('missing "Review scope note:" in Basic information');
-  } else if (
-    !/未执行|not executed|not run|no tests|no commands|cannot be run|无法执行|not available|没有执行/i.test(
-      scopeNoteLine,
-    )
-  ) {
+  } else if (!/未执行|无法执行|没有执行|\b(not|no|none|never|without|skipped?)\b|n't/i.test(scopeNoteLine)) {
     fail('Review scope note must state what was not run (or that no tests/commands were executed)');
   }
   if ((critical ?? 0) + (major ?? 0) > 0) {

@@ -10,7 +10,17 @@ def read_optional(path: str, limit: int = 14000) -> str:
     file_path = pathlib.Path(path)
     if not file_path.exists():
         return ""
-    return file_path.read_text(encoding="utf-8", errors="ignore")[:limit]
+    text = file_path.read_text(encoding="utf-8", errors="ignore")
+    if len(text) > limit:
+        return text[:limit] + f"\n[truncated at {limit} chars]"
+    return text
+
+
+def read_required(path: str) -> str:
+    file_path = pathlib.Path(path)
+    if not file_path.exists():
+        raise SystemExit(f"Missing {path}; the diff generation step did not produce it")
+    return file_path.read_text(encoding="utf-8", errors="ignore")
 
 
 def doc_paths_for(changed_files: list[str]) -> list[str]:
@@ -110,8 +120,8 @@ def main() -> None:
     if not key:
         raise SystemExit("DEEPSEEK_API_KEY secret is not configured")
 
-    diff = pathlib.Path("pr.diff.capped").read_text(encoding="utf-8", errors="ignore")
-    stat = pathlib.Path("pr-stat.txt").read_text(encoding="utf-8", errors="ignore")
+    diff = read_required("pr.diff.capped")
+    stat = read_required("pr-stat.txt")
     files_text = read_optional("pr-files.txt", limit=20000)
     changed_files = [line.strip() for line in files_text.splitlines() if line.strip()]
     template = read_optional(".github/scripts/pr_review_template.md", limit=20000)

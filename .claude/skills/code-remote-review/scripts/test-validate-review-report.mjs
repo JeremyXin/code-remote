@@ -171,6 +171,18 @@ test('rejects critical findings without evidence fields', () => {
   assert.match(result.stdout, /failure scenario|suggested fix|Location/);
 });
 
+test('accepts paraphrased not-run scope notes', () => {
+  for (const note of [
+    '1 diff pass; tests were skipped in this environment; files examined 1/1.',
+    '1 diff pass; None; files examined 1/1.',
+    '1 diff pass; commands could not be run here; files examined 1/1.',
+  ]) {
+    const report = cfReport().replace(/^-\s*Review scope note:.*$/m, `- Review scope note: ${note}`);
+    const result = validate(report);
+    assert.equal(result.status, 0, `${note}\n${result.stdout}`);
+  }
+});
+
 test('rejects a scope note claiming tests were executed without a not-run statement', () => {
   const broken = cfReport().replace('no tests or commands were executed', 'unit tests were executed successfully');
   const result = validate(broken);

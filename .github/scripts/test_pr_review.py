@@ -80,12 +80,17 @@ class PromptTests(unittest.TestCase):
         self.assertIn("<untrusted_diff>", prompt)
         self.assertLess(prompt.index("<untrusted_pr_metadata>"), prompt.index('"title": "feat: test"'))
 
+    def test_read_required_rejects_missing_file(self):
+        with self.assertRaises(SystemExit) as ctx:
+            pr_review.read_required("does-not-exist.txt")
+        self.assertIn("Missing does-not-exist.txt", str(ctx.exception))
+
     def test_read_optional_missing_and_truncation(self):
         self.assertEqual(pr_review.read_optional("does-not-exist.txt"), "")
         with tempfile.TemporaryDirectory() as tmp:
             path = pathlib.Path(tmp) / "sample.txt"
             path.write_text("abcdef", encoding="utf-8")
-            self.assertEqual(pr_review.read_optional(str(path), limit=3), "abc")
+            self.assertEqual(pr_review.read_optional(str(path), limit=3), "abc\n[truncated at 3 chars]")
 
 
 class MainTests(unittest.TestCase):

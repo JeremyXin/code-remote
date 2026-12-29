@@ -40,6 +40,12 @@ class SplitDiffTests(unittest.TestCase):
         self.assertEqual(kept, "")
         self.assertEqual(skipped, ["huge.ts"])
 
+    def test_exact_cap_boundary_is_kept(self):
+        chunk = "diff --git a/a.ts b/a.ts\n+one\n"
+        kept, skipped = split_pr_diff.split_diff(chunk, cap=len(chunk.encode("utf-8")))
+        self.assertEqual(kept, chunk)
+        self.assertEqual(skipped, [])
+
     def test_empty_input(self):
         kept, skipped = split_pr_diff.split_diff("", cap=100)
         self.assertEqual(kept, "")

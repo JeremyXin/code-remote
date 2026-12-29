@@ -170,7 +170,7 @@ class MainTests(unittest.TestCase):
                 }
                 with (
                     mock.patch.dict(os.environ, env, clear=False),
-                    mock.patch.object(pr_review.urllib.request, "urlopen", side_effect=fake_urlopen),
+                    mock.patch.object(pr_review, "_urlopen", side_effect=fake_urlopen),
                 ):
                     pr_review.main()
                 self.assertEqual(captured["url"], "https://api.example.test/chat/completions")
@@ -178,6 +178,7 @@ class MainTests(unittest.TestCase):
                 self.assertEqual(captured["payload"]["thinking"], {"type": "disabled"})
                 self.assertEqual(captured["payload"]["max_tokens"], 16384)
                 self.assertIn("Bearer test-key", captured["headers"].values())
+                self.assertEqual(captured["headers"].get("User-agent"), "code-remote-pr-review/1.0")
                 prompt = captured["payload"]["messages"][1]["content"]
                 self.assertIn("a" * 4000, prompt)
                 self.assertNotIn("TAIL_MARKER", prompt)
@@ -201,7 +202,7 @@ class MainTests(unittest.TestCase):
                 }
                 with (
                     mock.patch.dict(os.environ, env, clear=False),
-                    mock.patch.object(pr_review.urllib.request, "urlopen", side_effect=error),
+                    mock.patch.object(pr_review, "_urlopen", side_effect=error),
                 ):
                     pr_review.main()
             finally:

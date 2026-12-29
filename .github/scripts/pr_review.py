@@ -142,13 +142,28 @@ IMPORTANT SECURITY BOUNDARY:
 """
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise urllib.error.HTTPError(
+            req.full_url, code, "Unexpected redirect; refusing to forward Authorization", headers, fp
+        )
+
+
+def _urlopen(request: urllib.request.Request):
+    opener = urllib.request.build_opener(_NoRedirectHandler)
+    return opener.open(request, timeout=240)
+
+
 def parse_review_response(body: dict) -> str:
     try:
         choice = body["choices"][0]
+        if not isinstance(choice, dict):
+            raise TypeError("choice is not an object")
         content = choice["message"]["content"]
-    except (KeyError, IndexError, TypeError):
+        finish_reason = choice.get("finish_reason")
+    except (KeyError, IndexError, TypeError, AttributeError):
         raise SystemExit(f"Unexpected DeepSeek response body: {json.dumps(body)[:1000]}")
-    if choice.get("finish_reason") == "length":
+    if finish_reason == "length":
         raise SystemExit("DeepSeek review was truncated (finish_reason=length); increase max_tokens")
     if not isinstance(content, str) or not content.strip():
         raise SystemExit("DeepSeek returned an empty review")
@@ -206,13 +221,14 @@ def main() -> None:
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {key}",
+            "User-Agent": "code-remote-pr-review/1.0",
         },
     )
     try:
-        with urllib.request.urlopen(request, timeout=240) as response:
+        with _urlopen(request) as response:
             body = json.load(response)
     except urllib.error.HTTPError as err:
-        detail = err.read().decode("utf-8", errors="ignore")[:1000]
+        detail = err.read().decode("utf-8", errors="ignore")[:200]
         raise SystemExit(f"DeepSeek API failed: HTTP {err.code}: {detail}")
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as err:
         raise SystemExit(f"DeepSeek API request failed: {err}")

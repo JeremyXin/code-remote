@@ -91,19 +91,15 @@ def post_comment(
 ) -> None:
     review_file = pathlib.Path(review_path)
     review = review_file.read_text(encoding="utf-8") if review_file.exists() else ""
+    reason_file = pathlib.Path("review-failure.txt")
+    reason = reason_file.read_text(encoding="utf-8").strip() if reason_file.exists() else ""
     if diff_failed:
-        if not review.strip():
-            review = DIFF_FAILED_NOTE
-        elif "pr review failed" not in review.lower():
-            review = f"{DIFF_FAILED_NOTE}\n\n{review}"
+        review = DIFF_FAILED_NOTE + (f"\n\n> {reason}" if reason else "")
     elif skipped:
         if not review.strip():
             review = SKIPPED_NOTE
     elif review_failed:
-        if not review.strip():
-            review = REVIEW_FAILED_NOTE
-        elif "pr review failed" not in review.lower():
-            review = f"{REVIEW_FAILED_NOTE}\n\n{review}"
+        review = f"{REVIEW_FAILED_NOTE}\n\n{review}" if review.strip() else REVIEW_FAILED_NOTE
     elif not review.strip():
         review = EMPTY_DIFF_NOTE
     if validation_failed:

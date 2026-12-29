@@ -171,6 +171,13 @@ test('rejects critical findings without evidence fields', () => {
   assert.match(result.stdout, /failure scenario|suggested fix|Location/);
 });
 
+test('rejects a scope note claiming tests were executed without a not-run statement', () => {
+  const broken = cfReport().replace('no tests or commands were executed', 'unit tests were executed successfully');
+  const result = validate(broken);
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /Review scope note/);
+});
+
 test('rejects stub replies', () => {
   const result = validate('已完成');
   assert.equal(result.status, 1);

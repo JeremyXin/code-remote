@@ -113,11 +113,15 @@ if (legacy) {
   if (verdictRows.length < 10) {
     fail(`Top 10 checklist table incomplete: found ${verdictRows.length} verdict rows, expected >= 10`);
   }
-  if (!/^-\s*Review scope note:/im.test(trimmed)) {
+  const scopeNoteLine = lines.find((l) => /^-\s*Review scope note:/i.test(l)) || '';
+  if (!scopeNoteLine) {
     fail('missing "Review scope note:" in Basic information');
-  }
-  if (!/未执行|Not executed|not executed|not run|no tests|were executed|无法执行/i.test(trimmed)) {
-    fail('missing "未执行" / "not run" note in Review scope note or report');
+  } else if (
+    !/未执行|not executed|not run|no tests|no commands|cannot be run|无法执行|not available|没有执行/i.test(
+      scopeNoteLine,
+    )
+  ) {
+    fail('Review scope note must state what was not run (or that no tests/commands were executed)');
   }
   if ((critical ?? 0) + (major ?? 0) > 0) {
     if (!/\.\w+:[0-9]+|文件:[0-9]+|文件:\s*[0-9]+/.test(trimmed)) {

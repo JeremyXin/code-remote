@@ -3,6 +3,25 @@ import pathlib
 CAP_BYTES = 160000
 
 
+def _path_from_chunk(lines: list[str]) -> str:
+    for prefix in ("+++ ", "--- "):
+        for line in lines:
+            if not line.startswith(prefix):
+                continue
+            value = line[4:].strip()
+            if value == "/dev/null":
+                continue
+            value = value.strip('"')
+            if value.startswith(("a/", "b/")):
+                return value[2:]
+            return value
+    if lines and lines[0].startswith("diff --git "):
+        rest = lines[0][len("diff --git ") :]
+        if " b/" in rest:
+            return rest.split(" b/", 1)[1].strip().strip('"')
+    return "unknown"
+
+
 def split_diff(raw: str, cap: int = CAP_BYTES) -> tuple[str, list[str]]:
     """Keep whole per-file diff chunks up to cap bytes; return kept text and skipped file paths."""
     chunks: list[str] = []
@@ -21,8 +40,7 @@ def split_diff(raw: str, cap: int = CAP_BYTES) -> tuple[str, list[str]]:
     size = 0
     for chunk in chunks:
         lines = chunk.splitlines()
-        first = lines[0] if lines else ""
-        path = first.split(" b/", 1)[1].strip() if " b/" in first else "unknown"
+        path = _path_from_chunk(lines)
         chunk_bytes = len(chunk.encode("utf-8"))
         if size + chunk_bytes <= cap:
             kept.append(chunk)

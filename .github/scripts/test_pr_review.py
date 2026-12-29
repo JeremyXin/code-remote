@@ -63,6 +63,10 @@ class PromptTests(unittest.TestCase):
         self.assertIn("Follow the repository review rules", prompt)
         self.assertIn("big-file.ts", prompt)
         self.assertIn("NOT included in the diff", prompt)
+        self.assertIn("UNTRUSTED DATA", prompt)
+        self.assertIn("<untrusted_pr_metadata>", prompt)
+        self.assertIn("<untrusted_diff>", prompt)
+        self.assertLess(prompt.index("<untrusted_pr_metadata>"), prompt.index('"title": "feat: test"'))
 
     def test_read_optional_missing_and_truncation(self):
         self.assertEqual(pr_review.read_optional("does-not-exist.txt"), "")

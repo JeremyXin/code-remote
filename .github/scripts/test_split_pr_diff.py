@@ -21,6 +21,17 @@ class SplitDiffTests(unittest.TestCase):
         self.assertNotIn("big.ts", kept)
         self.assertEqual(skipped, ["big.ts"])
 
+    def test_extracts_path_fallback_for_quoted_and_deleted_files(self):
+        quoted = (
+            "diff --git \"a/dir/with space.ts\" \"b/dir/with space.ts\"\n"
+            "--- \"a/dir/with space.ts\"\n"
+            "+++ \"b/dir/with space.ts\"\n+small\n"
+        )
+        deleted = "diff --git a/old.ts b/old.ts\ndeleted file mode 100644\n--- a/old.ts\n+++ /dev/null\n-x\n"
+        kept, skipped = split_pr_diff.split_diff(quoted + deleted, cap=1)
+        self.assertEqual(kept, "")
+        self.assertEqual(skipped, ["dir/with space.ts", "old.ts"])
+
     def test_empty_input(self):
         kept, skipped = split_pr_diff.split_diff("", cap=100)
         self.assertEqual(kept, "")

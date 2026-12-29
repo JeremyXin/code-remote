@@ -5,6 +5,13 @@ import urllib.error
 import urllib.request
 
 
+def read_optional(path: str, limit: int = 12000) -> str:
+    file_path = pathlib.Path(path)
+    if not file_path.exists():
+        return ""
+    return file_path.read_text(encoding="utf-8", errors="ignore")[:limit]
+
+
 def main() -> None:
     base = (os.environ.get("DEEPSEEK_BASE_URL") or "https://api.deepseek.com").rstrip("/")
     model = os.environ.get("DEEPSEEK_MODEL") or "deepseek-flash"
@@ -14,27 +21,61 @@ def main() -> None:
 
     diff = pathlib.Path("pr.diff.capped").read_text(encoding="utf-8", errors="ignore")
     stat = pathlib.Path("pr-stat.txt").read_text(encoding="utf-8", errors="ignore")
+    files_text = read_optional("pr-files.txt", limit=20000)
+    changed_files = [line.strip() for line in files_text.splitlines() if line.strip()]
 
     docs = []
-    for name in ("REVIEW.md", "PROJECT_CHECKLIST.md"):
-        path = pathlib.Path(name)
-        if path.exists():
-            docs.append(f"### {name}\n{path.read_text(encoding='utf-8')[:12000]}")
+    doc_paths = [
+        "REVIEW.md",
+        "PROJECT_CHECKLIST.md",
+        ".claude/skills/code-remote-review/references/report-template.md",
+    ]
+    if any(path.startswith("ios/") for path in changed_files):
+        doc_paths.append(".claude/skills/code-remote-review/references/swift.md")
+    if any(
+        path.startswith(("host/", "e2e/", "scripts/", ".claude/")) for path in changed_files
+    ):
+        doc_paths.append(".claude/skills/code-remote-review/references/typescript.md")
+    for name in doc_paths:
+        content = read_optional(name)
+        if content:
+            docs.append(f"### {name}\n{content}")
 
-    prompt = f"""你是 Code Remote 项目的代码审查机器人。请审查当前 PR 的改动。
-请对照下面的审查规范，输出一份中文结构化报告：
-- 第一行：Critical N / Major N / Minor N
-- 问题按严重级别分组，每条包含：文件:行、问题、失败场景、修复建议
-- 附：已检查未发现问题、未执行/无法判断项
-只做审查，不要修改代码；不要泛泛而谈，不要捏造未看到的代码。
+    prompt = f"""You are the Code Remote pull request review bot. Review the changes in this pull request.
+Follow the repository review contract below and produce the FULL structured review report in English.
 
-=== 仓库审查规范 ===
+Output format requirements (mirror `.claude/skills/code-remote-review/references/report-template.md`, translated to English):
+1. First line exactly: `Critical N / Major N / Minor N`
+2. Risk level: `Low | Medium | High — one-sentence rationale`
+3. Review scope: `base..head (PR diff); mode: standard | deep; topic: <topic if identifiable, else N/A>`
+4. Snapshot: changed files / diff stats (state when the diff was truncated)
+5. `## Top 10 checklist results` — a Markdown table with 10 rows corresponding to the Top 10 items in REVIEW.md; each row has `# | Item | Verdict (PASS / FAIL / N/A / UNKNOWN) | Evidence (file:line)`.
+6. `## Issues` with exactly these subsections (write `None` if empty, never omit):
+   - `### Critical`
+   - `### Major`
+   - `### Minor` (max 5)
+   Each finding: `- **C1/M1/m1 — Title**`, `Location: file:line`, `Problem`, `Failure scenario`, `Suggested fix`. Separate findings introduced by this PR from `Pre-existing` ones.
+7. `## Design / PROJECT_CHECKLIST alignment` — note deviations from topic design docs if identifiable (otherwise N/A) and checklist checks: state machine cancellation/reset, assertion uniqueness & negative control, fixture/temp cleanup, transient UI/screenshot same-run/coverage claims, other error/resource paths.
+8. `## Checked without issues`
+9. `## Not executed`
+
+Hard rules:
+- Every finding must cite `file:line`, a reproducible failure scenario, and a suggested fix. Mark guesses as `Inferred` and state the gap.
+- Merge similar issues into one finding; do not label nitpicks as Critical/Major.
+- Only review the provided diff and repository rules; never fabricate code you did not see.
+- Do not modify code; this is a review-only report.
+- Use a `deep` review mode when the diff touches auth/protocol/PTY/terminal/keyboard/state machines or exceeds 10 files / 500 lines; otherwise `standard`.
+
+=== Repository review rules ===
 {chr(10).join(docs)}
 
-=== 变更统计 ===
+=== Changed files ===
+{files_text}
+
+=== Diff stats ===
 {stat}
 
-=== Diff（超出上限可能被截断） ===
+=== Diff (may be truncated above the cap) ===
 {diff}
 """
 
@@ -43,7 +84,7 @@ def main() -> None:
         "messages": [
             {
                 "role": "system",
-                "content": "你是严谨的资深代码审查者，只基于给出的 diff 和规范输出结构化审查报告。",
+                "content": "You are a strict senior code reviewer. Base your review only on the provided diff and repository review rules, and output the structured English report.",
             },
             {"role": "user", "content": prompt},
         ],
@@ -68,11 +109,16 @@ def main() -> None:
     except urllib.error.HTTPError as err:
         detail = err.read().decode("utf-8", errors="ignore")[:1000]
         raise SystemExit(f"DeepSeek API failed: HTTP {err.code}: {detail}")
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as err:
+        raise SystemExit(f"DeepSeek API request failed: {err}")
 
-    content = body["choices"][0]["message"]["content"].strip()
-    if not content:
+    try:
+        content = body["choices"][0]["message"]["content"]
+    except (KeyError, IndexError, TypeError):
+        raise SystemExit(f"Unexpected DeepSeek response body: {json.dumps(body)[:1000]}")
+    if not isinstance(content, str) or not content.strip():
         raise SystemExit("DeepSeek returned an empty review")
-    pathlib.Path("review.md").write_text(content, encoding="utf-8")
+    pathlib.Path("review.md").write_text(content.strip(), encoding="utf-8")
 
 
 if __name__ == "__main__":

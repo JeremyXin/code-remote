@@ -1,0 +1,178 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const validator = path.join(path.dirname(fileURLToPath(import.meta.url)), 'validate-review-report.mjs');
+
+function validate(content) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'review-report-test-'));
+  const file = path.join(dir, 'report.md');
+  fs.writeFileSync(file, content, 'utf8');
+  try {
+    const result = spawnSync(process.execPath, [validator, file], { encoding: 'utf8' });
+    return { status: result.status, stdout: result.stdout + result.stderr };
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function section(name, lines = 1) {
+  return `### ${name}\n\n${Array.from({ length: lines }, (_, i) => `- item ${i}`).join('\n')}\n`;
+}
+
+function cfReport({ critical = 0, major = 0, minor = 0, issue = '' } = {}) {
+  const rows = Array.from({ length: 10 }, (_, i) => `| ${i + 1} | Check ${i + 1} | PASS | \`a.ts:${i + 1}\` |`).join(
+    '\n',
+  );
+  return `# Review: sample change
+
+Reviewed head: \`abc123\`
+
+## Basic information
+
+- Title: sample
+- Base → Head: \`aaa\` → \`bbb\` (mode: commit)
+- Intent: sample intent
+- Standards: REVIEW.md, PROJECT_CHECKLIST.md
+- Scope: \`+1 / -0\`, 1 files, 1 commits
+- Review time: 2026-12-29 12:00
+- Severity summary: Critical ${critical} / Major ${major} / Minor ${minor}
+- Review scope note: 1 diff pass; no tests or commands were executed; files examined 1/1.
+
+## What Problem Does This Change Solve?
+
+- **User pain point:** sample
+- **Fix approach:** sample
+- **One-sentence summary:** sample
+
+## Blast Radius & Risk
+
+| Dimension | Change | Impact | Reversibility |
+|---|---|---|---|
+| Data | None | None | Reversible |
+
+**Risk level:** Low
+**Rationale:** sample
+**Irreversible points:** None
+
+## 1. Code Change Review
+
+${section('1.1 Goal / Intent Alignment')}
+${section('1.2 Core Logic & Runtime Correctness')}
+${section('1.3 Compatibility & Contracts')}
+${section('1.4 Performance & Resources')}
+${section('1.5 Security')}
+
+## 2. Code Quality Assessment
+
+${section('2.1 Coding Standards & Architecture')}
+${section('2.2 Test Coverage & Stability')}
+${section('2.3 Documentation')}
+
+## 3. Project Checklist
+
+### 3.1 High-Risk Top 10
+
+| # | Check | Verdict | Evidence |
+|---|---|---|---|
+${rows}
+
+### 3.2 Conditional Trigger Surfaces
+
+| Surface | Verdict | Evidence |
+|---|---|---|
+| Architecture & layering | PASS | \`a.ts:1\` |
+
+## 4. Issues
+
+### 4.1 Summary
+
+${issue || 'No issues found.'}
+
+### 4.2 Details
+
+None.
+
+## 5. Merge Recommendation
+
+### Conclusion: Ready to merge
+
+### Blockers — must be fixed
+
+None
+
+### Recommended — non-blocking
+
+None
+
+### Risk
+
+- **Risk level:** Low
+- **Irreversible points:** None
+`;
+}
+
+test('accepts a valid cf-style report', () => {
+  const result = validate(cfReport());
+  assert.equal(result.status, 0, result.stdout);
+  assert.match(result.stdout, /format=cf/);
+});
+
+test('accepts a legacy compact report', () => {
+  const legacy = `Critical 0 / Major 0 / Minor 1
+
+风险等级：Low — sample
+审查范围：working tree vs HEAD；模式：standard
+
+## Top 10 checklist 结论
+
+${Array.from({ length: 10 }, (_, i) => `| ${i + 1} | 项 | PASS | 证据 |`).join('\n')}
+
+## Issues
+
+### Critical
+无
+
+### Major
+无
+
+### Minor（最多 5 条）
+- m1 — sample：位置 + 问题 + 建议
+
+## 已检查但未发现问题
+- 无
+
+## 未执行
+- 无
+`;
+  const result = validate(legacy);
+  assert.equal(result.status, 0, result.stdout);
+  assert.match(result.stdout, /format=legacy/);
+});
+
+test('rejects a report missing required cf sections', () => {
+  const broken = cfReport().replace(/## 5\. Merge Recommendation[\s\S]*$/, '');
+  const result = validate(broken);
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /Merge Recommendation/);
+});
+
+test('rejects critical findings without evidence fields', () => {
+  const broken = cfReport({
+    critical: 1,
+    issue: '| 1 | Missing evidence | runtime | `a.ts:1` | Critical | No | Yes |',
+  }).replace(/### 4\.2 Details[\s\S]*## 5\./, '### 4.2 Details\n\n#### Issue 1\n\n- **Problem:** bad\n\n## 5.');
+  const result = validate(broken);
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /failure scenario|suggested fix|Location/);
+});
+
+test('rejects stub replies', () => {
+  const result = validate('已完成');
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /too short|stub/);
+});

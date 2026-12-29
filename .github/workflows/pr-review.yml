@@ -39,6 +39,7 @@ jobs:
           fetch-depth: 0
 
       - name: Generate PR diff
+        id: diff
         run: |
           git fetch origin "${{ github.base_ref }}"
           if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
@@ -53,15 +54,21 @@ jobs:
           git diff --unified=40 "${BASE_SHA}...${HEAD_SHA}" > pr.diff
           head -c 160000 pr.diff > pr.diff.capped
           if [ ! -s pr.diff.capped ]; then
-            echo "PR diff is empty; nothing to review."
-            exit 1
+            echo "PR diff is empty; skipping DeepSeek review."
+            echo "empty=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "empty=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Call DeepSeek for review
+        if: steps.diff.outputs.empty != 'true'
         run: python3 .github/scripts/pr_review.py
 
       - name: Post review comment to PR
         run: |
+          if [ ! -f review.md ]; then
+            echo "No code changes to review in this PR (empty diff)." > review.md
+          fi
           {
             echo "<!-- pr-review-bot -->"
             echo "## 🤖 AI Code Review"

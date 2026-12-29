@@ -34,6 +34,10 @@ jobs:
         run: npm run check:strict-ts
       - name: Host unit tests
         run: npm run test:unit
+      - name: Review script tests
+        run: |
+          python3 -m unittest discover -s .github/scripts -p "test_*.py"
+          node --test .claude/skills/code-remote-review/scripts/test-validate-review-report.mjs
 
   ios-quality:
     name: iOS build + unit + concurrency budget

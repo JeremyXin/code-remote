@@ -13,43 +13,17 @@ def read_optional(path: str, limit: int = 14000) -> str:
     return file_path.read_text(encoding="utf-8", errors="ignore")[:limit]
 
 
-def main() -> None:
-    base = (os.environ.get("DEEPSEEK_BASE_URL") or "https://api.deepseek.com").rstrip("/")
-    model = os.environ.get("DEEPSEEK_MODEL") or "deepseek-flash"
-    key = os.environ.get("DEEPSEEK_API_KEY", "")
-    if not key:
-        raise SystemExit("DEEPSEEK_API_KEY secret is not configured")
-
-    diff = pathlib.Path("pr.diff.capped").read_text(encoding="utf-8", errors="ignore")
-    stat = pathlib.Path("pr-stat.txt").read_text(encoding="utf-8", errors="ignore")
-    files_text = read_optional("pr-files.txt", limit=20000)
-    changed_files = [line.strip() for line in files_text.splitlines() if line.strip()]
-    template = read_optional(".github/scripts/pr_review_template.md", limit=20000)
-
-    docs = []
+def doc_paths_for(changed_files: list[str]) -> list[str]:
     doc_paths = ["REVIEW.md", "PROJECT_CHECKLIST.md", "CLAUDE.md"]
     if any(path.startswith("ios/") for path in changed_files):
         doc_paths.append(".claude/skills/code-remote-review/references/swift.md")
-    if any(
-        path.startswith(("host/", "e2e/", "scripts/", ".claude/")) for path in changed_files
-    ):
+    if any(path.startswith(("host/", "e2e/", "scripts/", ".claude/")) for path in changed_files):
         doc_paths.append(".claude/skills/code-remote-review/references/typescript.md")
-    for name in doc_paths:
-        content = read_optional(name)
-        if content:
-            docs.append(f"### {name}\n{content}")
+    return doc_paths
 
-    meta = {
-        "title": os.environ.get("PR_TITLE", ""),
-        "url": os.environ.get("PR_URL", ""),
-        "base_ref": os.environ.get("BASE_REF", ""),
-        "base_sha": os.environ.get("BASE_SHA", ""),
-        "head_sha": os.environ.get("HEAD_SHA", ""),
-        "body": (os.environ.get("PR_BODY", "") or "")[:4000],
-        "review_time": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-    }
 
-    prompt = f"""You are the Code Remote pull request review bot. Review the changes in this pull request.
+def build_prompt(meta: dict, template: str, docs: list[str], files_text: str, stat: str, diff: str) -> str:
+    return f"""You are the Code Remote pull request review bot. Review the changes in this pull request.
 
 Follow the repository review rules and produce a COMPLETE structured review report in English.
 The exact required output structure is the template below (`pr_review_template.md`, adapted from the
@@ -87,6 +61,48 @@ Key rules:
 {diff}
 """
 
+
+def parse_review_response(body: dict) -> str:
+    try:
+        content = body["choices"][0]["message"]["content"]
+    except (KeyError, IndexError, TypeError):
+        raise SystemExit(f"Unexpected DeepSeek response body: {json.dumps(body)[:1000]}")
+    if not isinstance(content, str) or not content.strip():
+        raise SystemExit("DeepSeek returned an empty review")
+    return content.strip()
+
+
+def main() -> None:
+    base = (os.environ.get("DEEPSEEK_BASE_URL") or "https://api.deepseek.com").rstrip("/")
+    model = os.environ.get("DEEPSEEK_MODEL") or "deepseek-flash"
+    key = os.environ.get("DEEPSEEK_API_KEY", "")
+    if not key:
+        raise SystemExit("DEEPSEEK_API_KEY secret is not configured")
+
+    diff = pathlib.Path("pr.diff.capped").read_text(encoding="utf-8", errors="ignore")
+    stat = pathlib.Path("pr-stat.txt").read_text(encoding="utf-8", errors="ignore")
+    files_text = read_optional("pr-files.txt", limit=20000)
+    changed_files = [line.strip() for line in files_text.splitlines() if line.strip()]
+    template = read_optional(".github/scripts/pr_review_template.md", limit=20000)
+
+    docs = []
+    for name in doc_paths_for(changed_files):
+        content = read_optional(name)
+        if content:
+            docs.append(f"### {name}\n{content}")
+
+    meta = {
+        "title": os.environ.get("PR_TITLE", ""),
+        "url": os.environ.get("PR_URL", ""),
+        "base_ref": os.environ.get("BASE_REF", ""),
+        "base_sha": os.environ.get("BASE_SHA", ""),
+        "head_sha": os.environ.get("HEAD_SHA", ""),
+        "body": (os.environ.get("PR_BODY", "") or "")[:4000],
+        "review_time": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+    }
+
+    prompt = build_prompt(meta, template, docs, files_text, stat, diff)
+
     payload = {
         "model": model,
         "messages": [
@@ -120,13 +136,8 @@ Key rules:
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as err:
         raise SystemExit(f"DeepSeek API request failed: {err}")
 
-    try:
-        content = body["choices"][0]["message"]["content"]
-    except (KeyError, IndexError, TypeError):
-        raise SystemExit(f"Unexpected DeepSeek response body: {json.dumps(body)[:1000]}")
-    if not isinstance(content, str) or not content.strip():
-        raise SystemExit("DeepSeek returned an empty review")
-    pathlib.Path("review.md").write_text(content.strip(), encoding="utf-8")
+    content = parse_review_response(body)
+    pathlib.Path("review.md").write_text(content, encoding="utf-8")
 
 
 if __name__ == "__main__":

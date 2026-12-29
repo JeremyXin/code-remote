@@ -49,9 +49,9 @@ jobs:
             git fetch --no-tags origin "$BASE_REF" 2>/dev/null || true
           fi
           if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
-            echo "> **PR review skipped:** unable to fetch base commit \`${BASE_SHA}\`; the PR diff could not be computed." > review.md
+            echo "> **PR review failed:** unable to fetch base commit \`${BASE_SHA}\`; the PR diff could not be computed." > review.md
             echo "empty=true" >> "$GITHUB_OUTPUT"
-            exit 0
+            exit 1
           fi
           git diff --name-only "${BASE_SHA}...${HEAD_SHA}" > pr-files.txt
           git diff --stat "${BASE_SHA}...${HEAD_SHA}" > pr-stat.txt

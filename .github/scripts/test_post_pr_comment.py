@@ -118,6 +118,57 @@ class PostCommentTests(unittest.TestCase):
             finally:
                 os.chdir(old_cwd)
 
+    def test_review_failure_keeps_reason_note(self):
+        old_cwd = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                pathlib.Path("review.md").write_text("> **PR review failed:** fetch failed\n", encoding="utf-8")
+                with mock.patch.object(
+                    post_pr_comment.subprocess,
+                    "run",
+                    return_value=mock.Mock(returncode=0, stdout="", stderr=""),
+                ):
+                    post_pr_comment.post_comment(
+                        "owner/repo", "8", "abc123", review_failed=True, work_dir=tmp
+                    )
+                body = pathlib.Path("review-post.md").read_text(encoding="utf-8")
+                self.assertIn(post_pr_comment.REVIEW_FAILED_NOTE, body)
+                self.assertIn("fetch failed", body)
+            finally:
+                os.chdir(old_cwd)
+
+    def test_main_reads_env_and_posts(self):
+        old_cwd = os.getcwd()
+        captured = {}
+
+        def fake_run(cmd, **kwargs):
+            if cmd[:3] == ["gh", "pr", "comment"]:
+                body_file = cmd[cmd.index("--body-file") + 1]
+                captured["body"] = pathlib.Path(body_file).read_text(encoding="utf-8")
+            return mock.Mock(returncode=0, stdout="", stderr="")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                env = {
+                    "GITHUB_REPOSITORY": "owner/repo",
+                    "PR_NUMBER": "8",
+                    "HEAD_SHA": "abc123",
+                    "DIFF_OUTCOME": "success",
+                    "REVIEW_OUTCOME": "skipped",
+                    "VALIDATION_OUTCOME": "skipped",
+                    "EMPTY_DIFF": "true",
+                }
+                with (
+                    mock.patch.dict(os.environ, env, clear=False),
+                    mock.patch.object(post_pr_comment.subprocess, "run", side_effect=fake_run),
+                ):
+                    post_pr_comment.main()
+                self.assertIn(post_pr_comment.EMPTY_DIFF_NOTE, captured["body"])
+            finally:
+                os.chdir(old_cwd)
+
     def test_review_failure_posts_failure_note(self):
         old_cwd = os.getcwd()
         with tempfile.TemporaryDirectory() as tmp:
@@ -148,29 +199,28 @@ class PostCommentTests(unittest.TestCase):
 
 
 class ResolveFlagsTests(unittest.TestCase):
-    def test_review_failure_and_cancelled_and_diff_failure(self):
-        self.assertEqual(
-            post_pr_comment.resolve_flags("success", "failure", "skipped", False),
-            (False, True),
-        )
-        self.assertEqual(
-            post_pr_comment.resolve_flags("success", "cancelled", "skipped", False),
-            (False, True),
-        )
-        self.assertEqual(
-            post_pr_comment.resolve_flags("failure", "skipped", "skipped", False),
-            (False, True),
-        )
+    def test_review_failure_cancelled_and_diff_failure_matrix(self):
+        cases = [
+            (("success", "failure", "skipped", False), (False, True)),
+            (("success", "cancelled", "skipped", False), (False, True)),
+            (("failure", "skipped", "skipped", False), (False, True)),
+            (("failure", "skipped", "skipped", True), (False, True)),
+            (("failure", "failure", "skipped", False), (False, True)),
+            (("cancelled", "skipped", "skipped", True), (False, True)),
+            (("skipped", "skipped", "skipped", False), (False, True)),
+        ]
+        for args, expected in cases:
+            self.assertEqual(post_pr_comment.resolve_flags(*args), expected, args)
 
-    def test_empty_diff_and_normal_validation_failure(self):
-        self.assertEqual(
-            post_pr_comment.resolve_flags("success", "skipped", "skipped", True),
-            (False, False),
-        )
-        self.assertEqual(
-            post_pr_comment.resolve_flags("success", "success", "failure", False),
-            (True, False),
-        )
+    def test_empty_diff_and_validation_failure_matrix(self):
+        cases = [
+            (("success", "skipped", "skipped", True), (False, False)),
+            (("success", "success", "failure", False), (True, False)),
+            (("success", "success", "success", False), (False, False)),
+            (("success", "skipped", "failure", True), (True, False)),
+        ]
+        for args, expected in cases:
+            self.assertEqual(post_pr_comment.resolve_flags(*args), expected, args)
 
 
 if __name__ == "__main__":

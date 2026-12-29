@@ -129,8 +129,12 @@ def main() -> None:
 
     docs = []
     doc_budget = 36000
-    for name in doc_paths_for(changed_files):
+    doc_paths = doc_paths_for(changed_files)
+    for index, name in enumerate(doc_paths):
         if doc_budget <= 0:
+            docs.append(
+                f"### Additional rule docs omitted\n[prompt doc budget exhausted: {', '.join(doc_paths[index:])}]"
+            )
             break
         content = read_optional(name, limit=min(14000, doc_budget))
         if content:

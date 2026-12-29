@@ -48,9 +48,8 @@ def lookup_comment_id(repo: str, pr_number: str) -> str:
 def resolve_flags(
     diff_outcome: str, review_outcome: str, validation_outcome: str, empty_diff: bool
 ) -> tuple[bool, bool]:
-    review_failed = review_outcome in ("failure", "cancelled") or (
-        diff_outcome != "success" and not empty_diff
-    )
+    del empty_diff  # kept for signature stability; diff failures always mark review_failed
+    review_failed = review_outcome in ("failure", "cancelled") or diff_outcome != "success"
     return validation_outcome == "failure", review_failed
 
 
@@ -65,8 +64,10 @@ def post_comment(
 ) -> None:
     review_file = pathlib.Path(review_path)
     review = review_file.read_text(encoding="utf-8") if review_file.exists() else ""
-    if not review.strip():
-        review = REVIEW_FAILED_NOTE if review_failed else EMPTY_DIFF_NOTE
+    if review_failed:
+        review = f"{REVIEW_FAILED_NOTE}\n\n{review}" if review.strip() else REVIEW_FAILED_NOTE
+    elif not review.strip():
+        review = EMPTY_DIFF_NOTE
     if validation_failed:
         review = f"{VALIDATION_WARNING}\n\n{review}"
     body = build_comment(review, head_sha)

@@ -255,6 +255,15 @@ test('rejects UNKNOWN verdict and wrong issue number references', () => {
   assert.match(wrongResult.stdout, /5->Issue 7/);
 });
 
+test('rejects Severity summary counts that disagree with 4.1 issue rows', () => {
+  const broken = cfReport({
+    issue: '| 1 | Secret leak | security | `a.ts:1` | Critical | No | Yes |',
+  });
+  const result = validate(broken);
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /do not match 4\.1 Summary rows/);
+});
+
 test('bot template and local report template keep the same section numbering', () => {
   const bot = fs.readFileSync(path.join(repoRoot, '.github/scripts/pr_review_template.md'), 'utf8');
   const local = fs.readFileSync(

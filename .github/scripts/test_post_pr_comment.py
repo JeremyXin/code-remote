@@ -27,7 +27,7 @@ class PostCommentTests(unittest.TestCase):
                 with mock.patch.object(
                     post_pr_comment.subprocess, "run", side_effect=wrapped
                 ):
-                    post_pr_comment.post_comment("owner/repo", "8", "abc123")
+                    post_pr_comment.post_comment("owner/repo", "8", "abc123", work_dir=tmp)
                 review_post = pathlib.Path("review-post.md").read_text(encoding="utf-8")
                 payload_path = pathlib.Path("comment-payload.json")
                 payload = (
@@ -110,7 +110,7 @@ class PostCommentTests(unittest.TestCase):
                     return_value=mock.Mock(returncode=0, stdout="", stderr=""),
                 ):
                     post_pr_comment.post_comment(
-                        "owner/repo", "8", "abc123", validation_failed=True
+                        "owner/repo", "8", "abc123", validation_failed=True, work_dir=tmp
                     )
                 body = pathlib.Path("review-post.md").read_text(encoding="utf-8")
                 self.assertIn(post_pr_comment.VALIDATION_WARNING, body)
@@ -129,7 +129,7 @@ class PostCommentTests(unittest.TestCase):
                     return_value=mock.Mock(returncode=0, stdout="", stderr=""),
                 ):
                     post_pr_comment.post_comment(
-                        "owner/repo", "8", "abc123", review_failed=True
+                        "owner/repo", "8", "abc123", review_failed=True, work_dir=tmp
                     )
                 body = pathlib.Path("review-post.md").read_text(encoding="utf-8")
                 self.assertIn(post_pr_comment.REVIEW_FAILED_NOTE, body)
@@ -145,6 +145,32 @@ class PostCommentTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as ctx:
             self._run(fake_run)
         self.assertIn("Failed to update PR review comment 42", str(ctx.exception))
+
+
+class ResolveFlagsTests(unittest.TestCase):
+    def test_review_failure_and_cancelled_and_diff_failure(self):
+        self.assertEqual(
+            post_pr_comment.resolve_flags("success", "failure", "skipped", False),
+            (False, True),
+        )
+        self.assertEqual(
+            post_pr_comment.resolve_flags("success", "cancelled", "skipped", False),
+            (False, True),
+        )
+        self.assertEqual(
+            post_pr_comment.resolve_flags("failure", "skipped", "skipped", False),
+            (False, True),
+        )
+
+    def test_empty_diff_and_normal_validation_failure(self):
+        self.assertEqual(
+            post_pr_comment.resolve_flags("success", "skipped", "skipped", True),
+            (False, False),
+        )
+        self.assertEqual(
+            post_pr_comment.resolve_flags("success", "success", "failure", False),
+            (True, False),
+        )
 
 
 if __name__ == "__main__":

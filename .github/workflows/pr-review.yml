@@ -58,7 +58,10 @@ jobs:
           git diff --unified=3 "${BASE_SHA}...${HEAD_SHA}" > pr.diff
           python3 .github/scripts/split_pr_diff.py
           if [ ! -s pr.diff.capped ]; then
-            echo "PR diff is empty; skipping DeepSeek review."
+            if [ -s pr-unreviewed.txt ]; then
+              echo "> **PR review skipped:** all changed files exceed the 160000-byte diff cap." > review.md
+            fi
+            echo "PR diff is empty or fully capped; skipping DeepSeek review."
             echo "empty=true" >> "$GITHUB_OUTPUT"
           else
             echo "empty=false" >> "$GITHUB_OUTPUT"
@@ -76,15 +79,12 @@ jobs:
         run: node .claude/skills/code-remote-review/scripts/validate-review-report.mjs review.md
 
       - name: Post review comment to PR
-        if: |
-          always() && (
-            steps.diff.outputs.empty == 'true' ||
-            steps.review.outcome == 'success' ||
-            steps.review.outcome == 'failure'
-          )
+        if: always()
         env:
+          DIFF_OUTCOME: ${{ steps.diff.outcome }}
           REVIEW_OUTCOME: ${{ steps.review.outcome }}
           VALIDATION_OUTCOME: ${{ steps.validate.outcome }}
+          EMPTY_DIFF: ${{ steps.diff.outputs.empty }}
         run: python3 .github/scripts/post_pr_comment.py
 
       - name: Fail on invalid review report

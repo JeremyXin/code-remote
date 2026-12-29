@@ -32,6 +32,12 @@ class SplitDiffTests(unittest.TestCase):
         self.assertEqual(kept, "")
         self.assertEqual(skipped, ["dir/with space.ts", "old.ts"])
 
+    def test_single_oversized_file_keeps_empty_diff_but_lists_path(self):
+        raw = "diff --git a/huge.ts b/huge.ts\n+" + "x" * 200 + "\n"
+        kept, skipped = split_pr_diff.split_diff(raw, cap=50)
+        self.assertEqual(kept, "")
+        self.assertEqual(skipped, ["huge.ts"])
+
     def test_empty_input(self):
         kept, skipped = split_pr_diff.split_diff("", cap=100)
         self.assertEqual(kept, "")

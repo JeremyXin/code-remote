@@ -1,7 +1,9 @@
+import contextlib
 import json
 import os
 import pathlib
 import subprocess
+import tempfile
 
 MARKER = "<!-- pr-review-bot -->"
 EMPTY_DIFF_NOTE = "No code changes to review in this PR (empty diff)."
@@ -43,6 +45,15 @@ def lookup_comment_id(repo: str, pr_number: str) -> str:
     return ids[-1] if ids else ""
 
 
+def resolve_flags(
+    diff_outcome: str, review_outcome: str, validation_outcome: str, empty_diff: bool
+) -> tuple[bool, bool]:
+    review_failed = review_outcome in ("failure", "cancelled") or (
+        diff_outcome != "success" and not empty_diff
+    )
+    return validation_outcome == "failure", review_failed
+
+
 def post_comment(
     repo: str,
     pr_number: str,
@@ -50,6 +61,7 @@ def post_comment(
     review_path: str = "review.md",
     validation_failed: bool = False,
     review_failed: bool = False,
+    work_dir: str | None = None,
 ) -> None:
     review_file = pathlib.Path(review_path)
     review = review_file.read_text(encoding="utf-8") if review_file.exists() else ""
@@ -58,39 +70,47 @@ def post_comment(
     if validation_failed:
         review = f"{VALIDATION_WARNING}\n\n{review}"
     body = build_comment(review, head_sha)
-    pathlib.Path("review-post.md").write_text(body, encoding="utf-8")
-    comment_id = lookup_comment_id(repo, pr_number)
-    if comment_id:
-        pathlib.Path("comment-payload.json").write_text(
-            json.dumps({"body": body}, ensure_ascii=False), encoding="utf-8"
+    with contextlib.ExitStack() as stack:
+        out_dir = (
+            pathlib.Path(work_dir)
+            if work_dir
+            else pathlib.Path(stack.enter_context(tempfile.TemporaryDirectory()))
         )
-        result = subprocess.run(
-            [
-                "gh",
-                "api",
-                "--method",
-                "PATCH",
-                f"repos/{repo}/issues/comments/{comment_id}",
-                "--input",
-                "comment-payload.json",
-            ],
-            capture_output=True,
-            text=True,
-        )
-        if result.returncode != 0:
-            raise SystemExit(
-                f"Failed to update PR review comment {comment_id}: {result.stderr.strip()}"
+        post_path = out_dir / "review-post.md"
+        payload_path = out_dir / "comment-payload.json"
+        post_path.write_text(body, encoding="utf-8")
+        comment_id = lookup_comment_id(repo, pr_number)
+        if comment_id:
+            payload_path.write_text(
+                json.dumps({"body": body}, ensure_ascii=False), encoding="utf-8"
             )
-    else:
-        result = subprocess.run(
-            ["gh", "pr", "comment", str(pr_number), "--body-file", "review-post.md"],
-            capture_output=True,
-            text=True,
-        )
-        if result.returncode != 0:
-            raise SystemExit(
-                f"Failed to create PR review comment: {result.stderr.strip()}"
+            result = subprocess.run(
+                [
+                    "gh",
+                    "api",
+                    "--method",
+                    "PATCH",
+                    f"repos/{repo}/issues/comments/{comment_id}",
+                    "--input",
+                    str(payload_path),
+                ],
+                capture_output=True,
+                text=True,
             )
+            if result.returncode != 0:
+                raise SystemExit(
+                    f"Failed to update PR review comment {comment_id}: {result.stderr.strip()}"
+                )
+        else:
+            result = subprocess.run(
+                ["gh", "pr", "comment", str(pr_number), "--body-file", str(post_path)],
+                capture_output=True,
+                text=True,
+            )
+            if result.returncode != 0:
+                raise SystemExit(
+                    f"Failed to create PR review comment: {result.stderr.strip()}"
+                )
 
 
 def main() -> None:
@@ -99,12 +119,18 @@ def main() -> None:
     head_sha = os.environ.get("HEAD_SHA", "")
     if not repo or not pr_number:
         raise SystemExit("GITHUB_REPOSITORY and PR_NUMBER are required")
+    validation_failed, review_failed = resolve_flags(
+        os.environ.get("DIFF_OUTCOME", "success"),
+        os.environ.get("REVIEW_OUTCOME", "success"),
+        os.environ.get("VALIDATION_OUTCOME", "success"),
+        os.environ.get("EMPTY_DIFF") == "true",
+    )
     post_comment(
         repo,
         pr_number,
         head_sha,
-        validation_failed=os.environ.get("VALIDATION_OUTCOME") == "failure",
-        review_failed=os.environ.get("REVIEW_OUTCOME") == "failure",
+        validation_failed=validation_failed,
+        review_failed=review_failed,
     )
 
 

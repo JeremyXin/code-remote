@@ -155,6 +155,27 @@ if (legacy) {
       );
     }
   }
+  const summaryStart = lines.findIndex((l) => /^###\s+4\.1\b/i.test(l));
+  const summaryEnd = lines.findIndex((l) => /^###\s+4\.2\b/i.test(l));
+  const summaryLines =
+    summaryStart >= 0 ? lines.slice(summaryStart, summaryEnd > summaryStart ? summaryEnd : undefined) : [];
+  const issueCounts = { Critical: 0, Major: 0, Minor: 0 };
+  for (const line of summaryLines) {
+    const cells = line.split('|').map((c) => c.trim());
+    if (cells.length < 7 || !/^\d+$/.test(cells[1])) continue;
+    const sev = cells[5].toLowerCase();
+    if (sev === 'critical') issueCounts.Critical += 1;
+    else if (sev === 'major') issueCounts.Major += 1;
+    else if (sev === 'minor') issueCounts.Minor += 1;
+  }
+  if (
+    critical !== null &&
+    (critical !== issueCounts.Critical || major !== issueCounts.Major || minor !== issueCounts.Minor)
+  ) {
+    fail(
+      `Severity summary counts (Critical ${critical} / Major ${major} / Minor ${minor}) do not match 4.1 Summary rows (Critical ${issueCounts.Critical} / Major ${issueCounts.Major} / Minor ${issueCounts.Minor})`,
+    );
+  }
   const scopeNoteLine = lines.find((l) => /^-\s*Review scope note:/i.test(l)) || '';
   if (!scopeNoteLine) {
     fail('missing "Review scope note:" in Basic information');

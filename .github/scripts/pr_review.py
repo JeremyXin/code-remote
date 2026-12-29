@@ -128,10 +128,14 @@ def main() -> None:
     unreviewed = read_optional("pr-unreviewed.txt", limit=8000)
 
     docs = []
+    doc_budget = 36000
     for name in doc_paths_for(changed_files):
-        content = read_optional(name)
+        if doc_budget <= 0:
+            break
+        content = read_optional(name, limit=min(14000, doc_budget))
         if content:
             docs.append(f"### {name}\n{content}")
+            doc_budget -= len(content)
 
     meta = {
         "title": os.environ.get("PR_TITLE", ""),

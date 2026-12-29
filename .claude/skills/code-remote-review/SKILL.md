@@ -20,8 +20,8 @@ description: Code Remote 项目级代码审查工作流。提交前使用：先�
 3. `CLAUDE.md`、`docs/DECISIONS.md`（相关条目，确认不违背既有决策）。
 4. 主题设计：`docs/plans/<topic>/design.md`（或 `design/r*.md`）、`README.md`、已确认的用户选择。
 5. 报告合同：`references/report-template.md`（cf-leads-dataflow 风格五段式，含 `Basic information` / `Blast Radius & Risk` / `1. Code Change Review` / `2. Code Quality Assessment` / `3. Project Checklist` / `4. Issues` / `5. Merge Recommendation`）。
-5. 语言专项（改动含对应源码时）：`references/typescript.md`（host/e2e/scripts）与/或 `references/swift.md`（ios Swift/WebView 桥/UI 测试）。
-5. 若本次改动涉及 UI/交互/验收：同时看 `docs/testing/ACCEPTANCE.md` 与主题 `test/acceptance/` 覆盖声明。
+6. 语言专项（改动含对应源码时）：`references/typescript.md`（host/e2e/scripts）与/或 `references/swift.md`（ios Swift/WebView 桥/UI 测试）。
+7. 若本次改动涉及 UI/交互/验收：同时看 `docs/testing/ACCEPTANCE.md` 与主题 `test/acceptance/` 覆盖声明。
 
 ## 1. 确定范围与预检（只读、确定性）
 

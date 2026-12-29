@@ -50,6 +50,9 @@ def main() -> None:
         "temperature": 0.2,
         "max_tokens": 8192,
         "stream": False,
+        # deepseek-flash defaults to thinking mode; disable it so the whole token budget
+        # goes to the review report instead of reasoning_content (empty content otherwise).
+        "thinking": {"type": "disabled"},
     }
     request = urllib.request.Request(
         f"{base}/chat/completions",

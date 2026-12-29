@@ -178,6 +178,30 @@ test('rejects a scope note claiming tests were executed without a not-run statem
   assert.match(result.stdout, /Review scope note/);
 });
 
+test('rejects incomplete Top 10 verdict rows and missing Review scope note', () => {
+  const fewRows = cfReport().replace('| 10 | Check 10 | PASS | `a.ts:10` |', '');
+  const rowsResult = validate(fewRows);
+  assert.equal(rowsResult.status, 1);
+  assert.match(rowsResult.stdout, /Top 10 checklist table incomplete/);
+
+  const noScope = cfReport().replace(/^-\s*Review scope note:.*\n/m, '');
+  const scopeResult = validate(noScope);
+  assert.equal(scopeResult.status, 1);
+  assert.match(scopeResult.stdout, /Review scope note/);
+});
+
+test('rejects Severity summary that only appears deep in the report', () => {
+  const moved = cfReport()
+    .replace(/^-\s*Severity summary:.*\n/m, '')
+    .replace(
+      '## 5. Merge Recommendation',
+      '- Severity summary: Critical 0 / Major 0 / Minor 0\n\n## 5. Merge Recommendation',
+    );
+  const result = validate(moved);
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /Severity summary/);
+});
+
 test('rejects stub replies', () => {
   const result = validate('已完成');
   assert.equal(result.status, 1);

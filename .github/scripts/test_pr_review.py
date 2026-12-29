@@ -1,9 +1,11 @@
+import io
 import json
 import os
 import pathlib
 import sys
 import tempfile
 import unittest
+import urllib.error
 from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -28,6 +30,16 @@ class ParseReviewResponseTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as ctx:
             pr_review.parse_review_response({"error": {"message": "bad model"}})
         self.assertIn("Unexpected DeepSeek response body", str(ctx.exception))
+
+    def test_rejects_length_truncated_response(self):
+        body = {
+            "choices": [
+                {"finish_reason": "length", "message": {"content": "# Review: partial"}}
+            ]
+        }
+        with self.assertRaises(SystemExit) as ctx:
+            pr_review.parse_review_response(body)
+        self.assertIn("truncated", str(ctx.exception))
 
 
 class PromptTests(unittest.TestCase):
@@ -121,11 +133,49 @@ class MainTests(unittest.TestCase):
                 self.assertEqual(captured["url"], "https://api.example.test/chat/completions")
                 self.assertEqual(captured["payload"]["model"], "deepseek-flash")
                 self.assertEqual(captured["payload"]["thinking"], {"type": "disabled"})
-                self.assertEqual(captured["payload"]["max_tokens"], 8192)
+                self.assertEqual(captured["payload"]["max_tokens"], 16384)
                 self.assertIn("Bearer test-key", captured["headers"].values())
                 self.assertEqual(pathlib.Path("review.md").read_text(encoding="utf-8"), "# Review: ok")
             finally:
                 os.chdir(old_cwd)
+
+    def _run_main_with_error(self, error):
+        old_cwd = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                pathlib.Path("pr.diff.capped").write_text("diff --git a/x b/x\n+added\n", encoding="utf-8")
+                pathlib.Path("pr-stat.txt").write_text("1 file changed", encoding="utf-8")
+                pathlib.Path("pr-files.txt").write_text("x.py\n", encoding="utf-8")
+                env = {
+                    "DEEPSEEK_API_KEY": "test-key",
+                    "DEEPSEEK_BASE_URL": "https://api.example.test",
+                    "DEEPSEEK_MODEL": "deepseek-flash",
+                }
+                with (
+                    mock.patch.dict(os.environ, env, clear=False),
+                    mock.patch.object(pr_review.urllib.request, "urlopen", side_effect=error),
+                ):
+                    pr_review.main()
+            finally:
+                os.chdir(old_cwd)
+
+    def test_main_reports_http_error_body(self):
+        error = urllib.error.HTTPError(
+            "https://api.example.test/chat/completions",
+            500,
+            "Server Error",
+            {},
+            io.BytesIO(b"upstream boom"),
+        )
+        with self.assertRaises(SystemExit) as ctx:
+            self._run_main_with_error(error)
+        self.assertIn("HTTP 500: upstream boom", str(ctx.exception))
+
+    def test_main_reports_network_error(self):
+        with self.assertRaises(SystemExit) as ctx:
+            self._run_main_with_error(urllib.error.URLError("network down"))
+        self.assertIn("DeepSeek API request failed", str(ctx.exception))
 
 
 if __name__ == "__main__":

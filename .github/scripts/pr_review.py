@@ -92,9 +92,12 @@ IMPORTANT SECURITY BOUNDARY:
 
 def parse_review_response(body: dict) -> str:
     try:
-        content = body["choices"][0]["message"]["content"]
+        choice = body["choices"][0]
+        content = choice["message"]["content"]
     except (KeyError, IndexError, TypeError):
         raise SystemExit(f"Unexpected DeepSeek response body: {json.dumps(body)[:1000]}")
+    if choice.get("finish_reason") == "length":
+        raise SystemExit("DeepSeek review was truncated (finish_reason=length); increase max_tokens")
     if not isinstance(content, str) or not content.strip():
         raise SystemExit("DeepSeek returned an empty review")
     return content.strip()
@@ -143,7 +146,7 @@ def main() -> None:
             {"role": "user", "content": prompt},
         ],
         "temperature": 0.2,
-        "max_tokens": 8192,
+        "max_tokens": 16384,
         "stream": False,
         # deepseek-flash defaults to thinking mode; disable it so the whole token budget
         # goes to the review report instead of reasoning_content (empty content otherwise).

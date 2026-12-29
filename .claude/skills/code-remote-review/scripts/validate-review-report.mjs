@@ -39,9 +39,9 @@ if (trimmed.length < 350) {
 const firstLine = lines.find((l) => l.trim().length > 0) || '';
 const legacy = /^Critical\s*\d+\s*\/\s*Major\s*\d+\s*\/\s*Minor\s*\d+/i.test(firstLine.trim());
 const countMatch = trimmed.match(/Critical\s*(\d+)\s*\/\s*Major\s*(\d+)\s*\/\s*Minor\s*(\d+)/i);
-const critical = countMatch ? Number(countMatch[1]) : null;
-const major = countMatch ? Number(countMatch[2]) : null;
-const minor = countMatch ? Number(countMatch[3]) : null;
+let critical = countMatch ? Number(countMatch[1]) : null;
+let major = countMatch ? Number(countMatch[2]) : null;
+let minor = countMatch ? Number(countMatch[3]) : null;
 
 const verdictRows = trimmed
   .split(/\r?\n/)
@@ -106,8 +106,13 @@ if (legacy) {
   }
 
   const top = lines.slice(0, 40).join('\n');
-  if (!countMatch || !/Critical\s*\d+\s*\/\s*Major\s*\d+\s*\/\s*Minor\s*\d+/i.test(top)) {
+  const cfCountMatch = top.match(/Severity summary:\s*Critical\s*(\d+)\s*\/\s*Major\s*(\d+)\s*\/\s*Minor\s*(\d+)/i);
+  if (!cfCountMatch) {
     fail('missing "Severity summary: Critical N / Major N / Minor N" near top');
+  } else {
+    critical = Number(cfCountMatch[1]);
+    major = Number(cfCountMatch[2]);
+    minor = Number(cfCountMatch[3]);
   }
   if (!/风险等级|Risk level/i.test(trimmed)) fail('missing risk level line');
   if (verdictRows.length < 10) {

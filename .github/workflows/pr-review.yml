@@ -68,6 +68,10 @@ jobs:
         if: steps.diff.outputs.empty != 'true'
         run: python3 .github/scripts/pr_review.py
 
+      - name: Validate review report
+        if: steps.diff.outputs.empty != 'true'
+        run: node .claude/skills/code-remote-review/scripts/validate-review-report.mjs review.md
+
       - name: Post review comment to PR
         run: |
           if [ ! -f review.md ]; then
@@ -81,8 +85,12 @@ jobs:
             echo
             cat review.md
           } > review-post.md
-          COMMENT_ID=$(gh api "repos/${{ github.repository }}/issues/$PR_NUMBER/comments" \
-            --paginate --jq '.[] | select(.body | contains("<!-- pr-review-bot -->")) | .id' | tail -1)
+          if ! gh api "repos/${{ github.repository }}/issues/$PR_NUMBER/comments" \
+            --paginate --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- pr-review-bot -->"))) | .id' > comment-ids.txt; then
+            echo "Failed to look up existing PR review comment." >&2
+            exit 1
+          fi
+          COMMENT_ID=$(tail -1 comment-ids.txt)
           if [ -n "$COMMENT_ID" ]; then
             python3 - <<'PY'
           import json

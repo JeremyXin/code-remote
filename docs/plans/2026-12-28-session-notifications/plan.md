@@ -41,6 +41,6 @@
 - [x] 未覆盖项（截图 25、AX1–AX5 视觉、外部 waiting/去接管、横幅合并/升级/上滑/汇总、全部已读、卡片展开、离线禁用、VoiceOver/Reduce Motion/触觉、P0 行主体点按、resync 卡片恢复、L5 真机）登记 `notCovered{reason, owner}`（10 项）
 
 ### Stage 5 文档与提交
-- [x] 更新 `PROGRESS.md`、`docs/DECISIONS.md`（D-40）、必要时 `PROJECT_CHECKLIST.md`
+- [x] 更新 `PROGRESS.md`、`docs/DECISIONS.md`（D-41）、必要时 `PROJECT_CHECKLIST.md`
 - [x] 按逻辑拆分提交（产品 / 测试 / 文档+验收产物）
 - [ ] push 分支、开 PR（合并前征得用户同意）

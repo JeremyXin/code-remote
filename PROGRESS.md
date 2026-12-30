@@ -2,6 +2,12 @@
 
 > 会话开始时先读这里，结束前更新这里。维护约定见 `CLAUDE.md`；决策记录见 `docs/DECISIONS.md`；主题产物见 `docs/plans/<topic>/`。
 
+## 本轮工作（2026-12-29 PR 评审机器人 + 五段式 review 报告格式）
+
+- 新增 `.github/workflows/pr-review.yml`、`.github/scripts/pr_review.py`、英文模板 `.github/scripts/pr_review_template.md` 与测试（`.github/scripts/test_pr_review.py`、`.claude/skills/code-remote-review/scripts/test-validate-review-report.mjs`）；仓库 Secret `DEEPSEEK_API_KEY` 与 Variables `DEEPSEEK_BASE_URL=https://api.deepseek.com` / `DEEPSEEK_MODEL=deepseek-flash` 已配置。
+- 项目 `code-remote-review` 模板 / reviewer / SKILL / `validate-review-report.mjs`（兼容旧报告）升级为 `cf-leads-dataflow` 风格五段式报告；CI `host-quality` 增加评审脚本单测。
+- 机器人评审 PR #8 并逐轮修复：deepseek-flash thinking 空响应、sticky comment 定位与 PATCH、base SHA 获取降级、prompt 注入隔离、报告发布前校验等；主题说明见 `docs/plans/2026-12-29-pr-review-bot/README.md`（CI/工具类改动，不涉及 Host/iOS 运行时，跳过模拟器验收）。
+
 ## 当前分支
 
 `feat/session-notifications`（基于最新 `origin/main` `9106eab`，已含 PR #2–#6）：进行「会话消息提示与需要关注优先展示」主题（`docs/plans/2026-12-28-session-notifications/`）。用户 2026-12-28 确认设计稿 r1 的 D1–D7 推荐方案与 D8 先不加 Host 字段。已完成 `AttentionCenter` 状态机、关注卡片、行徽标、Tab 角标、顶部轻提示与 toast、`AttentionCenterTests` 25 条 + `AppModelAttentionIntegrationTests` 1 条（iOS 单测 68/68）、`check:swift-concurrency` 0 warnings 与 `test07_SessionAttention` UI 流程（截图 24/26/27/28）；已完成 `/code-remote-review` 两轮（r1 0/4/5 → r2 0/0/5，未决 Critical=0/Major=0）与 `/code-remote-test-evaluation`（runId `RUN_1798467950961`：5/5 PASS、`publishable=true`、coverage unclosed=0/reqCoverage=1.0、断言强度 1.0000、机械 + 独立语义审计 PASS、27 张同次截图）；完成文档收尾与拆分提交，待 push/PR（合并前征得用户同意）。

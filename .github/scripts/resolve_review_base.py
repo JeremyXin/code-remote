@@ -7,10 +7,18 @@ MARKER_RE = re.compile(r"<!--\s*pr-review-bot:deepseek-review:([0-9a-f]{7,40})\s
 
 
 def latest_reviewed_sha(markers_text: str) -> str | None:
+    best_key = (-1, -1)
     sha = None
-    for line in markers_text.splitlines():
-        match = MARKER_RE.search(line.strip())
-        if match:
+    for index, line in enumerate(markers_text.splitlines()):
+        parts = line.split("\t", 1)
+        if len(parts) == 2 and parts[0].strip().isdigit():
+            comment_id, content = int(parts[0].strip()), parts[1]
+        else:
+            comment_id, content = -1, line
+        match = MARKER_RE.search(content.strip())
+        key = (comment_id, index)
+        if match and key > best_key:
+            best_key = key
             sha = match.group(1)
     return sha
 

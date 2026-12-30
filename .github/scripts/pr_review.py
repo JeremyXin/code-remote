@@ -103,6 +103,7 @@ Key rules:
 - Mark unverified risks `UNKNOWN` with the evidence gap; mark unmeasured performance/concurrency statements `Inferred`.
 - `3.1 High-Risk Top 10` must list all 10 items from REVIEW.md (translate item names to English) and include a verdict + evidence for every row.
 - Fill `Basic information` from the metadata block below (Title, Base → Head, Scope, Review time, Severity summary).
+- `Severity summary` counts MUST exactly match the number of Critical / Major / Minor rows in `4.1 Summary`.
 - Review mode: use `deep` if the diff touches auth/protocol/PTY/terminal/keyboard/state machines or exceeds 10 files/500 lines; otherwise `standard` (show it in the review scope note).
 - Incremental review: if metadata `review_mode` is `incremental`, the diff covers only commits since the previous bot-reviewed commit. Focus findings on these new changes; do not re-report earlier issues unless the new diff still exhibits them. Mention the incremental scope and Base → Head range in the review scope note.
 - If the diff was truncated, do not claim the omitted files were reviewed: list them under the review scope note / Not executed and mark them unreviewed.

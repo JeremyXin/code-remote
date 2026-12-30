@@ -43,7 +43,7 @@ jobs:
         id: base
         run: |
           gh api "repos/${{ github.repository }}/issues/${PR_NUMBER}/comments" --paginate \
-            --jq '.[] | select(.user.login == "github-actions[bot]") | (.body | split("\n")[0])' \
+            --jq '.[] | select(.user.login == "github-actions[bot]") | "\(.id)\t\(.body | split("\n")[0])"' \
             > previous-review-markers.txt || true
           python3 .github/scripts/resolve_review_base.py "${BASE_SHA}" "${HEAD_SHA}" previous-review-markers.txt >> "$GITHUB_OUTPUT"
 

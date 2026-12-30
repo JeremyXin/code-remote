@@ -168,6 +168,9 @@ class MainTests(unittest.TestCase):
                     "DEEPSEEK_BASE_URL": "https://api.example.test",
                     "DEEPSEEK_MODEL": "deepseek-flash",
                     "PR_BODY": "a" * 4100 + "TAIL_MARKER",
+                    "BASE_SHA": "event-base",
+                    "REVIEW_BASE_SHA": "incremental-base",
+                    "REVIEW_MODE": "incremental",
                 }
                 with (
                     mock.patch.dict(os.environ, env, clear=False),
@@ -184,6 +187,9 @@ class MainTests(unittest.TestCase):
                 self.assertIn("a" * 4000, prompt)
                 self.assertNotIn("TAIL_MARKER", prompt)
                 self.assertIn("review-rule-marker", prompt)
+                self.assertIn('"base_sha": "incremental-base"', prompt)
+                self.assertIn('"review_mode": "incremental"', prompt)
+                self.assertNotIn('"base_sha": "event-base"', prompt)
                 self.assertEqual(pathlib.Path("review.md").read_text(encoding="utf-8"), "# Review: ok")
             finally:
                 os.chdir(old_cwd)

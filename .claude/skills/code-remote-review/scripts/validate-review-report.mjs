@@ -203,7 +203,7 @@ if (legacy) {
     if (!/Location|位置/i.test(trimmed) || !/Problem|问题|缺陷/i.test(trimmed)) {
       fail('Issue details must include Location and Problem fields');
     }
-  } else if (!allowEmpty && !/未发现问题|无问题|No issues found/i.test(trimmed)) {
+  } else if (!allowEmpty && (minor ?? 0) === 0 && !/未发现问题|无问题|No issues found/i.test(trimmed)) {
     fail('zero findings but report does not state 未发现问题 / No issues found');
   }
 }

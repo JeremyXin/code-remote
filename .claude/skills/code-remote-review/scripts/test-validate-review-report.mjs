@@ -281,6 +281,18 @@ test('tolerates unescaped pipes in issue text when reading severity column', () 
   assert.equal(result.status, 0, result.stdout);
 });
 
+test('accepts minor-only findings without a no-issues statement', () => {
+  const report = cfReport({
+    minor: 2,
+    issue: [
+      '| 1 | Minor one | standards | `a.ts:1` | Minor | No | No |',
+      '| 2 | Minor two | tests | `a.ts:2` | Minor | No | No |',
+    ].join('\n'),
+  });
+  const result = validate(report);
+  assert.equal(result.status, 0, result.stdout);
+});
+
 test('rejects Severity summary counts that disagree with 4.1 issue rows', () => {
   const broken = cfReport({
     issue: '| 1 | Secret leak | security | `a.ts:1` | Critical | No | Yes |',

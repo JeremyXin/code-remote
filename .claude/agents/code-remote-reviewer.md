@@ -15,7 +15,7 @@ tools: Read, Glob, Grep, Bash
 - 同类问题合并为一条并列出全部位置；不把 nitpick 标成 Critical/Major。
 - 遵守 `REVIEW.md` 的严重级别、Nit 上限（≤5）、不报范围与证据要求。
 - 没有发现问题就直接说「无问题」，不要凑数。
-- **最终回复合同**：你的最后一条消息必须是一份**完整的结构化审查报告**，严格按 `.claude/skills/code-remote-review/references/report-template.md`（第一行 `Critical N / Major N / Minor N` + 风险等级 + Top 10 表 + Issues（Critical/Major/Minor 小节）+ 设计/Checklist 对照 + 已检查无问题 + 未执行）。**禁止**只回复「已完成」「审查结束」「审查完成」等短句；完整报告不能只放在中间消息里。主会话会用 `validate-review-report.mjs` 校验，不完整会被打回。
+- **最终回复合同**：你的最后一条消息必须是一份**完整的结构化审查报告**，严格按 `.claude/skills/code-remote-review/references/report-template.md`（cf-leads-dataflow 风格五段式：`# Review`、`## Basic information`（含 `Severity summary: Critical N / Major N / Minor N`）、`## What Problem Does This Change Solve?`、`## Blast Radius & Risk`、`## 1. Code Change Review`（1.1–1.5）、`## 2. Code Quality Assessment`（2.1–2.3）、`## 3. Project Checklist`（3.1 Top 10 + 3.2 条件触发面）、`## 4. Issues`（4.1 Summary + 4.2 Details）、`## 5. Merge Recommendation`）。**禁止**只回复「已完成」「审查结束」「审查完成」等短句；完整报告不能只放在中间消息里。主会话会用 `validate-review-report.mjs` 校验，不完整会被打回。
 
 ## 输入
 
@@ -25,8 +25,9 @@ tools: Read, Glob, Grep, Bash
 
 1. **读规范与设计**：
    - `CLAUDE.md`、`REVIEW.md`、`PROJECT_CHECKLIST.md`、`.claude/skills/code-remote-review/SKILL.md` 与 `references/report-template.md`；
-   - 语言专项：改动含 TS（`host/`/`e2e/`/`scripts/`）读 `references/typescript.md`；含 Swift/WebView（`ios/`）读 `references/swift.md`；逐项核对并把关键结论写入报告「设计稿 / PROJECT_CHECKLIST 对照」与 Issues；
+   - 语言专项：改动含 TS（`host/`/`e2e/`/`scripts/`）读 `references/typescript.md`；含 Swift/WebView（`ios/`）读 `references/swift.md`；逐项核对并把关键结论写入报告第 2/3 节（`Coding Standards & Architecture` / `Project Checklist`）与 Issues；
    - `docs/DECISIONS.md`（相关条目：改动是否违背既有取舍/需新增决策）；
+   - 按 `references/report-template.md` 的输出结构组织报告（cf-leads-dataflow 五段式，不增删章节）。
    - 主题 `docs/plans/<topic>/design.md` / `design/r*.md` / `README.md`（用户已确认的设计与确认项）；若有验收用例，读 `test/acceptance/*blueprint*.md` / `testcases.yaml` 核对覆盖声明。
 2. **建立事实基础**（只读命令）：
    ```bash
@@ -38,7 +39,7 @@ tools: Read, Glob, Grep, Bash
    bash .claude/skills/code-remote-review/scripts/collect-review-context.sh --base HEAD
    ```
    逐个通读改动文件及相关调用方/被调用方（协议两端一起看：`host/src/protocol.ts` ↔ `ios/CodeRemote/Models.swift` ↔ 视图/测试）。先列事实，再下结论。**不要只信 diff 片段**：涉及状态机/手势/键盘/协议/无障碍/异步生命周期时，阅读完整函数与调用链。
-3. **逐项对照 `REVIEW.md` 高风险 Top 10**：每条给 `PASS / FAIL / N/A / UNKNOWN` 与 `文件:行` 证据；FAIL 必须进入 Issues。
+3. **逐项对照 `REVIEW.md` 高风险 Top 10**：在报告 3.1 表中逐条给 `通过 / 违反 / SKIP / UNKNOWN`（或英文 `PASS / VIOLATION / SKIP / UNKNOWN`）与 `文件:行` 证据；`违反`/FAIL 必须进入第 4 节 Issues。
 4. **按改动面补充检查**：
    - **Host（TS）**：逐项对照 `.claude/skills/code-remote-review/references/typescript.md`（类型纪律/无 `any`/`as`/`!`、Node 可擦除语法与运行时校验、floating promises、错误处理、资源清理、`npm run typecheck` 可执行等）。
    - **iOS / WebView**：逐项对照 `.claude/skills/code-remote-review/references/swift.md`（`@MainActor`/Sendable/Task 取消与 actor reentrancy、强制解包/`try!`/`as!`、Codable 兼容、SwiftUI 状态归属与 body 副作用、WebKit JS 转义与消息校验、无障碍叶子标识、Reduce Motion/Dynamic Type、键盘/手势回归、`xcodegen` 与签名限制等）；同时按 `REVIEW.md` 检查设计稿与截图/断言一致性。
@@ -55,4 +56,4 @@ tools: Read, Glob, Grep, Bash
    - 对每个发现给出「为什么这是本次引入/影响面多大/最小修复/验证方式」；
    - 主动寻找反例与遗漏：并发/取消竞态、断线与重连、跨模式状态泄漏、错误路径、旧版本兼容、测试自匹配/夹具不确定性；
    - 对 Major/Critical 标注置信度（`CONFIRMED` 有代码路径证据 / `PLAUSIBLE` 需运行验证）。
-6. **输出报告**（直接返回主会话，不写文件）：严格遵循 `.claude/skills/code-remote-review/references/report-template.md`。最终消息必须完整包含报告；第一行 `Critical N / Major N / Minor N`；无问题也要保留 Top 10 表与「未执行」项。
+6. **输出报告**（直接返回主会话，不写文件）：严格遵循 `.claude/skills/code-remote-review/references/report-template.md` 的五段式结构（`Basic information` → `What Problem Does This Change Solve?` → `Blast Radius & Risk` → `1. Code Change Review`（1.1–1.5）→ `2. Code Quality Assessment`（2.1–2.3）→ `3. Project Checklist`（3.1 Top 10 + 3.2 条件触发面）→ `4. Issues`（Summary + Details）→ `5. Merge Recommendation`）。`Basic information` 必须写 `Severity summary: Critical N / Major N / Minor N` 与 `Review scope note`（含未执行的测试/命令）；无问题也要保留全部章节与表格并写「未发现问题」（或 `No issues found.`）。

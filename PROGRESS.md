@@ -2,6 +2,12 @@
 
 > 会话开始时先读这里，结束前更新这里。维护约定见 `CLAUDE.md`；决策记录见 `docs/DECISIONS.md`；主题产物见 `docs/plans/<topic>/`。
 
+## 本轮工作（2026-12-29 PR 评审机器人 + 五段式 review 报告格式）
+
+- 新增 `.github/workflows/pr-review.yml`、`.github/scripts/pr_review.py`、英文模板 `.github/scripts/pr_review_template.md` 与测试（`.github/scripts/test_pr_review.py`、`.claude/skills/code-remote-review/scripts/test-validate-review-report.mjs`）；仓库 Secret `DEEPSEEK_API_KEY` 与 Variables `DEEPSEEK_BASE_URL=https://api.deepseek.com` / `DEEPSEEK_MODEL=deepseek-flash` 已配置。
+- 项目 `code-remote-review` 模板 / reviewer / SKILL / `validate-review-report.mjs`（兼容旧报告）升级为 `cf-leads-dataflow` 风格五段式报告；CI `host-quality` 增加评审脚本单测。
+- 机器人评审 PR #8 并逐轮修复：deepseek-flash thinking 空响应、sticky comment 定位与 PATCH、base SHA 获取降级、prompt 注入隔离、报告发布前校验等；主题说明见 `docs/plans/2026-12-29-pr-review-bot/README.md`（CI/工具类改动，不涉及 Host/iOS 运行时，跳过模拟器验收）。
+
 ## 当前分支
 
 `feat/history-disclosure-header`（基于已合并 main `329edc8`）；D-38「默认折叠 3 条 + 底部展开按钮」已通过 PR #5 合并并安装真机；用户进一步确认 r2 设计（D-39）：历史分区改为**标题行披露**——默认折叠 0 行，点击「历史会话 · 最近 7 天」标题行展开完整窗口/再点收起（含吸顶），N≤3/历史筛选/搜索静态完整展示，折叠态隐藏「查看更早」，移除 `toggleAllHistoryButton`，新增截图 22/23。已完成实现、UI 断言、r5–r7 复审（0 Critical / 0 Major）、全量验收重跑（runId `RUN_1798387861023`：4/4 PASS、publishable=true、强度 1.0、机械+语义审计 PASS、23 张同次截图）、文档追溯（D-39/README/plan/design.md）与提交，待推送/PR。

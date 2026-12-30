@@ -307,3 +307,10 @@
 - **方案（用户 2026-12-27 确认 r2 设计 D1–D6）**：`.all` 且无搜索且最近 7 天 N>3 时标题行整行可点（标题 + 旋转 chevron + 右侧计数，≥44pt，按压 `Theme.surfaceSecondary`，轻触觉 `.selection`，VoiceOver 状态化 label），默认折叠为 **0 行**；点标题展开完整 N 行 + 底部「查看更早会话」，再点（含吸顶）收起整段并取消/重置更早分段；N≤3、`.history` 筛选、搜索态自动完整展示且标题静态；折叠态隐藏「查看更早」；移除 `toggleAllHistoryButton`；空闲分区本次不改；新增 22/23 截图，可选 24 仍登记 notCovered。
 - **实现取舍**：`showAllHistory` 仅视图 `@State`，筛选/搜索/清空搜索不重置以保留折叠/展开偏好；进入折叠态（`.onChange(of: isHistoryExpanded)`）+ 展开分支先 `collapseOlderHistory()` 双路径清更早分段与 generation（修复 r5/r6 M1 状态泄漏）；非折叠态（N≤3/`.history`/搜索）切换筛选保留更早分段展开（状态自洽可逆，设计明示边界）；设计稿中的 `Theme.subtle` 复用现有 `Theme.surfaceSecondary`。
 - **验证**：review r5（0 Critical / 2 Major）→ r6（0 Critical / 1 Major 残留）→ r7（0 Critical / 0 Major，5 Minor 其中 m1/m2/m5 文档收尾、m3/m4 记为遗留）；验收 runId `RUN_1798387861023` 4/4 PASS、publishable=true、断言强度 1.0、机械+语义审计 PASS、23 张同次截图；全量 UI 6/6；iOS 单测 42/42。
+
+
+## D-40 PR 评审机器人与 cf-leads-dataflow 风格审查报告（2026-12-29）
+
+- **问题**：PR 缺少自动首轮评审；项目 `code-remote-review` 报告模板与 `cf-leads-dataflow` 的 `dev-code-reviewer` 五段式输出结构不一致，本地子 agent 与 GitHub bot 输出无法对齐。
+- **方案**：新增 `.github/workflows/pr-review.yml` + `.github/scripts/pr_review.py`（DeepSeek OpenAI 兼容 API；`DEEPSEEK_API_KEY` 仓库 Secret，`DEEPSEEK_BASE_URL=https://api.deepseek.com`、`DEEPSEEK_MODEL=deepseek-flash` 仓库 Variables，`deepseek-flash` 请求关闭 thinking 避免 reasoning 吃光 token）；仅评审同仓库非 draft PR，diff 基于事件 `BASE_SHA...HEAD_SHA`，空 diff 跳过模型并说明，sticky comment 用 `gh api --input` JSON 原地更新。项目 `report-template.md`、`code-remote-reviewer`、`code-remote-review` SKILL 与 `validate-review-report.mjs`（兼容旧格式）同步升级为 `cf-leads-dataflow` 五段式（`Severity summary: Critical N / Major N / Minor N`），Python/Node 单测覆盖解析/模板/校验分支并接入 CI。
+- **取舍**：fork PR 不触发（公开仓库 Secrets 不可用）；机器人只发评论、不 approve/block merge；D-40 与 feat/session-notifications 主题编号撞车时以 merge 顺序重排更正。

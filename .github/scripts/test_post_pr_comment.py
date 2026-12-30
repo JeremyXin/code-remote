@@ -189,6 +189,33 @@ class PostCommentTests(unittest.TestCase):
             finally:
                 os.chdir(old_cwd)
 
+    def test_failure_reason_is_escaped_and_single_line(self):
+        old_cwd = os.getcwd()
+        with tempfile.TemporaryDirectory() as tmp:
+            os.chdir(tmp)
+            try:
+                pathlib.Path("custom-reason.txt").write_text(
+                    "line1\nline2 `<script>` | pipe", encoding="utf-8"
+                )
+                with mock.patch.object(
+                    post_pr_comment.subprocess,
+                    "run",
+                    return_value=mock.Mock(returncode=0, stdout="", stderr=""),
+                ):
+                    post_pr_comment.post_comment(
+                        "owner/repo",
+                        "8",
+                        "abc123",
+                        diff_failed=True,
+                        failure_path="custom-reason.txt",
+                        work_dir=tmp,
+                    )
+                body = pathlib.Path("review-post.md").read_text(encoding="utf-8")
+                self.assertIn("line1 line2 '&lt;script&gt;' \\| pipe", body)
+                self.assertNotIn("<script>", body)
+            finally:
+                os.chdir(old_cwd)
+
     def test_main_skips_posting_when_cancelled(self):
         old_cwd = os.getcwd()
         with tempfile.TemporaryDirectory() as tmp:

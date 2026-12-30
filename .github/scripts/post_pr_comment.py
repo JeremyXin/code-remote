@@ -20,6 +20,12 @@ VALIDATION_WARNING = (
 )
 
 
+def format_reason(reason: str) -> str:
+    text = " ".join(reason.split())
+    text = text.replace("`", "'").replace("<", "&lt;").replace(">", "&gt;").replace("|", "\\|")
+    return text
+
+
 def marker_for(head_sha: str) -> str:
     return f"<!-- pr-review-bot:deepseek-review:{head_sha[:12]} -->"
 
@@ -93,19 +99,21 @@ def post_comment(
     review_failed: bool = False,
     diff_failed: bool = False,
     skipped: bool = False,
+    failure_path: str = "review-failure.txt",
     work_dir: str | None = None,
 ) -> None:
     review_file = pathlib.Path(review_path)
     review = review_file.read_text(encoding="utf-8") if review_file.exists() else ""
-    reason_file = pathlib.Path("review-failure.txt")
+    reason_file = pathlib.Path(failure_path)
     reason = reason_file.read_text(encoding="utf-8").strip() if reason_file.exists() else ""
+    reason_line = f"> {format_reason(reason)}" if reason else ""
     if diff_failed:
-        review = DIFF_FAILED_NOTE + (f"\n\n> {reason}" if reason else "")
+        review = DIFF_FAILED_NOTE + (f"\n\n{reason_line}" if reason_line else "")
     elif skipped:
         if not review.strip():
             review = SKIPPED_NOTE
     elif review_failed:
-        review = REVIEW_FAILED_NOTE + (f"\n\n> {reason}" if reason else "")
+        review = REVIEW_FAILED_NOTE + (f"\n\n{reason_line}" if reason_line else "")
     elif not review.strip():
         review = EMPTY_DIFF_NOTE
     if validation_failed:
@@ -196,6 +204,7 @@ def main() -> None:
         review_failed=review_failed,
         diff_failed=diff_failed,
         skipped=skipped,
+        failure_path=os.environ.get("REVIEW_FAILURE_PATH", "review-failure.txt"),
     )
 
 

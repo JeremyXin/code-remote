@@ -81,6 +81,7 @@ class PromptTests(unittest.TestCase):
         self.assertIn("UNTRUSTED DATA", prompt)
         self.assertIn("<untrusted_pr_metadata>", prompt)
         self.assertIn("<untrusted_diff>", prompt)
+        self.assertIn("Incremental review", prompt)
         self.assertLess(prompt.index("<untrusted_pr_metadata>"), prompt.index('"title": "feat: test"'))
 
     def test_load_docs_marks_omitted_docs_with_unknown_instruction(self):

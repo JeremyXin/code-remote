@@ -39,9 +39,20 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
 
+      - name: Resolve review diff base
+        id: base
+        run: |
+          gh api "repos/${{ github.repository }}/issues/${PR_NUMBER}/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]") | (.body | split("\n")[0])' \
+            > previous-review-markers.txt || true
+          python3 .github/scripts/resolve_review_base.py "${BASE_SHA}" "${HEAD_SHA}" previous-review-markers.txt >> "$GITHUB_OUTPUT"
+
       - name: Generate PR diff
         id: diff
+        env:
+          DIFF_BASE_SHA: ${{ steps.base.outputs.base_sha }}
         run: |
+          rm -f review.md review-failure.txt pr-files.txt pr-stat.txt pr.diff pr.diff.capped pr-unreviewed.txt
           if ! git cat-file -e "${BASE_SHA}^{commit}" 2>/dev/null; then
             git fetch --no-tags origin "${BASE_SHA}" 2>/dev/null || true
           fi
@@ -52,9 +63,11 @@ jobs:
             echo "Unable to fetch base commit \`${BASE_SHA}\`; the PR diff could not be computed." > review-failure.txt
             exit 1
           fi
-          git diff --name-only "${BASE_SHA}...${HEAD_SHA}" > pr-files.txt
-          git diff --stat "${BASE_SHA}...${HEAD_SHA}" > pr-stat.txt
-          git diff --unified=3 "${BASE_SHA}...${HEAD_SHA}" > pr.diff
+          REVIEW_BASE_SHA="${DIFF_BASE_SHA:-$BASE_SHA}"
+          echo "review_base_sha=${REVIEW_BASE_SHA}" >> "$GITHUB_OUTPUT"
+          git diff --name-only "${REVIEW_BASE_SHA}...${HEAD_SHA}" > pr-files.txt
+          git diff --stat "${REVIEW_BASE_SHA}...${HEAD_SHA}" > pr-stat.txt
+          git diff --unified=3 "${REVIEW_BASE_SHA}...${HEAD_SHA}" > pr.diff
           python3 .github/scripts/split_pr_diff.py
           if [ ! -s pr.diff.capped ]; then
             if [ -s pr-unreviewed.txt ]; then
@@ -74,6 +87,9 @@ jobs:
       - name: Call DeepSeek for review
         id: review
         if: steps.diff.outputs.empty != 'true'
+        env:
+          REVIEW_BASE_SHA: ${{ steps.diff.outputs.review_base_sha }}
+          REVIEW_MODE: ${{ steps.base.outputs.mode }}
         run: python3 .github/scripts/pr_review.py
 
       - name: Validate review report
@@ -89,6 +105,7 @@ jobs:
           REVIEW_OUTCOME: ${{ steps.review.outcome }}
           VALIDATION_OUTCOME: ${{ steps.validate.outcome }}
           EMPTY_DIFF: ${{ steps.diff.outputs.empty }}
+          REVIEW_FAILURE_PATH: review-failure.txt
         run: python3 .github/scripts/post_pr_comment.py
 
       - name: Fail on invalid or missing review report

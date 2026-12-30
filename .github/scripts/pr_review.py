@@ -104,6 +104,7 @@ Key rules:
 - `3.1 High-Risk Top 10` must list all 10 items from REVIEW.md (translate item names to English) and include a verdict + evidence for every row.
 - Fill `Basic information` from the metadata block below (Title, Base → Head, Scope, Review time, Severity summary).
 - Review mode: use `deep` if the diff touches auth/protocol/PTY/terminal/keyboard/state machines or exceeds 10 files/500 lines; otherwise `standard` (show it in the review scope note).
+- Incremental review: if metadata `review_mode` is `incremental`, the diff covers only commits since the previous bot-reviewed commit. Focus findings on these new changes; do not re-report earlier issues unless the new diff still exhibits them. Mention the incremental scope and Base → Head range in the review scope note.
 - If the diff was truncated, do not claim the omitted files were reviewed: list them under the review scope note / Not executed and mark them unreviewed.
 - Do not modify code; this is a review-only report.
 
@@ -190,8 +191,9 @@ def main() -> None:
         "title": os.environ.get("PR_TITLE", ""),
         "url": os.environ.get("PR_URL", ""),
         "base_ref": os.environ.get("BASE_REF", ""),
-        "base_sha": os.environ.get("BASE_SHA", ""),
+        "base_sha": os.environ.get("REVIEW_BASE_SHA") or os.environ.get("BASE_SHA", ""),
         "head_sha": os.environ.get("HEAD_SHA", ""),
+        "review_mode": os.environ.get("REVIEW_MODE", "full"),
         # PR_BODY is untrusted and capped at 4000 chars before entering the prompt.
         "body": (os.environ.get("PR_BODY", "") or "")[:4000],
         "review_time": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),

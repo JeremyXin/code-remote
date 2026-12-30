@@ -1,0 +1,35 @@
+$ node --test host/test/active-sessions.test.ts
+
+✔ phaseForStatus and safeParseAgents normalize CLI and managed statuses (3.100792ms)
+✔ session.list attaches phase, keeps waiting agents and drops ended entries (99.446959ms)
+✔ external agent status changes broadcast session.updated while a client is online (679.65275ms)
+✔ first poll with existing external agents broadcasts a baseline refresh (43.604375ms)
+✔ managed claude.status changes and idle sweeps broadcast session.updated once (145.44925ms)
+✔ listAgentsResult reports discovery failure instead of an empty success (9.654458ms)
+✔ managed sessions are removed from the active list when the SDK loop ends or errors (55.0675ms)
+✔ sweepIdle closes only idle managed sessions past the TTL (27.60875ms)
+✔ teardown denies pending permissions and notifies clients (27.312958ms)
+✔ reopened forked session keeps its origin and disposeAll clears origins (0.891458ms)
+✔ claude.close emits exactly one session.updated through the managed status bridge (69.539792ms)
+✔ claude.send on a closed session returns the session_closed code over the protocol (7.312083ms)
+✔ real agent discovery filters ended entries and keeps phases (281.942042ms)
+✔ fork origin metadata is capped and evicts the oldest entry (12.140042ms)
+✔ reopened fork keeps the original fork cwd for history fallback (2.233041ms)
+✔ listManaged exposes normalized phase and lastActivityAt for managed statuses (38.836667ms)
+✔ concurrent agent discovery calls share a single CLI subprocess (278.412459ms)
+✔ internal validation errors use Chinese user-facing copy (27.508084ms)
+✔ loadSessionActivityTimes picks the newest metadata timestamp and ignores broken files (5.440042ms)
+✔ external agents get lastActivityAt from session metadata with startedAt fallback (276.6685ms)
+✔ openChecked grace ignores only our own lingering process, never new or pre-existing external ones (483.866084ms)
+✔ openChecked grace expires and concurrent reopen is idempotent (876.0185ms)
+✔ history window filters recent 7 days before limit and paginates/searches older sessions (0.7155ms)
+✔ history pagination keeps same-millisecond sessions via sessionId tie-break cursor (0.1525ms)
+✔ server claude.historyList validates scope and forwards pagination/search options (3.257125ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4065.242708

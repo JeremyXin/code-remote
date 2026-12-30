@@ -12,8 +12,14 @@ final class AppModel: ObservableObject {
     @Published var isPairing = false
     @Published var isRefreshing = false
 
+    /// App-wide P0/P1 attention derive state and transient banner queue.
+    let attention = AttentionCenter()
+
     private var client: HostClient?
     private var subscribers: [UUID: ([String: Any]) -> Void] = [:]
+    private var needsResync = true
+    private var pendingFetchGeneration = 0
+    private var pendingFetchTasks: [Task<Void, Never>] = []
     private let machinesAccount = "machines"
     private let deviceIdKey = "dev.coderemote.deviceId"
     private let launchedKey = "dev.coderemote.hasLaunched"
@@ -22,6 +28,8 @@ final class AppModel: ObservableObject {
     var sessionListFetcher: (@MainActor () async throws -> [String: Any])?
     /// Test seam: replaces the WebSocket request used by `claude.historyList`.
     var historyListFetcher: (@MainActor ([String: Any]) async throws -> [String: Any])?
+    /// Test seam: replaces the WebSocket request used for managed `claude.sessionInfo` resync.
+    var sessionInfoFetcher: (@MainActor (String) async throws -> [String: Any])?
 
     init(autoConnect: Bool = true) {
         loadMachines()
@@ -87,6 +95,10 @@ final class AppModel: ObservableObject {
 
     func connect(_ machine: Machine) {
         client?.stop()
+        attention.reset()
+        cancelPendingAttentionFetches()
+        pendingFetchGeneration += 1
+        needsResync = true
         activeMachine = machine
         sessionList = nil
         let newClient = HostClient(urlString: machine.url, token: machine.token)
@@ -97,6 +109,7 @@ final class AppModel: ObservableObject {
             Task { @MainActor in
                 self?.state = newState
                 if newState == .connected {
+                    self?.needsResync = true
                     await self?.refreshSessions()
                 } else if case .failed(let message) = newState {
                     self?.errorMessage = message
@@ -113,6 +126,10 @@ final class AppModel: ObservableObject {
         activeMachine = nil
         sessionList = nil
         state = .disconnected
+        attention.reset()
+        cancelPendingAttentionFetches()
+        pendingFetchGeneration += 1
+        needsResync = true
     }
 
     func removeMachine(_ machine: Machine) {
@@ -185,6 +202,8 @@ final class AppModel: ObservableObject {
 
     /// Called when the app returns to the foreground; events emitted while suspended may be missed.
     func handleScenePhaseActive() async {
+        guard state == .connected else { return }
+        needsResync = true
         await refreshSessions()
     }
 
@@ -215,6 +234,12 @@ final class AppModel: ObservableObject {
                 }
                 if let list = JSONHelper.decode(SessionListData.self, from: data) {
                     sessionList = list
+                    let isResync = needsResync
+                    needsResync = false
+                    attention.reconcile(sessions: list.claudeActive, isResync: isResync)
+                    if isResync {
+                        refreshManagedPending(list.claudeActive)
+                    }
                 }
             } catch {
                 // Keep previous list on transient errors; connection state surfaces problems.
@@ -223,11 +248,71 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// During a resync (first connect, reconnect, foreground) managed sessions whose `phase` is
+    /// `working` may still be waiting on a permission; fetch `pendingPermissions` to restore P0.
+    private func refreshManagedPending(_ sessions: [ClaudeActiveSession]) {
+        cancelPendingAttentionFetches()
+        pendingFetchGeneration += 1
+        let generation = pendingFetchGeneration
+        let managed = sessions.filter { $0.managed && $0.sessionPhase != .ended }
+        guard !managed.isEmpty else { return }
+        for session in managed {
+            let sessionId = session.sessionId
+            let sequence = attention.eventSequence(for: sessionId)
+            let task = Task { @MainActor [weak self] in
+                guard let self else { return }
+                let info: [String: Any]
+                do {
+                    if let fetcher = self.sessionInfoFetcher {
+                        info = try await fetcher(sessionId)
+                    } else {
+                        info = try await self.request(
+                            "claude.sessionInfo",
+                            ["sessionId": sessionId],
+                            timeout: 15
+                        )
+                    }
+                } catch {
+                    // Best-effort restore; real-time events remain authoritative.
+                    return
+                }
+                guard !Task.isCancelled,
+                      generation == self.pendingFetchGeneration,
+                      self.state == .connected
+                else { return }
+                let raw = info["pendingPermissions"] as? [[String: Any]] ?? []
+                let permissions: [AttentionPendingRequest] = raw.compactMap { entry in
+                    guard let requestId = entry["requestId"] as? String, !requestId.isEmpty else { return nil }
+                    return AttentionPendingRequest(
+                        requestId: requestId,
+                        toolName: entry["toolName"] as? String ?? ""
+                    )
+                }
+                self.attention.applyManagedPending(
+                    sessionId: sessionId,
+                    permissions: permissions,
+                    eventSeqAtStart: sequence
+                )
+            }
+            pendingFetchTasks.append(task)
+        }
+    }
+
+    private func cancelPendingAttentionFetches() {
+        for task in pendingFetchTasks { task.cancel() }
+        pendingFetchTasks = []
+    }
+
     // MARK: - Events
 
     private func handleEvent(_ event: [String: Any]) {
-        if let name = event["event"] as? String, name == "session.updated" {
-            Task { await refreshSessions() }
+        if let name = event["event"] as? String {
+            if name.hasPrefix("claude."), let data = event["data"] as? [String: Any] {
+                attention.handleEvent(name: name, data: data)
+            }
+            if name == "session.updated" {
+                Task { await refreshSessions() }
+            }
         }
         for handler in subscribers.values {
             handler(event)

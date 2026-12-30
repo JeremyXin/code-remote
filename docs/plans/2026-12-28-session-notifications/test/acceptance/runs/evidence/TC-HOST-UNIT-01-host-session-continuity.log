@@ -1,0 +1,15 @@
+$ node --test host/test/session-continuity.test.ts
+
+✔ safeParseAgents keeps agent id, kind, pid and state fallback (1.003709ms)
+✔ workspace.browse, workspace.list persistence and terminal.openClaudeSession (54.51375ms)
+✔ terminal.create delivers initialCommand after the shell starts (406.501625ms)
+✔ ClaudeManager.dialogueHistory filters tools, pages whole turns with uuid cursor (3.704333ms)
+✔ ClaudeManager.open(fork:true) materializes parent transcript and history keeps latest 300 messages (1.520625ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3192.378959

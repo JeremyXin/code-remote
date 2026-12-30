@@ -309,8 +309,19 @@
 - **验证**：review r5（0 Critical / 2 Major）→ r6（0 Critical / 1 Major 残留）→ r7（0 Critical / 0 Major，5 Minor 其中 m1/m2/m5 文档收尾、m3/m4 记为遗留）；验收 runId `RUN_1798387861023` 4/4 PASS、publishable=true、断言强度 1.0、机械+语义审计 PASS、23 张同次截图；全量 UI 6/6；iOS 单测 42/42。
 
 
+
 ## D-40 PR 评审机器人与 cf-leads-dataflow 风格审查报告（2026-12-29）
 
 - **问题**：PR 缺少自动首轮评审；项目 `code-remote-review` 报告模板与 `cf-leads-dataflow` 的 `dev-code-reviewer` 五段式输出结构不一致，本地子 agent 与 GitHub bot 输出无法对齐。
 - **方案**：新增 `.github/workflows/pr-review.yml` + `.github/scripts/pr_review.py`（DeepSeek OpenAI 兼容 API；`DEEPSEEK_API_KEY` 仓库 Secret，`DEEPSEEK_BASE_URL=https://api.deepseek.com`、`DEEPSEEK_MODEL=deepseek-flash` 仓库 Variables，`deepseek-flash` 请求关闭 thinking 避免 reasoning 吃光 token）；仅评审同仓库非 draft PR，diff 基于事件 `BASE_SHA...HEAD_SHA`，空 diff 跳过模型并说明，sticky comment 用 `gh api --input` JSON 原地更新。项目 `report-template.md`、`code-remote-reviewer`、`code-remote-review` SKILL 与 `validate-review-report.mjs`（兼容旧格式）同步升级为 `cf-leads-dataflow` 五段式（`Severity summary: Critical N / Major N / Minor N`），Python/Node 单测覆盖解析/模板/校验分支并接入 CI。
 - **取舍**：fork PR 不触发（公开仓库 Secrets 不可用）；机器人只发评论、不 approve/block merge；D-40 与 feat/session-notifications 主题编号撞车时以 merge 顺序重排更正。
+
+
+## D-41 会话消息提示与「需要关注」优先展示（2026-12-28）
+
+> 注：本条原编号 D-40，合并 main 时与 PR 评审机器人 D-40 撞车，按 merge 顺序重排为 D-41。
+
+- **问题**：旧 `approvalNoticeRow` 只覆盖外部 waiting 第一条且托管审批时 Host `phase` 仍为 `working`，列表页看不到托管审批；本轮完成/出错、离开会话页后的实时提醒、Dock 角标与未读状态完全缺失，冷启动也容易把已有 idle 误报为「已完成」。
+- **方案（用户 2026-12-28 确认 D1–D7 推荐方案 + D8 先不加 Host 字段）**：iOS 新增 `AttentionCenter` 纯状态机——托管以 `claude.permissionRequest/permissionResolved/claude.message(result)/claude.status` 事件驱动（多 requestId 精确清除，`status running`/用户新消息清 P1，`error/exited` 按 P2 清除），外部按 `session.list` 快照 `working→idle`/`working→waiting` 跃迁驱动（内存 `lastPhases` 基线抑制冷启动 idle，回前台/重连 resync 只补齐卡片不弹横幅，`去接管` 成功后清除并抑制 waiting 直到离开）；托管待审批在首次连接/重连/回前台复用 `claude.sessionInfo.pendingPermissions` 补齐（按每会话事件序号防迟到覆盖）。UI 落地：`AttentionCardView` 卡片（3 条折叠 + 全部已读只清 P1）、行尾 P0 暖色胶囊/P1 未读点与状态覆盖、`FloatingTabBar` 会话角标（P0 暖/仅 P1 墨，`tabBar-sessions` accessibilityValue）、`InAppNoticeOverlay` 顶部轻提示（单槽合并、P1 遇 P0 升级、4s/5s、安静模式、触觉批次最高优、Reduce Motion）与轻量 toast。
+- **非显而易见取舍**：D8 不加 `pendingPermission`/`lastResultAt`（零协议改动，回前台错过托管 P1 不补）；`permissionResolved` 未知 requestId 忽略、缺失才清除，避免误清其它 pending；事件先行但尚未进入快照的会话不因过期快照被清；外部快照进入 `working` 同时清 P1（新一轮）；`deny` 同时发生于 teardown/abort，故不弹「已拒绝」toast；卡片独立为 `AttentionCardView.swift`；截图 25（>3 条展开）模拟器 UI 未稳定构造，登记 `notCovered`（`AttentionCenterTests` 覆盖排序/折叠上限/已读）。
+- **验证**：iOS 单测 68/68（`AttentionCenterTests` 25 条 + `AppModelAttentionIntegrationTests` 1 条）、`check:swift-concurrency` 0 warnings、Host 52/52、协议 E2E 3/3、全量模拟器 UI 7/7 + 27 张同次截图；`review/r1.md`（0/4/5）→ `review/r2.md`（0/0/5，r1 四个 Major 全部 CONFIRMED）→ `review/final.md`；验收 `test/acceptance/` runId `RUN_1798467950961`：5/5 PASS、`publishable=true`、coverage unclosed=0 / reqCoverage=1.0、断言强度 1.0000、机械审计 + 独立语义审计 PASS（blockers 0 / majors 0，5 项文档级 minor），10 项 notCovered 已登记。

@@ -19,6 +19,13 @@ class ResolveReviewBaseTests(unittest.TestCase):
         self.assertEqual(resolve_review_base.latest_reviewed_sha(text), "151057730eb4")
         self.assertIsNone(resolve_review_base.latest_reviewed_sha("<!-- pr-review-bot -->\n"))
 
+    def test_latest_marker_sha_skips_invalid_validation_comments(self):
+        text = (
+            "300\t<!-- pr-review-bot:deepseek-review:cccccccccccc -->\ttrue\n"
+            "200\t<!-- pr-review-bot:deepseek-review:aaaaaaaaaaaa -->\tfalse\n"
+        )
+        self.assertEqual(resolve_review_base.latest_reviewed_sha(text), "aaaaaaaaaaaa")
+
     def test_latest_marker_sha_uses_highest_comment_id_not_api_order(self):
         text = (
             "200\t<!-- pr-review-bot:deepseek-review:aaaaaaaaaaaa -->\n"

@@ -1,0 +1,327 @@
+{
+  "caseId": "TC-UI-01",
+  "evidenceLayout": "per-verify",
+  "scenario": "core",
+  "title": "iOS 模拟器 UI 全套：test01–test07 + 同次 27 张截图（含 test07 关注卡片/横幅/角标/已读）",
+  "runId": "RUN_1798467950961",
+  "executedAt": "2026-12-28T14:27:10.000Z",
+  "complete": true,
+  "url": "",
+  "request": null,
+  "httpStatus": null,
+  "responseText": "",
+  "durationMs": null,
+  "requestSha256": null,
+  "responseSha256": null,
+  "dbRaw": "",
+  "dbSha256": null,
+  "logRaw": "",
+  "logSha256": null,
+  "keys": [],
+  "verifications": {
+    "ios-ui-suite": {
+      "caseId": "TC-UI-01",
+      "verifyId": "ios-ui-suite",
+      "type": "code-remote",
+      "runId": "RUN_1798467950961",
+      "startedAt": "2026-12-28T14:27:10.000Z",
+      "finishedAt": "2026-12-28T14:41:35.739Z",
+      "executedAt": "2026-12-28T14:27:10.000Z",
+      "durationMs": 865415,
+      "status": "OK",
+      "raw": "IOS_UI exit=0 status=0 suite=TEST SUCCEEDED passed=7 failed=0 screenshots=27 missingScreenshots=0\ncommand: /Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/session-terminal-ia/e2e/run-ios-ui-tests.sh /tmp/cr-ui-workspace\nlog: runs/evidence/TC-UI-01-ios-ui-suite.log\n--- tests ---\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test01_TerminalAndStandardKeyboard]' passed (83.589 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test02_NewClaudeSessionKeyboardAndReply]' passed (46.897 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval]' passed (62.894 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' passed (141.981 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' passed (94.598 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test06_TerminalSwipeScroll]' passed (159.446 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test07_SessionAttention]' passed (219.383 seconds)\n--- screenshots ---\n01-session-list.png 1206x2622 sha256=8106d481dbf65257\n02-terminal.png 1206x2622 sha256=ce419601a8a7d278\n03-terminal-keyboard.png 1206x2622 sha256=7f0506bf4c70d835\n04-terminal-echo.png 1206x2622 sha256=e65d0324da1bf722\n05-new-claude-session.png 1206x2622 sha256=298c9a02895abdd6\n06-chat-reply.png 1206x2622 sha256=6301a29fabc142c0\n07-permission-request.png 1206x2622 sha256=58c5f809bace7f51\n08-permission-approved.png 1206x2622 sha256=5d84cf0af19fe7af\n09-terminal-history.png 1206x2622 sha256=ba7dfad5e57fecd8\n10-terminal-manager.png 1206x2622 sha256=86f4f4463921266c\n11-settings.png 1206x2622 sha256=d3a3058dccdd4541\n12-settings-terminal-history.png 1206x2622 sha256=a6a05e2a96e4528c\n13-settings-more.png 1206x2622 sha256=d2bc656c37039375\n14-terminal-shortcuts.png 1206x2622 sha256=c1c67a1c86529bb6\n15-terminal-ctrl-armed.png 1206x2622 sha256=d605369f7e76d0c0\n16-terminal-directory-picker.png 1206x2622 sha256=dda2e249fb15eb8b\n17-terminal-renamed.png 1206x2622 sha256=978f2fd84291c515\n18-terminal-swipe-history.png 1206x2622 sha256=3ce5c5dcbf0e45d8\n19-terminal-back-to-latest.png 1206x2622 sha256=a68aa4ffa6818a41\n20-terminal-tui-swipe-history.png 1206x2622 sha256=70cd30a6e61f6693\n21-terminal-swipe-with-keyboard.png 1206x2622 sha256=037734fe7b445348\n22-session-history-expanded.png 1206x2622 sha256=539dede12e72dead\n23-session-history-filter-full.png 1206x2622 sha256=c72e7b78458e2211\n24-session-attention-card.png 1206x2622 sha256=5144c61af1514729\n26-in-app-notice-banner.png 1206x2622 sha256=2e95c64c11ea0aa2\n27-session-read-cleared.png 1206x2622 sha256=7615f686bbb112ff\n28-session-attention-filter-hidden.png 1206x2622 sha256=1ac6d616e3509423\n--- log excerpt ---\nNoRetry == 1` for object \"allowPermissionButton\" Button`\n    t =   175.84s         Checking existence of `\"allowPermissionButton\" Button`\n    t =   175.87s         Capturing element debug description\n    t =   176.79s     Checking `Expect predicate `existsNoRetry == 1` for object \"allowPermissionButton\" Button`\n    t =   176.80s         Checking existence of `\"allowPermissionButton\" Button`\n    t =   176.87s         Capturing element debug description\n    t =   177.88s     Checking `Expect predicate `existsNoRetry == 1` for object \"allowPermissionButton\" Button`\n    t =   177.88s         Checking existence of `\"allowPermissionButton\" Button`\n    t =   178.12s         Capturing element debug description\n    t =   178.82s     Checking `Expect predicate `existsNoRetry == 1` for object \"allowPermissionButton\" Button`\n    t =   178.82s         Checking existence of `\"allowPermissionButton\" Button`\n    t =   178.85s         Capturing element debug description\n    t =   179.88s     Checking `Expect predicate `existsNoRetry == 1` for object \"allowPermissionButton\" Button`\n    t =   179.88s         Checking existence of `\"allowPermissionButton\" Button`\n    t =   180.15s         Capturing element debug description\n    t =   180.86s     Checking `Expect predicate `existsNoRetry == 1` for object \"allowPermissionButton\" Button`\n    t =   180.86s         Checking existence of `\"allowPermissionButton\" Button`\n    t =   180.90s         Capturing element debug description\n    t =   181.81s     Checking `Expect predicate `existsNoRetry == 1` for object \"allowPermissionButton\" Button`\n    t =   181.82s         Checking existence of `\"allowPermissionButton\" Button`\n    t =   181.88s         Capturing element debug description\n    t =   182.81s     Checking `Expect predicate `existsNoRetry == 1` for object \"allowPermissionButton\" Button`\n    t =   182.81s         Checking existence of `\"allowPermissionButton\" Button`\n    t =   182.87s         Capturing element debug description\n    t =   183.80s     Checking `Expect predicate `existsNoRetry == 1` for object \"allowPermissionButton\" Button`\n    t =   183.80s         Checking existence of `\"allowPermissionButton\" Button`\n    t =   183.90s         Capturing element debug description\n    t =   184.83s     Checking `Expect predicate `existsNoRetry == 1` for object \"allowPermissionButton\" Button`\n    t =   184.83s         Checking existence of `\"allowPermissionButton\" Button`\n    t =   184.87s         Capturing element debug description\n    t =   185.79s     Checking `Expect predicate `existsNoRetry == 1` for object \"allowPermissionButton\" Button`\n    t =   185.80s         Checking existence of `\"allowPermissionButton\" Button`\n    t =   185.96s         Capturing element debug description\n    t =   186.88s     Checking `Expect predicate `existsNoRetry == 1` for object \"allowPermissionButton\" Button`\n    t =   186.88s         Checking existence of `\"allowPermissionButton\" Button`\n    t =   188.03s         Capturing element debug description\n    t =   188.87s     Checking `Expect predicate `existsNoRetry == 1` for object \"allowPermissionButton\" Button`\n    t =   188.87s         Checking existence of `\"allowPermissionButton\" Button`\n    t =   192.30s Waiting 4.0s for Button (First Match) to exist\n    t =   193.33s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`\n    t =   193.34s         Checking existence of `Button (First Match)`\n    t =   193.41s Tap Button (First Match)\n    t =   193.41s     Wait for dev.coderemote.app to idle\n    t =   193.45s     Find the Button (First Match)\n    t =   193.48s     Check for interrupting elements affecting \"BackButton\" Button\n    t =   193.88s     Synthesize event\n    t =   194.60s     Wait for dev.coderemote.app to idle\n    t =   195.79s Checking existence of `\"attentionCard\" StaticText`\n    t =   195.93s Find the \"attentionCard\" StaticText\n    t =   196.06s Waiting 8.0s for Button (First Match) to exist\n    t =   197.12s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`\n    t =   197.12s         Checking existence of `Button (First Match)`\n    t =   197.23s Checking existence of `Button (First Match)`\n    t =   197.28s Find the \"tabBar-sessions\" Button\n    t =   197.38s Waiting 5.0s for Button (First Match) to exist\n    t =   198.41s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`\n    t =   198.41s         Checking existence of `Button (First Match)`\n    t =   198.44s Find the Button (First Match)\n    t =   198.72s Added attachment named '24-session-attention-card'\n    t =   198.72s Tap \"sessionFilter-history\" Button\n    t =   198.72s     Wait for dev.coderemote.app to idle\n    t =   198.73s     Find the \"sessionFilter-history\" Button\n    t =   198.79s     Check for interrupting elements affecting \"sessionFilter-history\" Button\n    t =   198.85s     Synthesize event\n    t =   199.18s     Wait for dev.coderemote.app to idle\n    t =   199.35s Waiting 5.0s for \"attentionCard\" StaticText to not exist\n    t =   200.36s     Checking `Expect predicate `existsNoRetry == 0` for object \"attentionCard\" StaticText`\n    t =   200.37s         Checking existence of `\"attentionCard\" StaticText`\n    t =   200.44s Find the \"tabBar-sessions\" Button\n    t =   200.63s Added attachment named '28-session-attention-filter-hidden'\n    t =   200.63s Tap \"sessionFilter-all\" Button\n    t =   200.63s     Wait for dev.coderemote.app to idle\n    t =   200.64s     Find the \"sessionFilter-all\" Button\n    t =   200.70s     Check for interrupting elements affecting \"sessionFilter-all\" Button\n    t =   200.76s     Synthesize event\n    t =   201.10s     Wait for dev.coderemote.app to idle\n    t =   201.49s Waiting 5.0s for \"attentionCard\" StaticText to exist\n    t =   202.54s     Checking `Expect predicate `existsNoRetry == 1` for object \"attentionCard\" StaticText`\n    t =   202.56s         Checking existence of `\"attentionCard\" StaticText`\n    t =   202.76s Waiting 5.0s for Button (First Match) to exist\n    t =   203.79s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`\n    t =   203.80s         Checking existence of `Button (First Match)`\n    t =   203.85s Tap Button (First Match)\n    t =   203.85s     Wait for dev.coderemote.app to idle\n    t =   203.85s     Find the Button (First Match)\n    t =   203.90s     Check for interrupting elements affecting \"attentionAction-51de3e78-10fd-4add-9c76-22c24629dd53\" Button\n    t =   203.97s     Synthesize event\n    t =   204.33s     Wait for dev.coderemote.app to idle\n    t =   205.76s Waiting 15.0s for \"allowPermissionButton\" Button to exist\n    t =   206.79s     Checking `Expect predicate `existsNoRetry == 1` for object \"allowPermissionButton\" Button`\n    t =   206.81s         Checking existence of `\"allowPermissionButton\" Button`\n    t =   207.06s Tap \"allowPermissionButton\" Button\n    t =   207.06s     Wait for dev.coderemote.app to idle\n    t =   207.07s     Find the \"allowPermissionButton\" Button\n    t =   207.10s     Check for interrupting elements affecting \"allowPermissionButton\" Button\n    t =   207.13s     Synthesize event\n    t =   207.49s     Wait for dev.coderemote.app to idle\n    t =   207.54s Waiting 90.0s for \"ATTENTION-APPROVED\" StaticText to exist\n    t =   208.56s     Checking `Expect predicate `existsNoRetry == 1` for object \"ATTENTION-APPROVED\" StaticText`\n    t =   208.57s         Checking existence of `\"ATTENTION-APPROVED\" StaticText`\n    t =   208.68s         Capturing element debug description\n    t =   209.61s     Checking `Expect predicate `existsNoRetry == 1` for object \"ATTENTION-APPROVED\" StaticText`\n    t =   209.61s         Checking existence of `\"ATTENTION-APPROVED\" StaticText`\n    t =   209.68s Checking existence of `\"chatStatusLabel\" Any`\n    t =   209.71s Find the \"chatStatusLabel\" Any\n    t =   210.00s Checking existence of `\"chatStatusLabel\" StaticText`\n    t =   210.03s Find the \"chatStatusLabel\" StaticText\n    t =   210.31s Checking existence of `\"chatStatusLabel\" StaticText`\n    t =   210.33s Find the \"chatStatusLabel\" StaticText\n    t =   210.42s Waiting 4.0s for Button (First Match) to exist\n    t =   211.43s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`\n    t =   211.43s         Checking existence of `Button (First Match)`\n    t =   211.45s Tap Button (First Match)\n    t =   211.45s     Wait for dev.coderemote.app to idle\n    t =   211.45s     Find the Button (First Match)\n    t =   211.47s     Check for interrupting elements affecting \"BackButton\" Button\n    t =   211.49s     Synthesize event\n    t =   211.84s     Wait for dev.coderemote.app to idle\n    t =   212.34s Checking existence of `\"attentionCard\" StaticText`\n    t =   212.70s Find the \"attentionCard\" StaticText\n    t =   212.83s Checking existence of `Button (First Match)`\n    t =   212.89s Waiting 5.0s for Button (First Match) to exist\n    t =   213.91s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`\n    t =   213.91s         Checking existence of `Button (First Match)`\n    t =   213.94s Find the Button (First Match)\n    t =   213.97s Tap \"attentionRow-11111111-2222-4333-8444-555555555555\" Button\n    t =   213.97s     Wait for dev.coderemote.app to idle\n    t =   213.98s     Find the \"attentionRow-11111111-2222-4333-8444-555555555555\" Button\n    t =   214.01s     Check for interrupting elements affecting \"attentionRow-11111111-2222-4333-8444-555555555555\" Button\n    t =   214.07s     Synthesize event\n    t =   214.38s     Wait for dev.coderemote.app to idle\n    t =   214.80s Waiting 15.0s for \"chatRefreshButton\" Button to exist\n    t =   215.81s     Checking `Expect predicate `existsNoRetry == 1` for object \"chatRefreshButton\" Button`\n    t =   215.81s         Checking existence of `\"chatRefreshButton\" Button`\n    t =   215.85s Waiting 4.0s for Button (First Match) to exist\n    t =   216.88s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`\n    t =   216.88s         Checking existence of `Button (First Match)`\n    t =   216.90s Tap Button (First Match)\n    t =   216.90s     Wait for dev.coderemote.app to idle\n    t =   216.90s     Find the Button (First Match)\n    t =   216.92s     Check for interrupting elements affecting \"BackButton\" Button\n    t =   216.95s     Synthesize event\n    t =   217.27s     Wait for dev.coderemote.app to idle\n    t =   217.64s Waiting 8.0s for \"attentionCard\" StaticText to not exist\n    t =   218.66s     Checking `Expect predicate `existsNoRetry == 0` for object \"attentionCard\" StaticText`\n    t =   218.67s         Checking existence of `\"attentionCard\" StaticText`\n    t =   218.72s Find the \"tabBar-sessions\" Button\n    t =   218.99s Added attachment named '27-session-read-cleared'\n    t =   218.99s Tear Down\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test07_SessionAttention]' passed (219.383 seconds).\nTest Suite 'PairingFlowUITests' passed at 2026-12-28 22:41:03.935.\n\t Executed 7 tests, with 0 failures (0 unexpected) in 808.787 (808.818) seconds\nTest Suite 'CodeRemoteUITests.xctest' passed at 2026-12-28 22:41:03.967.\n\t Executed 7 tests, with 0 failures (0 unexpected) in 808.787 (808.850) seconds\nTest Suite 'All tests' passed at 2026-12-28 22:41:03.978.\n\t Executed 7 tests, with 0 failures (0 unexpected) in 808.787 (808.876) seconds\n2026-12-28 22:41:33.651 xcodebuild[17117:165952395] [MT] IDETestOperationsObserverDebug: 850.555 elapsed -- Testing started completed.\n2026-12-28 22:41:33.651 xcodebuild[17117:165952395] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start\n2026-12-28 22:41:33.651 xcodebuild[17117:165952395] [MT] IDETestOperationsObserverDebug: 850.556 sec, +850.556 sec -- end\n\nTest session results, code coverage, and logs:\n\t/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/session-terminal-ia/docs/acceptance/ios-ui-20261228-222713.xcresult\n\n** TEST SUCCEEDED **\n\nTesting started\n",
+      "sha256": "0934df9b1cc28f995b6209ebf96ad38664d5ade10b6416cf82c800a3d57dc66c",
+      "facts": {
+        "ok": true,
+        "exitCode": 0,
+        "passed": 7,
+        "failed": 0,
+        "tests": 7,
+        "outputFile": "runs/evidence/TC-UI-01-ios-ui-suite.log",
+        "outputSha256": "09601620d11b206116ad75064779789f10a328f5509024dfa29d850bf2ad8f37",
+        "text": "IOS_UI exit=0 status=0 suite=TEST SUCCEEDED passed=7 failed=0 screenshots=27 missingScreenshots=0\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test01_TerminalAndStandardKeyboard]' passed (83.589 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test02_NewClaudeSessionKeyboardAndReply]' passed (46.897 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test03_PermissionApproval]' passed (62.894 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test04_TerminalHistoryManagement]' passed (141.981 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test05_Settings]' passed (94.598 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test06_TerminalSwipeScroll]' passed (159.446 seconds)\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test07_SessionAttention]' passed (219.383 seconds)\nscreenshots: 01-session-list.png, 02-terminal.png, 03-terminal-keyboard.png, 04-terminal-echo.png, 05-new-claude-session.png, 06-chat-reply.png, 07-permission-request.png, 08-permission-approved.png, 09-terminal-history.png, 10-terminal-manager.png, 11-settings.png, 12-settings-terminal-history.png, 13-settings-more.png, 14-terminal-shortcuts.png, 15-terminal-ctrl-armed.png, 16-terminal-directory-picker.png, 17-terminal-renamed.png, 18-terminal-swipe-history.png, 19-terminal-back-to-latest.png, 20-terminal-tui-swipe-history.png, 21-terminal-swipe-with-keyboard.png, 22-session-history-expanded.png, 23-session-history-filter-full.png, 24-session-attention-card.png, 26-in-app-notice-banner.png, 27-session-read-cleared.png, 28-session-attention-filter-hidden.png\n01-session-list.png 1206x2622 sha256=8106d481dbf65257\n02-terminal.png 1206x2622 sha256=ce419601a8a7d278\n03-terminal-keyboard.png 1206x2622 sha256=7f0506bf4c70d835\n04-terminal-echo.png 1206x2622 sha256=e65d0324da1bf722\n05-new-claude-session.png 1206x2622 sha256=298c9a02895abdd6\n06-chat-reply.png 1206x2622 sha256=6301a29fabc142c0\n07-permission-request.png 1206x2622 sha256=58c5f809bace7f51\n08-permission-approved.png 1206x2622 sha256=5d84cf0af19fe7af\n09-terminal-history.png 1206x2622 sha256=ba7dfad5e57fecd8\n10-terminal-manager.png 1206x2622 sha256=86f4f4463921266c\n11-settings.png 1206x2622 sha256=d3a3058dccdd4541\n12-settings-terminal-history.png 1206x2622 sha256=a6a05e2a96e4528c\n13-settings-more.png 1206x2622 sha256=d2bc656c37039375\n14-terminal-shortcuts.png 1206x2622 sha256=c1c67a1c86529bb6\n15-terminal-ctrl-armed.png 1206x2622 sha256=d605369f7e76d0c0\n16-terminal-directory-picker.png 1206x2622 sha256=dda2e249fb15eb8b\n17-terminal-renamed.png 1206x2622 sha256=978f2fd84291c515\n18-terminal-swipe-history.png 1206x2622 sha256=3ce5c5dcbf0e45d8\n19-terminal-back-to-latest.png 1206x2622 sha256=a68aa4ffa6818a41\n20-terminal-tui-swipe-history.png 1206x2622 sha256=70cd30a6e61f6693\n21-terminal-swipe-with-keyboard.png 1206x2622 sha256=037734fe7b445348\n22-session-history-expanded.png 1206x2622 sha256=539dede12e72dead\n23-session-history-filter-full.png 1206x2622 sha256=c72e7b78458e2211\n24-session-attention-card.png 1206x2622 sha256=5144c61af1514729\n26-in-app-notice-banner.png 1206x2622 sha256=2e95c64c11ea0aa2\n27-session-read-cleared.png 1206x2622 sha256=7615f686bbb112ff\n28-session-attention-filter-hidden.png 1206x2622 sha256=1ac6d616e3509423\nte `existsNoRetry == 1` for object Button (First Match)`\n    t =   213.91s         Checking existence of `Button (First Match)`\n    t =   213.94s Find the Button (First Match)\n    t =   213.97s Tap \"attentionRow-11111111-2222-4333-8444-555555555555\" Button\n    t =   213.97s     Wait for dev.coderemote.app to idle\n    t =   213.98s     Find the \"attentionRow-11111111-2222-4333-8444-555555555555\" Button\n    t =   214.01s     Check for interrupting elements affecting \"attentionRow-11111111-2222-4333-8444-555555555555\" Button\n    t =   214.07s     Synthesize event\n    t =   214.38s     Wait for dev.coderemote.app to idle\n    t =   214.80s Waiting 15.0s for \"chatRefreshButton\" Button to exist\n    t =   215.81s     Checking `Expect predicate `existsNoRetry == 1` for object \"chatRefreshButton\" Button`\n    t =   215.81s         Checking existence of `\"chatRefreshButton\" Button`\n    t =   215.85s Waiting 4.0s for Button (First Match) to exist\n    t =   216.88s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`\n    t =   216.88s         Checking existence of `Button (First Match)`\n    t =   216.90s Tap Button (First Match)\n    t =   216.90s     Wait for dev.coderemote.app to idle\n    t =   216.90s     Find the Button (First Match)\n    t =   216.92s     Check for interrupting elements affecting \"BackButton\" Button\n    t =   216.95s     Synthesize event\n    t =   217.27s     Wait for dev.coderemote.app to idle\n    t =   217.64s Waiting 8.0s for \"attentionCard\" StaticText to not exist\n    t =   218.66s     Checking `Expect predicate `existsNoRetry == 0` for object \"attentionCard\" StaticText`\n    t =   218.67s         Checking existence of `\"attentionCard\" StaticText`\n    t =   218.72s Find the \"tabBar-sessions\" Button\n    t =   218.99s Added attachment named '27-session-read-cleared'\n    t =   218.99s Tear Down\nTest Case '-[CodeRemoteUITests.PairingFlowUITests test07_SessionAttention]' passed (219.383 seconds).\nTest Suite 'PairingFlowUITests' passed at 2026-12-28 22:41:03.935.\n\t Executed 7 tests, with 0 failures (0 unexpected) in 808.787 (808.818) seconds\nTest Suite 'CodeRemoteUITests.xctest' passed at 2026-12-28 22:41:03.967.\n\t Executed 7 tests, with 0 failures (0 unexpected) in 808.787 (808.850) seconds\nTest Suite 'All tests' passed at 2026-12-28 22:41:03.978.\n\t Executed 7 tests, with 0 failures (0 unexpected) in 808.787 (808.876) seconds\n2026-12-28 22:41:33.651 xcodebuild[17117:165952395] [MT] IDETestOperationsObserverDebug: 850.555 elapsed -- Testing started completed.\n2026-12-28 22:41:33.651 xcodebuild[17117:165952395] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start\n2026-12-28 22:41:33.651 xcodebuild[17117:165952395] [MT] IDETestOperationsObserverDebug: 850.556 sec, +850.556 sec -- end\n\nTest session results, code coverage, and logs:\n\t/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/session-terminal-ia/docs/acceptance/ios-ui-20261228-222713.xcresult\n\n** TEST SUCCEEDED **\n\nTesting started\n",
+        "kind": "ios-ui",
+        "suiteStatus": "TEST SUCCEEDED",
+        "screenshots": [
+          {
+            "name": "01-session-list.png",
+            "file": "runs/screenshots/01-session-list.png",
+            "sha256": "8106d481dbf652570ab606b55ccc5ea9b434ad397de013bda78c4a3f511e83be",
+            "bytes": 362213,
+            "width": 1206,
+            "height": 2622,
+            "label": "session-list"
+          },
+          {
+            "name": "02-terminal.png",
+            "file": "runs/screenshots/02-terminal.png",
+            "sha256": "ce419601a8a7d27808f4e4224f71988a81600faf9237602b10173236a36ac839",
+            "bytes": 140603,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal"
+          },
+          {
+            "name": "03-terminal-keyboard.png",
+            "file": "runs/screenshots/03-terminal-keyboard.png",
+            "sha256": "7f0506bf4c70d835561121fa2233bc331d8d2e260cbe1c6dfa7707cdc3c294e5",
+            "bytes": 220393,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-keyboard"
+          },
+          {
+            "name": "04-terminal-echo.png",
+            "file": "runs/screenshots/04-terminal-echo.png",
+            "sha256": "e65d0324da1bf722ada7adf6566fabaa6abc9e3ee47a7f589ffd66c8712a02d4",
+            "bytes": 173986,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-echo"
+          },
+          {
+            "name": "05-new-claude-session.png",
+            "file": "runs/screenshots/05-new-claude-session.png",
+            "sha256": "298c9a02895abdd6bcb436248ae9cddfc8e685015135be9cb674fa0f2c73db76",
+            "bytes": 252218,
+            "width": 1206,
+            "height": 2622,
+            "label": "new-claude-session"
+          },
+          {
+            "name": "06-chat-reply.png",
+            "file": "runs/screenshots/06-chat-reply.png",
+            "sha256": "6301a29fabc142c0f58d3c3dd7827a289960f2daa27c82238406e177066b7789",
+            "bytes": 149779,
+            "width": 1206,
+            "height": 2622,
+            "label": "chat-reply"
+          },
+          {
+            "name": "07-permission-request.png",
+            "file": "runs/screenshots/07-permission-request.png",
+            "sha256": "58c5f809bace7f518d780cddbbb467683ae38cf23bce89e049c6bc45481c6dd7",
+            "bytes": 457247,
+            "width": 1206,
+            "height": 2622,
+            "label": "permission-request"
+          },
+          {
+            "name": "08-permission-approved.png",
+            "file": "runs/screenshots/08-permission-approved.png",
+            "sha256": "5d84cf0af19fe7afde65930632b2782b8c66544eacb81f265086469a82ea3ea3",
+            "bytes": 174043,
+            "width": 1206,
+            "height": 2622,
+            "label": "permission-approved"
+          },
+          {
+            "name": "09-terminal-history.png",
+            "file": "runs/screenshots/09-terminal-history.png",
+            "sha256": "ba7dfad5e57fecd8f60c950f018cc793ae92cb7c1ec5e45606b4d0a9f4e0e709",
+            "bytes": 431893,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-history"
+          },
+          {
+            "name": "10-terminal-manager.png",
+            "file": "runs/screenshots/10-terminal-manager.png",
+            "sha256": "86f4f4463921266c6cad69d682c2eea8295200ebd478d7f5c086d9201814fd3b",
+            "bytes": 448101,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-manager"
+          },
+          {
+            "name": "11-settings.png",
+            "file": "runs/screenshots/11-settings.png",
+            "sha256": "d3a3058dccdd4541d332b195b6e5263560c47a53a67a5330c891b95be0d181d7",
+            "bytes": 401687,
+            "width": 1206,
+            "height": 2622,
+            "label": "settings"
+          },
+          {
+            "name": "12-settings-terminal-history.png",
+            "file": "runs/screenshots/12-settings-terminal-history.png",
+            "sha256": "a6a05e2a96e4528cddc256f4f240b3de93a4dd12b475b7d8c79d48444b134efe",
+            "bytes": 197147,
+            "width": 1206,
+            "height": 2622,
+            "label": "settings-terminal-history"
+          },
+          {
+            "name": "13-settings-more.png",
+            "file": "runs/screenshots/13-settings-more.png",
+            "sha256": "d2bc656c370393752e8f2879ffb3fc007708e01072064bce9b7e376636feabfd",
+            "bytes": 719323,
+            "width": 1206,
+            "height": 2622,
+            "label": "settings-more"
+          },
+          {
+            "name": "14-terminal-shortcuts.png",
+            "file": "runs/screenshots/14-terminal-shortcuts.png",
+            "sha256": "c1c67a1c86529bb61fa565a07b6ef7d8480f517772d2318d80c684bfb2274ff3",
+            "bytes": 294833,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-shortcuts"
+          },
+          {
+            "name": "15-terminal-ctrl-armed.png",
+            "file": "runs/screenshots/15-terminal-ctrl-armed.png",
+            "sha256": "d605369f7e76d0c061030f2b996dc0e55843352727a66ea1823e8d86d6d6f9ec",
+            "bytes": 244577,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-ctrl-armed"
+          },
+          {
+            "name": "16-terminal-directory-picker.png",
+            "file": "runs/screenshots/16-terminal-directory-picker.png",
+            "sha256": "dda2e249fb15eb8b600f6e25b8083e8c61943cb2e1de29633236e4ad3e8a3d7c",
+            "bytes": 195104,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-directory-picker"
+          },
+          {
+            "name": "17-terminal-renamed.png",
+            "file": "runs/screenshots/17-terminal-renamed.png",
+            "sha256": "978f2fd84291c5158fb7e8d55bfc96d739ee24f49b54c6a6db2ba624a2d42793",
+            "bytes": 128517,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-renamed"
+          },
+          {
+            "name": "18-terminal-swipe-history.png",
+            "file": "runs/screenshots/18-terminal-swipe-history.png",
+            "sha256": "3ce5c5dcbf0e45d88b5b0265abd7dde2aa4ccc4b12c219ba4f297ec1e0a2f1b5",
+            "bytes": 343405,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-swipe-history"
+          },
+          {
+            "name": "19-terminal-back-to-latest.png",
+            "file": "runs/screenshots/19-terminal-back-to-latest.png",
+            "sha256": "a68aa4ffa6818a4132431739687bf2028764e4a6e4e05203d6ab2407ac94fd20",
+            "bytes": 311432,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-back-to-latest"
+          },
+          {
+            "name": "20-terminal-tui-swipe-history.png",
+            "file": "runs/screenshots/20-terminal-tui-swipe-history.png",
+            "sha256": "70cd30a6e61f6693e461f6a0ec30c01008aea2ee6aabb122b984efd6740d9500",
+            "bytes": 236640,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-tui-swipe-history"
+          },
+          {
+            "name": "21-terminal-swipe-with-keyboard.png",
+            "file": "runs/screenshots/21-terminal-swipe-with-keyboard.png",
+            "sha256": "037734fe7b44534847e953878516b2491bff1ac453f0580478f581328a36a8e6",
+            "bytes": 327463,
+            "width": 1206,
+            "height": 2622,
+            "label": "terminal-swipe-with-keyboard"
+          },
+          {
+            "name": "22-session-history-expanded.png",
+            "file": "runs/screenshots/22-session-history-expanded.png",
+            "sha256": "539dede12e72deadeb73534113f7262e09aeeb80daa6799154952caf7f881f38",
+            "bytes": 504021,
+            "width": 1206,
+            "height": 2622,
+            "label": "session-history-expanded"
+          },
+          {
+            "name": "23-session-history-filter-full.png",
+            "file": "runs/screenshots/23-session-history-filter-full.png",
+            "sha256": "c72e7b78458e2211bc46556af1b9e43f10c8c328bdd3875d0a7d7d424f2789d3",
+            "bytes": 548882,
+            "width": 1206,
+            "height": 2622,
+            "label": "session-history-filter-full"
+          },
+          {
+            "name": "24-session-attention-card.png",
+            "file": "runs/screenshots/24-session-attention-card.png",
+            "sha256": "5144c61af1514729961bcdaeff6de1befd6e516b85320736cc64991faf0f78a6",
+            "bytes": 497874,
+            "width": 1206,
+            "height": 2622,
+            "label": "session-attention-card"
+          },
+          {
+            "name": "26-in-app-notice-banner.png",
+            "file": "runs/screenshots/26-in-app-notice-banner.png",
+            "sha256": "2e95c64c11ea0aa2cf6da65948d3e8ba516a242eed4f5633c788c5f1679c32e1",
+            "bytes": 718029,
+            "width": 1206,
+            "height": 2622,
+            "label": "in-app-notice-banner"
+          },
+          {
+            "name": "27-session-read-cleared.png",
+            "file": "runs/screenshots/27-session-read-cleared.png",
+            "sha256": "7615f686bbb112ffed40791e9961fa897d5f80b727151fb65847ea4ce8d263b2",
+            "bytes": 412885,
+            "width": 1206,
+            "height": 2622,
+            "label": "session-read-cleared"
+          },
+          {
+            "name": "28-session-attention-filter-hidden.png",
+            "file": "runs/screenshots/28-session-attention-filter-hidden.png",
+            "sha256": "1ac6d616e35094231b06fea69f0df0b92ce95f2afc53027382ddaf2ba6067e2f",
+            "bytes": 562005,
+            "width": 1206,
+            "height": 2622,
+            "label": "session-attention-filter-hidden"
+          }
+        ],
+        "screenshotNames": [
+          "01-session-list.png",
+          "02-terminal.png",
+          "03-terminal-keyboard.png",
+          "04-terminal-echo.png",
+          "05-new-claude-session.png",
+          "06-chat-reply.png",
+          "07-permission-request.png",
+          "08-permission-approved.png",
+          "09-terminal-history.png",
+          "10-terminal-manager.png",
+          "11-settings.png",
+          "12-settings-terminal-history.png",
+          "13-settings-more.png",
+          "14-terminal-shortcuts.png",
+          "15-terminal-ctrl-armed.png",
+          "16-terminal-directory-picker.png",
+          "17-terminal-renamed.png",
+          "18-terminal-swipe-history.png",
+          "19-terminal-back-to-latest.png",
+          "20-terminal-tui-swipe-history.png",
+          "21-terminal-swipe-with-keyboard.png",
+          "22-session-history-expanded.png",
+          "23-session-history-filter-full.png",
+          "24-session-attention-card.png",
+          "26-in-app-notice-banner.png",
+          "27-session-read-cleared.png",
+          "28-session-attention-filter-hidden.png"
+        ],
+        "screenshotCount": 27,
+        "allShotsOk": true,
+        "missingShots": []
+      },
+      "error": null,
+      "payloadSha256": "467667a5cb73367e9c941a65568a980fc8e4cbcec5119be6d8a06d97c88d6e9a"
+    }
+  }
+}

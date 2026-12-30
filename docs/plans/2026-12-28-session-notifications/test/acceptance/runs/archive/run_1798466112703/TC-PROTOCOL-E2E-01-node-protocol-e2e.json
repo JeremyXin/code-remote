@@ -1,0 +1,28 @@
+{
+  "caseId": "TC-PROTOCOL-E2E-01",
+  "verifyId": "node-protocol-e2e",
+  "type": "code-remote",
+  "runId": "RUN_1798465728351",
+  "startedAt": "2026-12-28T13:48:58.000Z",
+  "finishedAt": "2026-12-28T13:49:57.692Z",
+  "executedAt": "2026-12-28T13:48:58.000Z",
+  "durationMs": 59313,
+  "status": "OK",
+  "raw": "NODE_TEST exit=0 tests=3 passed=3 failed=0 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts\nlog: runs/evidence/TC-PROTOCOL-E2E-01-node-protocol-e2e.log\n\n✔ auth + pairing + device revoke over WebSocket (2465.44025ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (6653.211208ms)\n✔ Claude sessions: create, stream, history, resume, permission allow/deny, interrupt (49678.598792ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 59254.621\n",
+  "sha256": "a56afd62fadd06041f216dcaaba50e16a8611d18e81936e2e15da204fe4ccb52",
+  "facts": {
+    "ok": true,
+    "exitCode": 0,
+    "passed": 3,
+    "failed": 0,
+    "tests": 3,
+    "outputFile": "runs/evidence/TC-PROTOCOL-E2E-01-node-protocol-e2e.log",
+    "outputSha256": "c1d08219b4443585c6fb6a92b752ae96701f5a3c795bf014c421380bb3ac4b16",
+    "text": "NODE_TEST exit=0 tests=3 passed=3 failed=0 skipped=0\ncommand: node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts\n✔ auth + pairing + device revoke over WebSocket (2465.44025ms)\n✔ terminal session over WebSocket: create, input, resize, reconnect replay, kill (6653.211208ms)\n✔ Claude sessions: create, stream, history, resume, permission allow/deny, interrupt (49678.598792ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 59254.621\n",
+    "kind": "node-test",
+    "skipped": 0,
+    "command": "node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts"
+  },
+  "error": null,
+  "payloadSha256": "71098612066f49e1a4b8b6c0bbc766f62f44ce2d2b65a10aa6d88c195ac662d5"
+}

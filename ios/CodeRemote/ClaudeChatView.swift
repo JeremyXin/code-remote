@@ -54,6 +54,7 @@ private struct ChatBottomAnchorKey: PreferenceKey {
 
 struct ClaudeChatView: View {
     @EnvironmentObject var model: AppModel
+    @EnvironmentObject var attention: AttentionCenter
     let sourceSessionId: String
     let title: String
     let openOnAppear: Bool
@@ -259,16 +260,25 @@ struct ClaudeChatView: View {
         }
         .onAppear {
             guard subscriptionId == nil else { return }
+            attention.beginViewingChat(sessionId)
+            attention.markRead(sessionId: sessionId)
             subscriptionId = model.subscribe { event in
                 handleIncomingEvent(event)
             }
             Task { await prepare() }
         }
         .onDisappear {
+            attention.endViewingChat(sessionId)
             if let id = subscriptionId {
                 model.unsubscribe(id)
                 subscriptionId = nil
             }
+        }
+        .onChange(of: sessionId) { oldId, newId in
+            guard oldId != newId else { return }
+            attention.endViewingChat(oldId)
+            attention.beginViewingChat(newId)
+            attention.markRead(sessionId: newId)
         }
         .sheet(item: $guidanceSession) { session in
             BackgroundConvertSheet(session: session) { termId, termTitle in
@@ -1285,6 +1295,8 @@ struct ClaudeChatView: View {
         Task {
             do {
                 _ = try await model.request("claude.send", ["sessionId": sessionId, "text": text], timeout: 20)
+                attention.noteUserMessage(sessionId: sessionId)
+                attention.noteUserMessage(sessionId: sourceSessionId)
             } catch {
                 handleRequestError(error, restoreInput: text)
             }

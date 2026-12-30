@@ -10,7 +10,19 @@
 
 ## 当前分支
 
-`feat/history-disclosure-header`（基于已合并 main `329edc8`）；D-38「默认折叠 3 条 + 底部展开按钮」已通过 PR #5 合并并安装真机；用户进一步确认 r2 设计（D-39）：历史分区改为**标题行披露**——默认折叠 0 行，点击「历史会话 · 最近 7 天」标题行展开完整窗口/再点收起（含吸顶），N≤3/历史筛选/搜索静态完整展示，折叠态隐藏「查看更早」，移除 `toggleAllHistoryButton`，新增截图 22/23。已完成实现、UI 断言、r5–r7 复审（0 Critical / 0 Major）、全量验收重跑（runId `RUN_1798387861023`：4/4 PASS、publishable=true、强度 1.0、机械+语义审计 PASS、23 张同次截图）、文档追溯（D-39/README/plan/design.md）与提交，待推送/PR。
+`feat/session-notifications`（基于最新 `origin/main` `9106eab`，已含 PR #2–#6）：进行「会话消息提示与需要关注优先展示」主题（`docs/plans/2026-12-28-session-notifications/`）。用户 2026-12-28 确认设计稿 r1 的 D1–D7 推荐方案与 D8 先不加 Host 字段。已完成 `AttentionCenter` 状态机、关注卡片、行徽标、Tab 角标、顶部轻提示与 toast、`AttentionCenterTests` 25 条 + `AppModelAttentionIntegrationTests` 1 条（iOS 单测 68/68）、`check:swift-concurrency` 0 warnings 与 `test07_SessionAttention` UI 流程（截图 24/26/27/28）；已完成 `/code-remote-review` 两轮（r1 0/4/5 → r2 0/0/5，未决 Critical=0/Major=0）与 `/code-remote-test-evaluation`（runId `RUN_1798467950961`：5/5 PASS、`publishable=true`、coverage unclosed=0/reqCoverage=1.0、断言强度 1.0000、机械 + 独立语义审计 PASS、27 张同次截图）；完成文档收尾与拆分提交，待 push/PR（合并前征得用户同意）。
+
+## 本轮工作（2026-12-28 会话消息提示与需要关注）
+
+- 主题：`docs/plans/2026-12-28-session-notifications/`（README / design / design/r1.md + prototype.html / plan / review / test acceptance）。
+- 设计确认：D1 P0 需要确认 > P1 本轮结束未查看、P2 结束/回收只清不提示；D2 卡片仅「全部」无搜索显示；D3 默认 3 条折叠 + 全部已读只清 P1；D4 Tab 角标（P0 暖/仅 P1 墨，无 App 图标角标）；D5 顶部轻提示规则与触觉；D6 不改排序、行尾胶囊/未读点与状态覆盖；D7 外部仅 working→idle 跃迁、基线抑制；D8 不加 Host 字段（复用 `claude.sessionInfo.pendingPermissions` 重同步补齐）。
+- 实现：`AttentionCenter.swift`（事件 reducer、快照基线/跃迁、排序、已读、resync 补齐、横幅/触觉/toast/导航请求、可见上下文）、`AttentionCardView.swift`、`InAppNoticeOverlay.swift`；改 `AppModel`（事件转发、reconcile、托管 pending 补齐、connect/disconnect reset）、`SessionListView`（卡片/行徽标/去接管清除与抑制/移除旧 `approvalNoticeRow`/Tab 角标/根页可见性）、`MainTabView`（overlay、Tab 切换、导航请求）、`ClaudeChatView`（可见上下文/打开即已读/发送清 P1）、`FloatingTabBar`（角标 + accessibilityValue）、`TerminalManagerView` / `SettingsView`（角标）、`CodeRemoteApp`（注入 AttentionCenter）。
+- 测试：iOS 单测 68/68（`AttentionCenterTests` 25 条 + `AppModelAttentionIntegrationTests` 1 条）；`check:swift-concurrency` 0 warnings；Host 52/52 + 协议 E2E 3/3；全量模拟器 UI 7/7（test01–test07，27 张同次截图 01–24/26–28；新增 24/26/27/28）；验收 `RUN_1798467950961` 5/5 PASS、`publishable=true`、强度 1.0、机械+语义审计 PASS；10 项 notCovered（截图 25/AX1–AX5/外部 waiting/横幅合并/全部已读/离线/辅助功能/行主体/resync UI/L5 人工）已登记。
+- 已知差异/defer：触觉 1s 批次升级时立即再触发一次较高优先级（与 D5 字面不同，待用户确认）；汇总横幅不滚动顶、离线无点按 toast、外部只读未加提示行、reduce motion 布局 easeOut 动画等 as-built 差异见 `design.md §3`。
+
+## 上一分支（已合并）
+
+`feat/history-disclosure-header` 已通过 PR #6 合并到 `main`（D-39 历史分区标题行披露；r5–r7 复审 0 Critical / 0 Major，验收 runId `RUN_1798387861023` 4/4 PASS、23 张截图）。
 
 ## 本轮工作（2026-12-26 会话与终端 IA + 历史 7 天窗口，待提交）
 

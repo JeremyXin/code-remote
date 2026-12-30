@@ -1,0 +1,344 @@
+{
+  "dir": "/Users/songjiayin/Leibaoxin/code/code-remote/.claude/worktrees/session-terminal-ia/docs/plans/2026-12-28-session-notifications/test/acceptance",
+  "generatedAt": "2026-12-28T22:45:24",
+  "items": [
+    {
+      "id": "CP-COLD-BASELINE",
+      "type": "state-transition",
+      "requirement": "REQ-1",
+      "description": "冷启动仅恢复 waiting P0；idle 外部/托管不产生 P1/卡片/角标；基线不弹横幅/触觉",
+      "coveredBy": [
+        "TC-IOS-UNIT-01",
+        "TC-UI-01"
+      ],
+      "coversReferencedBy": [
+        "TC-IOS-UNIT-01",
+        "TC-UI-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-PRIORITY-DECISION",
+      "type": "decision-table",
+      "requirement": "REQ-1",
+      "description": "P0>P1 覆盖、每会话最多 1 项、出错排完成前、P2 只清不提示、已读/全部已读仅清 P1",
+      "coveredBy": [
+        "TC-IOS-UNIT-01"
+      ],
+      "coversReferencedBy": [
+        "TC-IOS-UNIT-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-MANAGED-STATE",
+      "type": "state-transition",
+      "requirement": "REQ-2",
+      "description": "托管 permissionRequest/result/status/用户消息生命周期、多 requestId 精确清除、查看中自动已读",
+      "coveredBy": [
+        "TC-IOS-UNIT-01"
+      ],
+      "coversReferencedBy": [
+        "TC-IOS-UNIT-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-MANAGED-UI",
+      "type": "req",
+      "requirement": "REQ-2",
+      "description": "模拟器 UI 托管审批 P0 卡片/行胶囊/角标、审批后清除与自动已读、ui-attention.txt 副作用",
+      "coveredBy": [
+        "TC-UI-01",
+        "TC-ARTIFACT-01"
+      ],
+      "coversReferencedBy": [
+        "TC-UI-01",
+        "TC-ARTIFACT-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-EXTERNAL-TRANSITIONS",
+      "type": "state-transition",
+      "requirement": "REQ-3",
+      "description": "外部 working→idle/waiting、waiting→working/idle、消失、suppressWaiting、resync 不弹横幅",
+      "coveredBy": [
+        "TC-IOS-UNIT-01"
+      ],
+      "coversReferencedBy": [
+        "TC-IOS-UNIT-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-EXTERNAL-UI",
+      "type": "req",
+      "requirement": "REQ-3",
+      "description": "模拟器 UI 夹具驱动外部 working→idle 两轮 → 横幅/角标/卡片/只读打开已读",
+      "coveredBy": [
+        "TC-UI-01"
+      ],
+      "coversReferencedBy": [
+        "TC-UI-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-DISPLAY-UNIT",
+      "type": "decision-table",
+      "requirement": "REQ-4",
+      "description": "折叠上限/排序/全部已读/横幅合并·升级·安静上下文/prune/徽标/文案",
+      "coveredBy": [
+        "TC-IOS-UNIT-01"
+      ],
+      "coversReferencedBy": [
+        "TC-IOS-UNIT-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-DISPLAY-UI",
+      "type": "req",
+      "requirement": "REQ-4",
+      "description": "模拟器 UI 卡片展示、筛选隐藏保留角标、徽标、角标计数、横幅自动过期/手动关闭保留条目",
+      "coveredBy": [
+        "TC-UI-01"
+      ],
+      "coversReferencedBy": [
+        "TC-UI-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-REGRESSION-HOST",
+      "type": "req",
+      "requirement": "REQ-5",
+      "description": "Host 单测 52/52 + 协议 E2E 3/3 回归（Host 零改动）",
+      "coveredBy": [
+        "TC-HOST-UNIT-01",
+        "TC-PROTOCOL-E2E-01"
+      ],
+      "coversReferencedBy": [
+        "TC-HOST-UNIT-01",
+        "TC-PROTOCOL-E2E-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-REGRESSION-IOS",
+      "type": "req",
+      "requirement": "REQ-5",
+      "description": "iOS 单测 68/68 + 模拟器 UI 7 用例与 27 张截图回归",
+      "coveredBy": [
+        "TC-IOS-UNIT-01",
+        "TC-UI-01"
+      ],
+      "coversReferencedBy": [
+        "TC-IOS-UNIT-01",
+        "TC-UI-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-COMPAT-LEGACY",
+      "type": "boundary",
+      "requirement": "REQ-5",
+      "description": "无新 Host 字段；旧载荷可选字段解码兼容（Models 未改、既有单测通过）",
+      "coveredBy": [
+        "TC-IOS-UNIT-01",
+        "TC-UI-01"
+      ],
+      "coversReferencedBy": [
+        "TC-IOS-UNIT-01",
+        "TC-UI-01"
+      ],
+      "notCovered": null,
+      "status": "covered"
+    },
+    {
+      "id": "CP-UI-CARD-EXPAND",
+      "type": "boundary",
+      "requirement": "REQ-4",
+      "description": "截图 25：>3 条「查看全部 N 条 / 收起」UI 展开/折叠",
+      "coveredBy": [],
+      "coversReferencedBy": [],
+      "notCovered": {
+        "reason": "模拟器 UI 未构造 ≥4 条关注项；折叠上限/排序/已读由 AttentionCenterTests 覆盖，展开为视图本地状态",
+        "owner": "人工验收 L5（人工抽查 + AttentionCenterTests 覆盖）"
+      },
+      "status": "registered"
+    },
+    {
+      "id": "CP-UI-WAITING-TAKEOVER",
+      "type": "state-transition",
+      "requirement": "REQ-3",
+      "description": "外部 waiting P0 / 去接管 / interactive 转后台引导 / waiting→working·idle 清除 UI 流程",
+      "coveredBy": [],
+      "coversReferencedBy": [],
+      "notCovered": {
+        "reason": "夹具已支持 waiting 但 test07 未驱动；AttentionCenterTests 覆盖等待状态机与 suppressWaiting，openTerminal 清除路径经代码/审查核对",
+        "owner": "人工验收 L5"
+      },
+      "status": "registered"
+    },
+    {
+      "id": "CP-UI-BANNER-VARIANTS",
+      "type": "decision-table",
+      "requirement": "REQ-4",
+      "description": "横幅合并/汇总态/P0 升级替换 P1/上滑关闭/汇总 5s 自动过期/点击主体与操作按钮跳转/安静上下文",
+      "coveredBy": [],
+      "coversReferencedBy": [],
+      "notCovered": {
+        "reason": "UI 仅覆盖单条自动过期与手动关闭保留条目；合并/升级/导航请求/安静上下文由 AttentionCenterTests 覆盖",
+        "owner": "人工验收 L5"
+      },
+      "status": "registered"
+    },
+    {
+      "id": "CP-UI-MARKALLREAD",
+      "type": "req",
+      "requirement": "REQ-4",
+      "description": "「全部已读」按钮、卡片行主体点按与展开/收起交互",
+      "coveredBy": [],
+      "coversReferencedBy": [],
+      "notCovered": {
+        "reason": "UI 未覆盖；markAllRead 仅清 P1 由 AttentionCenterTests 覆盖，行主体点按与展开为视图层交互",
+        "owner": "人工验收 L5"
+      },
+      "status": "registered"
+    },
+    {
+      "id": "CP-UI-OFFLINE",
+      "type": "boundary",
+      "requirement": "REQ-4",
+      "description": "离线保留卡片 / 操作禁用 / 全部已读可用",
+      "coveredBy": [],
+      "coversReferencedBy": [],
+      "notCovered": {
+        "reason": "UI 未构造断线场景；实现由代码审查与 isOffline 透传核对",
+        "owner": "人工验收 L5"
+      },
+      "status": "registered"
+    },
+    {
+      "id": "CP-DYNAMIC-TYPE",
+      "type": "boundary",
+      "requirement": "REQ-4",
+      "description": "Dynamic Type AX1–AX5 卡片堆叠布局视觉核验",
+      "coveredBy": [],
+      "coversReferencedBy": [],
+      "notCovered": {
+        "reason": "代码已实现 dynamicTypeSize.isAccessibilitySize 堆叠分支（review M1 CONFIRMED），默认字号由截图 24 核对；AX1–AX5 视觉需人工切换字号核验",
+        "owner": "人工验收 L5"
+      },
+      "status": "registered"
+    },
+    {
+      "id": "CP-UI-A11Y-HAPTIC",
+      "type": "req",
+      "requirement": "REQ-4",
+      "description": "VoiceOver 播报、Reduce Motion 动画、触觉（D5 触觉 1s 批次严格合并为已登记 defer 差异，不宣称完全满足）",
+      "coveredBy": [],
+      "coversReferencedBy": [],
+      "notCovered": {
+        "reason": "需人工辅助功能/真机感知验证；触觉当前实现为升级时立即再触发一次较高优先级，与 D5 字面不同（design.md §3#16、review/final.md defer 待用户确认）",
+        "owner": "人工验收 L5"
+      },
+      "status": "registered"
+    },
+    {
+      "id": "CP-UI-P0ROW-TAP",
+      "type": "req",
+      "requirement": "REQ-2",
+      "description": "P0 行主体点按打开内联审批（test07 仅点卡片操作按钮 attentionAction-*）",
+      "coveredBy": [],
+      "coversReferencedBy": [],
+      "notCovered": {
+        "reason": "test07 仅点卡片操作按钮 attentionAction-* 打开聊天并审批；行主体点按未单独 UI 断言",
+        "owner": "人工验收 L5"
+      },
+      "status": "registered"
+    },
+    {
+      "id": "CP-RESYNC-UI",
+      "type": "state-transition",
+      "requirement": "REQ-3",
+      "description": "首次连接/回前台/重连 resync 恢复托管 P0 卡片（不弹横幅）",
+      "coveredBy": [],
+      "coversReferencedBy": [],
+      "notCovered": {
+        "reason": "由 AppModelAttentionIntegrationTests 与 AttentionCenterTests 覆盖；模拟器 UI 未构造回前台/重连",
+        "owner": "人工验收 L5"
+      },
+      "status": "registered"
+    },
+    {
+      "id": "CP-L5-MANUAL",
+      "type": "req",
+      "requirement": "REQ-5",
+      "description": "真机签名/公网隧道/真机软键盘/切后台重连/设备撤销人工验收",
+      "coveredBy": [],
+      "coversReferencedBy": [],
+      "notCovered": {
+        "reason": "需要 Apple 签名 Team 与真机，自动化环境不可执行",
+        "owner": "人工验收 L5"
+      },
+      "status": "registered"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-2",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-3",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-4",
+      "inCoveragePlan": true,
+      "covered": true
+    },
+    {
+      "id": "REQ-5",
+      "inCoveragePlan": true,
+      "covered": true
+    }
+  ],
+  "summary": {
+    "total": 21,
+    "covered": 11,
+    "registered": 10,
+    "unclosed": 0,
+    "unclosedItems": [],
+    "requirementCoverage": 1.0,
+    "missingRequiredTypes": []
+  },
+  "blueprint": {
+    "file": "2026-12-28-session-notifications-test-blueprint.md",
+    "present": true,
+    "missingSections": []
+  },
+  "errors": [],
+  "warnings": [],
+  "exitCode": 0
+}

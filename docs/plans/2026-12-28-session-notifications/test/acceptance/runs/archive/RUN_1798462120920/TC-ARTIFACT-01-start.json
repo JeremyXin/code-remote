@@ -1,0 +1,12 @@
+{
+  "caseId": "TC-ARTIFACT-01",
+  "runId": "RUN_1798462120920",
+  "startedAt": "2026-12-28T13:08:18.707Z",
+  "verifies": [
+    {
+      "id": "attention-artifact",
+      "type": "code-remote"
+    }
+  ],
+  "request": null
+}

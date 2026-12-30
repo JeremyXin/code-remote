@@ -9,6 +9,7 @@ struct CodeRemoteApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(model)
+                .environmentObject(model.attention)
                 .onOpenURL { url in
                     guard url.scheme?.lowercased() == "coderemote" else { return }
                     let text = url.absoluteString

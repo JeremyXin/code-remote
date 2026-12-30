@@ -1,0 +1,28 @@
+{
+  "caseId": "TC-HOST-UNIT-01",
+  "verifyId": "host-tunnels",
+  "type": "code-remote",
+  "runId": "RUN_1798462120920",
+  "startedAt": "2026-12-28T12:48:52.000Z",
+  "finishedAt": "2026-12-28T12:48:52.143Z",
+  "executedAt": "2026-12-28T12:48:52.000Z",
+  "durationMs": 140,
+  "status": "OK",
+  "raw": "NODE_TEST exit=0 tests=4 passed=4 failed=0 skipped=0\ncommand: node --test host/test/tunnels.test.ts\nlog: runs/evidence/TC-HOST-UNIT-01-host-tunnels.log\n\n✔ ngrok without authtoken gives actionable setup guidance (1.136958ms)\n✔ devtunnel without CLI gives install + login guidance (7.024041ms)\n✔ tunnel registry + help text (0.215709ms)\n✔ cloudflared URL parser ignores non-matching lines (0.273292ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 97.688417\n",
+  "sha256": "db38d1134d2c1acbee64b333aae7317a1150301c0f095834fa96543b0b6c34e5",
+  "facts": {
+    "ok": true,
+    "exitCode": 0,
+    "passed": 4,
+    "failed": 0,
+    "tests": 4,
+    "outputFile": "runs/evidence/TC-HOST-UNIT-01-host-tunnels.log",
+    "outputSha256": "ebb63cb9897f534320cfe48e04dc5c647bd81447455b61df945cde451c0e6f04",
+    "text": "NODE_TEST exit=0 tests=4 passed=4 failed=0 skipped=0\ncommand: node --test host/test/tunnels.test.ts\n✔ ngrok without authtoken gives actionable setup guidance (1.136958ms)\n✔ devtunnel without CLI gives install + login guidance (7.024041ms)\n✔ tunnel registry + help text (0.215709ms)\n✔ cloudflared URL parser ignores non-matching lines (0.273292ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 97.688417\n",
+    "kind": "node-test",
+    "skipped": 0,
+    "command": "node --test host/test/tunnels.test.ts"
+  },
+  "error": null,
+  "payloadSha256": "987e80229131065298d8b051a2084afbbefed5e235a2eb7e369ba4b593c033d6"
+}

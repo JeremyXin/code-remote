@@ -1,0 +1,16 @@
+$ node --test host/test/protocol.test.ts
+
+✔ pairing payload roundtrip through coderemote:// URI (0.930417ms)
+✔ decodePairingPayload rejects garbage (0.197334ms)
+✔ base64 helpers roundtrip utf8 (0.102583ms)
+✔ RingBuffer seq starts at 1 and afterSeq boundary (0.149708ms)
+✔ RingBuffer evicts old chunks beyond maxBytes but keeps newest (0.155042ms)
+✔ tunnel URL parsers (0.414458ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 101.149584

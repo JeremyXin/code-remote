@@ -1,0 +1,50 @@
+{
+  "caseId": "TC-PROTOCOL-E2E-01",
+  "evidenceLayout": "per-verify",
+  "scenario": "core",
+  "title": "协议级 E2E 回归：配对鉴权 + 终端会话 + Claude 会话（真实 Host，3/3）",
+  "runId": "RUN_1798466112621",
+  "executedAt": "2026-12-28T13:56:52.000Z",
+  "complete": true,
+  "url": "",
+  "request": null,
+  "httpStatus": null,
+  "responseText": "",
+  "durationMs": null,
+  "requestSha256": null,
+  "responseSha256": null,
+  "dbRaw": "",
+  "dbSha256": null,
+  "logRaw": "",
+  "logSha256": null,
+  "keys": [],
+  "verifications": {
+    "node-protocol-e2e": {
+      "caseId": "TC-PROTOCOL-E2E-01",
+      "verifyId": "node-protocol-e2e",
+      "type": "code-remote",
+      "runId": "RUN_1798466112621",
+      "startedAt": "2026-12-28T13:56:52.000Z",
+      "finishedAt": "2026-12-28T13:59:53.006Z",
+      "executedAt": "2026-12-28T13:56:52.000Z",
+      "durationMs": 180030,
+      "status": "BLOCKED",
+      "raw": "NODE_TEST TIMEOUT: node --test --test-concurrency=1 --test-name-pattern auth \\+ pairing|terminal session|Claude sessions e2e/acceptance.test.ts\n✔ auth + pairing + device revoke over WebSocket (18655.720083ms)\n✖ terminal session over WebSocket: create, input, resize, reconnect replay, kill (22789.267209ms)\n",
+      "sha256": "6482ed1c98dcf4e40b08eb776398ea99eb180798ad57257840c9a27b932f6bc2",
+      "facts": {
+        "ok": false,
+        "exitCode": 1,
+        "passed": 0,
+        "failed": 0,
+        "tests": 0,
+        "outputFile": "",
+        "outputSha256": "",
+        "text": "TIMEOUT after 180000ms",
+        "kind": "node-test",
+        "error": "TIMEOUT after 180000ms"
+      },
+      "error": "TIMEOUT after 180000ms",
+      "payloadSha256": "a59eefb96388166a9a3c391e672d71dd604ede312750cc2ac33a5ba7829af254"
+    }
+  }
+}

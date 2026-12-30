@@ -1,0 +1,12 @@
+{
+  "caseId": "TC-IOS-UNIT-01",
+  "runId": "RUN_1798463410742",
+  "startedAt": "2026-12-28T13:10:59.200Z",
+  "verifies": [
+    {
+      "id": "xcode-unit-tests",
+      "type": "code-remote"
+    }
+  ],
+  "request": null
+}

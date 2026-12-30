@@ -1,0 +1,28 @@
+{
+  "caseId": "TC-HOST-UNIT-01",
+  "verifyId": "host-protocol",
+  "type": "code-remote",
+  "runId": "RUN_1798467950961",
+  "startedAt": "2026-12-28T14:25:55.000Z",
+  "finishedAt": "2026-12-28T14:25:55.433Z",
+  "executedAt": "2026-12-28T14:25:55.000Z",
+  "durationMs": 137,
+  "status": "OK",
+  "raw": "NODE_TEST exit=0 tests=6 passed=6 failed=0 skipped=0\ncommand: node --test host/test/protocol.test.ts\nlog: runs/evidence/TC-HOST-UNIT-01-host-protocol.log\n\n✔ pairing payload roundtrip through coderemote:// URI (0.930417ms)\n✔ decodePairingPayload rejects garbage (0.197334ms)\n✔ base64 helpers roundtrip utf8 (0.102583ms)\n✔ RingBuffer seq starts at 1 and afterSeq boundary (0.149708ms)\n✔ RingBuffer evicts old chunks beyond maxBytes but keeps newest (0.155042ms)\n✔ tunnel URL parsers (0.414458ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 101.149584\n",
+  "sha256": "b1c20897674b302b6c01b2747d05ff4dd278f96b9a8025e7c984c2f5f20d328a",
+  "facts": {
+    "ok": true,
+    "exitCode": 0,
+    "passed": 6,
+    "failed": 0,
+    "tests": 6,
+    "outputFile": "runs/evidence/TC-HOST-UNIT-01-host-protocol.log",
+    "outputSha256": "24f803320509df68cb99b5375be56babd46340c00b37d2f309b51a3d8e51dd5c",
+    "text": "NODE_TEST exit=0 tests=6 passed=6 failed=0 skipped=0\ncommand: node --test host/test/protocol.test.ts\n✔ pairing payload roundtrip through coderemote:// URI (0.930417ms)\n✔ decodePairingPayload rejects garbage (0.197334ms)\n✔ base64 helpers roundtrip utf8 (0.102583ms)\n✔ RingBuffer seq starts at 1 and afterSeq boundary (0.149708ms)\n✔ RingBuffer evicts old chunks beyond maxBytes but keeps newest (0.155042ms)\n✔ tunnel URL parsers (0.414458ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 101.149584\n",
+    "kind": "node-test",
+    "skipped": 0,
+    "command": "node --test host/test/protocol.test.ts"
+  },
+  "error": null,
+  "payloadSha256": "77f6a847d9e046e315ea9b4a5f41afbefaa7317aba0f4bbc92e0f044f84ee989"
+}

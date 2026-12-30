@@ -10,8 +10,12 @@ def latest_reviewed_sha(markers_text: str) -> str | None:
     best_key = (-1, -1)
     sha = None
     for index, line in enumerate(markers_text.splitlines()):
-        parts = line.split("\t", 1)
-        if len(parts) == 2 and parts[0].strip().isdigit():
+        parts = line.split("\t")
+        if len(parts) >= 3 and parts[0].strip().isdigit():
+            comment_id, content = int(parts[0].strip()), parts[1]
+            if parts[2].strip().lower() == "true":
+                continue
+        elif len(parts) >= 2 and parts[0].strip().isdigit():
             comment_id, content = int(parts[0].strip()), parts[1]
         else:
             comment_id, content = -1, line

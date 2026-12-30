@@ -1,0 +1,28 @@
+{
+  "caseId": "TC-HOST-UNIT-01",
+  "verifyId": "host-auth",
+  "type": "code-remote",
+  "runId": "RUN_1798466112621",
+  "startedAt": "2026-12-28T13:55:29.000Z",
+  "finishedAt": "2026-12-28T13:55:32.930Z",
+  "executedAt": "2026-12-28T13:55:29.000Z",
+  "durationMs": 3785,
+  "status": "OK",
+  "raw": "NODE_TEST exit=0 tests=6 passed=6 failed=0 skipped=0\ncommand: node --test host/test/auth.test.ts\nlog: runs/evidence/TC-HOST-UNIT-01-host-auth.log\n\n✔ pairing code: redeem once, returns token, token verifies (63.062792ms)\n✔ pairing code is single-use (10.2075ms)\n✔ pairing code expires (2.515708ms)\n✔ pairing code locks after max failed attempts (1.009333ms)\n✔ devices persist, token hash stored (not raw), revoke invalidates token (7.106ms)\n✔ re-pairing same deviceId rotates token (15.692208ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2964.608375\n",
+  "sha256": "d3793f893b0c1e65e7e01e3f6e5e0af02caa3c4a2c9fc1d7c6d13b5be45b471a",
+  "facts": {
+    "ok": true,
+    "exitCode": 0,
+    "passed": 6,
+    "failed": 0,
+    "tests": 6,
+    "outputFile": "runs/evidence/TC-HOST-UNIT-01-host-auth.log",
+    "outputSha256": "83ce46512b31ba2d31ddf9e58b5e58a3b6b90425f923a6e88d07dc92a0f6ff7e",
+    "text": "NODE_TEST exit=0 tests=6 passed=6 failed=0 skipped=0\ncommand: node --test host/test/auth.test.ts\n✔ pairing code: redeem once, returns token, token verifies (63.062792ms)\n✔ pairing code is single-use (10.2075ms)\n✔ pairing code expires (2.515708ms)\n✔ pairing code locks after max failed attempts (1.009333ms)\n✔ devices persist, token hash stored (not raw), revoke invalidates token (7.106ms)\n✔ re-pairing same deviceId rotates token (15.692208ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2964.608375\n",
+    "kind": "node-test",
+    "skipped": 0,
+    "command": "node --test host/test/auth.test.ts"
+  },
+  "error": null,
+  "payloadSha256": "56aa86ad8d41534b378454739250df0898ae2871c48393f91daece5e6640d53a"
+}

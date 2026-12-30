@@ -69,6 +69,7 @@ class PromptTests(unittest.TestCase):
             stat="1 file changed, 1 insertion(+)",
             diff="diff --git a/x b/x\n+added-line\n",
             unreviewed="big-file.ts",
+            excluded="3 non-reviewable artifact files",
         )
         self.assertIn('"title": "feat: test"', prompt)
         self.assertIn("# Review: <template-marker>", prompt)
@@ -78,6 +79,8 @@ class PromptTests(unittest.TestCase):
         self.assertIn("Follow the repository review rules", prompt)
         self.assertIn("big-file.ts", prompt)
         self.assertIn("NOT included in the diff", prompt)
+        self.assertIn("3 non-reviewable artifact files", prompt)
+        self.assertIn("do not claim they were reviewed", prompt)
         self.assertIn("UNTRUSTED DATA", prompt)
         self.assertIn("<untrusted_pr_metadata>", prompt)
         self.assertIn("<untrusted_diff>", prompt)

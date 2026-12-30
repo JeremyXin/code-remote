@@ -1,0 +1,28 @@
+{
+  "caseId": "TC-HOST-UNIT-01",
+  "verifyId": "host-protocol",
+  "type": "code-remote",
+  "runId": "RUN_1798465728351",
+  "startedAt": "2026-12-28T13:48:52.000Z",
+  "finishedAt": "2026-12-28T13:48:52.184Z",
+  "executedAt": "2026-12-28T13:48:52.000Z",
+  "durationMs": 150,
+  "status": "OK",
+  "raw": "NODE_TEST exit=0 tests=6 passed=6 failed=0 skipped=0\ncommand: node --test host/test/protocol.test.ts\nlog: runs/evidence/TC-HOST-UNIT-01-host-protocol.log\n\n✔ pairing payload roundtrip through coderemote:// URI (0.883625ms)\n✔ decodePairingPayload rejects garbage (0.165958ms)\n✔ base64 helpers roundtrip utf8 (0.100791ms)\n✔ RingBuffer seq starts at 1 and afterSeq boundary (0.153791ms)\n✔ RingBuffer evicts old chunks beyond maxBytes but keeps newest (0.083292ms)\n✔ tunnel URL parsers (0.391458ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 106.394458\n",
+  "sha256": "e3329700fd59ab37967ed6af4d03b429d6153fc72233cc30a0a772a0fe81c7ef",
+  "facts": {
+    "ok": true,
+    "exitCode": 0,
+    "passed": 6,
+    "failed": 0,
+    "tests": 6,
+    "outputFile": "runs/evidence/TC-HOST-UNIT-01-host-protocol.log",
+    "outputSha256": "538e6446de85fbafe6af6ed37eece269047c94627e3e669730049c05b1ee6062",
+    "text": "NODE_TEST exit=0 tests=6 passed=6 failed=0 skipped=0\ncommand: node --test host/test/protocol.test.ts\n✔ pairing payload roundtrip through coderemote:// URI (0.883625ms)\n✔ decodePairingPayload rejects garbage (0.165958ms)\n✔ base64 helpers roundtrip utf8 (0.100791ms)\n✔ RingBuffer seq starts at 1 and afterSeq boundary (0.153791ms)\n✔ RingBuffer evicts old chunks beyond maxBytes but keeps newest (0.083292ms)\n✔ tunnel URL parsers (0.391458ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 106.394458\n",
+    "kind": "node-test",
+    "skipped": 0,
+    "command": "node --test host/test/protocol.test.ts"
+  },
+  "error": null,
+  "payloadSha256": "16c8308764a6769a6c31be7bd51445454775d0ce7bd77a9d042f94d266a35567"
+}

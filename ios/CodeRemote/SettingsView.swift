@@ -63,6 +63,7 @@ struct SettingsRow: View {
 
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
+    @EnvironmentObject var attention: AttentionCenter
     @Binding var selectedTab: MainTab
 
     @AppStorage("settings.appearance") private var appearance = "system"
@@ -86,7 +87,7 @@ struct SettingsView: View {
             .navigationTitle("设置")
             .navigationBarTitleDisplayMode(.large)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                FloatingTabBar(selection: $selectedTab)
+                FloatingTabBar(selection: $selectedTab, sessionBadge: attention.badge)
             }
             .sheet(isPresented: $showAddMachine) {
                 AddMachineView()

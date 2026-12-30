@@ -1,0 +1,28 @@
+{
+  "caseId": "TC-HOST-UNIT-01",
+  "verifyId": "host-protocol",
+  "type": "code-remote",
+  "runId": "RUN_1798466112621",
+  "startedAt": "2026-12-28T13:55:32.000Z",
+  "finishedAt": "2026-12-28T13:55:34.734Z",
+  "executedAt": "2026-12-28T13:55:32.000Z",
+  "durationMs": 1799,
+  "status": "OK",
+  "raw": "NODE_TEST exit=0 tests=6 passed=6 failed=0 skipped=0\ncommand: node --test host/test/protocol.test.ts\nlog: runs/evidence/TC-HOST-UNIT-01-host-protocol.log\n\n✔ pairing payload roundtrip through coderemote:// URI (40.8135ms)\n✔ decodePairingPayload rejects garbage (0.229375ms)\n✔ base64 helpers roundtrip utf8 (0.112334ms)\n✔ RingBuffer seq starts at 1 and afterSeq boundary (0.372792ms)\n✔ RingBuffer evicts old chunks beyond maxBytes but keeps newest (0.186083ms)\n✔ tunnel URL parsers (0.463958ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1041.373208\n",
+  "sha256": "8afe337dffd4fd09611e891cbd90552d520346591f69693dcdcad4c45295a4ef",
+  "facts": {
+    "ok": true,
+    "exitCode": 0,
+    "passed": 6,
+    "failed": 0,
+    "tests": 6,
+    "outputFile": "runs/evidence/TC-HOST-UNIT-01-host-protocol.log",
+    "outputSha256": "3c05af806669e478705df7cb383bc9e85111c09228b7dc642c11dc0e4b4a4110",
+    "text": "NODE_TEST exit=0 tests=6 passed=6 failed=0 skipped=0\ncommand: node --test host/test/protocol.test.ts\n✔ pairing payload roundtrip through coderemote:// URI (40.8135ms)\n✔ decodePairingPayload rejects garbage (0.229375ms)\n✔ base64 helpers roundtrip utf8 (0.112334ms)\n✔ RingBuffer seq starts at 1 and afterSeq boundary (0.372792ms)\n✔ RingBuffer evicts old chunks beyond maxBytes but keeps newest (0.186083ms)\n✔ tunnel URL parsers (0.463958ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1041.373208\n",
+    "kind": "node-test",
+    "skipped": 0,
+    "command": "node --test host/test/protocol.test.ts"
+  },
+  "error": null,
+  "payloadSha256": "711b07ada2b1a998083c4b66d70cabd57de176f4c5767418df7321f7f64df8d1"
+}

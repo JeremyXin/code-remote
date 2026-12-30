@@ -24,6 +24,7 @@ private struct RenameTarget: Identifiable {
 /// the terminal page's "管理终端会话…" menu or Settings → 历史终端.
 struct TerminalManagerView: View {
     @EnvironmentObject var model: AppModel
+    @EnvironmentObject var attention: AttentionCenter
     var tabSelection: Binding<MainTab>? = nil
 
     @State private var openedTerminal: TerminalRouteRef?
@@ -197,6 +198,7 @@ struct TerminalManagerView: View {
                     actionIcon: "plus",
                     actionLabel: "新建终端",
                     actionIdentifier: "addTerminalButton",
+                    sessionBadge: attention.badge,
                     onAction: { showNewTerminal = true }
                 )
             }

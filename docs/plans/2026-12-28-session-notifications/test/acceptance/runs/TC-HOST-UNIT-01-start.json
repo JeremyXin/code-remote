@@ -1,0 +1,32 @@
+{
+  "caseId": "TC-HOST-UNIT-01",
+  "runId": "RUN_1798467950961",
+  "startedAt": "2026-12-28T14:25:50.982Z",
+  "verifies": [
+    {
+      "id": "host-active-sessions",
+      "type": "code-remote"
+    },
+    {
+      "id": "host-auth",
+      "type": "code-remote"
+    },
+    {
+      "id": "host-protocol",
+      "type": "code-remote"
+    },
+    {
+      "id": "host-session-continuity",
+      "type": "code-remote"
+    },
+    {
+      "id": "host-terminal",
+      "type": "code-remote"
+    },
+    {
+      "id": "host-tunnels",
+      "type": "code-remote"
+    }
+  ],
+  "request": null
+}

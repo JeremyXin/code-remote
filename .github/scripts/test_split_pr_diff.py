@@ -32,7 +32,7 @@ class SplitDiffTests(unittest.TestCase):
         deleted = "diff --git a/old.ts b/old.ts\ndeleted file mode 100644\n--- a/old.ts\n+++ /dev/null\n-x\n"
         kept, skipped = split_pr_diff.split_diff(quoted + deleted, cap=1)
         self.assertEqual(kept, "")
-        self.assertEqual(skipped, ["dir/with space.ts", "old.ts"])
+        self.assertEqual(skipped, ["old.ts", "dir/with space.ts"])
 
     def test_single_oversized_file_keeps_empty_diff_but_lists_path(self):
         raw = "diff --git a/huge.ts b/huge.ts\n+" + "x" * 200 + "\n"
@@ -45,6 +45,25 @@ class SplitDiffTests(unittest.TestCase):
         kept, skipped = split_pr_diff.split_diff(chunk, cap=len(chunk.encode("utf-8")))
         self.assertEqual(kept, chunk)
         self.assertEqual(skipped, [])
+
+    def test_prioritizes_code_and_excludes_acceptance_artifacts(self):
+        raw = (
+            "diff --git a/docs/acceptance/screenshots/a.png b/docs/acceptance/screenshots/a.png\n"
+            "Binary files a/x and b/x differ\n"
+            "diff --git a/docs/plans/t/test/acceptance/report.html b/docs/plans/t/test/acceptance/report.html\n"
+            "+" + "r" * 300 + "\n"
+            "diff --git a/docs/plans/t/design/prototype.html b/docs/plans/t/design/prototype.html\n"
+            "+" + "p" * 200 + "\n"
+            "diff --git a/docs/notes.md b/docs/notes.md\n+doc\n"
+            "diff --git a/ios/CodeRemote/AttentionCenter.swift b/ios/CodeRemote/AttentionCenter.swift\n"
+            "+code\n"
+        )
+        kept, skipped, excluded = split_pr_diff.split_diff_details(raw, cap=100)
+        self.assertIn("AttentionCenter.swift", kept)
+        self.assertNotIn("prototype.html", kept)
+        self.assertNotIn("report.html", kept)
+        self.assertEqual(skipped, ["docs/notes.md"])
+        self.assertEqual(len(excluded), 3)
 
     def test_empty_input(self):
         kept, skipped = split_pr_diff.split_diff("", cap=100)

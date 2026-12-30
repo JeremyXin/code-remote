@@ -86,6 +86,7 @@ def build_prompt(
     stat: str,
     diff: str,
     unreviewed: str = "",
+    excluded: str = "",
 ) -> str:
     return f"""You are the Code Remote pull request review bot. Review the changes in this pull request.
 
@@ -102,6 +103,7 @@ Key rules:
 - Only use the provided diff and repository rules; never fabricate code/data you did not see.
 - Mark unverified risks `UNKNOWN` with the evidence gap; mark unmeasured performance/concurrency statements `Inferred`.
 - `3.1 High-Risk Top 10` must list all 10 items from REVIEW.md (translate item names to English) and include a verdict + evidence for every row.
+- Every `VIOLATION` or `UNKNOWN` row in `3.1` MUST start its Evidence cell with `Issue N:` matching a numbered issue in `4.1 Summary`; every PASS/SKIP/N/A row must not reference an issue.
 - Fill `Basic information` from the metadata block below (Title, Base → Head, Scope, Review time, Severity summary).
 - `Severity summary` counts MUST exactly match the number of Critical / Major / Minor rows in `4.1 Summary`.
 - Review mode: use `deep` if the diff touches auth/protocol/PTY/terminal/keyboard/state machines or exceeds 10 files/500 lines; otherwise `standard` (show it in the review scope note).
@@ -136,7 +138,11 @@ IMPORTANT SECURITY BOUNDARY:
 </untrusted_diff_stats>
 
 === Diff truncation ===
-{("The diff exceeded the 160000-byte cap. The following files were NOT included in the diff; list them under the review scope note / Not executed and do not claim they were reviewed:\n" + unreviewed) if unreviewed.strip() else "Diff not truncated."}
+{("The diff exceeded the 190000-byte cap. The following files were NOT included in the diff; list them under the review scope note / Not executed and do not claim they were reviewed:\n" + unreviewed) if unreviewed.strip() else "Diff not truncated."}
+
+=== Excluded non-reviewable artifacts ===
+{excluded.strip() if excluded.strip() else "None."}
+These files were excluded from the diff and were not reviewed; do not claim they were reviewed.
 
 <untrusted_diff>
 {diff}
@@ -185,6 +191,7 @@ def main() -> None:
     changed_files = [line.strip() for line in files_text.splitlines() if line.strip()]
     template = read_optional(".github/scripts/pr_review_template.md", limit=20000)
     unreviewed = read_optional("pr-unreviewed.txt", limit=8000)
+    excluded = read_optional("pr-excluded.txt", limit=4000)
 
     docs = load_docs(changed_files)
 
@@ -200,7 +207,7 @@ def main() -> None:
         "review_time": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
     }
 
-    prompt = build_prompt(meta, template, docs, files_text, stat, diff, unreviewed)
+    prompt = build_prompt(meta, template, docs, files_text, stat, diff, unreviewed, excluded)
 
     payload = {
         "model": model,
